@@ -13,7 +13,7 @@ from PIL import Image
 from playwright.sync_api import sync_playwright
 
 APP = pathlib.Path(__file__).resolve().parents[2]
-ADRESSE = "stephanhuebsch.github.io/hanafuda"
+ADRESSE = "hanafuda.at"
 
 PAPIER = {
     "de": dict(vor="Jeder zieht eine Karte: Wer den frühesten Monat hat, wird Geber und beginnt. Der Geber teilt jedem acht Karten aus und legt acht offen auf den Tisch. Der Rest ist der verdeckte Stapel.",
