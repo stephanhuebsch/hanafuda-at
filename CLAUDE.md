@@ -173,7 +173,8 @@ Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einr
 
 ## Impressum und Datenschutz
 
-Seite `impressum` in `index.html`, vom Startbildschirm mit einem Tipp erreichbar (§ 25 MedienG verlangt das). Speichert, überträgt oder protokolliert die App oder der Server
+Seite `impressum` in `index.html`, mit zwei Tipps erreichbar: Einstellungen, dort ganz unten (und unter „Über die App“). Weiter weg soll es nicht rücken, § 25 MedienG verlangt „ständig leicht und unmittelbar auffindbar“. Einen
+Knopf auf der Startseite will Stephan nicht. Speichert, überträgt oder protokolliert die App oder der Server
 künftig mehr (Mehrspielermodus, Statistik, fremde Anbieter), vorher den Text in allen drei Sprachen anpassen. `cards-minimal` und `cards-pop` und die knappe Offenlegung setzen
 voraus, dass das Spiel kostenlos und ohne Werbung bleibt.
 
