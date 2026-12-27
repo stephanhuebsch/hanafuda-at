@@ -160,6 +160,12 @@ Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einr
   Neue Dateien und Ordner im Hauptordner kommen mit; was nur zur Entwicklung gehört, dort in `WEG` eintragen
 - Caddy schickt für alles `Cache-Control: no-cache`, den Speicher verwaltet allein `sw.js`
 
+## Impressum und Datenschutz
+
+Seite `impressum` in `index.html`, vom Startbildschirm mit einem Tipp erreichbar (§ 25 MedienG verlangt das). Speichert, überträgt oder protokolliert die App oder der Server
+künftig mehr (Mehrspielermodus, Statistik, fremde Anbieter), vorher den Text in allen drei Sprachen anpassen. `cards-minimal` und `cards-pop` und die knappe Offenlegung setzen
+voraus, dass das Spiel kostenlos und ohne Werbung bleibt.
+
 ## Lizenz
 
 Alles Eigene steht unter Apache 2.0 (`LICENSE`, Stephan Hübsch). Was von anderen stammt oder auf ihren Bildern beruht, ist davon ausgenommen und steht in

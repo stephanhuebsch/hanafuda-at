@@ -1,4 +1,4 @@
-// Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design mit allem, was man schon hat, und dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Über die App mit Quellen und Glossar).
+// Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design mit allem, was man schon hat, und dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Über die App mit Quellen, Glossar und Impressum).
 import { forget, settled } from "./back.js";
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { replaceAll } from "./archive.js";

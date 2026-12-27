@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=241">
-  <link rel="icon" href="icons/gras/klein.svg?v=241" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=241" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=241">
+  <link rel="manifest" href="icons/gras/manifest.json?v=242">
+  <link rel="icon" href="icons/gras/klein.svg?v=242" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=242" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=242">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -45,86 +45,86 @@
       }
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=241">
+  <link rel="stylesheet" href="style.css?v=242">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=241",
-      "./js/accessory.js": "./js/accessory.js?v=241",
-      "./js/ai.js": "./js/ai.js?v=241",
-      "./js/archive.js": "./js/archive.js?v=241",
-      "./js/backdrop.js": "./js/backdrop.js?v=241",
-      "./js/backup.js": "./js/backup.js?v=241",
-      "./js/capture.js": "./js/capture.js?v=241",
-      "./js/carry.js": "./js/carry.js?v=241",
-      "./js/cards.js": "./js/cards.js?v=241",
-      "./js/designs.js": "./js/designs.js?v=241",
-      "./js/dialogs.js": "./js/dialogs.js?v=241",
-      "./js/doors.js": "./js/doors.js?v=241",
-      "./js/foil.js": "./js/foil.js?v=241",
-      "./js/foil-glsl.js": "./js/foil-glsl.js?v=241",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=241",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=241",
-      "./js/game-rules.js": "./js/game-rules.js?v=241",
-      "./js/game-table.js": "./js/game-table.js?v=241",
-      "./js/games.js": "./js/games.js?v=241",
-      "./js/clouds.js": "./js/clouds.js?v=241",
-      "./js/garden.js": "./js/garden.js?v=241",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=241",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=241",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=241",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=241",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=241",
-      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=241",
-      "./js/home-hand.js": "./js/home-hand.js?v=241",
-      "./js/i18n.js": "./js/i18n.js?v=241",
-      "./js/keys.js": "./js/keys.js?v=241",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=241",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=241",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=241",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=241",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=241",
-      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=241",
-      "./js/koto.js": "./js/koto.js?v=241",
-      "./js/lang/de.js": "./js/lang/de.js?v=241",
-      "./js/lang/en.js": "./js/lang/en.js?v=241",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=241",
-      "./js/layout.js": "./js/layout.js?v=241",
-      "./js/log.js": "./js/log.js?v=241",
-      "./js/lights.js": "./js/lights.js?v=241",
-      "./js/matches.js": "./js/matches.js?v=241",
-      "./js/opponent-picker.js": "./js/opponent-picker.js?v=241",
-      "./js/opponents.js": "./js/opponents.js?v=241",
-      "./js/playground.js": "./js/playground.js?v=241",
-      "./js/portrait.js": "./js/portrait.js?v=241",
-      "./js/prints.js": "./js/prints.js?v=241",
-      "./js/quiz.js": "./js/quiz.js?v=241",
-      "./js/record.js": "./js/record.js?v=241",
-      "./js/replay.js": "./js/replay.js?v=241",
-      "./js/rules.js": "./js/rules.js?v=241",
-      "./js/settings.js": "./js/settings.js?v=241",
-      "./js/sheet.js": "./js/sheet.js?v=241",
-      "./js/shop.js": "./js/shop.js?v=241",
-      "./js/alive.js": "./js/alive.js?v=241",
-      "./js/motion.js": "./js/motion.js?v=241",
-      "./js/music.js": "./js/music.js?v=241",
-      "./js/notice.js": "./js/notice.js?v=241",
-      "./js/sound.js": "./js/sound.js?v=241",
-      "./js/stats.js": "./js/stats.js?v=241",
-      "./js/store.js": "./js/store.js?v=241",
-      "./js/sway.js": "./js/sway.js?v=241",
-      "./js/table.js": "./js/table.js?v=241",
-      "./js/teacher.js": "./js/teacher.js?v=241",
-      "./js/trays.js": "./js/trays.js?v=241",
-      "./js/back.js": "./js/back.js?v=241",
-      "./js/deck-bar.js": "./js/deck-bar.js?v=241",
-      "./js/zones.js": "./js/zones.js?v=241",
-      "./js/viewer.js": "./js/viewer.js?v=241"
+      "./js/achievements.js": "./js/achievements.js?v=242",
+      "./js/accessory.js": "./js/accessory.js?v=242",
+      "./js/ai.js": "./js/ai.js?v=242",
+      "./js/archive.js": "./js/archive.js?v=242",
+      "./js/backdrop.js": "./js/backdrop.js?v=242",
+      "./js/backup.js": "./js/backup.js?v=242",
+      "./js/capture.js": "./js/capture.js?v=242",
+      "./js/carry.js": "./js/carry.js?v=242",
+      "./js/cards.js": "./js/cards.js?v=242",
+      "./js/designs.js": "./js/designs.js?v=242",
+      "./js/dialogs.js": "./js/dialogs.js?v=242",
+      "./js/doors.js": "./js/doors.js?v=242",
+      "./js/foil.js": "./js/foil.js?v=242",
+      "./js/foil-glsl.js": "./js/foil-glsl.js?v=242",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=242",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=242",
+      "./js/game-rules.js": "./js/game-rules.js?v=242",
+      "./js/game-table.js": "./js/game-table.js?v=242",
+      "./js/games.js": "./js/games.js?v=242",
+      "./js/clouds.js": "./js/clouds.js?v=242",
+      "./js/garden.js": "./js/garden.js?v=242",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=242",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=242",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=242",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=242",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=242",
+      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=242",
+      "./js/home-hand.js": "./js/home-hand.js?v=242",
+      "./js/i18n.js": "./js/i18n.js?v=242",
+      "./js/keys.js": "./js/keys.js?v=242",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=242",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=242",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=242",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=242",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=242",
+      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=242",
+      "./js/koto.js": "./js/koto.js?v=242",
+      "./js/lang/de.js": "./js/lang/de.js?v=242",
+      "./js/lang/en.js": "./js/lang/en.js?v=242",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=242",
+      "./js/layout.js": "./js/layout.js?v=242",
+      "./js/log.js": "./js/log.js?v=242",
+      "./js/lights.js": "./js/lights.js?v=242",
+      "./js/matches.js": "./js/matches.js?v=242",
+      "./js/opponent-picker.js": "./js/opponent-picker.js?v=242",
+      "./js/opponents.js": "./js/opponents.js?v=242",
+      "./js/playground.js": "./js/playground.js?v=242",
+      "./js/portrait.js": "./js/portrait.js?v=242",
+      "./js/prints.js": "./js/prints.js?v=242",
+      "./js/quiz.js": "./js/quiz.js?v=242",
+      "./js/record.js": "./js/record.js?v=242",
+      "./js/replay.js": "./js/replay.js?v=242",
+      "./js/rules.js": "./js/rules.js?v=242",
+      "./js/settings.js": "./js/settings.js?v=242",
+      "./js/sheet.js": "./js/sheet.js?v=242",
+      "./js/shop.js": "./js/shop.js?v=242",
+      "./js/alive.js": "./js/alive.js?v=242",
+      "./js/motion.js": "./js/motion.js?v=242",
+      "./js/music.js": "./js/music.js?v=242",
+      "./js/notice.js": "./js/notice.js?v=242",
+      "./js/sound.js": "./js/sound.js?v=242",
+      "./js/stats.js": "./js/stats.js?v=242",
+      "./js/store.js": "./js/store.js?v=242",
+      "./js/sway.js": "./js/sway.js?v=242",
+      "./js/table.js": "./js/table.js?v=242",
+      "./js/teacher.js": "./js/teacher.js?v=242",
+      "./js/trays.js": "./js/trays.js?v=242",
+      "./js/back.js": "./js/back.js?v=242",
+      "./js/deck-bar.js": "./js/deck-bar.js?v=242",
+      "./js/zones.js": "./js/zones.js?v=242",
+      "./js/viewer.js": "./js/viewer.js?v=242"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=241"></script>
+  <script type="module" src="js/app.js?v=242"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -156,6 +156,7 @@
         <button class="btn quiet" id="homeSettingsBtn" type="button" data-t-label="settings" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
       </div>
     </div>
+    <button class="legal-link" type="button" data-settings="impressum" aria-haspopup="dialog" data-t="legal">Impressum &amp; Datenschutz</button>
     <div class="home-hand" id="homeHand" aria-hidden="true"></div>
   </main>
 
@@ -232,7 +233,7 @@
           <button class="nav-item" type="button" data-goto="ton"><span class="icon i-volume-2"></span><span><strong data-t="navSound">Ton</strong><span id="sumSound"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="sprache"><span class="icon i-languages"></span><span><strong data-t="language">Sprache</strong><span id="sumLanguage"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="fortschritt"><span class="icon i-trophy"></span><span><strong data-t="progress">Fortschritt</strong><span id="sumProgress"></span></span><span class="icon i-chevron-right"></span></button>
-          <button class="nav-item" type="button" data-goto="ueber"><span class="icon i-info"></span><span><strong data-t="about">Über die App</strong><span data-t="aboutNote">Glossar, Quellen, Lizenzen und Version</span></span><span class="icon i-chevron-right"></span></button>
+          <button class="nav-item" type="button" data-goto="ueber"><span class="icon i-info"></span><span><strong data-t="about">Über die App</strong><span data-t="aboutNote">Impressum, Glossar, Quellen, Lizenzen und Version</span></span><span class="icon i-chevron-right"></span></button>
         </nav>
         <p class="hint" data-t="storageNote">Deine Auswahl und dein Fortschritt werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt. Nichts davon wird übertragen.</p>
       </div>
@@ -377,6 +378,7 @@
         <nav class="nav" data-t-label="sections" aria-label="Bereiche">
           <button class="nav-item" type="button" data-goto="quellen"><span class="icon i-scroll-text"></span><span><strong data-t="sourcesShort">Quellen &amp; Lizenzen</strong><span data-t="sourcesNote">Karten, Klänge, Schriften, Programm</span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="glossar"><span class="icon i-book-open-text"></span><span><strong data-t="glossary">Glossar</strong><span data-t="glossaryNote">Von Akatan bis Yaku: was die Wörter bedeuten</span></span><span class="icon i-chevron-right"></span></button>
+          <button class="nav-item" type="button" data-goto="impressum"><span class="icon i-shield"></span><span><strong data-t="legal">Impressum &amp; Datenschutz</strong><span data-t="legalNote">Wer dahintersteht und was mit deinen Daten passiert</span></span><span class="icon i-chevron-right"></span></button>
         </nav>
         <p class="version" id="version"></p>
         <section class="log">
@@ -385,6 +387,34 @@
           <button class="btn" id="logBtn" type="button" data-t="logCopy">Protokoll kopieren</button>
           <p class="hint" id="logStatus" role="status"></p>
         </section>
+      </div>
+      <div class="page legal" data-page="impressum" data-t-title="legalTitle" data-title="Impressum &amp; Datenschutz" hidden>
+        <section>
+          <h3 data-t="imprint">Impressum</h3>
+          <p><strong data-t="legalName">Stephan Hübsch, Wien</strong><br><a href="mailto:stephan@hanafuda.at">stephan@hanafuda.at</a></p>
+          <p data-t="legalPrivate">Medieninhaber (Offenlegung nach § 25 MedienG). Hanafuda ist ein privates Projekt, kostenlos und ohne Werbung.</p>
+        </section>
+        <section>
+          <h3 data-t="privacy">Datenschutz</h3>
+          <p data-t="privacyShort">Hier gibt es kein Konto, keine Cookies, keine Werbung und keine Besucherstatistik, und die App lädt nichts von anderen Anbietern. Verantwortlich ist Stephan Hübsch, Kontakt siehe oben.</p>
+        </section>
+        <section>
+          <h3 data-t="privacyDevice">Auf deinem Gerät</h3>
+          <p data-t="privacyDeviceText">Spielstand, Einstellungen, frühere Spiele, das Protokoll für die Fehlersuche und die Dateien für das Spielen ohne Internet liegen nur im Speicher deines Browsers. Ohne sie würde die App nicht funktionieren (§ 165 Abs. 3 TKG 2021). Nichts davon wird übertragen. Löschst du in deinem Browser die Daten dieser Website, ist alles weg.</p>
+        </section>
+        <section>
+          <h3 data-t="privacyServer">Beim Laden der Seite</h3>
+          <p data-t="privacyServerText">Dein Browser schickt dem Server deine IP-Adresse und technische Angaben, etwa welche Datei er braucht, sonst könnte dieser nicht antworten. Besuche werden nicht aufgezeichnet. Nur bei Fehlern und abgewehrten Zugriffen kann die IP-Adresse in einem Protokoll stehen, das nach etwa einem Monat gelöscht wird. Rechtsgrundlage ist das berechtigte Interesse, die Website sicher und zuverlässig anzubieten (Art. 6 Abs. 1 lit. f DSGVO). Den Server stellt World4You Internet Services GmbH, Linz, bereit.</p>
+        </section>
+        <section>
+          <h3 data-t="privacyMail">Wenn du schreibst</h3>
+          <p data-t="privacyMailText">Deine E-Mail-Adresse und Nachricht werden nur verwendet, um dir zu antworten, und gelöscht, sobald sie nicht mehr gebraucht werden (Art. 6 Abs. 1 lit. f DSGVO). Das Postfach liegt bei der Proton AG in der Schweiz, für die ein Angemessenheitsbeschluss der EU gilt.</p>
+        </section>
+        <section>
+          <h3 data-t="privacyRights">Deine Rechte</h3>
+          <p data-t="privacyRightsText">Du kannst Auskunft über deine Daten, ihre Berichtigung, Löschung oder eingeschränkte Verarbeitung verlangen und der Verarbeitung widersprechen. Eine E-Mail genügt. Beschweren kannst du dich bei der <a href="https://www.dsb.gv.at/" target="_blank" rel="noopener">Österreichischen Datenschutzbehörde</a>, Barichgasse 40–42, 1030 Wien.</p>
+        </section>
+        <p class="hint" data-t="legalDate">Stand: Dezember 2026</p>
       </div>
       <div class="page" data-page="glossar" data-t-title="glossary" data-title="Glossar" hidden>
         <h3 data-t="gCards">Karten</h3>
