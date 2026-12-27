@@ -148,6 +148,16 @@ selben Commit angepasst.
   zweiten. So bleibt es auch bei Änderungen: lieber ein anderes Blatt suchen als etwas dazumalen. Die Scans liegen nicht im Repo; welche es sind und wie man sie lädt, steht oben in der Datei.
   Die Museen sperren, wer viele Anfragen zugleich schickt: eins nach dem anderen laden
 
+## Server und Veröffentlichen
+
+hanafuda.at liegt auf einem eigenen vServer (World4You, Debian 13), erreichbar als `ssh hanafuda` (Eintrag in `~/.ssh/config`). Alles dazu steht in `server/`, wie es geht, im
+Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einrichten.sh` erneut ausführen; es darf beliebig oft laufen.
+
+- `einrichten.sh`: Updates, Benutzer, Firewall, Caddy · `absperren.sh`: sperrt root und Passwörter, einmalig danach · `Caddyfile`: Webserver
+- `veroeffentlichen.sh`: überträgt den letzten Commit, prüft vorher die Versionsnummern und nachher, ob sie online ist. Ein Push allein ändert auf hanafuda.at nichts.
+  Neue Dateien und Ordner im Hauptordner kommen mit; was nur zur Entwicklung gehört, dort in `WEG` eintragen
+- Caddy schickt für alles `Cache-Control: no-cache`, den Speicher verwaltet allein `sw.js`
+
 ## Lizenz
 
 Alles Eigene steht unter Apache 2.0 (`LICENSE`, Stephan Hübsch). Was von anderen stammt oder auf ihren Bildern beruht, ist davon ausgenommen und steht in

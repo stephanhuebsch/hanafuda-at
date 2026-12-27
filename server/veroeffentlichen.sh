@@ -1,0 +1,48 @@
+#!/bin/bash
+# Bringt das Spiel auf den Server, genau so, wie es im Commit steht (nichts Unfertiges aus dem Arbeitsordner):
+#     server/veroeffentlichen.sh              der letzte Commit
+#     server/veroeffentlichen.sh <commit>     ein bestimmter, etwa um zu einer früheren Fassung zurückzugehen
+#     server/veroeffentlichen.sh --probe      zeigt nur, was sich ändern würde
+# Braucht den Eintrag „hanafuda“ in ~/.ssh/config.
+set -euo pipefail
+
+SERVER=${HANAFUDA_SERVER:-hanafuda}
+ADRESSE=${HANAFUDA_ADRESSE:-https://hanafuda.at}
+ZIEL=/srv/hanafuda
+# Nur für die Entwicklung, gehört nicht auf den Server. LICENSE und NOTICE müssen mit
+WEG=(/.gitattributes /.gitignore /CLAUDE.md /README.md /server/ /tools/)
+
+cd "$(dirname "$0")/.."
+probe=()
+commit=HEAD
+for wort in "$@"; do
+  case $wort in
+    --probe) probe=(--dry-run) ;;
+    -*) echo "Unbekannt: $wort" >&2; exit 1 ;;
+    *) commit=$wort ;;
+  esac
+done
+commit=$(git rev-parse --verify "$commit^{commit}")
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+git archive "$commit" | tar -x -C "$tmp"
+
+# Passen die Versionsnummern nicht zusammen, nimmt kein Browser das Update an
+version=$(sed -nE 's/^const VERSION = ([0-9]+);.*/\1/p' "$tmp/sw.js")
+andere=$(grep -oE '\?v=[0-9]+' "$tmp/index.html" | sort -u)
+[ -n "$version" ] && [ "$andere" = "?v=$version" ] || { echo "VERSION in sw.js ($version) und ?v= in index.html (${andere//$'\n'/, }) passen nicht zusammen." >&2; exit 1; }
+
+git diff --quiet HEAD || echo "Hinweis: Was noch nicht committet ist, kommt nicht mit."
+[ -n "$(git branch -r --contains "$commit" 2>/dev/null)" ] || echo "Hinweis: Dieser Commit ist noch nicht auf GitHub."
+echo "Version $version: $(git log -1 --format='%h %s' "$commit" | cut -c1-90)"
+
+# --checksum ohne --times: Unveränderte Dateien bleiben unberührt, und Browser laden sie nicht neu.
+# --delay-updates, --delete-delay: Erst alles übertragen, dann auf einmal austauschen
+rsync -rl --checksum --compress --chmod=D755,F644 --delay-updates --delete-delay --itemize-changes "${probe[@]}" \
+  "${WEG[@]/#/--exclude=}" "$tmp/" "$SERVER:$ZIEL/" | awk '{ n++ } n <= 30 { print } END { if (n > 30) print "… und " n - 30 " weitere"; print n + 0 " Änderungen" }'
+[ ${#probe[@]} = 0 ] || exit 0
+
+online=$(curl -fsS --max-time 15 "$ADRESSE/sw.js" | sed -nE 's/^const VERSION = ([0-9]+);.*/\1/p') || true
+[ "$online" = "$version" ] || { echo "Übertragen, aber $ADRESSE liefert Version ${online:-(nichts)} statt $version." >&2; exit 1; }
+echo "Online: $ADRESSE, Version $version"
