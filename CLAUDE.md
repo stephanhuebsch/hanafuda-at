@@ -1,7 +1,7 @@
 # Hanafuda
 
 Kartenspiel-App als PWA: Koi-Koi und Hachi-Hachi gegen die KI, Kartendesigns, Galerie. Reines HTML, CSS und ES-Module, ohne
-Build-Schritt und ohne Abhängigkeiten zur Laufzeit. Ohne Konto verlässt nichts das Gerät. Kommentare und Texte im Code sind deutsch.
+Build-Schritt und ohne Abhängigkeiten zur Laufzeit. Ohne Konto verlässt kein Spielstand das Gerät. Kommentare und Texte im Code sind deutsch.
 Was eine Datei tut, steht in ihrem Kopfkommentar; hier steht nur, wie alles zusammenhängt und woran man denken muss.
 Diese Datei bleibt aktuell: Ändert sich etwas, das hier steht, oder kommt etwas dazu, woran man künftig denken muss, wird sie im
 selben Commit angepasst.
@@ -125,6 +125,8 @@ selben Commit angepasst.
   mit dem Stand am Gerät, offline wie online. **Neues Feld im Spielstand:** Zählt oder sammelt es, in `js/merge.js` eintragen, sonst gewinnt bei gleichzeitigen Änderungen
   ein Gerät; soll es jedes Gerät für sich haben, in `OWN` in `js/store.js`. Kommt ein Stand von anderswo, meldet `store.js` das Ereignis `elsewhere`. Münzen rechnet das Gerät
   aus, Schummeln ist also möglich. Für einen Mehrspielermodus, in dem es um etwas geht, darf der Server dem Spielstand nicht trauen
+- **Wie viele online sind** (`js/online.js`, oben links auf der Startseite): Jedes sichtbare Fenster meldet sich mit einer Zufallszahl beim Dienst für die Konten, nichts davon wird
+  gespeichert. So bleiben, sonst stimmt die Datenschutzerklärung nicht. Wer eine Version vor 244 offen hat, zählt nicht mit
 - **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man noch kaufen kann; was man hat, verschwindet dort. Geöffnet auf der Startseite oder unter Einstellungen,
   Design, damit er auch mitten im Spiel erreichbar ist. Unter Design selbst stehen die
   echten Einstellungen (Erscheinungsbild, abgenutzte Karten) und je Abschnitt eine Reihe mit allem, was man schon hat, dazu die eigenen Decks (`renderOwned()`). Ein neuer

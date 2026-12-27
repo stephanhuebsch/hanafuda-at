@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=243">
-  <link rel="icon" href="icons/gras/klein.svg?v=243" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=243" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=243">
+  <link rel="manifest" href="icons/gras/manifest.json?v=244">
+  <link rel="icon" href="icons/gras/klein.svg?v=244" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=244" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=244">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -45,89 +45,90 @@
       }
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=243">
+  <link rel="stylesheet" href="style.css?v=244">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/account.js": "./js/account.js?v=243",
-      "./js/account-page.js": "./js/account-page.js?v=243",
-      "./js/achievements.js": "./js/achievements.js?v=243",
-      "./js/accessory.js": "./js/accessory.js?v=243",
-      "./js/ai.js": "./js/ai.js?v=243",
-      "./js/archive.js": "./js/archive.js?v=243",
-      "./js/backdrop.js": "./js/backdrop.js?v=243",
-      "./js/backup.js": "./js/backup.js?v=243",
-      "./js/capture.js": "./js/capture.js?v=243",
-      "./js/carry.js": "./js/carry.js?v=243",
-      "./js/cards.js": "./js/cards.js?v=243",
-      "./js/designs.js": "./js/designs.js?v=243",
-      "./js/dialogs.js": "./js/dialogs.js?v=243",
-      "./js/doors.js": "./js/doors.js?v=243",
-      "./js/foil.js": "./js/foil.js?v=243",
-      "./js/foil-glsl.js": "./js/foil-glsl.js?v=243",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=243",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=243",
-      "./js/game-rules.js": "./js/game-rules.js?v=243",
-      "./js/game-table.js": "./js/game-table.js?v=243",
-      "./js/games.js": "./js/games.js?v=243",
-      "./js/clouds.js": "./js/clouds.js?v=243",
-      "./js/garden.js": "./js/garden.js?v=243",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=243",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=243",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=243",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=243",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=243",
-      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=243",
-      "./js/home-hand.js": "./js/home-hand.js?v=243",
-      "./js/i18n.js": "./js/i18n.js?v=243",
-      "./js/keys.js": "./js/keys.js?v=243",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=243",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=243",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=243",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=243",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=243",
-      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=243",
-      "./js/koto.js": "./js/koto.js?v=243",
-      "./js/lang/de.js": "./js/lang/de.js?v=243",
-      "./js/lang/en.js": "./js/lang/en.js?v=243",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=243",
-      "./js/layout.js": "./js/layout.js?v=243",
-      "./js/log.js": "./js/log.js?v=243",
-      "./js/lights.js": "./js/lights.js?v=243",
-      "./js/matches.js": "./js/matches.js?v=243",
-      "./js/opponent-picker.js": "./js/opponent-picker.js?v=243",
-      "./js/opponents.js": "./js/opponents.js?v=243",
-      "./js/playground.js": "./js/playground.js?v=243",
-      "./js/portrait.js": "./js/portrait.js?v=243",
-      "./js/prints.js": "./js/prints.js?v=243",
-      "./js/quiz.js": "./js/quiz.js?v=243",
-      "./js/record.js": "./js/record.js?v=243",
-      "./js/replay.js": "./js/replay.js?v=243",
-      "./js/rules.js": "./js/rules.js?v=243",
-      "./js/settings.js": "./js/settings.js?v=243",
-      "./js/sheet.js": "./js/sheet.js?v=243",
-      "./js/shop.js": "./js/shop.js?v=243",
-      "./js/alive.js": "./js/alive.js?v=243",
-      "./js/merge.js": "./js/merge.js?v=243",
-      "./js/motion.js": "./js/motion.js?v=243",
-      "./js/music.js": "./js/music.js?v=243",
-      "./js/notice.js": "./js/notice.js?v=243",
-      "./js/sound.js": "./js/sound.js?v=243",
-      "./js/stats.js": "./js/stats.js?v=243",
-      "./js/store.js": "./js/store.js?v=243",
-      "./js/sway.js": "./js/sway.js?v=243",
-      "./js/table.js": "./js/table.js?v=243",
-      "./js/teacher.js": "./js/teacher.js?v=243",
-      "./js/trays.js": "./js/trays.js?v=243",
-      "./js/back.js": "./js/back.js?v=243",
-      "./js/deck-bar.js": "./js/deck-bar.js?v=243",
-      "./js/zones.js": "./js/zones.js?v=243",
-      "./js/viewer.js": "./js/viewer.js?v=243"
+      "./js/account.js": "./js/account.js?v=244",
+      "./js/account-page.js": "./js/account-page.js?v=244",
+      "./js/achievements.js": "./js/achievements.js?v=244",
+      "./js/accessory.js": "./js/accessory.js?v=244",
+      "./js/ai.js": "./js/ai.js?v=244",
+      "./js/archive.js": "./js/archive.js?v=244",
+      "./js/backdrop.js": "./js/backdrop.js?v=244",
+      "./js/backup.js": "./js/backup.js?v=244",
+      "./js/capture.js": "./js/capture.js?v=244",
+      "./js/carry.js": "./js/carry.js?v=244",
+      "./js/cards.js": "./js/cards.js?v=244",
+      "./js/designs.js": "./js/designs.js?v=244",
+      "./js/dialogs.js": "./js/dialogs.js?v=244",
+      "./js/doors.js": "./js/doors.js?v=244",
+      "./js/foil.js": "./js/foil.js?v=244",
+      "./js/foil-glsl.js": "./js/foil-glsl.js?v=244",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=244",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=244",
+      "./js/game-rules.js": "./js/game-rules.js?v=244",
+      "./js/game-table.js": "./js/game-table.js?v=244",
+      "./js/games.js": "./js/games.js?v=244",
+      "./js/clouds.js": "./js/clouds.js?v=244",
+      "./js/garden.js": "./js/garden.js?v=244",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=244",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=244",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=244",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=244",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=244",
+      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=244",
+      "./js/home-hand.js": "./js/home-hand.js?v=244",
+      "./js/i18n.js": "./js/i18n.js?v=244",
+      "./js/keys.js": "./js/keys.js?v=244",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=244",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=244",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=244",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=244",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=244",
+      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=244",
+      "./js/koto.js": "./js/koto.js?v=244",
+      "./js/lang/de.js": "./js/lang/de.js?v=244",
+      "./js/lang/en.js": "./js/lang/en.js?v=244",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=244",
+      "./js/layout.js": "./js/layout.js?v=244",
+      "./js/log.js": "./js/log.js?v=244",
+      "./js/lights.js": "./js/lights.js?v=244",
+      "./js/matches.js": "./js/matches.js?v=244",
+      "./js/online.js": "./js/online.js?v=244",
+      "./js/opponent-picker.js": "./js/opponent-picker.js?v=244",
+      "./js/opponents.js": "./js/opponents.js?v=244",
+      "./js/playground.js": "./js/playground.js?v=244",
+      "./js/portrait.js": "./js/portrait.js?v=244",
+      "./js/prints.js": "./js/prints.js?v=244",
+      "./js/quiz.js": "./js/quiz.js?v=244",
+      "./js/record.js": "./js/record.js?v=244",
+      "./js/replay.js": "./js/replay.js?v=244",
+      "./js/rules.js": "./js/rules.js?v=244",
+      "./js/settings.js": "./js/settings.js?v=244",
+      "./js/sheet.js": "./js/sheet.js?v=244",
+      "./js/shop.js": "./js/shop.js?v=244",
+      "./js/alive.js": "./js/alive.js?v=244",
+      "./js/merge.js": "./js/merge.js?v=244",
+      "./js/motion.js": "./js/motion.js?v=244",
+      "./js/music.js": "./js/music.js?v=244",
+      "./js/notice.js": "./js/notice.js?v=244",
+      "./js/sound.js": "./js/sound.js?v=244",
+      "./js/stats.js": "./js/stats.js?v=244",
+      "./js/store.js": "./js/store.js?v=244",
+      "./js/sway.js": "./js/sway.js?v=244",
+      "./js/table.js": "./js/table.js?v=244",
+      "./js/teacher.js": "./js/teacher.js?v=244",
+      "./js/trays.js": "./js/trays.js?v=244",
+      "./js/back.js": "./js/back.js?v=244",
+      "./js/deck-bar.js": "./js/deck-bar.js?v=244",
+      "./js/zones.js": "./js/zones.js?v=244",
+      "./js/viewer.js": "./js/viewer.js?v=244"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=243"></script>
+  <script type="module" src="js/app.js?v=244"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -159,6 +160,7 @@
         <button class="btn quiet" id="homeSettingsBtn" type="button" data-t-label="settings" aria-label="Einstellungen" title="Einstellungen" aria-haspopup="dialog"><span class="icon i-settings"></span></button>
       </div>
     </div>
+    <p class="online" id="online" hidden><span></span></p>
     <button class="legal-link" type="button" data-settings="impressum" aria-haspopup="dialog" data-t="legal">Impressum &amp; Datenschutz</button>
     <div class="home-hand" id="homeHand" aria-hidden="true"></div>
   </main>
@@ -478,8 +480,8 @@
           <p data-t="privacyAccountEnd">Löschen kannst du das Konto jederzeit selbst in den Einstellungen unter „Konto“. Benutzt du es 24 Monate lang nicht, wird es von selbst gelöscht. Aus den Sicherungen des Servers verschwindet es spätestens 14 Tage danach.</p>
         </section>
         <section>
-          <h3 data-t="privacyServer">Beim Laden der Seite</h3>
-          <p data-t="privacyServerText">Dein Browser schickt dem Server deine IP-Adresse und technische Angaben, etwa welche Datei er braucht, sonst könnte dieser nicht antworten. Besuche werden nicht aufgezeichnet. Nur bei Fehlern und abgewehrten Zugriffen kann die IP-Adresse in einem Protokoll stehen, das nach etwa einem Monat gelöscht wird. Rechtsgrundlage ist das berechtigte Interesse, die Website sicher und zuverlässig anzubieten (Art. 6 Abs. 1 lit. f DSGVO). Den Server stellt World4You Internet Services GmbH, Linz, bereit.</p>
+          <h3 data-t="privacyServer">Beim Laden und Spielen</h3>
+          <p data-t="privacyServerText">Dein Browser schickt dem Server deine IP-Adresse und technische Angaben, etwa welche Datei er braucht, sonst könnte dieser nicht antworten. Besuche werden nicht aufgezeichnet. Damit du auf der Startseite siehst, wie viele gerade online sind, meldet sich die App etwa jede Minute mit einer Zufallszahl, die bei jedem Öffnen neu ist; der Server vergisst sie nach eineinhalb Minuten. Nur bei Fehlern und abgewehrten Zugriffen kann die IP-Adresse in einem Protokoll stehen, das nach etwa einem Monat gelöscht wird. Rechtsgrundlage ist das berechtigte Interesse, die Website sicher und zuverlässig anzubieten (Art. 6 Abs. 1 lit. f DSGVO). Den Server stellt World4You Internet Services GmbH, Linz, bereit.</p>
         </section>
         <section>
           <h3 data-t="privacyMail">Wenn du schreibst</h3>

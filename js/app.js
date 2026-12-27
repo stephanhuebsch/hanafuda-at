@@ -14,6 +14,7 @@ import { setupClouds } from "./clouds.js";
 import { setupGameDialogs } from "./dialogs.js";
 import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
+import { renderOnline, setupOnline } from "./online.js";
 import { pickOpponents, setupOpponentPicker } from "./opponent-picker.js";
 import { FIGURES, factorOf } from "./opponents.js";
 import { speech } from "./portrait.js";
@@ -272,7 +273,7 @@ const settings = setupSettings({
   version: VERSION,
   shop,
   onHints() { game?.hints(); },
-  onLanguage() { (game || homeHand)?.rename(); },
+  onLanguage() { (game || homeHand)?.rename(); renderOnline(); },
   onImport() {
     clock(false);
     game?.destroy();
@@ -355,6 +356,7 @@ setupBack(() => { if (place() !== routed) route(); });
 reopenViewer();
 offerLog();
 setupAccount();
+setupOnline();
 
 // Ist die App beim letzten Mal abgestürzt, bietet sie das Protokoll davon an, s. log.js
 async function offerLog() {

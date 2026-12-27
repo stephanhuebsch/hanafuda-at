@@ -156,6 +156,21 @@ test("Löschen, Fristen, Sicherungen", async () => {
   assert.ok(!all.includes(PASSWORD) && !all.includes("Schnecke"));
 });
 
+test("Wie viele online sind", async () => {
+  const id = (n) => n.toString(16).padStart(24, "0"), see = async (n, ip) => (await device(ip).ask("GET", `online?id=${id(n)}`)).online;
+  assert.equal(await see(1), 1);
+  assert.equal(await see(1), 1); // dasselbe Fenster zählt einmal
+  assert.equal(await see(2), 2);
+  clock += 6e4;
+  assert.equal(await see(2), 2);
+  clock += 4e4; // 1 hat sich seit 100 Sekunden nicht gemeldet
+  assert.equal(await see(2), 1);
+  for (let n = 10; n < 60; n++) await see(n, "10.8.8.8");
+  assert.equal(await see(2), 31);
+  for (const bad of ["", "x", "<script>", id(1) + "0"]) assert.equal((await device().ask("GET", `online?id=${encodeURIComponent(bad)}`)).status, 400);
+  clock += 2e5;
+});
+
 test("Konto zum Testen", async () => {
   const d = device(), password = await accounts.makeTester("Admin");
   assert.equal((await d.ask("POST", "account", { name: "Admin", password: PASSWORD })).error, "nameBad"); // niemand sonst kommt an den Namen

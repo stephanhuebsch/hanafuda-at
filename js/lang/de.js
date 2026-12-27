@@ -503,6 +503,7 @@ export default {
   backupNewer: "Diese Sicherung stammt aus einer neueren Version. Schließ die App und öffne sie noch einmal, dann aktualisiert sie sich.",
   backupFailed: "Das hat nicht geklappt. Dein Spielstand ist unverändert.",
   // Konto. account.<fehler>: s. ask() in js/account.js
+  online: (n) => `${n} online`,
   "account.login": "Anmelden",
   "account.create": "Konto anlegen",
   "account.short": "Auf allen Geräten weiterspielen",

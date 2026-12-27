@@ -1,5 +1,5 @@
-// Konto: hält den Spielstand und die früheren Spiele auf allen Geräten gleich, auf denen man angemeldet ist. Freiwillig; ohne Konto fragt die App
-// den Server nie. Die Gegenstelle ist server/konten/konten.mjs, was man davon sieht, macht js/account-page.js.
+// Konto: hält den Spielstand und die früheren Spiele auf allen Geräten gleich, auf denen man angemeldet ist. Freiwillig; ohne Konto geht
+// nichts davon an den Server. Die Gegenstelle ist server/konten/konten.mjs, was man davon sieht, macht js/account-page.js.
 //
 // Gespielt wird immer mit dem Stand auf diesem Gerät, auch offline. Abgeglichen wird im Hintergrund: sofort nach jeder Änderung, beim Start, beim
 // Weggehen, wenn die App wieder zu sehen ist und solange sie es ist, jede halbe Minute, falls anderswo etwas geschah. Hat ein anderes Gerät inzwischen geschrieben, führt merge.js beides zusammen.

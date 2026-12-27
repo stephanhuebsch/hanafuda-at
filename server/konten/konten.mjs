@@ -27,6 +27,7 @@ const LIMITS = {
   file: 2e10, // Bytes der ganzen Datenbank, dann gibt es keine neuen Konten mehr
   page: 1e6, // Bytes Partien je Antwort, danach fragt das Gerät weiter
 };
+const PRESENT = 9e4; // Millisekunden, die jemand nach der letzten Meldung als online gilt
 const COOKIE = "__Host-hanafuda";
 // Bei jedem Hash stehen seine Werte dabei: Sie lassen sich erhöhen, ohne dass alte Passwörter ungültig werden
 const COST = { N: 65536, r: 8, p: 2 };
@@ -260,6 +261,20 @@ export function openAccounts({ folder, now = Date.now }) {
     });
   }
 
+  // Wie viele die App gerade offen haben (js/online.js), auch ohne Konto. Die Kennung würfelt jedes Fenster neu; sie steht nur im Arbeitsspeicher.
+  // Von einem Anschluss zählen höchstens 30, damit niemand die Zahl beliebig aufbläst
+  const present = new Map(); // kennung → { until, ip }
+  function online(id, ip) {
+    if (!/^[0-9a-f]{24}$/.test(id || "")) refuse(400, "broken");
+    let near = 0;
+    for (const [key, p] of present) {
+      if (p.until <= now()) present.delete(key);
+      else if (p.ip === ip && key !== id) near++;
+    }
+    if (near < 30) present.set(id, { until: now() + PRESENT, ip });
+    return { online: Math.max(1, present.size) };
+  }
+
   async function body(req, most) {
     if (!/^application\/json\b/i.test(req.headers["content-type"] || "")) refuse(415, "broken");
     if (Number(req.headers["content-length"]) > most) refuse(413, "tooBig");
@@ -282,6 +297,7 @@ export function openAccounts({ folder, now = Date.now }) {
     "POST /api/login": [LIMITS.small, async (req, ip, get) => login(await get(), ip)],
     "POST /api/logout": [LIMITS.small, signed(logout)],
     "POST /api/password": [LIMITS.small, signed(newPassword)],
+    "GET /api/online": [0, (req, ip, get, query) => online(query.get("id"), ip)],
     "GET /api/state": [0, signed((who, _, query) => getState(who, query))],
     "PUT /api/state": [LIMITS.state, signed(putState)],
     "GET /api/matches": [0, signed((who, _, query) => getMatches(who, query))],
