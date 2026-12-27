@@ -10,8 +10,8 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 240;
-const VENDOR = 6;
+const VERSION = 241;
+const VENDOR = 7;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
 const DRAWN = "hanafuda-bilder"; // gezeichnete Hintergründe; die verwaltet js/backdrop.js

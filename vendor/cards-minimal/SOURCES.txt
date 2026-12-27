@@ -3,7 +3,7 @@ Hwatu (Hanafuda) redesign: 48 Karten aus einer Übersicht auf Behance
 Urheber:  Jay Lee und Sungmin Kim, Seoul (2016)
 Lizenz:   Creative Commons Namensnennung - Nicht kommerziell - Weitergabe unter gleichen Bedingungen 4.0 International
           (CC BY-NC-SA 4.0), https://creativecommons.org/licenses/by-nc-sa/4.0/deed.de
-          Diese Bilder stehen NICHT unter der GPL des Programms. Auch die hier bearbeiteten Fassungen stehen
+          Diese Bilder stehen NICHT unter der Apache-Lizenz des Programms. Auch die hier bearbeiteten Fassungen stehen
           unter CC BY-NC-SA 4.0: Sie dürfen nur nicht kommerziell und nur unter dieser Lizenz weitergegeben werden.
 Quelle:   https://www.behance.net/gallery/41017155/Hwatu(Hanafuda)-redesign
           Übersichtsbild: https://mir-s3-cdn-cf.behance.net/project_modules/source/7990fa41017155.57962e662bed6.png

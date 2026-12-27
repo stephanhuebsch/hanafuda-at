@@ -326,7 +326,7 @@ async def bilder(ordner, namen, breit):
 
 
 QUELLEN = """Kartendesign „Bauhaus“: 48 SVG-Dateien, für diese App gezeichnet
-Lizenz:   GPL 3.0, wie die App
+Lizenz:   Apache 2.0, wie die App (Copyright 2026 Stephan Hübsch)
 Quelle:   erzeugt mit hanafuda/tools/kartendesigns/bauhaus.py
 """
 if __name__ == "__main__":

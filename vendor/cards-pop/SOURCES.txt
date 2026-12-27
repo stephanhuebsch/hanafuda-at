@@ -3,7 +3,7 @@
 Urheber:  rang (Seoul), Behance-Projekt veröffentlicht am 5.6.2015
 Lizenz:   Creative Commons Namensnennung - Nicht kommerziell 4.0 International (CC BY-NC 4.0)
           https://creativecommons.org/licenses/by-nc/4.0/deed.de
-          Diese Bilder stehen NICHT unter der GPL des Programms und dürfen nur nicht kommerziell genutzt werden.
+          Diese Bilder stehen NICHT unter der Apache-Lizenz des Programms und dürfen nur nicht kommerziell genutzt werden.
 Quelle:   https://www.behance.net/gallery/26856835/hanafuda-2013
           Bögen von https://mir-s3-cdn-cf.behance.net/project_modules/source/<Dateiname> (je 1321 × 496 px,
           abgerufen am 22.12.2026)

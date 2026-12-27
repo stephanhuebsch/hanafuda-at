@@ -1,0 +1,49 @@
+Hanafuda
+Copyright 2026 Stephan Hübsch
+https://github.com/stephanhuebsch/hanafuda-at
+
+This product includes software developed by Stephan Hübsch, licensed under
+the Apache License, Version 2.0 (see LICENSE). If you redistribute it or a
+work based on it, you must pass on this attribution (section 4 of the License).
+
+------------------------------------------------------------------------------
+NOT covered by the Apache License
+
+The following material is by other authors, or is based on their work, and
+stays under its own terms. Details are in the SOURCES.txt and licence files
+next to it.
+
+NON-COMMERCIAL USE ONLY. Remove these folders for any commercial use:
+  vendor/cards-minimal/   Jay Lee and Sungmin Kim, CC BY-NC-SA 4.0
+  vendor/cards-pop/       rang, CC BY-NC 4.0
+
+Card designs:
+  vendor/cards-*/         see SOURCES.txt in each folder; mostly CC BY-SA 4.0,
+                          some public domain, CC0 or MIT. Only cards-bauhaus
+                          was made entirely for this app and is covered by
+                          the Apache License.
+
+Based on the cards by Louie Mantia, edited by すけじょ (Sukejo), CC BY-SA 4.0,
+https://commons.wikimedia.org/wiki/Category:Hanafuda
+  backgrounds/monate.json
+  backgrounds/neonwand.json   characters from KanjiVG, see below
+  backgrounds/gegner/
+  backgrounds/klein/          only the pictures monate, jahreslauf-* and
+                              neonwand, including those in nacht/
+  regeln/                     the printable rules (PDF)
+
+Other:
+  tools/kartendesigns/kanji/  KanjiVG, Copyright Ulrich Apel, CC BY-SA 3.0,
+                              https://kanjivg.tagaini.net
+  vendor/fonts/               SIL Open Font License 1.1
+  vendor/lucide/              Lucide Icons and Contributors, ISC License
+  icons/own/stern.svg         after the Lucide icon "star", ISC License
+  vendor/sounds/              CC0 1.0, some files CC BY 4.0 (Oculus VR, LLC)
+
+Licence texts:
+  https://creativecommons.org/licenses/by-sa/4.0/
+  https://creativecommons.org/licenses/by-sa/3.0/
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+  https://creativecommons.org/licenses/by-nc/4.0/
+  https://creativecommons.org/licenses/by/4.0/
+  https://creativecommons.org/publicdomain/zero/1.0/

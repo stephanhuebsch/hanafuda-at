@@ -148,6 +148,12 @@ selben Commit angepasst.
   zweiten. So bleibt es auch bei Änderungen: lieber ein anderes Blatt suchen als etwas dazumalen. Die Scans liegen nicht im Repo; welche es sind und wie man sie lädt, steht oben in der Datei.
   Die Museen sperren, wer viele Anfragen zugleich schickt: eins nach dem anderen laden
 
+## Lizenz
+
+Alles Eigene steht unter Apache 2.0 (`LICENSE`, Stephan Hübsch). Was von anderen stammt oder auf ihren Bildern beruht, ist davon ausgenommen und steht in
+`NOTICE`. Kommt so etwas dazu, auch außerhalb von `vendor/`, dort und auf der Seite `quellen` in `index.html` eintragen. Kein Code unter GPL oder anderen
+Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-pop` dürfen nur nicht kommerziell genutzt werden.
+
 ## Bei jeder Änderung
 
 - **Version:** `VERSION` in `sw.js` und alle `?v=` in `index.html` auf dieselbe neue Zahl setzen, sonst kommt nichts bei den
