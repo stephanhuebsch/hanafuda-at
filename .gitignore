@@ -1,0 +1,13 @@
+# Nur lokal: Einstellungen von Claude Code
+.claude/
+
+# Python (Skripte in tools/)
+__pycache__/
+
+# Betriebssystem und Editoren
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.idea/
+.vscode/

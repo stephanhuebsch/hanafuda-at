@@ -177,7 +177,7 @@ selben Commit angepasst.
 
 ## Testen
 
-- Server aus dem Hauptordner starten (`.claude/launch.json`, Name `site`) und `/hanafuda/` öffnen. Über `file://` läuft die App nicht.
+- Im Hauptordner `python3 -m http.server 8000` starten und `http://localhost:8000/` öffnen. Über `file://` läuft die App nicht.
 - Der Service Worker liefert Dateien aus dem Speicher. Ändert sich eine Datei, ohne dass die Version steigt, sieht man weiter die
   alte: vor jedem Test Service Worker abmelden, Caches löschen und die Seite neu laden.
   Strg+Shift+R lädt nur die Seite selbst an ihm vorbei; gleich danach übernimmt er sie wieder (`clients.claim()` in `sw.js`).
