@@ -8,7 +8,7 @@
 // Zahlung malgenommen.
 import { at, complete, expect, monthOf, stuck, sum } from "./capture.js";
 import * as turn from "./capture.js";
-import { DECK, TYPES, shuffled } from "./cards.js";
+import { DECK, TYPES, shuffled } from "./deck.js";
 import { VALUES, over16, over168 } from "./hachihachi-rules.js";
 
 export const HAND = 7; // Karten für jeden, also auch Züge je Runde

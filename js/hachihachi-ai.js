@@ -1,7 +1,7 @@
 // Die KI für Hachi-Hachi; wie sie sich entscheidet, steht in ai.js. Beide Gegner spielen für sich, nicht gemeinsam.
 import { best, byGut, fancy, gut, habit, judge, month, mood, moves, study, tableOf, unknownTo } from "./ai.js";
 import { matches, sum } from "./capture.js";
-import { DECK, TYPES } from "./cards.js";
+import { DECK, TYPES } from "./deck.js";
 import { PAR, canGiveUp, decide, giveUp, yakuOf } from "./hachihachi-engine.js";
 import { VALUES, over16, over168 } from "./hachihachi-rules.js";
 

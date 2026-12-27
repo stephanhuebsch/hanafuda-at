@@ -3,7 +3,7 @@
 // in DECK, und Spieler 0 ist der Mensch. Gebraucht werden deck, field, hands, taken, drawn, turn und phase:
 // play (Handkarte spielen) → draw (aufdecken) → pick (nur wenn zwei Karten passen: eine wählen) → das Weitere
 // entscheidet das Spiel, dafür übergibt es after.
-import { DECK, TYPES } from "./cards.js";
+import { DECK, TYPES } from "./deck.js";
 
 export const at = (id) => DECK.findIndex((c) => c.id === id);
 export const monthOf = (c) => DECK[c].month;

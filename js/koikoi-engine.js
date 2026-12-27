@@ -5,10 +5,17 @@
 // roundEnd → matchEnd
 import { at, complete, expect, monthOf, stuck, sum } from "./capture.js";
 import * as turn from "./capture.js";
-import { DECK, shuffled } from "./cards.js";
+import { DECK, fair, shuffled } from "./deck.js";
 
 export const HAND = 8; // Karten für jeden, also auch Züge je Runde
 const INSTANT = 6; // Sofortpunkte
+
+// Nach nintendo.com/jp/others/hanafuda_kabufuda/howtoplay/koikoi (Punkte dort in der Grafik 役一覧).
+// Ob sich beide Verdopplungen multiplizieren, sagt Nintendo nicht; hier tun sie es.
+// rain, raise und brights gibt es als Wahl bei boardgamearena.com (gamepanel?game=koikoi: „Rain ruins the party“, „Soft Koi“, „Bright
+// base multiplier“), once nennt en.wikipedia.org/wiki/Koi-Koi; gelesen im Dezember 2026. Wie sich alle Faktoren zusammen
+// verhalten, sagt niemand; hier multiplizieren sie sich.
+export const NINTENDO = { sake: true, extra: true, double7: true, doubleKoi: true, instant: true, dealerPoint: false, rain: false, raise: false, once: false, brights: false };
 
 const RAIN = at("11-hikari"), CURTAIN = at("03-hikari"), MOON = at("08-hikari"), SAKE = at("09-tane"), WILLOW = monthOf(RAIN);
 const BOAR_DEER = ["07-tane", "10-tane", "06-tane"].map(at);
@@ -71,7 +78,7 @@ export function instantHand(hand) {
 function deal(s) {
   let instant;
   do {
-    s.deck = shuffled(DECK.map((_, i) => i));
+    s.deck = shuffled(DECK.map((_, i) => i), fair);
     s.hands = [0, 1].map(() => s.deck.splice(0, HAND)); // unsortiert, wie sie in die Hand kommen
     s.field = s.deck.splice(0, 8);
     instant = s.hands.map((h) => s.rules.instant && instantHand(h));

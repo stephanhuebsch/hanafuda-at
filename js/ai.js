@@ -2,7 +2,7 @@
 // Zug mischt sie die unbekannten Karten viele Male neu, spielt die Runde jeweils schnell zu Ende und nimmt den Zug,
 // der im Schnitt am weitesten führt.
 import { matches } from "./capture.js";
-import { DECK, shuffled } from "./cards.js";
+import { DECK, shuffled } from "./deck.js";
 
 // Wie gut sie spielt, steht je Gegner in opponents.js, hier überall als level:
 // games: durchgespielte Verläufe je Entscheidung · slip: so oft spielt sie stattdessen nach Gefühl ·

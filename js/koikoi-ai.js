@@ -1,7 +1,7 @@
 // Die KI für Koi-Koi; wie sie sich entscheidet, steht in ai.js.
 import { best, byGut, fancy, gut, habit, judge, month, mood, moves, study, tableOf, unknownTo } from "./ai.js";
 import { matches, sum } from "./capture.js";
-import { DECK } from "./cards.js";
+import { DECK } from "./deck.js";
 import { worth, yakuOf } from "./koikoi-engine.js";
 
 const SPREAD = 10; // typischer Punkteunterschied einer Runde
