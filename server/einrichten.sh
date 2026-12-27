@@ -29,7 +29,7 @@ export DEBIAN_FRONTEND=noninteractive
 schritt "System aktualisieren"
 apt-get update -qq
 apt-get -y -qq -o Dpkg::Options::=--force-confold full-upgrade
-apt-get -y -qq install sudo rsync curl gnupg ca-certificates ufw unattended-upgrades
+apt-get -y -qq install sudo rsync python3 curl gnupg ca-certificates ufw unattended-upgrades
 
 schritt "Benutzer $BENUTZER"
 id "$BENUTZER" >/dev/null 2>&1 || adduser --disabled-password --gecos "" "$BENUTZER"
@@ -48,6 +48,16 @@ if [ ! -s "$heim/.ssh/authorized_keys" ]; then
 fi
 chown "$BENUTZER:$BENUTZER" "$heim/.ssh/authorized_keys"
 chmod 600 "$heim/.ssh/authorized_keys"
+
+schritt "Zugang zum Veröffentlichen"
+# Für veroeffentlichen.sh, von Hand und über GitHub: darf nur in $ZIEL schreiben, keine Kommandozeile, kein Lesen, kein sudo
+VERLAG=veroeffentlichen
+id "$VERLAG" >/dev/null 2>&1 || useradd --system --password '*' --shell /bin/sh --home-dir "/var/lib/$VERLAG" "$VERLAG"
+install -d -m 755 -o root -g root "/var/lib/$VERLAG" "/var/lib/$VERLAG/.ssh"
+{ grep -ohE '(ssh-(rsa|ed25519)|ecdsa-sha2-[a-z0-9-]+) AAAA.*' "$heim/.ssh/authorized_keys" github.pub \
+  | sed "s|^|restrict,command=\"/usr/bin/rrsync -wo -munge $ZIEL\" |"; } > "/var/lib/$VERLAG/.ssh/authorized_keys"
+install -d -m 755 "$ZIEL"
+chown -R "$VERLAG:$VERLAG" "$ZIEL"
 
 schritt "Name, Uhrzeit, Protokolle"
 hostnamectl set-hostname hanafuda
@@ -95,7 +105,6 @@ chmod 644 "$ring"
 echo "deb [signed-by=$ring] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main" > /etc/apt/sources.list.d/caddy-stable.list
 apt-get update -qq
 apt-get -y -qq -o Dpkg::Options::=--force-confold install caddy
-install -d -m 755 -o "$BENUTZER" -g "$BENUTZER" "$ZIEL"
 caddy validate --adapter caddyfile --config Caddyfile >/dev/null 2>&1 || { caddy validate --adapter caddyfile --config Caddyfile; exit 1; }
 install -m 644 Caddyfile /etc/caddy/Caddyfile
 systemctl enable -q caddy

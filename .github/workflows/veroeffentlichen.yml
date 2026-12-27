@@ -1,0 +1,34 @@
+# Jeder Push auf main geht von selbst auf hanafuda.at online (server/veroeffentlichen.sh). Schlägt es fehl, bleibt die alte Fassung online.
+# Der Schlüssel SSH_KEY liegt in den Einstellungen des Repos unter Environments, hanafuda.at, und gilt nur für main. Der Server lässt
+# ihn nur in den Ordner des Spiels schreiben (server/einrichten.sh). Neuer Schlüssel: server/github.pub ersetzen, einrichten.sh ausführen.
+name: Veröffentlichen
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: veroeffentlichen
+  cancel-in-progress: false # nie mitten im Übertragen abbrechen
+jobs:
+  website:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: github.ref == 'refs/heads/main'
+    environment:
+      name: hanafuda.at
+      url: https://hanafuda.at
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Zugang zum Server
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+        run: |
+          install -d -m 700 ~/.ssh
+          (umask 077; printf '%s\n' "$SSH_KEY" > ~/.ssh/key)
+          cp server/known_hosts ~/.ssh/known_hosts
+          printf 'Host hanafuda\n  HostName hanafuda.at\n  HostKeyAlias hanafuda.at\n  IdentityFile ~/.ssh/key\n  IdentitiesOnly yes\n  BatchMode yes\n  ConnectTimeout 20\n' > ~/.ssh/config
+      - run: server/veroeffentlichen.sh

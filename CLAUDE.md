@@ -154,7 +154,9 @@ hanafuda.at liegt auf einem eigenen vServer (World4You, Debian 13), erreichbar a
 Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einrichten.sh` erneut ausführen; es darf beliebig oft laufen.
 
 - `einrichten.sh`: Updates, Benutzer, Firewall, Caddy · `absperren.sh`: sperrt root und Passwörter, einmalig danach · `Caddyfile`: Webserver
-- `veroeffentlichen.sh`: überträgt den letzten Commit, prüft vorher die Versionsnummern und nachher, ob sie online ist. Ein Push allein ändert auf hanafuda.at nichts.
+- `veroeffentlichen.sh`: überträgt den letzten Commit, prüft vorher die Versionsnummern und nachher, ob sie online ist.
+  **Jeder Push auf `main` geht damit von selbst online** (`.github/workflows/veroeffentlichen.yml`), Unfertiges gehört in einen anderen Branch. Änderungen in `server/`
+  selbst kommen so nicht auf den Server, dafür `einrichten.sh` ausführen.
   Neue Dateien und Ordner im Hauptordner kommen mit; was nur zur Entwicklung gehört, dort in `WEG` eintragen
 - Caddy schickt für alles `Cache-Control: no-cache`, den Speicher verwaltet allein `sw.js`
 
