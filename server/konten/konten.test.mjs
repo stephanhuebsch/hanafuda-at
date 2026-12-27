@@ -168,6 +168,10 @@ test("Wie viele online sind", async () => {
   for (let n = 10; n < 60; n++) await see(n, "10.8.8.8");
   assert.equal(await see(2), 31);
   for (const bad of ["", "x", "<script>", id(1) + "0"]) assert.equal((await device().ask("GET", `online?id=${encodeURIComponent(bad)}`)).status, 400);
+  await device("10.9.9.9").ask("DELETE", `online?id=${id(10)}`); // fremde kann niemand abmelden
+  assert.equal(await see(2), 31);
+  await device("10.8.8.8").ask("DELETE", `online?id=${id(10)}`);
+  assert.equal(await see(2), 30);
   clock += 2e5;
 });
 

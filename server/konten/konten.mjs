@@ -298,6 +298,10 @@ export function openAccounts({ folder, now = Date.now }) {
     "POST /api/logout": [LIMITS.small, signed(logout)],
     "POST /api/password": [LIMITS.small, signed(newPassword)],
     "GET /api/online": [0, (req, ip, get, query) => online(query.get("id"), ip)],
+    "DELETE /api/online": [0, (req, ip, get, query) => { // nur vom selben Anschluss
+      if (present.get(query.get("id"))?.ip === ip) present.delete(query.get("id"));
+      return {};
+    }],
     "GET /api/state": [0, signed((who, _, query) => getState(who, query))],
     "PUT /api/state": [LIMITS.state, signed(putState)],
     "GET /api/matches": [0, signed((who, _, query) => getMatches(who, query))],
