@@ -11,6 +11,7 @@ import { openAccounts } from "../../server/konten/konten.mjs";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url)), DATA = process.env.DATEN || fileURLToPath(new URL("daten/", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".woff2": "font/woff2", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8" };
 const port = Number(process.argv[2]) || 8000, accounts = openAccounts({ folder: DATA });
+accounts.work();
 
 createServer((req, res) => {
   const path = decodeURIComponent(req.url.split("?")[0]);

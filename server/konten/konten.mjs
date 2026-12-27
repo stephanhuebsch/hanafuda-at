@@ -1,5 +1,5 @@
 // Konten für hanafuda.at: Benutzername und Passwort, sonst nichts. Dazu gehören der Spielstand und die früheren Spiele, damit sie auf
-// allen Geräten gleich sind. Läuft als eigener Dienst (hanafuda-konten.service, s. einrichten.sh) hinter Caddy, das /api/ hierher schickt.
+// allen Geräten gleich sind. Den Mehrspielermodus leitet partien.mjs. Läuft als eigener Dienst (hanafuda-konten.service, s. einrichten.sh) hinter Caddy, das /api/ hierher schickt.
 // Braucht nur Node ab 24, keine Pakete. Die Gegenstelle im Browser ist js/account.js.
 //
 // Was die Datei speichert, steht in der Datenschutzerklärung (index.html, Seite „impressum“). Ändert sich hier etwas daran (Fristen,
@@ -16,6 +16,7 @@ import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync, backup } from "node:sqlite";
 import { deflateSync, inflateSync } from "node:zlib";
+import { openGames } from "./partien.mjs";
 
 const DAY = 864e5;
 export const KEEP = 730; // Tage ohne Einloggen oder Abgleich, nach denen ein Konto gelöscht wird (24 Monate)
@@ -137,6 +138,8 @@ export function openAccounts({ folder, now = Date.now }) {
     try { const result = work(); db.exec("COMMIT"); return result; } catch (e) { db.exec("ROLLBACK"); throw e; }
   }
 
+  const games = openGames({ db, sql, together, now, refuse, pack, unpack });
+
   const cookie = (value, days) => `${COOKIE}=${value}; Path=/; Max-Age=${days * 86400}; Secure; HttpOnly; SameSite=Strict`;
   function signIn(account) {
     const token = randomBytes(32).toString("base64url");
@@ -199,15 +202,18 @@ export function openAccounts({ folder, now = Date.now }) {
       sql("UPDATE accounts SET password = ? WHERE id = ?").run(sealed, who.id);
       sql("DELETE FROM sessions WHERE account = ? AND token <> ?").run(who.id, who.token);
     });
+    games.hangUp(who.id, { except: who.token });
     return {};
   }
 
   function logout(who, { everywhere }) {
     if (everywhere) sql("DELETE FROM sessions WHERE account = ?").run(who.id);
     else sql("DELETE FROM sessions WHERE token = ?").run(who.token);
+    games.hangUp(who.id, everywhere ? {} : { token: who.token });
     return { cookie: cookie("", 0) };
   }
   function remove(who) {
+    games.forget(who.id);
     sql("DELETE FROM accounts WHERE id = ?").run(who.id);
     return { cookie: cookie("", 0) };
   }
@@ -306,6 +312,18 @@ export function openAccounts({ folder, now = Date.now }) {
     "PUT /api/state": [LIMITS.state, signed(putState)],
     "GET /api/matches": [0, signed((who, _, query) => getMatches(who, query))],
     "POST /api/matches": [LIMITS.matches, signed(postMatches)],
+    "GET /api/play": [0, signed((who) => games.look(who))],
+    "GET /api/play/live": [0, (req, ip, get, query, res) => { games.live(res, whoIs(req), query); return null; }], // antwortet selbst und bleibt offen
+    "POST /api/play/seek": [LIMITS.small, signed(games.seek)],
+    "DELETE /api/play/seek": [0, signed(games.unseek)],
+    "POST /api/play/move": [LIMITS.small, signed(games.move)],
+    "POST /api/play/emote": [LIMITS.small, signed(games.emote)],
+    "POST /api/play/leave": [LIMITS.small, signed(games.leave)],
+    "POST /api/play/here": [LIMITS.small, signed(games.here)],
+    "POST /api/play/claim": [LIMITS.small, signed(games.claim)],
+    "GET /api/play/foes": [0, signed((who) => games.foes(who))],
+    "GET /api/watch": [0, (req, ip, get, query) => games.watch(query)],
+    "GET /api/watch/round": [0, (req, ip, get, query) => games.watchRound(query)],
   };
 
   async function handle(req, res) {
@@ -325,7 +343,9 @@ export function openAccounts({ folder, now = Date.now }) {
       const ip = network((req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",").at(-1).trim());
       if (limit.full(`all ${ip}`, 600)) refuse(429, "tooMany");
       limit.add(`all ${ip}`, 6e4);
-      const { cookie: set, ...value } = await route[1](req, ip, () => (route[0] ? body(req, route[0]) : null), url.searchParams);
+      const answer = await route[1](req, ip, () => (route[0] ? body(req, route[0]) : null), url.searchParams, res);
+      if (!answer) return;
+      const { cookie: set, ...value } = answer;
       send(200, value, set);
     } catch (e) {
       if (e instanceof Refused) return send(e.status, { error: e.message, ...e.more?.body }, e.more?.cookie);
@@ -340,6 +360,7 @@ export function openAccounts({ folder, now = Date.now }) {
     limit.prune();
     sql("DELETE FROM accounts WHERE seen < ? AND tester = 0").run(today() - KEEP);
     sql("DELETE FROM sessions WHERE seen < ?").run(today() - SESSION);
+    games.tidyUp();
     const stamp = (day) => `konten-${new Date(day * DAY).toISOString().slice(0, 10)}.db`, box = join(folder, "sicherung"), file = join(box, stamp(today()));
     await backup(db, `${file}.neu`); // erst unter anderem Namen: Eine halbe Sicherung soll nie wie eine ganze aussehen
     renameSync(`${file}.neu`, file);
@@ -357,7 +378,9 @@ export function openAccounts({ folder, now = Date.now }) {
     });
     return password;
   }
-  return { handle, makeTester, tidyUp, prune: limit.prune, close: () => db.close() };
+  // work(): Die Uhr der laufenden Partien und ein Lebenszeichen auf den offenen Kanälen. Zum Testen einzeln aufzurufen
+  function work() { const clocks = [setInterval(games.tick, 500), setInterval(games.ping, 15e3)]; return () => clocks.forEach(clearInterval); }
+  return { handle, makeTester, tidyUp, work, tick: games.tick, hangUp: games.close, prune: limit.prune, close: () => db.close() };
 }
 
 if (import.meta.main) {
@@ -372,5 +395,6 @@ if (import.meta.main) {
   server.listen(Number(process.env.PORT) || 8088, "127.0.0.1", () => { console.log("Bereit."); tidyUp(); });
   setInterval(tidyUp, DAY);
   setInterval(accounts.prune, 6e5);
-  process.on("SIGTERM", () => { server.close(() => { accounts.close(); process.exit(0); }); server.closeIdleConnections(); });
+  accounts.work();
+  process.on("SIGTERM", () => { accounts.hangUp(); server.close(() => { accounts.close(); process.exit(0); }); server.closeIdleConnections(); });
 }
