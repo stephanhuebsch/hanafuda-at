@@ -1,0 +1,24 @@
+# Webserver für hanafuda.at. Zertifikate holt und erneuert Caddy selbst. Nach Änderungen einrichten.sh erneut ausführen.
+# Besuche werden nicht protokolliert (Caddy tut das nur, wenn man es einschaltet).
+
+hanafuda.at {
+	root * /srv/hanafuda
+	encode zstd gzip
+
+	header {
+		# Browser dürfen Dateien behalten, fragen aber jedes Mal nach, ob sie noch stimmen. Sonst mischen sich nach einem
+		# Update alte und neue. Den Speicher für schnelles Laden und offline verwaltet der Service Worker (sw.js)
+		Cache-Control no-cache
+		Strict-Transport-Security max-age=31536000
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		# Niemand darf das Spiel in seine eigene Seite einbetten
+		Content-Security-Policy "frame-ancestors 'none'"
+	}
+
+	file_server
+}
+
+www.hanafuda.at {
+	redir https://hanafuda.at{uri} permanent
+}
