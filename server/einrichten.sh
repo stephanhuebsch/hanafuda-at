@@ -66,7 +66,9 @@ grep -qE '^127\.0\.1\.1\s+hanafuda$' /etc/hosts || echo "127.0.1.1 hanafuda" >> 
 timedatectl set-timezone Europe/Vienna
 dpkg -s chrony >/dev/null 2>&1 || dpkg -s ntpsec >/dev/null 2>&1 || apt-get -y -qq install systemd-timesyncd
 install -d /etc/systemd/journald.conf.d
-printf '[Journal]\nSystemMaxUse=200M\nMaxRetentionSec=1month\n' > /etc/systemd/journald.conf.d/hanafuda.conf
+printf '[Journal]\nSystemMaxUse=200M\nMaxRetentionSec=1month\nMaxFileSec=1day\n' > /etc/systemd/journald.conf.d/hanafuda.conf
+# IP-Adressen abgewehrter Zugriffe stehen darin; wie lange, steht auch in der Datenschutzerklärung (index.html, Seite „impressum“). MaxFileSec: Gelöscht
+# werden nur ganze Dateien
 systemctl restart systemd-journald
 
 schritt "Auslagerungsspeicher"
