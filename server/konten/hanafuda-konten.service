@@ -1,0 +1,51 @@
+# Die Konten (konten.mjs) als Dienst. einrichten.sh legt ihn an. Nachsehen: systemctl status hanafuda-konten, journalctl -u hanafuda-konten
+[Unit]
+Description=Konten für hanafuda.at
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/node /usr/local/lib/hanafuda/konten.mjs
+Environment=NODE_ENV=production PORT=8088
+Restart=always
+RestartSec=1
+# Node.js bekommt Sicherheitsupdates von selbst, sie gelten aber erst nach einem Neustart des Dienstes
+RuntimeMaxSec=1w
+# Mehr Fäden: Passwörter zu prüfen, soll nichts anderes aufhalten
+Environment=UV_THREADPOOL_SIZE=6
+
+# Eigener Benutzer; die Datenbank liegt in /var/lib/hanafuda-konten, nur er darf hinein
+User=hanafuda-konten
+Group=hanafuda-konten
+StateDirectory=hanafuda-konten
+StateDirectoryMode=0700
+UMask=0077
+MemoryMax=1G
+TasksMax=64
+
+# Sonst darf er nichts: nur lesen, nur die eigene Datenbank schreiben, nur Verbindungen auf diesem Rechner
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged
+
+[Install]
+WantedBy=multi-user.target

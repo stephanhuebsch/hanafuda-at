@@ -16,7 +16,13 @@ hanafuda.at {
 		Content-Security-Policy "frame-ancestors 'none'"
 	}
 
-	file_server
+	# Die Konten, ein eigener Dienst auf diesem Rechner (konten/). Caddy nennt ihm die IP-Adresse des Besuchers, für die Bremse gegen Passwortraten
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8088
+	}
+	handle {
+		file_server
+	}
 }
 
 www.hanafuda.at {

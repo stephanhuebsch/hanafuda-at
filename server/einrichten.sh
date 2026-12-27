@@ -17,13 +17,22 @@ set -euo pipefail
 BENUTZER=stephan
 ZIEL=/srv/hanafuda # hierher überträgt veroeffentlichen.sh das Spiel
 CADDY_KEY=65760C51EDEA2017CEA2CA15155B6D79CA56EA34 # Fingerabdruck des Schlüssels, mit dem Caddy seine Pakete signiert
+NODE_KEY=6F71F525282841EEDAF851B42F59B5F99B1BE0B4 # dasselbe für NodeSource, von dort kommt Node.js
+NODE=24 # Fassung mit Langzeitpflege (bis April 2028)
 
 [ "$(id -u)" = 0 ] || { echo "Bitte als root ausführen (sudo)." >&2; exit 1; }
 . /etc/os-release
 [ "$ID" = debian ] || { echo "Gedacht für Debian, hier läuft $PRETTY_NAME." >&2; exit 1; }
 cd "$(dirname "$0")"
-[ -f Caddyfile ] || { echo "Caddyfile fehlt neben diesem Skript." >&2; exit 1; }
+[ -f Caddyfile ] && [ -f konten/konten.mjs ] || { echo "Neben diesem Skript fehlt etwas, bitte den ganzen Ordner server übertragen." >&2; exit 1; }
 schritt() { printf '\n== %s\n' "$*"; }
+# schluessel <Adresse> <Fingerabdruck> <Datei>: holt den Schlüssel einer Paketquelle und nimmt ihn nur, wenn es der erwartete ist
+schluessel() {
+  curl -fsSL "$1" | gpg --batch --yes --dearmor -o "$3.neu"
+  gpg --show-keys --with-colons "$3.neu" | grep -q "^fpr:.*:$2:" || { rm "$3.neu"; echo "Der Schlüssel von $1 ist nicht der erwartete, bitte nachsehen." >&2; exit 1; }
+  mv "$3.neu" "$3"
+  chmod 644 "$3"
+}
 export DEBIAN_FRONTEND=noninteractive
 
 schritt "System aktualisieren"
@@ -89,21 +98,42 @@ APT::Periodic::Update-Package-Lists "1";
 APT::Periodic::Unattended-Upgrade "1";
 APT::Periodic::AutocleanInterval "7";
 EOF
-# Ergänzt die Vorgaben von Debian (Sicherheitsupdates und stabile Aktualisierungen) um Caddy
+# Ergänzt die Vorgaben von Debian (Sicherheitsupdates und stabile Aktualisierungen) um Caddy und Node.js
 cat > /etc/apt/apt.conf.d/52hanafuda <<'EOF'
 Unattended-Upgrade::Origins-Pattern:: "origin=cloudsmith/caddy/stable";
+Unattended-Upgrade::Origins-Pattern:: "origin=. nodistro,label=. nodistro";
 Unattended-Upgrade::Remove-Unused-Dependencies "true";
 Unattended-Upgrade::Automatic-Reboot "true";
 Unattended-Upgrade::Automatic-Reboot-Time "04:30";
 EOF
 
+schritt "Konten"
+# Node.js von NodeSource: Das von Debian ist zu alt, ihm fehlt die eingebaute Datenbank
+ring=/usr/share/keyrings/nodesource.gpg
+schluessel https://deb.nodesource.com/gpgkey/nodesource.gpg.key "$NODE_KEY" "$ring"
+echo "deb [signed-by=$ring] https://deb.nodesource.com/node_$NODE.x nodistro main" > /etc/apt/sources.list.d/nodesource.list
+printf 'Package: nodejs\nPin: origin deb.nodesource.com\nPin-Priority: 600\n' > /etc/apt/preferences.d/nodesource
+apt-get update -qq
+apt-get -y -qq install nodejs
+id hanafuda-konten >/dev/null 2>&1 || useradd --system --password '*' --shell /usr/sbin/nologin --home-dir /nonexistent --no-create-home hanafuda-konten
+install -D -m 644 konten/konten.mjs /usr/local/lib/hanafuda/konten.mjs
+install -m 644 konten/hanafuda-konten.service /etc/systemd/system/hanafuda-konten.service
+printf '#!/bin/sh\n# Konto zum Testen, bei dem alles freigeschaltet ist: sudo hanafuda-tester Admin\ncd / && exec runuser -u hanafuda-konten -- env STATE_DIRECTORY=/var/lib/hanafuda-konten /usr/bin/node /usr/local/lib/hanafuda/konten.mjs --tester "$1"\n' > /usr/local/sbin/hanafuda-tester
+chmod 755 /usr/local/sbin/hanafuda-tester
+systemctl daemon-reload
+systemctl enable -q hanafuda-konten
+systemctl restart hanafuda-konten
+for i in $(seq 20); do # antwortet er? Ohne Anmeldung sagt er 401
+  [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8088/api/state)" = 401 ] && break
+  [ "$i" -lt 20 ] || { journalctl -u hanafuda-konten -n 30 --no-pager; echo "Der Dienst für die Konten läuft nicht." >&2; exit 1; }
+  sleep .5
+done
+echo "Läuft mit Node.js $(node --version)."
+
 schritt "Webserver Caddy"
 # Das Paket von Debian ist mehrere Jahre alt, darum das von Caddy selbst
 ring=/usr/share/keyrings/caddy-stable-archive-keyring.gpg
-curl -fsSL https://dl.cloudsmith.io/public/caddy/stable/gpg.key | gpg --batch --yes --dearmor -o "$ring.neu"
-gpg --show-keys --with-colons "$ring.neu" | grep -q "^fpr:.*:$CADDY_KEY:" || { rm "$ring.neu"; echo "Caddys Schlüssel ist nicht der erwartete, bitte nachsehen." >&2; exit 1; }
-mv "$ring.neu" "$ring"
-chmod 644 "$ring"
+schluessel https://dl.cloudsmith.io/public/caddy/stable/gpg.key "$CADDY_KEY" "$ring"
 echo "deb [signed-by=$ring] https://dl.cloudsmith.io/public/caddy/stable/deb/debian any-version main" > /etc/apt/sources.list.d/caddy-stable.list
 apt-get update -qq
 apt-get -y -qq -o Dpkg::Options::=--force-confold install caddy

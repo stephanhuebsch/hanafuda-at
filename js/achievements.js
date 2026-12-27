@@ -268,5 +268,5 @@ export function setupAchievements() {
   stickyHeads($("achievementsDialog").querySelector(".sheet-body"), "h3");
   acknowledge();
   addEventListener("progress", () => { pending ||= setTimeout(announce, atTable() ? 1000 : 250); });
-  addEventListener("storage", acknowledge); // in einem anderen Fenster geschafft und dort gemeldet
+  addEventListener("elsewhere", acknowledge); // in einem anderen Fenster oder auf einem anderen Gerät geschafft und dort gemeldet
 }

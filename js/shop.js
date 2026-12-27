@@ -2,7 +2,7 @@
 // steht unter Einstellungen, Design, zur Wahl, dazu die eigenen Decks, s. renderOwned(). Geöffnet wird er auf der Startseite und dort.
 // Was es gibt und was es kostet, steht in designs.js
 import { DECK, cardById } from "./cards.js";
-import { ACCESSORIES, APP_ICONS, AVATARS, BACKGROUNDS, DESIGNS, SLEEVES, TESTING, applyBackground, applyIcon, applyTheme, applyWorn, backgroundPreview, buy, currentAccessory, currentAvatar, currentBackground, currentDesign, currentIcon, currentSleeve, icon, isBlack, isOpen, loadDesign, newDeck, openDesigns, ownDecks, renderBack, renderFace } from "./designs.js";
+import { ACCESSORIES, APP_ICONS, AVATARS, BACKGROUNDS, DESIGNS, SLEEVES, applyBackground, applyIcon, applyTheme, applyWorn, backgroundPreview, buy, currentAccessory, currentAvatar, currentBackground, currentDesign, currentIcon, currentSleeve, icon, isBlack, isOpen, loadDesign, newDeck, openDesigns, ownDecks, renderBack, renderFace, testing } from "./designs.js";
 import { t } from "./i18n.js";
 import { lights, wander, wideLights } from "./lights.js";
 import { picture } from "./portrait.js";
@@ -142,7 +142,7 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
       const left = offers(list, (item) => choice(item, false, picture(item), null, askBuy));
       fill($(id), left.length ? left : [allBought()]);
     }
-    $("testBox").hidden = !TESTING;
+    $("testBox").hidden = !testing();
     $("testOpen").checked = store.get("testOpen");
   }
 

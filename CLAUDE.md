@@ -1,7 +1,7 @@
 # Hanafuda
 
 Kartenspiel-App als PWA: Koi-Koi und Hachi-Hachi gegen die KI, Kartendesigns, Galerie. Reines HTML, CSS und ES-Module, ohne
-Build-Schritt und ohne Abhängigkeiten zur Laufzeit. Nichts verlässt das Gerät. Kommentare und Texte im Code sind deutsch.
+Build-Schritt und ohne Abhängigkeiten zur Laufzeit. Ohne Konto verlässt nichts das Gerät. Kommentare und Texte im Code sind deutsch.
 Was eine Datei tut, steht in ihrem Kopfkommentar; hier steht nur, wie alles zusammenhängt und woran man denken muss.
 Diese Datei bleibt aktuell: Ändert sich etwas, das hier steht, oder kommt etwas dazu, woran man künftig denken muss, wird sie im
 selben Commit angepasst.
@@ -120,6 +120,11 @@ selben Commit angepasst.
   `js/notice.js` (Einblendung, sobald ein Erfolg geschafft ist). `js/backup.js` exportiert und importiert ihn samt den früheren Spielen als verschlüsselte
   Datei; der Import geht durch dieselbe Prüfung wie das Laden (`read()`), alte Sicherungen bleiben so lesbar. `SECRET` und `HEAD`
   dort nie ändern. Ändert sich das Format so, dass eine ältere App damit nicht zurechtkäme, `REV` in `js/store.js` erhöhen
+- **Konto** (Einstellungen, Seite `konto`; freiwillig, nur Benutzername und Passwort, nie eine E-Mail-Adresse): gleicht Spielstand und frühere Spiele zwischen Geräten
+  ab. `js/account.js` (wann und wie), `js/merge.js` (zwei Stände zusammenführen), `js/account-page.js` (Anzeige), `server/konten/konten.mjs` (Gegenstelle). Gespielt wird immer
+  mit dem Stand am Gerät, offline wie online. **Neues Feld im Spielstand:** Zählt oder sammelt es, in `js/merge.js` eintragen, sonst gewinnt bei gleichzeitigen Änderungen
+  ein Gerät; soll es jedes Gerät für sich haben, in `OWN` in `js/store.js`. Kommt ein Stand von anderswo, meldet `store.js` das Ereignis `elsewhere`. Münzen rechnet das Gerät
+  aus, Schummeln ist also möglich. Für einen Mehrspielermodus, in dem es um etwas geht, darf der Server dem Spielstand nicht trauen
 - **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man noch kaufen kann; was man hat, verschwindet dort. Geöffnet auf der Startseite oder unter Einstellungen,
   Design, damit er auch mitten im Spiel erreichbar ist. Unter Design selbst stehen die
   echten Einstellungen (Erscheinungsbild, abgenutzte Karten) und je Abschnitt eine Reihe mit allem, was man schon hat, dazu die eigenen Decks (`renderOwned()`). Ein neuer
@@ -158,6 +163,10 @@ Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einr
   **Jeder Push auf `main` geht damit von selbst online** (`.github/workflows/veroeffentlichen.yml`), Unfertiges gehört in einen anderen Branch. Änderungen in `server/`
   selbst kommen so nicht auf den Server, dafür `einrichten.sh` ausführen.
   Neue Dateien und Ordner im Hauptordner kommen mit; was nur zur Entwicklung gehört, dort in `WEG` eintragen
+- `konten/`: Dienst für die Konten (`hanafuda-konten`, Node.js, Datenbank in `/var/lib/hanafuda-konten`, dort auch die täglichen Sicherungen von 14 Tagen; sie liegen nur auf
+  diesem Server). Änderungen daran kommen nur mit `einrichten.sh` auf den Server, **und zwar vor dem Push**, wenn das Spiel sie braucht. Ältere Fassungen der App
+  bleiben auf manchen Geräten noch lange in Gebrauch: Der Dienst muss sie weiter verstehen. Bekommt die Datenbank ein neues Feld, reicht `CREATE TABLE IF NOT EXISTS` nicht
+- `sudo hanafuda-tester Admin` am Server legt ein Konto an, bei dem im Shop alles freigeschaltet ist, oder gibt ihm ein neues Passwort
 - Caddy schickt für alles `Cache-Control: no-cache`, den Speicher verwaltet allein `sw.js`
 
 ## Impressum und Datenschutz
@@ -197,11 +206,13 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 - **Neuer Erfolg:** Eintrag in `SECTIONS` in `js/achievements.js`, Name und Text in allen Sprachen. Ist er mit einem Mal geschafft,
   reicht dort `once(id, symbol)` und an der richtigen Stelle im Spiel `store.reach(id)`; die Einblendung kommt von selbst.
 - **Bewegung:** `prefers-reduced-motion` beachten, wie es `js/table.js` und `js/accessory.js` tun.
-- **`TESTING`** in `js/designs.js` ist an, solange die App getestet wird: Dann lässt sich am Ende des Shops alles freischalten.
+- **`TESTING`** in `js/designs.js` ist an, solange die App getestet wird: Dann lässt sich am Ende des Shops alles freischalten. Danach können das nur noch Konten zum Testen.
 
 ## Testen
 
 - Im Hauptordner `python3 -m http.server 8000` starten und `http://localhost:8000/` öffnen. Über `file://` läuft die App nicht.
+- Mit Konten: `node tools/lokal/lokal.mjs` statt des Python-Servers (Node ab 24). Dienst und Zusammenführen prüft `node --test server/konten/konten.test.mjs`, nach jeder Änderung
+  an `server/konten/` oder `js/merge.js`. Änderungen am Abgleich mit zwei Browserprofilen ausprobieren, eines davon zwischendurch offline
 - Der Service Worker liefert Dateien aus dem Speicher. Ändert sich eine Datei, ohne dass die Version steigt, sieht man weiter die
   alte: vor jedem Test Service Worker abmelden, Caches löschen und die Seite neu laden.
   Strg+Shift+R lädt nur die Seite selbst an ihm vorbei; gleich danach übernimmt er sie wieder (`clients.claim()` in `sw.js`).

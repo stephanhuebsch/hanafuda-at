@@ -1,5 +1,6 @@
-// Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design mit allem, was man schon hat, und dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Über die App mit Quellen, Glossar und Impressum).
+// Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design mit allem, was man schon hat, und dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Konto, Über die App mit Quellen, Glossar und Impressum).
 import { forget, settled } from "./back.js";
+import { setupAccountPage } from "./account-page.js";
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { replaceAll } from "./archive.js";
 import { pack, unpack } from "./backup.js";
@@ -19,7 +20,7 @@ import { askSway, canSway } from "./sway.js";
 
 const $ = (id) => document.getElementById(id);
 const CRANE = cardById("01-hikari");
-const LOADED = "hanafuda-geladen"; // Merker über das Neuladen nach dem Import hinweg
+const LOADED = "hanafuda-geladen"; // Merker über das Neuladen hinweg: die Seite, auf der es weitergeht
 
 function segment(label, active, onPick, disabled = false) {
   const b = document.createElement("button");
@@ -145,6 +146,7 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     $("resetWins").hidden = !counted;
     $("resetEarned").hidden = !reached;
     for (const id of ["resetWins", "resetEarned"]) $(`${id}Confirm`).hidden = true;
+    $("resetAccount").hidden = !account.signedIn() || (!counted && !reached);
     renderBackup();
   }
 
@@ -192,18 +194,24 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     onImport();
     try { store.restore(state); } catch { return renderBackup(t("backupFailed")); }
     if (matches) await replaceAll(matches); // ältere Sicherungen wissen davon nichts, dann bleiben die hiesigen
-    try { sessionStorage.setItem(LOADED, "1"); } catch { /* dann eben ohne Meldung */ }
+    restart("fortschritt");
+  });
+  // Der Spielstand wurde ausgetauscht: neu laden, danach geht es auf dieser Seite weiter
+  async function restart(page) {
+    try { sessionStorage.setItem(LOADED, page); } catch { /* dann eben ohne Meldung */ }
     forget();
     await settled();
     history.replaceState(null, "", location.pathname + location.search); // zur Startseite, der Tisch gehört zum alten Stand
     location.reload();
-  });
+  }
+  const account = setupAccountPage({ onReplace: onImport, restart });
 
   function renderOverview() {
     $("sumGame").textContent = GAMES.map((g) => g.name).reduce((a, b) => t("pair", a, b));
     $("sumDesign").textContent = store.get("worn") ? t("pair", t(`theme.${store.get("theme")}`), document.querySelector("[data-t=worn]").textContent) : t(`theme.${store.get("theme")}`);
     $("sumSound").textContent = t("soundShort", store.get("music"), store.get("sound"), store.get("volume"));
     $("sumLanguage").textContent = currentLanguage().name;
+    $("sumAccount").textContent = account.summary();
     $("sumProgress").textContent = t("progressShort", store.totals().won, earned().length, ACHIEVEMENTS.length);
   }
 
@@ -252,7 +260,7 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     }));
   }
 
-  const render = { "": renderOverview, spiel: () => renderGames(onHints), ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: () => { renderDesign(); shop.showOwned(); }, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, spiele: setupMatches(onMatch), ueber: renderAbout, quellen: renderSources, glossar: () => drawCards($("settingsDialog").querySelector("[data-page=glossar]")) };
+  const render = { "": renderOverview, spiel: () => renderGames(onHints), ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: () => { renderDesign(); shop.showOwned(); }, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, spiele: setupMatches(onMatch), konto: account.render, ueber: renderAbout, quellen: renderSources, glossar: () => drawCards($("settingsDialog").querySelector("[data-page=glossar]")) };
   const go = setupPages($("settingsDialog"), (id) => {
     render[id]?.();
     // Jede Seite beginnt ganz oben, da klebt noch nichts. Eine zuvor gescrollte wüsste das nicht: Verborgen meldet sie kein Scrollen
@@ -263,8 +271,8 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
   setupSheet($("settingsDialog"), [$("settingsBtn"), $("homeSettingsBtn"), ...document.querySelectorAll("[data-settings]")],
     ({ dataset: { settings } }) => go(settings || "", !!settings));
   stickyHeads($("settingsDialog").querySelector(".sheet-body"), ".page:not([hidden]) h3");
-  // In einem anderen Fenster wurde etwas geändert
-  addEventListener("storage", () => {
+  // In einem anderen Fenster oder auf einem anderen Gerät wurde etwas geändert
+  addEventListener("elsewhere", () => {
     applyLanguage();
     applyVolume();
     shop.applyAll();
@@ -273,15 +281,15 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     if ($("settingsDialog").open) go(document.querySelector("#settingsDialog .page:not([hidden])").dataset.page);
     onLanguage();
   });
-  // Nach dem Import und dem Neuladen geht es dort weiter, wo man war
-  let loaded = false;
+  // Nach dem Neuladen (restart) geht es dort weiter, wo man war
+  let loaded = "";
   try {
-    loaded = !!sessionStorage.getItem(LOADED);
+    loaded = sessionStorage.getItem(LOADED);
     sessionStorage.removeItem(LOADED);
   } catch { /* kein Speicher */ }
   if (loaded) {
-    go("fortschritt");
-    renderBackup(t("backupLoaded"));
+    go(loaded);
+    if (loaded === "fortschritt") renderBackup(t("backupLoaded"));
     addEventListener("load", () => openSheet($("settingsDialog"), { sound: null }), { once: true }); // route() in app.js schließt vorher alle Dialoge
   }
   for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements]]) {

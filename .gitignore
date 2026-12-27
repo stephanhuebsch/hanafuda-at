@@ -11,3 +11,6 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+
+# Konten zum Ausprobieren (tools/lokal/)
+tools/lokal/daten/

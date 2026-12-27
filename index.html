@@ -13,10 +13,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=242">
-  <link rel="icon" href="icons/gras/klein.svg?v=242" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=242" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=242">
+  <link rel="manifest" href="icons/gras/manifest.json?v=243">
+  <link rel="icon" href="icons/gras/klein.svg?v=243" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=243" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=243">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -45,86 +45,89 @@
       }
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=242">
+  <link rel="stylesheet" href="style.css?v=243">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/achievements.js": "./js/achievements.js?v=242",
-      "./js/accessory.js": "./js/accessory.js?v=242",
-      "./js/ai.js": "./js/ai.js?v=242",
-      "./js/archive.js": "./js/archive.js?v=242",
-      "./js/backdrop.js": "./js/backdrop.js?v=242",
-      "./js/backup.js": "./js/backup.js?v=242",
-      "./js/capture.js": "./js/capture.js?v=242",
-      "./js/carry.js": "./js/carry.js?v=242",
-      "./js/cards.js": "./js/cards.js?v=242",
-      "./js/designs.js": "./js/designs.js?v=242",
-      "./js/dialogs.js": "./js/dialogs.js?v=242",
-      "./js/doors.js": "./js/doors.js?v=242",
-      "./js/foil.js": "./js/foil.js?v=242",
-      "./js/foil-glsl.js": "./js/foil-glsl.js?v=242",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=242",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=242",
-      "./js/game-rules.js": "./js/game-rules.js?v=242",
-      "./js/game-table.js": "./js/game-table.js?v=242",
-      "./js/games.js": "./js/games.js?v=242",
-      "./js/clouds.js": "./js/clouds.js?v=242",
-      "./js/garden.js": "./js/garden.js?v=242",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=242",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=242",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=242",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=242",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=242",
-      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=242",
-      "./js/home-hand.js": "./js/home-hand.js?v=242",
-      "./js/i18n.js": "./js/i18n.js?v=242",
-      "./js/keys.js": "./js/keys.js?v=242",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=242",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=242",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=242",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=242",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=242",
-      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=242",
-      "./js/koto.js": "./js/koto.js?v=242",
-      "./js/lang/de.js": "./js/lang/de.js?v=242",
-      "./js/lang/en.js": "./js/lang/en.js?v=242",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=242",
-      "./js/layout.js": "./js/layout.js?v=242",
-      "./js/log.js": "./js/log.js?v=242",
-      "./js/lights.js": "./js/lights.js?v=242",
-      "./js/matches.js": "./js/matches.js?v=242",
-      "./js/opponent-picker.js": "./js/opponent-picker.js?v=242",
-      "./js/opponents.js": "./js/opponents.js?v=242",
-      "./js/playground.js": "./js/playground.js?v=242",
-      "./js/portrait.js": "./js/portrait.js?v=242",
-      "./js/prints.js": "./js/prints.js?v=242",
-      "./js/quiz.js": "./js/quiz.js?v=242",
-      "./js/record.js": "./js/record.js?v=242",
-      "./js/replay.js": "./js/replay.js?v=242",
-      "./js/rules.js": "./js/rules.js?v=242",
-      "./js/settings.js": "./js/settings.js?v=242",
-      "./js/sheet.js": "./js/sheet.js?v=242",
-      "./js/shop.js": "./js/shop.js?v=242",
-      "./js/alive.js": "./js/alive.js?v=242",
-      "./js/motion.js": "./js/motion.js?v=242",
-      "./js/music.js": "./js/music.js?v=242",
-      "./js/notice.js": "./js/notice.js?v=242",
-      "./js/sound.js": "./js/sound.js?v=242",
-      "./js/stats.js": "./js/stats.js?v=242",
-      "./js/store.js": "./js/store.js?v=242",
-      "./js/sway.js": "./js/sway.js?v=242",
-      "./js/table.js": "./js/table.js?v=242",
-      "./js/teacher.js": "./js/teacher.js?v=242",
-      "./js/trays.js": "./js/trays.js?v=242",
-      "./js/back.js": "./js/back.js?v=242",
-      "./js/deck-bar.js": "./js/deck-bar.js?v=242",
-      "./js/zones.js": "./js/zones.js?v=242",
-      "./js/viewer.js": "./js/viewer.js?v=242"
+      "./js/account.js": "./js/account.js?v=243",
+      "./js/account-page.js": "./js/account-page.js?v=243",
+      "./js/achievements.js": "./js/achievements.js?v=243",
+      "./js/accessory.js": "./js/accessory.js?v=243",
+      "./js/ai.js": "./js/ai.js?v=243",
+      "./js/archive.js": "./js/archive.js?v=243",
+      "./js/backdrop.js": "./js/backdrop.js?v=243",
+      "./js/backup.js": "./js/backup.js?v=243",
+      "./js/capture.js": "./js/capture.js?v=243",
+      "./js/carry.js": "./js/carry.js?v=243",
+      "./js/cards.js": "./js/cards.js?v=243",
+      "./js/designs.js": "./js/designs.js?v=243",
+      "./js/dialogs.js": "./js/dialogs.js?v=243",
+      "./js/doors.js": "./js/doors.js?v=243",
+      "./js/foil.js": "./js/foil.js?v=243",
+      "./js/foil-glsl.js": "./js/foil-glsl.js?v=243",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=243",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=243",
+      "./js/game-rules.js": "./js/game-rules.js?v=243",
+      "./js/game-table.js": "./js/game-table.js?v=243",
+      "./js/games.js": "./js/games.js?v=243",
+      "./js/clouds.js": "./js/clouds.js?v=243",
+      "./js/garden.js": "./js/garden.js?v=243",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=243",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=243",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=243",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=243",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=243",
+      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=243",
+      "./js/home-hand.js": "./js/home-hand.js?v=243",
+      "./js/i18n.js": "./js/i18n.js?v=243",
+      "./js/keys.js": "./js/keys.js?v=243",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=243",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=243",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=243",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=243",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=243",
+      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=243",
+      "./js/koto.js": "./js/koto.js?v=243",
+      "./js/lang/de.js": "./js/lang/de.js?v=243",
+      "./js/lang/en.js": "./js/lang/en.js?v=243",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=243",
+      "./js/layout.js": "./js/layout.js?v=243",
+      "./js/log.js": "./js/log.js?v=243",
+      "./js/lights.js": "./js/lights.js?v=243",
+      "./js/matches.js": "./js/matches.js?v=243",
+      "./js/opponent-picker.js": "./js/opponent-picker.js?v=243",
+      "./js/opponents.js": "./js/opponents.js?v=243",
+      "./js/playground.js": "./js/playground.js?v=243",
+      "./js/portrait.js": "./js/portrait.js?v=243",
+      "./js/prints.js": "./js/prints.js?v=243",
+      "./js/quiz.js": "./js/quiz.js?v=243",
+      "./js/record.js": "./js/record.js?v=243",
+      "./js/replay.js": "./js/replay.js?v=243",
+      "./js/rules.js": "./js/rules.js?v=243",
+      "./js/settings.js": "./js/settings.js?v=243",
+      "./js/sheet.js": "./js/sheet.js?v=243",
+      "./js/shop.js": "./js/shop.js?v=243",
+      "./js/alive.js": "./js/alive.js?v=243",
+      "./js/merge.js": "./js/merge.js?v=243",
+      "./js/motion.js": "./js/motion.js?v=243",
+      "./js/music.js": "./js/music.js?v=243",
+      "./js/notice.js": "./js/notice.js?v=243",
+      "./js/sound.js": "./js/sound.js?v=243",
+      "./js/stats.js": "./js/stats.js?v=243",
+      "./js/store.js": "./js/store.js?v=243",
+      "./js/sway.js": "./js/sway.js?v=243",
+      "./js/table.js": "./js/table.js?v=243",
+      "./js/teacher.js": "./js/teacher.js?v=243",
+      "./js/trays.js": "./js/trays.js?v=243",
+      "./js/back.js": "./js/back.js?v=243",
+      "./js/deck-bar.js": "./js/deck-bar.js?v=243",
+      "./js/zones.js": "./js/zones.js?v=243",
+      "./js/viewer.js": "./js/viewer.js?v=243"
     }
   }
   </script>
-  <script type="module" src="js/app.js?v=242"></script>
+  <script type="module" src="js/app.js?v=243"></script>
 </head>
 <body>
   <div class="trays" id="trays" aria-hidden="true">
@@ -233,9 +236,10 @@
           <button class="nav-item" type="button" data-goto="ton"><span class="icon i-volume-2"></span><span><strong data-t="navSound">Ton</strong><span id="sumSound"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="sprache"><span class="icon i-languages"></span><span><strong data-t="language">Sprache</strong><span id="sumLanguage"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="fortschritt"><span class="icon i-trophy"></span><span><strong data-t="progress">Fortschritt</strong><span id="sumProgress"></span></span><span class="icon i-chevron-right"></span></button>
+          <button class="nav-item" type="button" data-goto="konto"><span class="icon i-user"></span><span><strong data-t="account">Konto</strong><span id="sumAccount"></span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="ueber"><span class="icon i-info"></span><span><strong data-t="about">Über die App</strong><span data-t="aboutNote">Impressum, Glossar, Quellen, Lizenzen und Version</span></span><span class="icon i-chevron-right"></span></button>
         </nav>
-        <p class="hint" data-t="storageNote">Deine Auswahl und dein Fortschritt werden nur in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt. Nichts davon wird übertragen.</p>
+        <p class="hint" data-t="storageNote">Deine Auswahl und dein Fortschritt werden in diesem Browser auf deinem Gerät gespeichert, bis du sie zurücksetzt. Nur wenn du ein Konto anlegst, liegen sie auch auf dem Server.</p>
       </div>
       <!-- Diese Seiten baut settings.js auf -->
       <div class="page" id="games" data-page="spiel" data-t-title="navGame" data-title="Spiel" hidden></div>
@@ -313,6 +317,7 @@
           </div>
           <p class="hint below" id="backupStatus" role="status"></p>
         </section>
+        <p class="hint" id="resetAccount" data-t="resetAccount" hidden>Du bist angemeldet: Was du hier zurücksetzt, ist auch in deinem Konto und auf deinen anderen Geräten weg.</p>
         <button class="btn red" id="resetWins" type="button"><span class="icon i-rotate-ccw"></span><span data-t="resetWins">Statistik zurücksetzen</span></button>
         <div class="confirm" id="resetWinsConfirm" hidden>
           <p data-t="resetWinsAsk">Deine Siege, die Statistik, deine Münzen, alles Gekaufte und die Veredelungen werden gelöscht. Erfolge bleiben.</p>
@@ -374,6 +379,71 @@
           <div><dt><kbd>←</kbd><kbd>→</kbd></dt><dd data-t="kPage">Karte oder Zug davor und danach</dd></div>
         </dl>
       </div>
+      <div class="page account" id="accountPage" data-page="konto" data-t-title="account" data-title="Konto" hidden>
+        <p class="hint" id="accountStatus" role="status"></p>
+        <div id="accountOut">
+          <p id="accountExpired" data-t="accountExpired" hidden>Du bist auf diesem Gerät nicht mehr angemeldet. Dein Spielstand ist noch da. Meldest du dich wieder an, geht der Abgleich weiter.</p>
+          <p data-t="accountText">Mit einem Konto spielst du auf allen Geräten mit denselben Münzen, Erfolgen, Einstellungen und früheren Spielen weiter. Du brauchst keine E-Mail-Adresse, und ohne Konto geht alles wie bisher.</p>
+          <div class="segments two" id="accountModes" role="group" aria-labelledby="settingsTitle"></div>
+          <form id="accountForm" novalidate>
+            <label class="field"><span data-t="accountName">Benutzername</span><input id="accountName" name="username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="40"></label>
+            <label class="field"><span data-t="accountPassword">Passwort</span><input id="accountPassword" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200"></label>
+            <label class="switch"><strong data-t="accountShow">Passwort anzeigen</strong><input type="checkbox" role="switch" id="accountShow"></label>
+            <div id="accountRules" hidden>
+              <p class="hint" data-t="accountNameRules">Der Name hat 3 bis 20 Zeichen. Nimm nicht deinen echten: In einem späteren Mehrspielermodus können ihn andere sehen.</p>
+              <p class="hint" data-t="accountPasswordRules">Das Passwort hat mindestens 8 Zeichen. Nimm eines, das du sonst nirgends verwendest, und merk es dir gut: Ohne E-Mail-Adresse lässt es sich nicht zurücksetzen.</p>
+              <p class="hint" data-t="accountKept">Das Konto wird gelöscht, wenn du es 24 Monate lang nicht benutzt. Was gespeichert wird, steht unter „Über die App“, „Impressum &amp; Datenschutz“.</p>
+            </div>
+            <p class="hint" id="accountForgotten" data-t="accountForgotten">Passwort vergessen? Auf einem Gerät, auf dem du noch angemeldet bist, kannst du ein neues festlegen. Sonst leg einfach ein neues Konto an: Der Spielstand auf diesem Gerät kommt mit.</p>
+            <button class="btn primary" id="accountGo" type="submit">Anmelden</button>
+          </form>
+        </div>
+        <div id="accountChoose" hidden>
+          <p data-t="accountChooseText">Auf diesem Gerät und in deinem Konto liegen verschiedene Spielstände. Welcher soll weitergelten? Der andere wird samt seinen früheren Spielen gelöscht.</p>
+          <section>
+            <h3 data-t="accountThere">Im Konto</h3>
+            <p id="accountThere"></p>
+            <button class="btn" id="accountUseCloud" type="button" data-t="accountUse">Diesen behalten</button>
+          </section>
+          <section>
+            <h3 data-t="accountHere">Auf diesem Gerät</h3>
+            <p id="accountHere"></p>
+            <button class="btn" id="accountUseDevice" type="button" data-t="accountUse">Diesen behalten</button>
+          </section>
+          <p class="hint" data-t="accountChooseNote">Willst du beide aufheben, brich ab und exportiere zuerst unter „Fortschritt“ eine Sicherung.</p>
+          <button class="btn" id="accountCancel" type="button" data-t="cancel">Abbrechen</button>
+        </div>
+        <div id="accountIn" hidden>
+          <p><strong id="accountWho"></strong></p>
+          <p class="hint" id="accountSync"></p>
+          <p class="hint" data-t="accountInText">Jede Änderung wird sofort abgeglichen. Was du offline spielst, wird nachgeholt. Ton, Lautstärke und das Neigen mit dem Gerät stellst du auf jedem Gerät für sich ein.</p>
+          <button class="btn" id="accountNow" type="button" data-t="accountNow">Jetzt abgleichen</button>
+          <button class="btn" id="accountChange" type="button" data-t="accountChange">Passwort ändern</button>
+          <form id="accountPasswordForm" novalidate hidden>
+            <input id="accountUser" name="username" type="text" autocomplete="username" hidden>
+            <label class="field"><span data-t="accountNew">Neues Passwort</span><input id="accountNew" name="password" type="password" autocomplete="new-password" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="200"></label>
+            <label class="switch"><strong data-t="accountShow">Passwort anzeigen</strong><input type="checkbox" role="switch" id="accountShowNew"></label>
+            <p class="hint" data-t="accountChangeNote">Mindestens 8 Zeichen. Alle anderen Geräte werden dabei abgemeldet.</p>
+            <div class="confirm">
+              <button class="btn primary" type="submit" data-t="accountSave">Speichern</button>
+              <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
+            </div>
+          </form>
+          <button class="btn" id="accountLogout" type="button" data-t="accountLogout">Abmelden</button>
+          <button class="btn red" id="accountEverywhere" type="button" data-t="accountEverywhere">Auf allen Geräten abmelden</button>
+          <div class="confirm" id="accountEverywhereConfirm" hidden>
+            <p data-t="accountEverywhereAsk">Du musst dich danach auf jedem Gerät neu anmelden, auch hier. Dafür brauchst du dein Passwort.</p>
+            <button class="btn primary" data-yes type="button" data-t="accountLogout">Abmelden</button>
+            <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
+          </div>
+          <button class="btn red" id="accountRemove" type="button" data-t="accountRemove">Konto löschen</button>
+          <div class="confirm" id="accountRemoveConfirm" hidden>
+            <p data-t="accountRemoveAsk">Dein Konto und alles, was dazu auf dem Server liegt, wird gelöscht. Der Spielstand auf diesem Gerät bleibt.</p>
+            <button class="btn primary" data-yes type="button" data-t="delete">Löschen</button>
+            <button class="btn" data-no type="button" data-t="cancel">Abbrechen</button>
+          </div>
+        </div>
+      </div>
       <div class="page" data-page="ueber" data-t-title="about" data-title="Über die App" hidden>
         <nav class="nav" data-t-label="sections" aria-label="Bereiche">
           <button class="nav-item" type="button" data-goto="quellen"><span class="icon i-scroll-text"></span><span><strong data-t="sourcesShort">Quellen &amp; Lizenzen</strong><span data-t="sourcesNote">Karten, Klänge, Schriften, Programm</span></span><span class="icon i-chevron-right"></span></button>
@@ -396,11 +466,16 @@
         </section>
         <section>
           <h3 data-t="privacy">Datenschutz</h3>
-          <p data-t="privacyShort">Hier gibt es kein Konto, keine Cookies, keine Werbung und keine Besucherstatistik, und die App lädt nichts von anderen Anbietern. Verantwortlich ist Stephan Hübsch, Kontakt siehe oben.</p>
+          <p data-t="privacyShort">Hier gibt es keine Werbung und keine Besucherstatistik, und die App lädt nichts von anderen Anbietern. Ein Konto ist freiwillig; ohne Konto setzt die Seite auch kein Cookie. Verantwortlich ist Stephan Hübsch, Kontakt siehe oben.</p>
         </section>
         <section>
           <h3 data-t="privacyDevice">Auf deinem Gerät</h3>
-          <p data-t="privacyDeviceText">Spielstand, Einstellungen, frühere Spiele, das Protokoll für die Fehlersuche und die Dateien für das Spielen ohne Internet liegen nur im Speicher deines Browsers. Ohne sie würde die App nicht funktionieren (§ 165 Abs. 3 TKG 2021). Nichts davon wird übertragen. Löschst du in deinem Browser die Daten dieser Website, ist alles weg.</p>
+          <p data-t="privacyDeviceText">Spielstand, Einstellungen, frühere Spiele, das Protokoll für die Fehlersuche und die Dateien für das Spielen ohne Internet liegen im Speicher deines Browsers. Ohne sie würde die App nicht funktionieren (§ 165 Abs. 3 TKG 2021). Ohne Konto wird nichts davon übertragen, und wenn du in deinem Browser die Daten dieser Website löschst, ist alles weg.</p>
+        </section>
+        <section>
+          <h3 data-t="privacyAccount">Wenn du ein Konto anlegst</h3>
+          <p data-t="privacyAccountText">Dann liegen auf dem Server: dein Benutzername, dein Passwort (nur als Prüfwert, aus dem es sich nicht ablesen lässt), dein Spielstand mit den Einstellungen, deine früheren Spiele, der Tag, an dem du das Konto angelegt und zuletzt benutzt hast, und eine Kennung für jedes angemeldete Gerät. Damit du angemeldet bleibst, setzt die Seite ein einziges Cookie, das nur dafür da ist. Rechtsgrundlage ist, dass du das Konto nutzen willst (Art. 6 Abs. 1 lit. b DSGVO). Gegen das Erraten von Passwörtern zählt der Server Versuche je IP-Adresse, höchstens einen Tag lang und nur im Arbeitsspeicher.</p>
+          <p data-t="privacyAccountEnd">Löschen kannst du das Konto jederzeit selbst in den Einstellungen unter „Konto“. Benutzt du es 24 Monate lang nicht, wird es von selbst gelöscht. Aus den Sicherungen des Servers verschwindet es spätestens 14 Tage danach.</p>
         </section>
         <section>
           <h3 data-t="privacyServer">Beim Laden der Seite</h3>
@@ -799,7 +874,7 @@
     </div>
     <div class="sheet-body">
       <div class="achievements" id="achievements"></div>
-      <p class="hint" data-t="achievementsNote">Deine Erfolge werden nur in diesem Browser auf deinem Gerät gespeichert. Zurücksetzen kannst du sie in den Einstellungen unter „Fortschritt“.</p>
+      <p class="hint" data-t="achievementsNote">Deine Erfolge werden in diesem Browser auf deinem Gerät gespeichert, mit einem Konto auch auf dem Server. Zurücksetzen kannst du sie in den Einstellungen unter „Fortschritt“.</p>
     </div>
   </dialog>
 

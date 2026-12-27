@@ -1,4 +1,5 @@
 // Start, Ansichten und Service Worker.
+import { setupAccount } from "./account.js";
 import { acknowledge, earned, setupAchievements, signOf } from "./achievements.js";
 import { forget, settled, setupBack } from "./back.js";
 import { DECK, cardById, cardLabel } from "./cards.js";
@@ -234,7 +235,7 @@ let settling = [];
 function settle() {
   settling.forEach(clearTimeout);
   settling = [0, 350, 1000].map((ms) => setTimeout(() => {
-    const typing = document.activeElement?.matches(".deck-name"); // die Tastatur schiebt das Feld ins Bild
+    const typing = document.activeElement?.matches(".deck-name, .field input"); // die Tastatur schiebt das Feld ins Bild
     if (!typing && !(visualViewport?.scale > 1.01)) scrollTo(0, 0); // und wer hineinzoomt, will den Ausschnitt behalten
   }, ms));
 }
@@ -353,6 +354,7 @@ route();
 setupBack(() => { if (place() !== routed) route(); });
 reopenViewer();
 offerLog();
+setupAccount();
 
 // Ist die App beim letzten Mal abgestürzt, bietet sie das Protokoll davon an, s. log.js
 async function offerLog() {

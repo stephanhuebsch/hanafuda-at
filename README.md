@@ -9,7 +9,11 @@ Auf Deutsch, Englisch und Japanisch, als App installierbar und auch offline spie
 python3 -m http.server 8000
 ```
 
-Dann `http://localhost:8000/` öffnen.
+Dann `http://localhost:8000/` öffnen. Damit läuft alles bis auf die Konten; mit ihnen (Node.js ab 24):
+
+```bash
+node tools/lokal/lokal.mjs
+```
 
 ## Lizenz
 

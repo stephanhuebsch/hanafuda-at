@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 242;
+const VERSION = 243;
 const VENDOR = 7;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -21,7 +21,7 @@ const APP_FILES = [
   "./",
   ...[
     "style.css",
-    "js/app.js", "js/accessory.js", "js/ai.js", "js/alive.js", "js/achievements.js", "js/archive.js", "js/back.js", "js/backdrop.js", "js/backup.js", "js/capture.js", "js/cards.js", "js/carry.js", "js/clouds.js", "js/deck-bar.js", "js/designs.js", "js/dialogs.js", "js/doors.js", "js/foil.js", "js/foil-glsl.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/garden.js", "js/hachihachi-rules.js", "js/hachihachi-teacher.js", "js/home-hand.js", "js/keys.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/matches.js", "js/motion.js", "js/music.js", "js/notice.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/koikoi-teacher.js", "js/koto.js", "js/layout.js", "js/lights.js", "js/log.js", "js/opponent-picker.js", "js/opponents.js", "js/playground.js", "js/portrait.js", "js/prints.js", "js/quiz.js", "js/record.js", "js/replay.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/shop.js", "js/sound.js", "js/stats.js", "js/store.js", "js/sway.js", "js/table.js", "js/teacher.js", "js/trays.js", "js/viewer.js", "js/zones.js",
+    "js/app.js", "js/accessory.js", "js/account.js", "js/account-page.js", "js/ai.js", "js/alive.js", "js/achievements.js", "js/archive.js", "js/back.js", "js/backdrop.js", "js/backup.js", "js/capture.js", "js/cards.js", "js/carry.js", "js/clouds.js", "js/deck-bar.js", "js/designs.js", "js/dialogs.js", "js/doors.js", "js/foil.js", "js/foil-glsl.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/garden.js", "js/hachihachi-rules.js", "js/hachihachi-teacher.js", "js/home-hand.js", "js/keys.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/matches.js", "js/merge.js", "js/motion.js", "js/music.js", "js/notice.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/koikoi-teacher.js", "js/koto.js", "js/layout.js", "js/lights.js", "js/log.js", "js/opponent-picker.js", "js/opponents.js", "js/playground.js", "js/portrait.js", "js/prints.js", "js/quiz.js", "js/record.js", "js/replay.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/shop.js", "js/sound.js", "js/stats.js", "js/store.js", "js/sway.js", "js/table.js", "js/teacher.js", "js/trays.js", "js/viewer.js", "js/zones.js",
     "backgrounds/monate.json", "backgrounds/hokusai.json", "backgrounds/neonwand.json", "icons/gras/manifest.json", "icons/gras/192.png",
     ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),
@@ -55,7 +55,7 @@ const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", holzschnitt: "w
 // Bild-Decks dazu in klein/ mit 400 px Breite für Tisch und Raster, s. imageFace() in js/designs.js
 const deckFiles = (id) => (DECKS[id] ? CARDS.flatMap((c) => [`vendor/cards-${id}/${c}.${DECKS[id]}`, ...(DECKS[id] === "svg" ? [] : [`vendor/cards-${id}/klein/${c}.${DECKS[id]}`])]) : []);
 const ICONS = [
-  "arrow-left", "arrow-right", "bird", "book-open-text", "calendar-check", "calendar-days", "chart-column", "check",
+  "arrow-left", "arrow-right", "bird", "book-open-text", "calendar-check", "calendar-days", "chart-column", "check", "circle-user-round",
   "chevron-right", "circle-question-mark", "coins", "crown", "eye", "feather", "fish", "flame", "flower", "gallery-horizontal", "history", "images", "info",
   "languages", "layers", "layout-grid", "list-checks", "medal", "megaphone", "moon",
   "palette", "paw-print", "ribbon", "rotate-ccw", "scroll-text", "settings", "shield", "skip-back", "skip-forward", "sliders-horizontal",
@@ -164,6 +164,7 @@ async function asset(req) {
 
 self.addEventListener("fetch", (e) => {
   const req = e.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  const { origin, pathname } = new URL(req.url);
+  if (req.method !== "GET" || origin !== location.origin || pathname.startsWith("/api/")) return; // Antworten zum Konto (js/account.js) nie speichern
   e.respondWith(req.mode === "navigate" ? page(req) : asset(req));
 });

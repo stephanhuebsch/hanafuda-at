@@ -202,10 +202,12 @@ export const AVATARS = [
   { id: "schleife", face: ["01-tanzaku", 373, 500, 230, "#e4ecd6"] },
 ].map(offer("avatar"));
 
-// Nur zum Testen: blendet am Ende des Shops einen Schalter ein, der alles öffnet. Vor der Veröffentlichung auf false setzen.
-export const TESTING = true;
+// Nur zum Testen: blendet am Ende des Shops einen Schalter ein, der alles öffnet. Vor der Veröffentlichung TESTING auf false setzen; dann gilt
+// er nur noch für Konten, die der Server zum Testen freigibt (Admin, s. server/konten/konten.mjs).
+const TESTING = true;
+export const testing = () => TESTING || store.get("tester");
 const key = (item) => `${item.kind}:${item.id}`;
-export const isOpen = (item) => item.free || store.get("owned").includes(key(item)) || (TESTING && store.get("testOpen"));
+export const isOpen = (item) => item.free || store.get("owned").includes(key(item)) || (testing() && store.get("testOpen"));
 export const buy = (item) => store.spend(key(item), item.price);
 
 export const openDesigns = () => DESIGNS.filter(isOpen);
@@ -340,7 +342,7 @@ export const designTane = (design) => deckFile(design, "tane.webp");
 // (holo) und zuletzt Kintsugi. Sie gilt für die Karte in jedem Design. Gemalt wird sie in js/foil.js
 export const FINISHES = [{ id: "gold", from: 100 }, { id: "holo", from: 500 }, { id: "kintsugi", from: 1000 }];
 export const playsOf = (card) => store.get("plays")[card.id] || 0;
-export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (TESTING && store.get("testOpen")));
+export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (testing() && store.get("testOpen")));
 export const finishOf = (card) => finishesOf(card).find((f) => f.id === store.get("finish")[card.id])?.id;
 function refine(face, card, design) {
   const finish = finishOf(card) || (design.alive && "plain");

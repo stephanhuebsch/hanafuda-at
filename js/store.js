@@ -1,5 +1,5 @@
 // Spielstand und Einstellungen, lokal auf dem Gerät (ein JSON-Objekt im localStorage). Bleibt über
-// Neustarts erhalten. Kein Cookie, nichts verlässt das Gerät.
+// Neustarts erhalten. Das Gerät verlässt er nur, wenn man sich mit einem Konto anmeldet, s. account.js.
 const KEY = "hanafuda";
 export const REV = 2; // Fassung des Formats
 // cards: ids aller je gelegten Karten · throws: Würfe, die auf einem Platz gelandet sind ·
@@ -12,12 +12,15 @@ export const REV = 2; // Fassung des Formats
 // sway: In der Großansicht neigt sich die Karte mit dem Gerät ·
 // hints: passende Karten hervorheben, in allen Spielen ·
 // language: null = nach dem Browser · rev: s. REV ·
-// coins: Münzen · owned: Gekauftes als „art:id“ · sleeve: Kartenhülle · accessory: Tabletts · avatar: eigenes Profilbild · testOpen: zum Testen alles offen (s. js/designs.js) ·
+// coins: Münzen · owned: Gekauftes als „art:id“ · sleeve: Kartenhülle · accessory: Tabletts · avatar: eigenes Profilbild · testOpen: zum Testen alles offen (s. js/designs.js) · tester: angemeldet mit einem Konto, das das darf ·
 // decks: selbst zusammengestellte Decks, [{ id, name, cards: { karte: design } }] ·
 // finish: Veredelung je Karte, „gold“, „holo“ (die Milchstraße) oder „kintsugi“ (s. FINISHES in js/designs.js) ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { theme: "hell", black: false, worn: false, sway: false, hints: true, design: "mantia", sleeve: "keine", background: "mondnacht", icon: "gras", accessory: "keines", avatar: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, lostTo: {}, language: null, rev: REV };
+const DEFAULTS = { theme: "hell", black: false, worn: false, sway: false, hints: true, design: "mantia", sleeve: "keine", background: "mondnacht", icon: "gras", accessory: "keines", avatar: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, tester: false, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, lostTo: {}, language: null, rev: REV };
+
+// Das bleibt auf jedem Gerät für sich, auch mit Konto: Das Handy soll nicht losspielen, weil am Computer die Musik an ist
+const OWN = ["sound", "music", "volume", "sway", "tester"];
 
 const STREAK = 5; // Siege hintereinander für den Erfolg „Lauf“
 const WELCOME = 250; // Münzen zur Begrüßung: nur wenn es noch gar keinen Spielstand gibt, nach dem Zurücksetzen nicht noch einmal
@@ -46,6 +49,7 @@ const CHECKS = {
   worn: (v) => typeof v === "boolean",
   sway: (v) => typeof v === "boolean",
   hints: (v) => typeof v === "boolean",
+  tester: (v) => typeof v === "boolean",
 };
 const valid = (key, value) => !CHECKS[key] || CHECKS[key](value);
 
@@ -119,10 +123,19 @@ function load() {
   } catch { return { ...DEFAULTS, coins: WELCOME }; }
 }
 
+const stored = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+export const found = !!stored(); // Lag beim Start schon ein Stand da? Wenn nicht, ist er neu oder der Browser hat ihn gelöscht
 const state = load();
+let replaced = false; // restore() hat den Stand ausgetauscht, gleich lädt die Seite neu
 
+// Der Stand hat sich geändert, ohne dass es hier geschah: in einem anderen Fenster oder auf einem anderen Gerät
+const elsewhere = () => dispatchEvent(new Event("elsewhere"));
 // Zweiter Tab oder installierte App daneben: deren Stand übernehmen, statt ihn zu überschreiben
-addEventListener("storage", (e) => { if (e.key === KEY || e.key === null) Object.assign(state, load()); });
+addEventListener("storage", (e) => {
+  if (replaced || (e.key !== KEY && e.key !== null)) return;
+  Object.assign(state, load());
+  elsewhere();
+});
 
 // Den Browser bitten, den Speicher auch bei Platzmangel nicht zu leeren. Chrome und Safari
 // entscheiden das still; Firefox würde den Nutzer fragen, darum dort nicht.
@@ -131,7 +144,11 @@ if (!navigator.userAgent.includes("Firefox/")) {
 }
 
 function save() {
-  dispatchEvent(new Event("progress")); // vielleicht ist damit ein Erfolg geschafft, s. achievements.js
+  dispatchEvent(new Event("progress")); // vielleicht ist damit ein Erfolg geschafft, s. achievements.js; und ein Konto will davon wissen, s. account.js
+  write();
+}
+function write() {
+  if (replaced) return;
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* privater Modus: gilt nur bis zum Schließen */ }
 }
 
@@ -139,7 +156,32 @@ export const get = (key) => state[key];
 
 // Für die Sicherung (js/backup.js). restore() schreibt den Stand nur in den Browser; wer es aufruft, lädt danach die Seite neu
 export const snapshot = () => structuredClone(state);
-export function restore(saved) { localStorage.setItem(KEY, JSON.stringify(read(saved))); }
+export function restore(saved) {
+  localStorage.setItem(KEY, JSON.stringify(read({ ...saved, tester: state.tester }))); // das sagt nur der Server
+  replaced = true;
+}
+export const isReplaced = () => replaced;
+
+// Für das Konto (js/account.js): alles außer dem, was jedes Gerät für sich hat
+export const shared = () => Object.fromEntries(Object.entries(snapshot()).filter(([key]) => !OWN.includes(key)));
+export const withOwn = (saved) => ({ ...saved, ...Object.fromEntries(OWN.map((key) => [key, state[key]])) });
+// Übernimmt einen Stand von einem anderen Gerät, während die App läuft
+export function adopt(saved) {
+  if (replaced) return;
+  Object.assign(state, read(withOwn(saved)));
+  write();
+  elsewhere();
+}
+export function setTester(on) {
+  if (state.tester === on || replaced) return;
+  state.tester = on;
+  write();
+  elsewhere();
+}
+// Prüft einen Stand vom Server und bringt ihn auf die heutige Fassung
+export const upgrade = (saved) => { const all = read(structuredClone(saved)); for (const key of OWN) delete all[key]; return all; };
+// Noch nichts, worum es schade wäre
+export const isFresh = () => !totals().played && !state.owned.length && !state.decks.length && !Object.keys(state.plays).length && !Object.values(state.matches).some(Boolean) && state.coins <= WELCOME;
 
 export function set(key, value) {
   state[key] = value;
