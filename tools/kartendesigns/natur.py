@@ -913,6 +913,21 @@ SCHRIFT = {  # Pinselzüge der Gedichtstreifen in einem Feld von 100 × 100, fre
 GEDICHTE = {"akayoroshi": ["a", "ka", "yo", "ro", "shi"], "miyoshino": ["mi", "yo", "shi", "no"], "kotobuki": ["kotobuki"]}
 
 
+def schleife(c):
+    """Kreuzt sich eine Kurve selbst: die Mitte der Schleife, sonst None"""
+    for i in range(len(c) - 3):
+        a, r, q, s = c[i], c[i + 1] - c[i], c[i + 2:-1], np.diff(c[i + 2:], axis=0)
+        k = r[0] * s[:, 1] - r[1] * s[:, 0]
+        gerade = np.abs(k) < 1e-3
+        k = np.where(gerade, 1, k)
+        d = q - a
+        t, u = (d[:, 0] * s[:, 1] - d[:, 1] * s[:, 0]) / k, (d[:, 0] * r[1] - d[:, 1] * r[0]) / k
+        w = np.nonzero(~gerade & (t >= 0) & (t <= 1) & (u >= 0) & (u <= 1))[0]
+        if len(w):
+            return i + (int(w[-1]) + 2) // 2
+    return None
+
+
 def schrift(gedicht, x, y, h, b, dreh=0):
     """Pinselzüge untereinander als Bänder; h: Höhe der Zeile, b: Breite eines Zeichens"""
     zeichen = GEDICHTE[gedicht]
@@ -926,7 +941,14 @@ def schrift(gedicht, x, y, h, b, dreh=0):
             c = spline(p, 12)
             k = np.interp(np.linspace(0, 1, len(c)), np.linspace(0, 1, len(w)), w) * np.minimum(1, np.minimum(np.arange(len(c)) + 4, (len(c) - np.arange(len(c))) * .55 + 1) / 8)
             n = senkrecht(c) * k[:, None] / 2
-            out.append(Teil("schrift", np.concatenate([c + n, (c - n)[::-1]]), 90))
+            # Wo der Zug sich kreuzt oder spitz umkehrt, bliebe im Umriss ein Loch: dort wird er in Stücke geteilt, die sich überlappen
+            t = np.diff(c, axis=0)
+            spitz = np.nonzero(np.minimum((np.diff(c + n, axis=0) * t).sum(1), (np.diff(c - n, axis=0) * t).sum(1)) < 0)[0]
+            teilen = [int(np.median(g)) for g in np.split(spitz, np.nonzero(np.diff(spitz) > 3)[0] + 1) if len(g)] + [j for j in [schleife(c)] if j]
+            teilen = [0] + sorted(j for j in teilen if 4 < j < len(c) - 5) + [len(c)]
+            for u, v in zip(teilen, teilen[1:]):
+                u, v = max(u - 2, 0), v + 2
+                out.append(Teil("schrift", np.concatenate([c[u:v] + n[u:v], (c[u:v] - n[u:v])[::-1]]), 90))
     return setze(out, x, y, 1, dreh)
 
 

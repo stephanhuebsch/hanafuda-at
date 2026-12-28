@@ -74,6 +74,11 @@ def bild(f):
     return Image.fromarray((np.clip(np.nan_to_num(f), 0, 1) * 255 + .5).astype(np.uint8))
 
 
+def _probe(auftrag):
+    male, k, ziel = auftrag
+    male(k).convert("RGB").save(ziel, compress_level=1)
+
+
 def aufruf(id, male, quellen, guete=84):
     """Ohne Angaben das ganze Deck; mit ORDNER [KARTE oder MONAT …] nur zur Probe dorthin, dazu ein Bogen mit allen gezeichneten"""
     from ausgabe import KARTEN, schreibe
@@ -84,8 +89,7 @@ def aufruf(id, male, quellen, guete=84):
     ordner.mkdir(parents=True, exist_ok=True)
     wahl = [k for k in KARTEN if not sys.argv[2:] or any(k == a or k.split("-")[0] == a or k.split("-")[1] == a for a in sys.argv[2:])]
     with ProcessPoolExecutor(7) as p:
-        for k, im in zip(wahl, p.map(male, wahl)):
-            im.convert("RGB").save(ordner / f"{k}.png")
+        list(p.map(_probe, [(male, k, ordner / f"{k}.png") for k in wahl]))
     bogen(ordner, wahl).save(ordner / "bogen.png")
 
 
