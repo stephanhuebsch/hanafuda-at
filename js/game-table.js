@@ -884,6 +884,8 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   async function deal(again) {
     busy = true;
     mess = [];
+    selected = hovered = spot = dragged = null; // in der vorigen Runde schon für den nächsten Zug gewählt
+    torn = false;
     Object.assign(shown, { hands: lists(), cells: new Map(), taken: lists(), drawn: null, over: [], turn: null, move: 0, open: false, hidden: again ? 0 : Infinity });
     const order = game.dealing(s);
     inOrder();
