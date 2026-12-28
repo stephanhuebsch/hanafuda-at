@@ -1,4 +1,4 @@
-// Sprüche in einer Partie gegen einen Menschen: ein Knopf an der eigenen Tafel öffnet die Auswahl, und was jemand sagt, steht als Blase neben seiner
+// Sprüche in einer Partie gegen Menschen: ein Knopf an der eigenen Tafel öffnet die Auswahl, und was jemand sagt, steht als Blase neben seiner
 // Tafel. Es gibt nur diese; jeder liest sie in seiner Sprache. Frei schreiben kann man nicht, also muss auch niemand etwas löschen.
 import { icon } from "./designs.js";
 import { el } from "./dialogs.js";
@@ -73,13 +73,16 @@ export function createEmotes(root, link) {
       const [{ x, y, w, h }] = where;
       button.setAttribute("aria-label", button.title = t("emotes"));
       panel.setAttribute("aria-label", t("emotes"));
-      button.style.transform = `translate(${x + w - SIZE * .55}px, ${y + h - SIZE * .55}px)`;
+      // Hoch an der oberen Ecke, an der unteren läge die Hand darüber
+      button.style.transform = `translate(${x + w - SIZE * .55}px, ${wide ? y + h - SIZE * .55 : y - SIZE * .4}px)`;
       // Quer steht die Auswahl neben der Tafel, hoch darüber
       Object.assign(panel.style, wide ? { left: `${x + w + 20}px`, bottom: "10px" } : { left: `${Math.max(8, x - 8)}px`, bottom: `${root.clientHeight - y + 10}px` });
       bubbles.forEach((b, who) => {
-        const p = where[who], left = p.x > root.clientWidth / 2; // eine Tafel am rechten Rand hat ihre Blase links
+        // Eine Tafel in der rechten Hälfte hat ihre Blase links. Hoch ist zwischen zwei Gegnern kein Platz für beide, da stehen sie darunter
+        const p = where[who], left = p.x > root.clientWidth / 2, below = !wide && who > 0 && bubbles.length > 2, side = below ? -4 - p.w : 12;
         b.classList.toggle("left", left);
-        Object.assign(b.style, { left: left ? "" : `${p.x + p.w + 12}px`, right: left ? `${root.clientWidth - p.x + 12}px` : "", top: `${p.y + p.h / 2}px` });
+        b.classList.toggle("below", below);
+        Object.assign(b.style, { left: left ? "" : `${Math.max(8, p.x + p.w + side)}px`, right: left ? `${Math.max(8, root.clientWidth - p.x + side)}px` : "", top: `${below ? p.y + p.h + 22 : p.y + p.h / 2}px` });
       });
     },
   };

@@ -130,7 +130,7 @@ test("Suchen: nur angemeldet, mit Kanal, nicht gegen sich selbst", async () => {
   clock += 6e4;
   accounts.tick();
   assert.equal(a.view, undefined);
-  assert.equal((await a.ask("DELETE", "play/seek")).status, 200);
+  assert.deepEqual(await a.ask("DELETE", "play/seek"), { status: 200, match: false });
   const b = await player("Sucherin");
   await b.listen();
   await seek(b);

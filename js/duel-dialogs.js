@@ -20,7 +20,7 @@ const met = (v) => !!v && v.won + v.lost + v.tied > 0;
 export const versusLines = (foes, versus) => foes.flatMap((foe, i) => (met(versus[i]) ? [el("p", "versus", faceOf(foe), el("span", "", t("duel.versus", foe.name, versus[i].won, versus[i].lost, versus[i].tied)))] : []));
 
 // buttons: [{ label, value, className }]; Escape und „Zurück“ zählen wie der letzte
-let answer = null;
+let answer = null, leaving = false; // leaving: Gerade steht die Frage, ob man aufgeben will
 function card({ title, body, buttons, sound = "auf" }) {
   const dialog = $("duelDialog");
   $("duelTitle").textContent = title;
@@ -59,13 +59,17 @@ export async function findFoe(game) {
     show([bot, stop], null).then(told);
   }, 250);
   let found;
-  try { found = await Promise.race([seek(game, currentAvatar().id, (n) => { there = n; say(); }), said.then((value) => ({ value }))]); } catch (e) {
+  try {
+    const search = seek(game, currentAvatar().id, (n) => { there = n; say(); });
+    found = await Promise.race([search, said.then((value) => ({ value }))]);
+    if (found && "value" in found && await stopSeeking()) found = await search;
+  } catch (e) {
     clearInterval(timer);
     await choose({ title: t("duel.seekFailed"), body: [el("p", "", t(e.message === "update" ? "duel.update" : `account.${e.message}`))], buttons: [{ label: t("close"), value: null, className: "primary" }], sound: null });
     return null;
   }
   clearInterval(timer);
-  if (!found || "value" in found) { stopSeeking(); await close(); return found?.value ?? null; }
+  if (!found || "value" in found) { await close(); return found?.value ?? null; }
   // Da ist jemand. Läuft die Partie schon länger, etwa von einem anderen Gerät aus, geht es gleich weiter
   if (found.fresh) {
     navigator.vibrate?.(30);
@@ -78,11 +82,13 @@ export async function findFoe(game) {
   return found;
 }
 
-// true: aufgeben
+// true: aufgeben. Geht die Partie inzwischen zu Ende, erledigt sich die Frage
 export function askLeave(duel) {
   const others = duel.names((who) => !duel.quit[who]);
+  duel.result.then(() => { if (leaving) answer?.(false); });
+  leaving = true;
   return choose({ title: t("duel.leaveTitle"), body: [el("p", "", others.length === 1 ? t("duel.leaveText", others[0]) : t("duel.leaveTextMore"))],
-  buttons: [{ label: t("duel.resign"), value: true, className: "red" }, { label: t("duel.stay"), value: false, className: "primary" }] });
+  buttons: [{ label: t("duel.resign"), value: true, className: "red" }, { label: t("duel.stay"), value: false, className: "primary" }] }).finally(() => { leaving = false; });
 }
 export const tellError = (key) => choose({ title: t("duel.failed"), body: [el("p", "", t(key))], buttons: [{ label: t("close"), value: null, className: "primary" }] });
 

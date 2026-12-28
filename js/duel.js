@@ -235,11 +235,13 @@ export function seek(game, avatar, onQueue) {
   letGo();
   return new Promise((done, fail) => { asking = { game, avatar, onQueue, done, fail }; connect(); });
 }
-export function stopSeeking() {
-  if (!asking) return;
-  request("DELETE", "play/seek").catch(() => {});
-  answer(null);
-  hangUp();
+// Liefert true, wenn sich im selben Augenblick doch noch jemand fand: Der sitzt dann schon am Tisch, und seek() liefert das Duell
+export async function stopSeeking() {
+  const mine = asking;
+  const said = await Promise.race([request("DELETE", "play/seek").catch(() => null), wait(2000)]);
+  if (said?.match) return true;
+  if (mine && asking === mine) { answer(null); hangUp(); }
+  return false;
 }
 // Die Partie, die noch läuft, oder null
 export function resume() {

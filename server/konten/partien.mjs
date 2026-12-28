@@ -162,7 +162,8 @@ export function openGames({ db, sql, together, now, refuse, pack, unpack }) {
     pair();
     return {};
   }
-  const unseek = ({ id: account }) => { queue.delete(account); return {}; };
+  // match: Im selben Augenblick hat sich doch noch jemand gefunden
+  const unseek = ({ id: account }) => { queue.delete(account); return { match: !!gameOf(account) }; };
   // Am liebsten ähnlich stark; je länger jemand wartet, desto egaler wird es
   function pair() {
     for (const [game, { seats: size }] of Object.entries(GAMES)) {
