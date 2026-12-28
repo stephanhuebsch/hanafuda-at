@@ -257,6 +257,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #onlineMore p:last-child { padding-bottom: 8px; }
 .online button[aria-expanded="true"] + #onlineMore { grid-template: 1fr / 1fr; }
 .online:has([aria-expanded="true"]) { background: rgb(0 0 0 / .62); }
+@media (hover: none) and (pointer: coarse) { .online { top: 18px; } } /* unter dem ausgefransten Rand der roten Leiste, s. .bar::after */
 @media (prefers-reduced-motion: reduce) { #onlineMore { transition: none; } }
 /* Am Desktop rücken Schriftzug und Knöpfe ein Stück hinauf, weg von den Karten */
 @media (min-width: 600px) and (min-height: 561px) { .home { padding-bottom: calc(var(--safe-b) + min(11vh, 100px)); } }
