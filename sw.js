@@ -3,15 +3,15 @@
 // Update veröffentlichen: VERSION hier und alle ?v= in index.html auf dieselbe Zahl setzen.
 //  - Die App startet immer sofort aus dem Speicher und wartet nie auf den Server.
 //  - Bei jedem Start sieht der Browser im Hintergrund nach, ob es diese Datei in neuer Fassung gibt.
-//    Die neue VERSION lässt ihn den Worker neu installieren; er lädt alles vorab und löscht den
-//    alten Speicher. Der nächste Start zeigt dann die neue Version.
+//    Die neue VERSION lässt ihn den Worker neu installieren; er lädt alles vorab. Der nächste
+//    Start zeigt dann die neue Version, und die löscht den alten Speicher.
 //  - Eine Version wird nur vollständig übernommen: Passt index.html (noch) nicht zu VERSION, weil der
 //    Server gerade erst umstellt, bricht die Installation ab und der Browser versucht es später wieder.
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus. Bilder ebenso, erkannt an ihrer Prüfsumme (sw-pictures.js).
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
 importScripts("sw-pictures.js"); // PICTURES: Datei → Prüfsumme
-const VERSION = 266;
+const VERSION = 267;
 const VENDOR = 7;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -141,18 +141,22 @@ async function prune(name, files) {
   await Promise.all((await cache.keys()).filter((r) => !wanted.has(r.url)).map((r) => cache.delete(r)));
 }
 
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("hanafuda-") && ![APP_CACHE, PICTURE_CACHE, VENDOR_CACHE, DRAWN].includes(k)).map((k) => caches.delete(k))))
-      .then(() => Promise.all([prune(VENDOR_CACHE, [...VENDOR_FILES, ...Object.keys(DECKS).flatMap(deckFiles)]), prune(PICTURE_CACHE, Object.keys(PICTURES).map(pictureKey))]))
-      .then(() => self.clients.claim())
-  );
-});
+// Räumt weg, was zu früheren Versionen gehört. Erst, wenn sich eine Seite dieser Version meldet: Bis dahin läuft vielleicht noch eine alte, und die lädt manches
+// später nach (js/start.js, js/i18n.js). Bekäme sie dann die neue Datei, passte nichts mehr zusammen.
+// Und nur Älteres: Vielleicht füllt eine noch neuere Version gerade ihren Speicher, dann überlässt sie ihr das Aufräumen
+async function tidy() {
+  const older = (name, own) => { const [, v] = /^(?:hanafuda-app|hanafuda-vendor)-v(\d+)$/.exec(name) || []; return v && Number(v) < own; };
+  const old = (await caches.keys()).filter((k) => older(k, k.includes("vendor") ? VENDOR : VERSION));
+  if (!old.length || self.registration.installing || self.registration.waiting) return;
+  await Promise.all([...old.map((k) => caches.delete(k)), prune(VENDOR_CACHE, [...VENDOR_FILES, ...Object.keys(DECKS).flatMap(deckFiles)]), prune(PICTURE_CACHE, Object.keys(PICTURES).map(pictureKey))]);
+}
+
+self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
 
 self.addEventListener("message", (e) => {
   if (!e.data?.fill) return;
   e.waitUntil(self.clients.claim()); // nach Strg+Shift+R lädt der Browser die Seite am Worker vorbei; ab hier kommt wieder alles aus dem Speicher
+  if (Number(e.data.version) === VERSION) e.waitUntil(tidy());
   e.waitUntil(fillAll().then(() => Promise.all([fill(VENDOR_CACHE, deckFiles(e.data.fill)), fillPictures(e.data.pictures || [])])).catch(() => {}));
 });
 
