@@ -1,0 +1,6 @@
+Kartendesign „Laterne“: 48 WebP-Dateien (dazu klein/), hinter jeder Karte ein Raum aus durchleuchtetem Papier (raum/)
+nach Art der zusammengesetzten Laternen „kirikumi-dōrō“
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, ohne Vorlage
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/tatebanko/karten.py

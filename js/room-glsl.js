@@ -159,6 +159,7 @@ vec3 edge(int i, vec3 x, vec4 c, float s) {
 vec3 haze(vec3 x) { float r = distance(x.xy, P[sun].xy); return (warm * warm * vec3(.26, .35, .45) * exp(-r * r * 11.) + warm * vec3(.09, .075, .12) * exp(-r * r * 2.5)) * .40 * flame(); }
 ${TRACE("mirror", "if (t < .002) continue; if (M[i].y == 3.) light += free * haze(x); if (M[i].y == 4.) continue;")}
 // Wasser: kleine Wellen verbiegen das Spiegelbild, um eine Figur, die darin steht, laufen Ringe
+// x liegt nie ganz an der Wand, sonst finge das Spiegelbild dahinter an, und in der Ecke bliebe eine schwarze Linie
 vec3 water(vec3 x, vec3 r, float rise) {
   vec2 k = x.xz; float e = .012;
   vec2 g = vec2(0); for (int j = 0; j < 3; j++) { float f = j == 0 ? 9. : j == 1 ? 21. : 46.; vec2 u = k * vec2(f * .45, f * 1.6) + float(j) * 7. + time * vec2(.10, .35 + .2 * float(j));
@@ -169,7 +170,7 @@ vec3 water(vec3 x, vec3 r, float rise) {
   float flat_ = pow(1. - abs(dot(normalize(r), n)), 3.);
   return light * mix(vec3(.70, .72, .84), vec3(.96, .96, 1.), flat_) + night * .06;
 }
-${TRACE("trace", "if (M[i].y == 3.) light += free * haze(x); if (M[i].y == 4.) { if (within(uv)) { light += free * water(x, r, abs(V[i].y / V[i].z) * 1.04); free = 0.; } continue; }")}` },
+${TRACE("trace", "if (M[i].y == 3.) light += free * haze(x); if (M[i].y == 4.) { if (within(uv)) { light += free * water(vec3(clamp(x.x, .004 - U[i].x * .5, U[i].x * .5 - .004), x.yz), r, abs(V[i].y / V[i].z) * 1.04); free = 0.; } continue; }")}` },
 };
 
 const head = ({ light }) => `${COMMON}\nvec3 light() { return ${light || "vec3(0)"}; }`;

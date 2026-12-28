@@ -122,10 +122,11 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   betroffenen Karten in mehreren Augenblicken ansehen: Ist ein Ausschlag größer als der weiche Rand seiner Ellipse, faltet sich das Bild und Linien verschmieren
 - **Licht im Kirchenfenster** (Kartendesign „Buntglas“; `light: "glass"` in `DESIGNS`): In der Großansicht wandert die Sonne hinter den Scheiben, mit Laub davor und farbigen Strahlen im Raum, auch
   unter jeder Veredelung (`window()` in `js/foil-glsl.js`). Der Effekt bleibt bewusst sanft, etwa 0,8- bis 1,2-mal so hell wie das Bild: Stärker wurden manche Farben grell, andere düster. Was Blei ist, erkennt sie daran, dass es dunkel ist: Neue Scheiben brauchen darum mindestens eine helle Grundfarbe
-- **Raum hinter der Karte** (Kartendesigns „Bühne“ und „Goldwolken“; `room: true` in `DESIGNS`): Nur in der Großansicht ist die Karte ein Fenster in einen Guckkasten nach Art der japanischen Tatebanko, in den man beim Neigen
+- **Raum hinter der Karte** (Kartendesigns „Bühne“, „Goldwolken“ und „Laterne“; `room: true` in `DESIGNS`): Nur in der Großansicht ist die Karte ein Fenster in einen Guckkasten nach Art der japanischen Tatebanko, in den man beim Neigen
   hineinsieht, auch unter jeder Veredelung. Überall sonst liegt dort das fertige Bild, das kostet am Tisch nichts. `js/room.js` lädt die Bögen einer Karte (`vendor/cards-<id>/raum/`, je Karte eine Datei, dazu eine je Monat und eine
   fürs Deck mit dem, was mehrere brauchen) und kommt erst, wenn eine solche Karte groß zu sehen ist; `js/room-glsl.js` verfolgt je Bildpunkt einen Blickstrahl und ist das Aussehen von Papier und Licht. Schatten rechnet sie nur
-  einmal beim Öffnen. Mit „Bewegung reduzieren“ bewegt sich nichts von selbst. Ein neues Deck dieser Art gehört auch in `ROOMS` in `sw.js`, sonst fehlt der Raum offline
+  einmal beim Öffnen. Mit „Bewegung reduzieren“ bewegt sich nichts von selbst. Bei „Laterne“ steht das Licht selbst im Kasten (Art 3 in `js/room-glsl.js`): Sonne, Mond, Blitz oder ein Schein, und alles
+  spiegelt sich im Wasser. Ein neues Deck dieser Art gehört auch in `ROOMS` in `sw.js`, sonst fehlt der Raum offline
 - **Funkelnde Goldfäden** (Kartendesign „Stickerei“; `light: "thread"` in `DESIGNS`): Wo Goldfaden liegt, ist das Bild um einen Hauch durchsichtig (`SPUR` in `stickerei.py`), sonst sähe
   die App ihn nicht von gelber Seide unterschieden. `threads()` in `js/foil-glsl.js` lässt genau diese Stellen aufblitzen, in der Großansicht immer, am Tisch reihum bei wenigen Karten
 - **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss und ein halb durchsichtiges Bild mit
