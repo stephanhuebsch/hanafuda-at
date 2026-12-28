@@ -1,0 +1,5 @@
+Kartendesign „Tusche“: 48 WebP-Dateien (dazu klein/), Pinselstriche in Tusche, Zinnober und Indigo auf Papier
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, ohne Vorlage
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/tusche.py; Schrift in den Siegeln: Noto Serif CJK, SIL Open Font License 1.1

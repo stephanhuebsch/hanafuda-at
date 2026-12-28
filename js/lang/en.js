@@ -51,6 +51,7 @@ export default {
   "design.stickerei.name": "Embroidery",
   "design.buntglas.name": "Stained Glass",
   "design.porzellan.name": "Porcelain",
+  "design.tusche.name": "Ink Painting",
   "design.schrift.name": "Lettering",
   "design.gruen.name": "Leaf Green",
   "design.hwatu.name": "Hwatu",

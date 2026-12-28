@@ -51,6 +51,7 @@ export default {
   "design.stickerei.name": "Stickerei",
   "design.buntglas.name": "Buntglas",
   "design.porzellan.name": "Porzellan",
+  "design.tusche.name": "Tusche",
   "design.schrift.name": "Schrift",
   "design.gruen.name": "Blattgrün",
   "design.hwatu.name": "Hwatu",
