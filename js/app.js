@@ -25,7 +25,7 @@ import { recordOf } from "./record.js";
 import { setupKeys } from "./keys.js";
 import { startReplay } from "./replay.js";
 import { claim, currentDuel, letGo, resume } from "./duel.js";
-import { askLeave, checkDuels, findFoe, setupDuelDialog, tellError, versusLines } from "./duel-dialogs.js";
+import { askLeave, avoidLines, checkDuels, findFoe, setupDuelDialog, tellError, versusLines } from "./duel-dialogs.js";
 import { duelGame } from "./game-duel.js";
 import { startWatching } from "./watch.js";
 import { setupSettings } from "./settings.js";
@@ -107,6 +107,7 @@ function showLesson() {
   $("winText").textContent = lesson.tally.all ? t("lessonScore", lesson.tally.right, lesson.tally.all) : "";
   $("winUnlocks").replaceChildren();
   $("winSpeech").replaceChildren();
+  $("winBelow").replaceChildren();
   $("againBtn").hidden = false;
   $("realBtn").hidden = false;
   $("reviewBtn").hidden = true;
@@ -155,8 +156,9 @@ function newsFor(coins) {
   acknowledge(); // sie stehen gleich im Fenster
   return fresh;
 }
-// result: won, lost oder tied
-function openEnd(fresh, coins, result) {
+// result: won, lost oder tied · below: was unter den Knöpfen steht
+function openEnd(fresh, coins, result, below = []) {
+  $("winBelow").replaceChildren(...below);
   $("againBtn").hidden = false;
   $("winUnlocks").replaceChildren(...fresh.map((item) => {
     const p = document.createElement("p");
@@ -238,7 +240,7 @@ async function showDuelEnd(duel, s = null) {
   $("winTitle").textContent = t(outcome === "none" ? "duel.noneTitle" : outcome);
   $("winText").textContent = [...(reason === "void" ? [] : [playing.finalText(standing)]), ...(why ? [t(...why)] : [])].join(" ");
   $("winSpeech").replaceChildren(...(versus && outcome !== "none" ? versusLines(foes, versus) : []));
-  openEnd(newsFor(coins), coins, outcome === "none" ? "tied" : outcome);
+  openEnd(newsFor(coins), coins, outcome === "none" ? "tied" : outcome, avoidLines(foes));
 }
 async function leaveDuel() {
   const duel = currentDuel();

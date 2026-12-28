@@ -258,4 +258,7 @@ export function letGo() {
 export const look = () => (isSignedIn() ? request("GET", "play") : Promise.resolve({ match: null, results: [] }));
 // Zählt dieses Gerät das Ergebnis? Nur eines soll es tun
 export const claim = async (match) => (await request("POST", "play/claim", { match })).first;
-export const foes = async (game) => (await request("GET", `play/foes?game=${game}`)).foes;
+// { foes: die Bilanz gegen jeden, avoided: die Namen derer, die man nicht mehr treffen will }
+export const foes = (game) => request("GET", `play/foes?game=${game}`);
+// on: Den will man nicht mehr treffen, sonst wieder. Liefert, wen man jetzt alles meidet
+export const avoid = async (name, on) => (await request("POST", "play/avoid", { name, on })).avoided;

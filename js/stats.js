@@ -2,13 +2,14 @@
 import { isSignedIn } from "./account.js";
 import { cardById, cardLabel } from "./cards.js";
 import { FINISHES, renderFace } from "./designs.js";
-import { foes } from "./duel.js";
+import { avoid, foes } from "./duel.js";
 import { t } from "./i18n.js";
 import { OPPONENTS, rosterOf } from "./opponents.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
 
 const FAVORITES = 4;
+const GAMES = ["koikoi", "hachihachi"];
 
 const $ = (id) => document.getElementById(id);
 const element = (tag, className, ...content) => {
@@ -37,10 +38,24 @@ const opponents = (game, s) => [
 // Die Bilanz gegen jeden Menschen. Die kennt nur der Server, also kommt sie nach
 function humans(game) {
   const box = element("div", "");
-  if (isSignedIn()) foes(game).then((all_) => {
+  if (isSignedIn()) foes(game).then(({ foes: all_, avoided }) => {
+    if (game === GAMES[0]) renderAvoided(avoided);
     if (all_.length) box.append(element("h4", "", t("stat.humans")), list(all_.map(({ name, won, lost, tied }) => [name, t("duel.score", won, lost, tied)])));
   }, () => {}); // ohne Verbindung eben nicht
   return box;
+}
+
+// Wen man nicht mehr treffen will, für alle Spiele, s. avoidLines() in js/duel-dialogs.js
+function renderAvoided(names) {
+  $("avoided").replaceChildren(...(names.length ? [element("h3", "", t("avoid.title")), element("dl", "facts", ...names.map((name) => {
+    const b = element("button", "text-btn", t("avoid.allow"));
+    b.type = "button";
+    b.addEventListener("click", () => {
+      b.disabled = true;
+      avoid(name, false).then(renderAvoided, () => { b.disabled = false; });
+    });
+    return element("div", "", element("dt", "", name), element("dd", "", b));
+  }))] : []));
 }
 
 const yakuRows = (names, s) => list(names.map((n) => [n.textContent, s[`yaku.${n.dataset.t}`] || 0]));
@@ -122,5 +137,6 @@ export function renderStats() {
     ]), ...(laid ? [element("h4", "", t("stat.favorites")), favorites(plays), element("p", "hint below", t("stat.finish", ...FINISHES.map((f) => f.from)))] : [])),
     ...SECTIONS.map((g) => section(t(`game.${g.id}`),
       ...g.content(store.gameStats(g.id)))),
+    Object.assign(element("section", ""), { id: "avoided" }),
   );
 }

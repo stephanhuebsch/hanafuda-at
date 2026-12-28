@@ -309,6 +309,44 @@ test("Ähnlich Starke zuerst", async () => {
   await until(() => people[0].view, "nach einer Weile ist es egal");
 });
 
+test("Wer jemanden meidet, trifft ihn nicht mehr", async () => {
+  const [a, b] = await pairUp("Zeder", "Zypresse");
+  assert.equal((await a.ask("POST", "play/avoid", { name: "Kiefer", on: true })).status, 404); // nie gegeneinander gespielt
+  assert.equal((await a.ask("POST", "play/avoid", { name: "Zeder", on: true })).status, 404);
+  assert.deepEqual((await a.ask("POST", "play/avoid", { name: "Zypresse", on: true })).avoided, ["Zypresse"]); // schon während der Partie
+  await b.ask("POST", "play/leave", { match: b.view.id });
+  await until(() => a.over && b.over, "Ende");
+  assert.deepEqual((await a.ask("GET", "play/foes")).avoided, ["Zypresse"]);
+  assert.deepEqual((await b.ask("GET", "play/foes")).avoided, []); // der andere erfährt nichts
+  const first = [a.view.id, b.view.id];
+  await seek(a); await seek(b);
+  clock += 3e5;
+  accounts.tick();
+  await new Promise((go) => setTimeout(go, 50));
+  assert.deepEqual([a.view.id, b.view.id], first);
+  // Zu dritt auch nicht, und keiner der beiden hört, dass „schon jemand da ist“
+  await seek(a, "hachihachi"); await seek(b, "hachihachi");
+  const c = await player("Zitterpappel");
+  await c.listen(); await seek(c, "hachihachi");
+  clock += 1.3e4;
+  accounts.tick();
+  await until(() => c.view, "eine Partie mit einer Figur");
+  assert.equal(c.view.foes.filter((f) => f.bot).length, 1);
+  assert.equal([a, b].filter((p) => p.view.id === c.view.id).length, 1);
+  await a.ask("DELETE", "play/seek"); await b.ask("DELETE", "play/seek");
+  for (const p of [a, b, c]) await p.ask("POST", "play/leave", {});
+  // Wieder erlaubt
+  assert.deepEqual((await a.ask("POST", "play/avoid", { name: "zypresse", on: false })).avoided, []);
+  await seek(a); await seek(b);
+  clock += 2e4; // nach dem Aufgeben sind sie verschieden stark
+  accounts.tick();
+  await until(() => a.view.game === "koikoi" && a.view.id === b.view.id && a.view.id !== first[0], "wieder gegeneinander");
+  // Umbenannt: Der neue Name gilt auch am Tisch
+  accounts.rename("Zypresse", "Zypresse2");
+  assert.equal((await a.ask("GET", "play")).match.foes[0].name, "Zypresse2");
+  await a.ask("POST", "play/leave", {});
+});
+
 test("Versagt ein Bot, geht die Partie trotzdem weiter", async () => {
   const [a, b] = await pairUp("Aloe", "Agave"), log = console.error, { bot } = TABLES.koikoi, said = [];
   console.error = (...what) => said.push(what[0]);

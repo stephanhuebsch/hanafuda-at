@@ -39,6 +39,7 @@ const SHOWN = 36e5; // so lange kann man bei einer beendeten Partie noch zuschau
 const UNCLAIMED = 60; // Tage, die ein Ergebnis auf ein Gerät wartet, das es abholt
 export const EMOTES = ["hallo", "glueck", "schoen", "gut", "danke", "ups", "wow", "moment"];
 const STREAMS = 5; // offene Kanäle je Konto
+const AVOIDED = 200; // so viele kann man meiden
 
 const clone = structuredClone;
 
@@ -54,6 +55,10 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
       won INTEGER NOT NULL DEFAULT 0, lost INTEGER NOT NULL DEFAULT 0, tied INTEGER NOT NULL DEFAULT 0, day INTEGER NOT NULL, PRIMARY KEY (account, foe, game)
     ) STRICT;
     CREATE INDEX IF NOT EXISTS versus_foe ON versus(foe);
+    CREATE TABLE IF NOT EXISTS avoided (                       -- wen account nicht mehr treffen will
+      account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, foe TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, day INTEGER NOT NULL, PRIMARY KEY (account, foe)
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS avoided_foe ON avoided(foe);
     CREATE TABLE IF NOT EXISTS banned (account TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, day INTEGER NOT NULL) STRICT; -- darf nicht gegen Menschen spielen, s. hanafuda-konto
     CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, data TEXT NOT NULL) STRICT; -- laufende Partien
     CREATE TABLE IF NOT EXISTS results (                       -- Ergebnisse, die noch kein Gerät gezählt hat
@@ -170,14 +175,18 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
   }
   // match: Im selben Augenblick hat sich doch noch jemand gefunden
   const unseek = ({ id: account }) => { queue.delete(account); return { match: !!gameOf(account) }; };
-  // Am liebsten ähnlich stark; je länger jemand wartet, desto egaler wird es.
+  const apart = (a, b) => !!sql("SELECT 1 FROM avoided WHERE (account = ? AND foe = ?) OR (account = ? AND foe = ?)").get(a, b, b, a);
+  // Am liebsten ähnlich stark; je länger jemand wartet, desto egaler wird es. Wer jemanden meidet, trifft ihn nie, auch zu dritt nicht
   function pair() {
     for (const [game, { seats: size }] of Object.entries(GAMES)) {
       const waiting = [...queue].filter(([, q]) => q.game === game).map(([account, q]) => ({ account, ...q, rating: strength(account, game).rating, room: 200 + (now() - q.since) / 1000 * 40 }))
         .sort((a, b) => a.since - b.since);
       while (waiting.length > 1) {
         const a = waiting.shift(), off = (b) => Math.abs(a.rating - b.rating);
-        const mates = waiting.filter((b) => off(b) <= Math.max(a.room, b.room)).sort((x, y) => off(x) - off(y)).slice(0, size - 1);
+        const mates = [];
+        for (const b of waiting.filter((x) => off(x) <= Math.max(a.room, x.room)).sort((x, y) => off(x) - off(y))) {
+          if (mates.length < size - 1 && ![a, ...mates].some((x) => apart(x.account, b.account))) mates.push(b);
+        }
         if (!mates.length || (mates.length < size - 1 && now() - Math.max(a.since, ...mates.map((b) => b.since)) < THIRD)) continue;
         for (const b of mates) waiting.splice(waiting.indexOf(b), 1);
         begin(game, [a, ...mates]);
@@ -185,8 +194,9 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
     }
     // Wer auf zwei wartet, soll wissen, dass schon einer da ist
     for (const [account, q] of queue) {
-      const there = [...queue.values()].filter((x) => x.game === q.game).length;
-      if (GAMES[q.game].seats < 3 || (q.there ?? 1) === there) continue;
+      if (GAMES[q.game].seats < 3) continue;
+      const there = [...queue].filter(([other, x]) => x.game === q.game && !apart(account, other)).length;
+      if ((q.there ?? 1) === there) continue;
       q.there = there;
       tell(account, { type: "queue", there });
     }
@@ -436,7 +446,22 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
   // Nur das Gerät, das zuerst kommt, zählt Münzen und Statistik
   const claim = ({ id: account }, { match }) => ({ first: typeof match === "string" && sql("DELETE FROM results WHERE account = ? AND match = ?").run(account, match).changes > 0 });
   const foes = ({ id: account }, query) => ({ foes: sql("SELECT a.name, v.won, v.lost, v.tied FROM versus v JOIN accounts a ON a.id = v.foe WHERE v.account = ? AND v.game = ? ORDER BY v.won + v.lost + v.tied DESC, v.day DESC LIMIT 100")
-    .all(account, query.get("game") || "koikoi") });
+    .all(account, query.get("game") || "koikoi"), avoided: avoidedBy(account) });
+
+  /* ---------- Jemanden nicht mehr treffen ---------- */
+  // Der andere erfährt nichts davon. Es geht nur bei Menschen, gegen die man schon gespielt hat, sonst ließe sich so fragen, welche Namen es gibt
+  const avoidedBy = (account) => sql("SELECT a.name FROM avoided v JOIN accounts a ON a.id = v.foe WHERE v.account = ? ORDER BY v.rowid DESC").all(account).map(({ name }) => name);
+  function avoid({ id: account }, { name, on }) {
+    const foe = typeof name === "string" && sql("SELECT id FROM accounts WHERE key = ?").get(name.toLowerCase())?.id;
+    const met = (id) => !!sql("SELECT 1 FROM versus WHERE account = ? AND foe = ?").get(account, id) || [...games.values(), ...past.values()].some((m) => seat(m, account) >= 0 && seat(m, id) >= 0);
+    if (!on) sql("DELETE FROM avoided WHERE account = ? AND foe = ?").run(account, foe || "");
+    else {
+      if (!foe || foe === account || !met(foe)) refuse(404, "broken");
+      if (sql("SELECT count(*) AS n FROM avoided WHERE account = ?").get(account).n >= AVOIDED) refuse(409, "broken");
+      sql("INSERT OR IGNORE INTO avoided (account, foe, day) VALUES (?, ?, ?)").run(account, foe, today());
+    }
+    return { avoided: avoidedBy(account) };
+  }
 
   /* ---------- Zuschauen ---------- */
   const doneIn = (m) => m.rounds.filter((r) => r.done).length;
@@ -474,7 +499,7 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
     }
   }
   return {
-    live, seek, unseek, move, emote, leave, here, look, claim, foes, watch, watchRound, forget, hangUp, tick, ping,
+    live, seek, unseek, move, emote, leave, here, look, claim, foes, avoid, watch, watchRound, forget, hangUp, tick, ping,
     tidyUp: () => sql("DELETE FROM results WHERE day < ?").run(today() - UNCLAIMED),
     close() { for (const account of streams.keys()) hangUp(account); },
   };

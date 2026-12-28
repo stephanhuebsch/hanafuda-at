@@ -1,7 +1,7 @@
 // Fenster rund um Partien gegen Menschen: einen Gegner suchen, eine Partie verlassen oder in sie zurückkehren, die Bilanz.
 import { currentAvatar } from "./designs.js";
 import { el } from "./dialogs.js";
-import { claim, look, seek, stopSeeking } from "./duel.js";
+import { avoid, claim, look, seek, stopSeeking } from "./duel.js";
 import { t } from "./i18n.js";
 import { HUMAN } from "./opponents.js";
 import { portrait } from "./portrait.js";
@@ -18,6 +18,26 @@ export const namesOf = (foes) => listed(foes.map(({ name, bot }) => name || t(`l
 const met = (v) => !!v && v.won + v.lost + v.tied > 0;
 // Die Bilanz gegen jeden Menschen, mit dem es schon eine gibt
 export const versusLines = (foes, versus) => foes.flatMap((foe, i) => (met(versus[i]) ? [el("p", "versus", faceOf(foe), el("span", "", t("duel.versus", foe.name, versus[i].won, versus[i].lost, versus[i].tied)))] : []));
+
+// Nach der Partie: wen man nicht mehr treffen will. Der andere erfährt nichts davon; rückgängig geht es auch in der Statistik
+export const avoidLines = (foes) => foes.filter(({ bot }) => !bot).map(({ name }) => {
+  const line = el("p", "avoid"), show = (...content) => line.replaceChildren(...content);
+  const button = (label, on) => {
+    const b = el("button", "text-btn", label);
+    b.type = "button";
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try {
+        await avoid(name, on);
+        show(...(on ? [t("avoid.done", name), " ", button(t("avoid.undo"), false)] : [button(t("avoid.ask", name), true)]));
+      } catch (e) { show(t(`account.${e.message}`), " ", button(label, on)); }
+      line.querySelector("button").focus({ preventScroll: true });
+    });
+    return b;
+  };
+  show(button(t("avoid.ask", name), true));
+  return line;
+});
 
 // buttons: [{ label, value, className }]; Escape und „Zurück“ zählen wie der letzte
 let answer = null, leaving = false; // leaving: Gerade steht die Frage, ob man aufgeben will

@@ -1027,6 +1027,14 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 #duelDialog h2 { font-size: min(1.75rem, 6.6vw); overflow-wrap: anywhere; }
 #duelDialog p { line-height: 1.45; text-wrap: balance; }
 .versus { --p: 40px; display: flex; align-items: center; justify-content: center; gap: 12px; margin-top: .7rem; text-align: left; }
+/* Knopf, der nur aus Text besteht */
+.text-btn { min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--ink-soft); font: 400 .9rem/1.35 var(--sans); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.text-btn:disabled { opacity: .5; cursor: default; }
+@media (hover: hover) { .text-btn:hover:not(:disabled) { color: var(--ink); } }
+.facts .text-btn { min-height: 32px; margin-block: -6px; }
+#winBelow { display: flex; flex-wrap: wrap; justify-content: center; margin: 8px 0 -10px; column-gap: 14px; }
+#winBelow:empty, #avoided:empty { display: none; }
+.avoid { font-size: .9rem; color: var(--ink-soft); }
 .seek-faces { --p: 64px; display: flex; align-items: center; justify-content: center; gap: 14px; margin: .8rem 0 1rem; }
 .seek-faces .portrait:last-child { opacity: .45; }
 .seek-dots { display: flex; gap: 7px; }
