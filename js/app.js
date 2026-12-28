@@ -255,8 +255,9 @@ async function leaveDuel() {
   try { await duel.resign(); } catch { await tellError("account.offline"); }
 }
 // Auf der Startseite: Läuft noch eine Partie, oder ist inzwischen eine zu Ende?
-async function lookForDuels() {
-  if (await checkDuels(countDuel, (match) => request("POST", "play/leave", { match })) !== true || location.hash) return;
+async function lookForDuels(waits = false) {
+  const here = location.hash;
+  if (await checkDuels(countDuel, (match) => request("POST", "play/leave", { match }), waits) !== true || location.hash !== here) return;
   await settled();
   history.pushState({ fromHome: true }, "", DUEL);
   route();
@@ -453,7 +454,7 @@ async function askMatch(id) {
   const answer = match ? await PLAY[id].askResume(match) : "new";
   if (answer === "new") {
     const back = musicFor("wahl"), foes = await pickOpponents(id, rules.foes(), rules.human());
-    if (!foes) { back(); return null; }
+    if (!foes) { if (!routed) back(); return null; } // oder es ging inzwischen in ein Duell
     if (foes === "watch") return foes;
     if (foes[0] === HUMAN) { rules.setHuman(); return "human"; } // die alte Partie bleibt liegen
     rules.setFoes(foes);
@@ -518,6 +519,7 @@ setupOnline();
 let wasIn = isSignedIn(), justIn = false;
 addEventListener("account", () => { const now = isSignedIn(); if (now !== wasIn) justIn = now; wasIn = now; });
 $("settingsDialog").addEventListener("close", () => { if (justIn && !routed) { justIn = false; setTimeout(lookForDuels, 300); } });
+addEventListener("duelwaits", () => lookForDuels(true)); // die Suche abgebrochen, aber da saß schon jemand
 const greet = () => { const { state, busy, at } = account(); if (state === "in" && !busy && at) store.reach("m-konto"); }; // erst wenn da ist, was das Konto schon weiß
 addEventListener("account", greet);
 greet();

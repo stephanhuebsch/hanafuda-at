@@ -238,13 +238,23 @@ export function seek(game, avatar, onQueue) {
   letGo();
   return new Promise((done, fail) => { asking = { game, avatar, onQueue, done, fail }; connect(); });
 }
-// Liefert true, wenn sich im selben Augenblick doch noch jemand fand: Der sitzt dann schon am Tisch, und seek() liefert das Duell
+// Liefert true, wenn sich im selben Augenblick doch noch jemand fand: Der sitzt dann schon am Tisch, und seek() liefert das Duell.
+// Antwortet der Server zu langsam, wartet man nicht darauf. Stellt sich danach heraus, dass doch jemand dasitzt, meldet es das Ereignis „duelwaits“
 export async function stopSeeking() {
-  const mine = asking;
-  const said = await Promise.race([request("DELETE", "play/seek").catch(() => null), wait(2000)]);
-  if (said?.match) return true;
+  const mine = asking, told = request("DELETE", "play/seek").then(({ match }) => match, () => null); // null: kam nicht durch
+  const match = await Promise.race([told, wait(2000)]);
+  if (match || (asking !== mine && current)) return true; // current: Der Kanal war schneller als die Antwort
   if (mine && asking === mine) { answer(null); hangUp(); }
+  if (match !== false) lookAgain(told);
   return false;
+}
+async function lookAgain(told) {
+  let match = await told;
+  for (let ms = 1500; match === null && ms < 60000; ms *= 2) {
+    await wait(ms);
+    match = await look().then((now) => !!now.match, () => null);
+  }
+  if (match && !asking && !current) dispatchEvent(new Event("duelwaits"));
 }
 // Die Partie, die noch läuft, oder null
 export function resume() {

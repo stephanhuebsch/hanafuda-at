@@ -127,22 +127,23 @@ export function askLeave(duel) {
 export const tellError = (key) => choose({ title: t("duel.failed"), body: [el("p", "", t(key))], buttons: [{ label: t("close"), value: null, className: "primary" }] });
 
 // Auf der Startseite: Läuft noch eine Partie, oder ging eine zu Ende, während man weg war? count(ergebnis) zählt sie und liefert die Münzen.
-// Liefert true, wenn der Mensch in die laufende zurück will
-export async function checkDuels(count, resign) {
+// Liefert true, wenn der Mensch in die laufende zurück will. waits: Dort sitzt jemand und wartet, also auch fragen, wenn etwas anderes offen ist oder man schon spielt
+export async function checkDuels(count, resign, waits = false) {
+  const busy = () => (waits ? $("duelDialog").open : !!document.querySelector("dialog[open]") || !!location.hash);
   let found;
   try { found = await look(); } catch { return false; } // ohne Verbindung beim nächsten Mal
   const news = [];
   for (const result of found.results) {
     try { if (await claim(result.id)) news.push([result, count(result)]); } catch { break; }
   }
-  if (document.querySelector("dialog[open]") || location.hash) return false;
+  if (busy()) return false;
   if (news.length) await choose({ title: t("duel.meanwhile"), body: news.flatMap(([result, coins]) => [
     el("p", "versus", faceOf(result.foes[0]), el("span", "", t(`duel.late.${result.outcome}`, namesOf(result.foes)), ...(coins ? [" ", t("duel.lateCoins", coins)] : [])))]),
     buttons: [{ label: t("close"), value: null, className: "primary" }] });
   const { match } = found;
-  if (!match || document.querySelector("dialog[open]") || location.hash) return false;
-  const back = await choose({ title: t("duel.running"), body: [el("p", "versus", faceOf(match.foes[0]), el("span", "", t("duel.runningText", namesOf(match.foes), match.round, match.rounds, match.scores)))],
-    buttons: [{ label: t("duel.back"), value: true, className: "primary" }, { label: t("duel.resign"), value: "resign", className: "red" }, { label: t("duel.later"), value: false }] });
+  if (!match || busy()) return false;
+  const back = await choose({ title: t(waits ? "duel.waits" : "duel.running"), body: [el("p", "versus", faceOf(match.foes[0]), el("span", "", waits ? t("duel.waitsText", namesOf(match.foes)) : t("duel.runningText", namesOf(match.foes), match.round, match.rounds, match.scores)))],
+    buttons: [{ label: t(waits ? "duel.join" : "duel.back"), value: true, className: "primary" }, { label: t("duel.resign"), value: "resign", className: "red" }, { label: t("duel.later"), value: false }] });
   if (back === "resign") { try { await resign(match.id); } catch { await tellError("account.offline"); } return false; }
   return back;
 }
