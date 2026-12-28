@@ -1,0 +1,95 @@
+# Konto: anlegen, auf einem zweiten Gerät anmelden, Spielstände abgleichen und vergleichen, abmelden, löschen. Alles über die Seite in den Einstellungen.
+from tests.helfer import *
+
+
+def account(page):
+    page.click("#homeSettingsBtn")
+    page.click("#settingsDialog [data-goto=konto]")
+    page.wait_for_selector("#accountPage:not([hidden])")
+def sign(page, mode, name, password=PASSWORD):
+    """mode: 0 anmelden, 1 anlegen"""
+    page.locator("#accountModes button").nth(mode).click()
+    page.fill("#accountName", name)
+    page.fill("#accountPassword", password)
+    page.click("#accountGo")
+def close(page): page.click("#settingsDialog [data-close]")
+def coins(page): return run(page, "return store.get('coins')")
+def coins_are(page, n, seconds=12): until(page, "async (n) => (await import('./js/store.js')).get('coins') === n", n, seconds)
+def says(page, words): until(page, "(words) => document.querySelector('#accountStatus').innerText.includes(words)", words)
+
+
+class Konto(Browser):
+    def test_zwei_geraete(self):
+        """Was auf dem einen Gerät geschieht, ist auf dem anderen auch da; ein neues Gerät mit eigenem Stand fragt nach"""
+        a = self.world.device("Handy", **PHONE)
+        run(a, "store.set('coins', 4321)")
+        account(a)
+        sign(a, 1, "Kiku")
+        a.wait_for_selector("#accountIn:not([hidden])")
+        self.assertIn("Kiku", text(a, "#accountWho"))
+        shot(a, "konto")
+
+        b = self.world.device("Rechner", **DESKTOP)
+        account(b)
+        sign(b, 0, "Kiku", "ganz falsches Passwort")
+        until(b, "() => document.querySelector('#accountStatus').innerText.length > 10")
+        self.assertTrue(b.locator("#accountOut").is_visible())
+        sign(b, 0, "kiku ")
+        coins_are(b, 4321)
+
+        # Hin und zurück, ohne dass jemand etwas antippt
+        run(b, "store.set('coins', 5000); store.set('theme', 'dunkel')")
+        coins_are(a, 5000, seconds=30)
+        until(a, "() => document.documentElement.dataset.theme === 'dark'") # auch das Aussehen, ohne neu zu laden
+
+        # Ein drittes Gerät, auf dem schon gespielt wurde: Es hat mehr Münzen als zur Begrüßung
+        c = self.world.device("Tablet", **WIDE_PHONE)
+        run(c, "store.set('coins', 407)")
+        account(c)
+        sign(c, 0, "Kiku")
+        c.wait_for_selector("#accountUseCloud:not([disabled])")
+        self.assertIn("5000", text(c, "#accountThere").replace(".", "").replace("\u202f", ""))
+        self.assertIn("407", text(c, "#accountHere"))
+        shot(c, "konto-wahl")
+        c.click("#accountUseCloud") # lädt die Seite neu
+        coins_are(c, 5000)
+        c.wait_for_selector("#accountIn:not([hidden])")
+        coins_are(a, 5000)
+
+    def test_name_und_passwort(self):
+        """Was nicht geht, wird erklärt, und es entsteht kein Konto"""
+        page = self.world.device("Neu", **SMALL)
+        account(page)
+        sign(page, 1, "Bo", "kurz")
+        until(page, "() => document.querySelector('#accountStatus').innerText.length > 10")
+        sign(page, 1, "Admin", PASSWORD)
+        page.wait_for_timeout(300)
+        self.assertTrue(page.locator("#accountOut").is_visible())
+        shot(page, "konto-klein")
+        sign(page, 1, "Boru")
+        page.wait_for_selector("#accountIn:not([hidden])")
+        other = self.world.device("Zweiter", locale="en-US", **PHONE)
+        account(other)
+        sign(other, 1, "BORU")
+        until(other, "() => document.querySelector('#accountStatus').innerText.length > 10")
+        self.assertTrue(other.locator("#accountOut").is_visible())
+
+    def test_abmelden_und_loeschen(self):
+        """Abgemeldet bleibt der Spielstand am Gerät; gelöscht ist das Konto wirklich weg"""
+        page = self.world.device("Ende", **PHONE)
+        run(page, "store.set('coins', 999)")
+        account(page)
+        sign(page, 1, "Matsu")
+        page.wait_for_selector("#accountIn:not([hidden])")
+        page.click("#accountLogout")
+        page.wait_for_selector("#accountOut:not([hidden])")
+        self.assertEqual(coins(page), 999)
+        sign(page, 0, "Matsu")
+        page.wait_for_selector("#accountIn:not([hidden])")
+        page.click("#accountRemove")
+        page.click("#accountRemoveConfirm [data-yes]")
+        page.wait_for_selector("#accountOut:not([hidden])")
+        sign(page, 0, "Matsu")
+        until(page, "() => document.querySelector('#accountStatus').innerText.length > 10")
+        self.assertTrue(page.locator("#accountOut").is_visible())
+        self.assertEqual(coins(page), 999)

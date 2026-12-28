@@ -74,6 +74,12 @@ Dann `http://localhost:8000/` öffnen. Damit läuft alles bis auf Konten und Par
 node tools/lokal/lokal.mjs
 ```
 
+Alle Tests, die ohne Browser und die mit (dafür braucht es Playwright für Python):
+
+```bash
+python3 tests/alle.py
+```
+
 ## Lizenz
 
 Copyright 2026 Stephan Hübsch. Das Programm steht unter der [Apache-Lizenz 2.0](LICENSE): Du darfst es verwenden, ändern und

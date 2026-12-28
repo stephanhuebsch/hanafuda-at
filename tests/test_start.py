@@ -1,0 +1,93 @@
+# Startseite und alles, was man von dort aus öffnet, ohne Konto: Sprachen, Sammlung, Shop, Einstellungen, beide Spiele, offline.
+from tests.helfer import *
+
+KEYS = {"de-AT": ("de", "Noch einmal"), "de-CH": ("de", "Noch einmal"), "en-US": ("en", "Play again"), "fr-FR": ("en", "Play again"), "ja-JP": ("ja", "もう一度遊ぶ")}
+
+
+def scripts(page): return page.evaluate("() => performance.getEntriesByType('resource').map((r) => new URL(r.name).pathname).filter((p) => p.endsWith('.js')).map((p) => p.slice(4))")
+
+
+class Start(Browser):
+    def test_sprachen(self):
+        """Geladen wird nur die eigene Sprache, und man kann sie wechseln, auch wieder zurück"""
+        for locale, (language, again) in KEYS.items():
+            page = self.world.device(locale, locale=locale, **PHONE)
+            self.assertEqual(page.evaluate("document.documentElement.lang"), language)
+            self.assertEqual(page.locator("#againBtn").text_content(), again)
+            self.assertEqual([s for s in scripts(page) if s.startswith("lang/")], [f"lang/{language}.js"], locale)
+        page.click("#homeSettingsBtn")
+        page.click("[data-page=''] [data-goto=sprache]")
+        for name, language in (("English", "en"), ("Deutsch", "de"), ("日本語", "ja"), ("Deutsch", "de")):
+            page.click(f"#languages >> text={name}")
+            until(page, "(id) => document.documentElement.lang === id", language)
+        self.assertEqual(text(page, "#settingsDialog h2"), "Sprache")
+        self.assertRegex(text(page, "#koikoiBtn"), "Koi-Koi")
+        shot(page, "sprache")
+
+    def test_startseite_zuerst(self):
+        """Die Karten sind da, bevor der große Rest geladen ist, und was man so lange antippt, wird nachgeholt"""
+        context = self.world.browser.new_context(locale="de-AT", service_workers="block", **PHONE)
+        page = context.new_page()
+        page.name = "früh"
+        self.world.devices.append(page)
+        held = []
+        page.route("**/js/app.js*", lambda route: held.append(route))
+        page.goto(self.world.url)
+        ready(page)
+        until(page, "() => document.querySelectorAll('#homeHand .card').length === 5")
+        self.assertFalse(any(s.startswith(("game-table", "viewer", "settings", "shop", "accessory")) for s in scripts(page)))
+        page.click("#shopBtn")
+        page.wait_for_timeout(300)
+        self.assertFalse(is_open(page, "#shopDialog"))
+        held[0].continue_()
+        page.wait_for_selector("#shopDialog[open]")
+
+    def test_alles_oeffnen(self):
+        """Jedes Fenster der Startseite geht auf und wieder zu, und der Verlauf stimmt danach"""
+        page = self.world.device("Rundgang", **DESKTOP)
+        for button, dialog in (("#shopBtn", "#shopDialog"), ("#achievementsBtn", "#achievementsDialog"), ("#collectionBtn", "#viewer"), ("[data-rules=koi-koi]", "#rulesDialog"), ("[data-rules=hachi-hachi]", "#rulesDialog"), ("#homeSettingsBtn", "#settingsDialog")):
+            page.click(button)
+            page.wait_for_selector(f"{dialog}[open]")
+            page.wait_for_timeout(350)
+            page.keyboard.press("Escape")
+            until(page, "(d) => !document.querySelector(d).open", dialog)
+        page.click("#homeSettingsBtn")
+        for goto in page.locator("#settingsDialog [data-page=''] .nav [data-goto]").evaluate_all("(l) => l.map((b) => b.dataset.goto)"):
+            page.click(f"#settingsDialog [data-page=''] [data-goto={goto}]")
+            page.wait_for_selector(f".page[data-page={goto}]:not([hidden])")
+            page.click("#settingsDialog [data-back]")
+        page.click("#settingsDialog [data-close]")
+        until(page, "() => !document.querySelector('dialog[open]') && !history.state?.layers?.length")
+
+    def test_zubehoer(self):
+        """Wer Zubehör gewählt hat, sieht zwei Tabletts, und nur er lädt, was man damit tun kann"""
+        page = self.world.device("Tee", **DESKTOP)
+        self.assertNotIn("accessory.js", scripts(page))
+        run(page, "store.set('owned', ['accessory:schwarz']); store.set('accessory', 'schwarz')")
+        page.wait_for_timeout(200)
+        page.reload()
+        ready(page)
+        until(page, "() => document.querySelectorAll('.tray:not(.away)').length === 2")
+        self.assertIn("accessory.js", scripts(page))
+        page.wait_for_timeout(700) # bis sie hereingeglitten sind
+        spot = page.evaluate("() => { const b = document.querySelector('.tray').getBoundingClientRect(); return [Math.max(30, b.left + b.width / 2), Math.min(innerHeight - 30, b.top + b.height / 2)]; }")
+        page.mouse.click(*spot)
+        until(page, "() => !!document.querySelector('.tray svg')")
+        shot(page, "zubehoer")
+
+    def test_gegen_bots(self):
+        """Beide Spiele: Gegner wählen, ein paar Züge, neu laden, die Partie liegt noch da"""
+        for game, address in (("koikoi", "#koi-koi"), ("hachihachi", "#hachi-hachi")):
+            page = self.world.device(game, hurry=8, **PHONE)
+            page.click(f"#{game}Btn")
+            page.wait_for_selector("#opponentDialog[open]:not(.behind)")
+            until(page, "() => !document.querySelector('.doors')")
+            page.locator("#opponentGo .btn.primary").click()
+            until(page, "(hash) => location.hash === hash && document.querySelectorAll('#table .card').length === 48", address)
+            self.assertGreaterEqual(play((page,), 3), 3)
+            page.reload()
+            until(page, "() => document.querySelectorAll('#table .card').length === 48")
+            self.assertGreaterEqual(play((page,), 2), 2)
+            page.click("#backBtn")
+            ready(page)
+            self.assertEqual(page.evaluate("location.hash"), "")

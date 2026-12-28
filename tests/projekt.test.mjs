@@ -1,0 +1,80 @@
+// Prüft, ob das Projekt in sich stimmt: Versionen, Dateilisten, Texte. Braucht keinen Browser: node --test tests/projekt.test.mjs
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+import { current, worker } from "../tools/bilderliste/bilderliste.mjs";
+
+const ROOT = fileURLToPath(new URL("../", import.meta.url)), read = (file) => readFileSync(ROOT + file, "utf8");
+const page = read("index.html");
+const sw = worker(), modules = [...readdirSync(`${ROOT}js`).filter((f) => f.endsWith(".js")).map((f) => `js/${f}`), ...readdirSync(`${ROOT}js/lang`).map((f) => `js/lang/${f}`)];
+const map = JSON.parse(/<script type="importmap">([\s\S]*?)<\/script>/.exec(page)[1]).imports;
+
+test("Eine Version für alles", () => {
+  assert.deepEqual([...new Set(page.match(/\?v=\d+/g))], [`?v=${sw.VERSION}`]);
+});
+
+test("Jedes Skript steht in der Import Map und im Offline-Speicher", () => {
+  for (const file of modules) {
+    assert.equal(map[`./${file}`], `./${file}?v=${sw.VERSION}`, file);
+    assert.ok(sw.APP_FILES.includes(`${file}?v=${sw.VERSION}`), `${file} fehlt in sw.js`);
+  }
+  assert.equal(Object.keys(map).length, modules.length, "Import Map: Dateien, die es nicht gibt");
+});
+
+test("Die Startseite lädt nur, was sie braucht", () => {
+  const needed = new Set(), visit = (file) => {
+    if (needed.has(file)) return;
+    needed.add(file);
+    for (const [, from] of read(file).matchAll(/^(?:import|export)\b[^;]*?from "\.\/([^"]+)";/gm)) visit(`js/${from}`);
+  };
+  visit("js/start.js");
+  assert.match(page, /<script type="module" src="js\/start\.js/);
+  for (const file of ["app", "game-table", "viewer", "settings", "shop", "duel", "accessory", "opponent-picker", "achievements", "lang/de"]) assert.ok(!needed.has(`js/${file}.js`), `${file}.js`);
+  const size = [...needed].reduce((sum, file) => sum + gzipSync(read(file)).length, 0);
+  assert.ok(size < 130e3, `${Math.round(size / 1000)} KB für den Anfang, zuletzt waren es unter 130`);
+});
+
+test("Alles, was der Service Worker lädt, gibt es, und nichts steht doppelt da", () => {
+  for (const list of [sw.APP_FILES, [...sw.PICTURE_FILES, ...sw.ON_DEMAND], sw.VENDOR_FILES, sw.DECKS]) {
+    for (const file of list) assert.ok(file === "./" || existsSync(ROOT + file.split("?")[0]), file);
+    assert.deepEqual(list.filter((f, i) => list.indexOf(f) !== i), []);
+  }
+});
+
+test("Die Prüfsummen der Bilder stimmen", () => {
+  assert.ok(current(), "node tools/bilderliste/bilderliste.mjs");
+});
+
+test("Jeder Import führt zu einer Datei, die ihn auch ausführt", async () => {
+  for (const file of modules) for (const [, names, from] of read(file).matchAll(/^import \{([^}]+)\} from "\.\/([^"]+)";/gm)) {
+    const source = read(`js/${from}`);
+    for (const name of names.split(",").map((n) => n.trim().split(" as ")[0]).filter(Boolean)) {
+      assert.match(source, new RegExp(`export (async )?(const|let|function|class) (\\{[^}]*\\b)?${name}\\b|export \\{[^}]*\\b${name}\\b|export (const|let) [^=;]*\\b${name}\\b|export (const|let) .*, ${name} =`), `${file}: ${name} aus ${from}`);
+    }
+  }
+});
+
+test("Alle Texte in allen Sprachen, und mit denselben Werten", async () => {
+  const [de, en, ja] = await Promise.all(["de", "en", "ja"].map(async (id) => (await import(`../js/lang/${id}.js`)).default)), keys = (x) => Object.keys(x).filter((k) => k !== "page").sort();
+  const kind = (v) => (Array.isArray(v) ? `Liste ${v.length}` : v && typeof v === "object" ? Object.keys(v).join() : "Text"); // eine Sprache braucht für die Mehrzahl eine Funktion, die andere nicht
+  for (const [name, other] of [["en", en], ["ja", ja]]) {
+    assert.deepEqual(keys(other), keys(de), name);
+    for (const key of keys(de)) assert.equal(kind(other[key]), kind(de[key]), `${name}: ${key}`);
+  }
+  // Was fest auf der Seite steht, steht deutsch in index.html
+  const wanted = [...new Set([...page.matchAll(/\sdata-t(?:-label|-title)?="([^"]+)"/g)].map(([, key]) => key))].sort();
+  for (const [name, { page: texts }] of [["en", en], ["ja", ja]]) {
+    assert.deepEqual(wanted.filter((key) => !(key in texts)), [], `${name}: fehlt`);
+  }
+});
+
+test("Jeder Text, den ein Skript mit festem Schlüssel holt, ist da", async () => {
+  const de = (await import("../js/lang/de.js")).default;
+  for (const file of modules) for (const [, key] of read(file).replace(/^\s*\/\/.*$/gm, "").matchAll(/(?<![\w.$])t\("([\w.-]+)"/g)) assert.ok(key in de, `${file}: ${key}`);
+});
+
+test("Was der Server aus js/ benutzt, läuft ohne Browser", async () => {
+  for (const file of ["capture", "deck", "koikoi-engine", "koikoi-ai", "hachihachi-engine", "hachihachi-ai", "ai", "opponents", "merge", "record", "hidden"]) await import(`../js/${file}.js`);
+});

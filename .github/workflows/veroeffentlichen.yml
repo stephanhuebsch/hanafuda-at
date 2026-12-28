@@ -1,4 +1,4 @@
-# Jeder Push auf main geht von selbst auf hanafuda.at online (server/veroeffentlichen.sh). Schlägt es fehl, bleibt die alte Fassung online.
+# Jeder Push auf main geht von selbst auf hanafuda.at online (server/veroeffentlichen.sh). Schlägt es fehl, auch schon ein Test, bleibt die alte Fassung online.
 # Der Schlüssel SSH_KEY liegt in den Einstellungen des Repos unter Environments, hanafuda.at, und gilt nur für main. Der Server lässt
 # ihn nur in den Ordner des Spiels schreiben (server/einrichten.sh). Neuer Schlüssel: server/github.pub ersetzen, einrichten.sh ausführen.
 name: Veröffentlichen
@@ -23,6 +23,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Tests ohne Browser
+        run: python3 tests/alle.py schnell
       - name: Zugang zum Server
         env:
           SSH_KEY: ${{ secrets.SSH_KEY }}

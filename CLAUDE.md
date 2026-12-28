@@ -170,10 +170,12 @@ hanafuda.at liegt auf einem eigenen vServer (World4You, Debian 13), erreichbar a
 Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einrichten.sh` erneut ausführen; es darf beliebig oft laufen.
 
 - `einrichten.sh`: Updates, Benutzer, Firewall, Caddy · `absperren.sh`: sperrt root und Passwörter, einmalig danach · `Caddyfile`: Webserver
-- `veroeffentlichen.sh`: überträgt den letzten Commit, prüft vorher die Versionsnummern und nachher, ob sie online ist.
+- `veroeffentlichen.sh`: überträgt den letzten Commit, prüft vorher die Versionsnummern und die Prüfsummen der Bilder und nachher, ob sie online ist.
   **Jeder Push auf `main` geht damit von selbst online** (`.github/workflows/veroeffentlichen.yml`), Unfertiges gehört in einen anderen Branch. Änderungen in `server/`
   selbst kommen so nicht auf den Server, dafür `einrichten.sh` ausführen.
   Neue Dateien und Ordner im Hauptordner kommen mit; was nur zur Entwicklung gehört, dort in `WEG` eintragen
+- `verkleinern.mjs`: Dabei verlieren Skripte, `style.css` und `index.html` ihre Kommentare und Einrückungen, und neben jede Textdatei kommt eine komprimierte `.br`. Im Repo bleibt alles
+  lesbar, Kommentare kosten die Nutzer also nichts. Namen und Zeilennummern bleiben, eine Zeile aus dem Fehlerbericht eines Nutzers stimmt auch hier
 - `konten/`: Dienst für die Konten und die Partien gegen Menschen (`hanafuda-konten`, Node.js, Datenbank in `/var/lib/hanafuda-konten`, dort auch die täglichen Sicherungen von 14 Tagen; sie liegen nur auf
   diesem Server). Er läuft in `/usr/local/lib/hanafuda` mit einer eigenen Kopie von `js/`. Änderungen daran oder an den Regeln und Bots kommen nur mit `einrichten.sh` auf den
   Server, **und zwar vor dem Push**, wenn das Spiel sie braucht: `rsync -a --delete server js hanafuda: && ssh hanafuda sudo bash server/einrichten.sh`. Ein Neustart
@@ -230,9 +232,13 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 
 ## Testen
 
+- **`python3 tests/alle.py`** führt alle Tests aus, ein paar Minuten lang (braucht Playwright für Python und Node ab 24); `tests/alle.py schnell` nur die ohne Browser, `tests/alle.py suche konto`
+  nur diese Dateien. Vor jedem Push alle. Die schnellen laufen auch auf GitHub vor dem Veröffentlichen, und scheitert dort einer, geht nichts online.
+  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle.
+- **Neuer Test:** Jeder bekommt einen eigenen Server mit leerer Datenbank (`tests/helfer.py`). Mit `until()` auf etwas warten, nie eine feste Zeit, außer eine Bewegung hat kein Ende, das man
+  sehen kann. Wer einen Fehler behebt, schreibt zuerst den Test, der ihn zeigt.
 - Im Hauptordner `python3 -m http.server 8000` starten und `http://localhost:8000/` öffnen. Über `file://` läuft die App nicht.
-- Mit Konten: `node tools/lokal/lokal.mjs` statt des Python-Servers (Node ab 24). Dienst und Zusammenführen prüft `node --test server/konten/konten.test.mjs`, nach jeder Änderung
-  an `server/konten/` oder `js/merge.js`. Änderungen am Abgleich mit zwei Browserprofilen ausprobieren, eines davon zwischendurch offline
+- Mit Konten: `node tools/lokal/lokal.mjs` statt des Python-Servers (Node ab 24). Änderungen am Abgleich zusätzlich mit zwei Browserprofilen ausprobieren, eines davon zwischendurch offline
 - Der Service Worker liefert Dateien aus dem Speicher. Ändert sich eine Datei, ohne dass die Version steigt, sieht man weiter die
   alte: vor jedem Test Service Worker abmelden, Caches löschen und die Seite neu laden.
   Strg+Shift+R lädt nur die Seite selbst an ihm vorbei; gleich danach übernimmt er sie wieder (`clients.claim()` in `sw.js`).
