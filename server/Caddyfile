@@ -29,7 +29,10 @@ hanafuda.at {
 	}
 	handle {
 		encode zstd gzip
-		file_server
+		file_server {
+			# Neben Textdateien liegt eine fertig komprimierte mit .br am Ende, kleiner, als es im Vorbeigehen ginge (server/verkleinern.mjs)
+			precompressed br
+		}
 	}
 }
 
