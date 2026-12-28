@@ -8,6 +8,11 @@
 // Ein Konto, bei dem zum Testen im Shop alles freigeschaltet ist (js/designs.js, testing()), legt man am Server an: sudo hanafuda-tester Admin.
 // Das nennt ein neues Passwort, auch wenn es das Konto schon gibt. Mehr als alle anderen darf es sonst nicht.
 //
+// Benimmt sich jemand daneben (anstößige Namen fängt schon namen.mjs ab, aber nicht alle), am Server:
+//     sudo hanafuda-konto umbenennen <alt> <neu>   gilt sofort, auch am Tisch; in der App steht der neue Name nach dem nächsten Abgleich
+//     sudo hanafuda-konto sperren <name>           darf nicht mehr gegen Menschen spielen, alles andere bleibt
+//     sudo hanafuda-konto entsperren <name>
+//
 // Wer gewinnt, wenn zwei Geräte schreiben? Der Spielstand hat eine laufende Nummer (rev). Ein Gerät nennt beim Schreiben die, die es kennt.
 // Ist sie veraltet, bekommt es den neueren Stand zurück (409), führt beide zusammen (js/merge.js) und versucht es noch einmal.
 import { createServer } from "node:http";
@@ -16,6 +21,7 @@ import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync, backup } from "node:sqlite";
 import { deflateSync, inflateSync } from "node:zlib";
+import { improper } from "./namen.mjs";
 import { openGames } from "./partien.mjs";
 
 const DAY = 864e5;
@@ -39,15 +45,19 @@ const RESERVED = new Set(["admin", "administrator", "moderator", "support", "sys
 
 class Refused extends Error { constructor(status, code, more) { super(code); Object.assign(this, { status, more }); } }
 const refuse = (status, code, more) => { throw new Refused(status, code, more); };
+// Ein Grund, den Apps vor Version 258 nicht kennen: Sie zeigen den Text zu code, neuere den zu why
+const refuseFor = (status, code, why) => refuse(status, code, { body: { why } });
 
 // Lateinische und japanische Schrift, Ziffern, dazwischen auch . _ -. Andere Schriften nicht: Ein kyrillisches а sieht aus wie ein a, und niemand
 // soll sich im Mehrspielermodus für jemand anderen ausgeben können
 const NAME = /^[\p{Script=Latin}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Nd}ー々](?:[\p{Script=Latin}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Nd}ー々._-]*[\p{Script=Latin}\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Nd}ー々])?$/u;
 const tidy = (name) => (typeof name === "string" ? name.normalize("NFKC").trim() : "");
 const keyOf = (name) => name.toLowerCase();
-function checkName(name, reserved = false) {
+// own: Der Betreiber sucht den Namen aus, dann geht auch „Admin“
+function checkName(name, own = false) {
   const length = [...name].length;
-  if (length < 3 || length > 20 || !NAME.test(name) || (!reserved && RESERVED.has(keyOf(name)))) refuse(400, "nameBad");
+  if (length < 3 || length > 20 || !NAME.test(name)) refuse(400, "nameBad");
+  if (!own && (RESERVED.has(keyOf(name)) || improper(name))) refuseFor(400, "nameBad", "nameNo");
 }
 function checkPassword(password, name) {
   if (typeof password !== "string" || [...password].length < 8) refuse(400, "passwordShort");
@@ -71,11 +81,10 @@ async function hash(password, salt, { N, r, p }) {
     if (next) next(); else hashing--;
   }
 }
-async function seal(password) {
+async function sealWith(cost, password) {
   const salt = randomBytes(16);
-  return ["scrypt", COST.N, COST.r, COST.p, salt.toString("base64"), (await hash(password, salt, COST)).toString("base64")].join("$");
+  return ["scrypt", cost.N, cost.r, cost.p, salt.toString("base64"), (await hash(password, salt, cost)).toString("base64")].join("$");
 }
-const NOBODY = ["scrypt", COST.N, COST.r, COST.p, randomBytes(16).toString("base64"), randomBytes(32).toString("base64")].join("$");
 async function matches(password, sealed) {
   const [, N, r, p, salt, wanted] = sealed.split("$");
   return timingSafeEqual(await hash(password, Buffer.from(salt, "base64"), { N: +N, r: +r, p: +p }), Buffer.from(wanted, "base64"));
@@ -105,8 +114,10 @@ const fingerprint = (token) => createHash("sha256").update(token).digest();
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const isId = (v) => typeof v === "string" && /^[\w-]{1,64}$/.test(v);
 
-// folder: hier liegt die Datenbank, darin sicherung/ · now(): die Uhrzeit, zum Testen verstellbar
-export function openAccounts({ folder, now = Date.now }) {
+// folder: hier liegt die Datenbank, darin sicherung/ · now(): die Uhrzeit, cost: wie teuer ein Hash ist, beides nur zum Testen verstellbar
+export function openAccounts({ folder, now = Date.now, cost = COST }) {
+  const seal = (password) => sealWith(cost, password);
+  const NOBODY = ["scrypt", cost.N, cost.r, cost.p, randomBytes(16).toString("base64"), randomBytes(32).toString("base64")].join("$");
   mkdirSync(join(folder, "sicherung"), { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(join(folder, "konten.db"));
   // secure_delete: Gelöschtes wird überschrieben und nicht nur vergessen
@@ -138,7 +149,7 @@ export function openAccounts({ folder, now = Date.now }) {
     try { const result = work(); db.exec("COMMIT"); return result; } catch (e) { db.exec("ROLLBACK"); throw e; }
   }
 
-  const games = openGames({ db, sql, together, now, refuse, pack, unpack });
+  const games = openGames({ db, sql, together, now, refuse, refuseFor, pack, unpack });
 
   const cookie = (value, days) => `${COOKIE}=${value}; Path=/; Max-Age=${days * 86400}; Secure; HttpOnly; SameSite=Strict`;
   function signIn(account) {
@@ -225,8 +236,9 @@ export function openAccounts({ folder, now = Date.now }) {
   // write: Kennung eines Schreibvorgangs, dessen Antwort nie ankam, etwa weil die App geschlossen wurde. landed sagt, ob er doch gegolten hat.
   // Ohne das zählte das Gerät beim Zusammenführen seine eigenen Münzen ein zweites Mal
   // seq: Hat sich an den Partien etwas getan? Dann fragt das Gerät danach
-  const answer = (account, rev, write) => ({ rev: account.rev, seq: account.seq, tester: !!account.tester, landed: !!write && JSON.parse(account.writes).includes(write), state: account.rev === rev ? null : unpack(account.state) });
-  const stateOf = (id) => sql("SELECT rev, seq, tester, state, writes FROM accounts WHERE id = ?").get(id);
+  // name: Der Betreiber kann ein Konto umbenennen
+  const answer = (account, rev, write) => ({ name: account.name, rev: account.rev, seq: account.seq, tester: !!account.tester, landed: !!write && JSON.parse(account.writes).includes(write), state: account.rev === rev ? null : unpack(account.state) });
+  const stateOf = (id) => sql("SELECT name, rev, seq, tester, state, writes FROM accounts WHERE id = ?").get(id);
   const getState = (who, query) => answer(stateOf(who.id), Number(query.get("rev")), query.get("write"));
   function putState(who, { rev, write, state }) {
     if (!isObject(state) || !isId(write) || !Number.isInteger(rev)) refuse(400, "broken");
@@ -383,9 +395,19 @@ export function openAccounts({ folder, now = Date.now }) {
     });
     return password;
   }
+  // Dasselbe für die Verwaltung (hanafuda-konto), auch während der Dienst läuft. Werfen einen Fehler, wenn es nicht geht
+  const idOf = (name) => sql("SELECT id FROM accounts WHERE key = ?").get(keyOf(tidy(name)))?.id ?? refuse(404, "unknown");
+  function rename(old, wanted) {
+    const id = idOf(old), name = tidy(wanted);
+    checkName(name, true);
+    if (sql("SELECT 1 FROM accounts WHERE key = ? AND id <> ?").get(keyOf(name), id)) refuse(409, "nameTaken");
+    sql("UPDATE accounts SET name = ?, key = ? WHERE id = ?").run(name, keyOf(name), id);
+  }
+  const ban = (name) => { sql("INSERT OR IGNORE INTO banned (account, day) VALUES (?, ?)").run(idOf(name), today()); };
+  const unban = (name) => { sql("DELETE FROM banned WHERE account = ?").run(idOf(name)); };
   // work(): Die Uhr der laufenden Partien und ein Lebenszeichen auf den offenen Kanälen. Zum Testen einzeln aufzurufen
   function work() { const clocks = [setInterval(games.tick, 500), setInterval(games.ping, 15e3)]; return () => clocks.forEach(clearInterval); }
-  return { handle, makeTester, tidyUp, work, tick: games.tick, hangUp: games.close, prune: limit.prune, close: () => db.close() };
+  return { handle, makeTester, rename, ban, unban, tidyUp, work, tick: games.tick, hangUp: games.close, prune: limit.prune, close: () => db.close() };
 }
 
 if (import.meta.main) {
@@ -394,6 +416,17 @@ if (import.meta.main) {
     console.log(`Benutzername: ${process.argv[3]}\nPasswort:     ${await accounts.makeTester(process.argv[3])}`);
     accounts.close();
     process.exit(0);
+  }
+  const manage = { umbenennen: [accounts.rename, 2], sperren: [accounts.ban, 1], entsperren: [accounts.unban, 1] }[process.argv[2]];
+  if (process.argv[2]) {
+    const names = process.argv.slice(3), [work, count] = manage || [];
+    let problem = names.length === count ? "" : "Aufruf: umbenennen <alt> <neu> | sperren <name> | entsperren <name>";
+    if (!problem) {
+      try { work(...names); } catch (e) { problem = { unknown: "Dieses Konto gibt es nicht.", nameTaken: "Diesen Namen gibt es schon.", nameBad: "Dieser Name geht nicht." }[e.message] || String(e); }
+    }
+    accounts.close();
+    console.log(problem || "Erledigt.");
+    process.exit(problem ? 1 : 0);
   }
   const tidyUp = () => accounts.tidyUp().catch((e) => console.error("Aufräumen und Sichern:", e));
   const server = createServer(accounts.handle);

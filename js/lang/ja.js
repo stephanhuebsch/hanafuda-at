@@ -545,6 +545,8 @@ export default {
   "account.missingNew": "新しいパスワードを入力してください。",
   "account.nameBad": "この名前は使えません。3〜20文字で、日本語、ローマ字、数字が使えます。途中には . _ - も使えます。",
   "account.nameTaken": "この名前はすでに使われています。",
+  "account.nameNo": "この名前は使えません。別の名前を選んでください。",
+  "account.banned": "このアカウントでは、人との対戦ができなくなっています。間違いだと思う場合は、「運営者情報」にあるアドレスまでメールでお知らせください。",
   "account.passwordShort": "パスワードは8文字以上にしてください。",
   "account.passwordLong": "パスワードが長すぎます。200文字までです。",
   "account.passwordEasy": "このパスワードは簡単に推測されます。別のものにしてください。",

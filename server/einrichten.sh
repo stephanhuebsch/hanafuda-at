@@ -125,7 +125,13 @@ rsync -r --delete --chmod=D755,F644 --exclude='*.test.mjs' --exclude='*.service'
 rm -f "$PROGRAMM/konten.mjs" # lag bis Version 246 hier
 install -m 644 konten/hanafuda-konten.service /etc/systemd/system/hanafuda-konten.service
 printf '#!/bin/sh\n# Konto zum Testen, bei dem alles freigeschaltet ist: sudo hanafuda-tester Admin\ncd / && exec runuser -u hanafuda-konten -- env STATE_DIRECTORY=/var/lib/hanafuda-konten /usr/bin/node /usr/local/lib/hanafuda/server/konten/konten.mjs --tester "$1"\n' > /usr/local/sbin/hanafuda-tester
-chmod 755 /usr/local/sbin/hanafuda-tester
+cat > /usr/local/sbin/hanafuda-konto <<'EOF'
+#!/bin/sh
+# Wenn sich jemand danebenbenimmt: sudo hanafuda-konto umbenennen <alt> <neu> | sperren <name> | entsperren <name>. Was das bewirkt, steht oben in konten.mjs
+[ "$1" ] || set -- hilfe
+cd / && exec runuser -u hanafuda-konten -- env STATE_DIRECTORY=/var/lib/hanafuda-konten /usr/bin/node /usr/local/lib/hanafuda/server/konten/konten.mjs "$@"
+EOF
+chmod 755 /usr/local/sbin/hanafuda-tester /usr/local/sbin/hanafuda-konto
 systemctl daemon-reload
 systemctl enable -q hanafuda-konten
 systemctl restart hanafuda-konten

@@ -7,13 +7,14 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { DatabaseSync } from "node:sqlite";
 import { KEEP, openAccounts } from "./konten.mjs";
+import { improper } from "./namen.mjs";
 import { merge, same } from "../../js/merge.js";
 
 const DAY = 864e5;
 let folder, accounts, server, base, clock = Date.UTC(2026, 11, 27, 12), ip = 0;
 before(async () => {
   folder = mkdtempSync(join(tmpdir(), "konten-"));
-  accounts = openAccounts({ folder, now: () => clock });
+  accounts = openAccounts({ folder, now: () => clock, cost: { N: 1024, r: 8, p: 1 } }); // sonst dauerte jede Anmeldung eine Viertelsekunde
   server = createServer(accounts.handle);
   await new Promise((done) => server.listen(0, "127.0.0.1", done));
   base = `http://127.0.0.1:${server.address().port}/api/`;
@@ -45,6 +46,34 @@ test("Namen und Passwörter", async () => {
   assert.equal(await tryIt("桜太郎"), undefined);
 });
 
+test("Namen, die niemand sehen soll", async () => {
+  // Achtung, hier stehen solche Wörter
+  for (const name of ["Arschloch", "F1ck", "f.u.c.k", "FUUUCK", "xXHitlerXx", "Big_Cock", "MegaSex", "5ex", "Nazi88", "K-K-K", "チンポ", "マンコ", "ScheißeMann", "Admin1", "Adm1n", "hanafuda-support"]) assert.ok(improper(name), name);
+  // Und nichts Harmloses, das zufällig so ähnlich aussieht
+  for (const name of ["Marschall", "Barsch", "Yoshito", "Ashita", "Shiitake", "Hancock", "Essex", "Scunthorpe", "パチンコ", "Pachinko", "Peter88", "Hachi88", "Fagott", "Therapist", "Integer", "Ignazio", "Canal", "SaSa", "Kassandra", "Mississippi",
+    "Adolf", "Spicy", "Raccoon", "Mongolei", "Fuchsschwanz", "桜太郎", "しねま"]) assert.ok(!improper(name), name);
+  const d = device(), { status, error, why } = await d.ask("POST", "account", { name: "Arschloch", password: PASSWORD });
+  assert.deepEqual([status, error, why], [400, "nameBad", "nameNo"]); // error verstehen auch ältere Apps
+});
+
+test("Umbenennen und sperren", async () => {
+  const a = await signUp("Zikade"), b = await signUp("Libelle");
+  assert.throws(() => accounts.rename("Niemand", "Falter"), /unknown/);
+  assert.throws(() => accounts.rename("Zikade", "libelle"), /nameTaken/);
+  assert.throws(() => accounts.rename("Zikade", "x"), /nameBad/);
+  accounts.rename("zikade", "Zikade1");
+  assert.equal((await a.ask("GET", "state?rev=0")).name, "Zikade1"); // bleibt angemeldet und erfährt es
+  assert.equal((await device().ask("POST", "login", { name: "Zikade", password: PASSWORD })).error, "wrong");
+  assert.equal((await device().ask("POST", "login", { name: "Zikade1", password: PASSWORD })).status, 200);
+  accounts.rename("Zikade1", "ZIKADE1"); // nur anders geschrieben
+  accounts.ban("Libelle"); accounts.ban("Libelle");
+  const { status, error, why } = await b.ask("POST", "play/seek", { game: "koikoi", avatar: "mond", v: 1 });
+  assert.deepEqual([status, error, why], [403, "broken", "banned"]);
+  assert.equal((await b.ask("GET", "state?rev=0")).status, 200); // alles andere geht weiter
+  accounts.unban("Libelle");
+  assert.equal((await b.ask("POST", "play/seek", { game: "koikoi", avatar: "mond", v: 1 })).error, "noStream");
+});
+
 test("Anmelden, abmelden, neues Passwort", async () => {
   const a = await signUp("Fuchs"), b = device(), c = device();
   assert.match(a.set, /^__Host-hanafuda=[\w-]{43}; Path=\/; Max-Age=\d+; Secure; HttpOnly; SameSite=Strict$/);
@@ -68,6 +97,16 @@ test("Anmelden, abmelden, neues Passwort", async () => {
   await a.ask("POST", "logout", { everywhere: true });
   a.cookie = last;
   assert.equal((await a.ask("GET", "state?rev=0")).status, 401);
+});
+
+test("Im Betrieb kostet Raten Zeit und Speicher", async () => {
+  const real = openAccounts({ folder: join(folder, "echt") });
+  await real.makeTester("Pruefer");
+  real.close();
+  const db = new DatabaseSync(join(folder, "echt", "konten.db")), { password } = db.prepare("SELECT password FROM accounts").get();
+  db.close();
+  const [how, N, r, p] = password.split("$");
+  assert.ok(how === "scrypt" && N >= 65536 && r >= 8 && p >= 2, password);
 });
 
 test("Bremse gegen Passwortraten", async () => {
@@ -100,11 +139,11 @@ test("Nur die eigene Seite darf fragen", async () => {
 test("Spielstand schreiben, Zusammenstoß, verlorene Antwort", async () => {
   const a = await signUp("Kuckuck"), b = device();
   await b.ask("POST", "login", { name: "Kuckuck", password: PASSWORD });
-  assert.deepEqual(await a.ask("GET", "state?rev=0"), { status: 200, rev: 0, seq: 0, tester: false, landed: false, state: null });
+  assert.deepEqual(await a.ask("GET", "state?rev=0"), { status: 200, name: "Kuckuck", rev: 0, seq: 0, tester: false, landed: false, state: null });
   assert.equal((await a.ask("PUT", "state", { rev: 0, write: "w1", state: { coins: 5, name: "桜" } })).rev, 1);
-  assert.deepEqual(await b.ask("GET", "state?rev=0"), { status: 200, rev: 1, seq: 0, tester: false, landed: false, state: { coins: 5, name: "桜" } });
+  assert.deepEqual(await b.ask("GET", "state?rev=0"), { status: 200, name: "Kuckuck", rev: 1, seq: 0, tester: false, landed: false, state: { coins: 5, name: "桜" } });
   assert.equal((await b.ask("PUT", "state", { rev: 1, write: "w2", state: { coins: 9 } })).rev, 2);
-  assert.deepEqual(await a.ask("PUT", "state", { rev: 1, write: "w3", state: { coins: 7 } }), { status: 409, error: "newer", rev: 2, seq: 0, tester: false, landed: false, state: { coins: 9 } });
+  assert.deepEqual(await a.ask("PUT", "state", { rev: 1, write: "w3", state: { coins: 7 } }), { status: 409, error: "newer", name: "Kuckuck", rev: 2, seq: 0, tester: false, landed: false, state: { coins: 9 } });
   assert.equal((await a.ask("GET", "state?rev=1&write=w1")).landed, true);
   assert.equal((await a.ask("GET", "state?rev=1&write=w3")).landed, false);
   assert.equal((await a.ask("GET", "state?rev=2")).state, null);

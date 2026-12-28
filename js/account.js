@@ -53,7 +53,7 @@ async function ask(method, path, value, more) {
     answer = await res.json();
   } catch { throw new Error("offline"); } // kein Netz, oder statt des Dienstes antwortet jemand anderer
   if (res.ok) return answer;
-  throw Object.assign(new Error(answer.error || "busy"), { status: res.status, answer });
+  throw Object.assign(new Error(answer.why || answer.error || "busy"), { status: res.status, answer });
 }
 
 // Nur ein Fenster gleicht ab, das andere wartet. Alte Browser kennen keine Sperren
@@ -63,8 +63,9 @@ const alone = (work) => (navigator.locks ? navigator.locks.request("hanafuda-kon
 async function syncState(i, more) {
   for (let turn = 0; turn < 6; turn++) {
     if (i.pending || same(store.shared(), i.base)) {
-      const { rev, seq, landed, state, tester } = await ask("GET", `state?rev=${i.rev}${i.pending ? `&write=${i.pending.id}` : ""}`, null, more);
+      const { name, rev, seq, landed, state, tester } = await ask("GET", `state?rev=${i.rev}${i.pending ? `&write=${i.pending.id}` : ""}`, null, more);
       store.setTester(!!tester);
+      if (name) i.name = name; // der Betreiber kann es umbenennen
       if (landed) i.base = i.pending.state;
       i.pending = null;
       if (seq !== (i.since || 0)) games = true;

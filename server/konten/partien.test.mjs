@@ -14,9 +14,10 @@ import * as koikoi from "../../js/koikoi-engine.js";
 import { positions, resultOf } from "../../js/record.js";
 import { openAccounts } from "./konten.mjs";
 import { rate, rested, START } from "./glicko.mjs";
+import { GAMES as TABLES, anyMove } from "./spiele.mjs";
 
 let folder, accounts, server, base, clock = Date.UTC(2026, 11, 28, 12), ip = 0;
-const start = () => { accounts = openAccounts({ folder, now: () => clock }); };
+const start = () => { accounts = openAccounts({ folder, now: () => clock, cost: { N: 1024, r: 8, p: 1 } }); };
 before(async () => {
   folder = mkdtempSync(join(tmpdir(), "partien-"));
   start();
@@ -306,6 +307,50 @@ test("Ähnlich Starke zuerst", async () => {
   clock += 2e4;
   accounts.tick();
   await until(() => people[0].view, "nach einer Weile ist es egal");
+});
+
+test("Versagt ein Bot, geht die Partie trotzdem weiter", async () => {
+  const [a, b] = await pairUp("Aloe", "Agave"), log = console.error, { bot } = TABLES.koikoi, said = [];
+  console.error = (...what) => said.push(what[0]);
+  try {
+    // Die KI wirft einen Fehler: Dann wird irgendetwas Erlaubtes gespielt
+    TABLES.koikoi.bot = () => { throw new Error("Probe"); };
+    const [gone, stays] = turnOf(a, b);
+    gone.stop.abort();
+    await new Promise((go) => setTimeout(go, 50));
+    clock += 4.6e4; accounts.tick();
+    await until(() => stays.away?.[1], "weg");
+    for (let i = 0; i < 3; i++) {
+      const n = stays.n;
+      if (stays.s.turn === 0) await stays.move(); else { clock += 5000; accounts.tick(); }
+      await until(() => stays.n > n, "Zug trotz Fehler");
+    }
+    assert.ok(said.includes("Bot:"));
+    // Auch der geht nicht: Die Partie wird abgebrochen, statt ewig zu hängen
+    const { engine } = TABLES.koikoi;
+    TABLES.koikoi.engine = { ...engine, play() { throw new Error("Probe"); }, pick() { throw new Error("Probe"); }, decide() { throw new Error("Probe"); } };
+    while (!stays.over) { clock += 5e4; accounts.tick(); await new Promise((go) => setTimeout(go, 20)); }
+    TABLES.koikoi.engine = engine;
+    assert.deepEqual([stays.over.outcome, stays.over.reason], ["none", "void"]);
+    assert.equal(row("SELECT count(*) AS n FROM games").n, 0);
+  } finally { console.error = log; TABLES.koikoi.bot = bot; }
+});
+
+test("Irgendein erlaubter Zug führt immer bis ans Ende", () => {
+  for (const { engine, create } of Object.values(TABLES)) for (let i = 0; i < 40; i++) {
+    const s = create(0);
+    for (let n = 0; s.phase !== "matchEnd"; n++) {
+      assert.ok(n < 2000);
+      if (s.phase === "hands") engine.begin(s);
+      else if (s.phase === "roundEnd") engine.nextRound(s);
+      else {
+        const move = anyMove(s);
+        if (s.phase === "play") { engine.play(s, move[0], move[1] ?? null); engine.draw(s); }
+        else if (s.phase === "pick") engine.pick(s, move);
+        else engine.decide(s, move);
+      }
+    }
+  }
 });
 
 // Hachi-Hachi: alle spielen, bis die Partie zu Ende ist; Bots ziehen, wenn die Uhr weitergeht

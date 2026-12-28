@@ -177,6 +177,7 @@ Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einr
   Server, **und zwar vor dem Push**, wenn das Spiel sie braucht: `rsync -a --delete server js hanafuda: && ssh hanafuda sudo bash server/einrichten.sh`. Ein Neustart
   unterbricht keine Partie, sie stehen in der Datenbank. Ältere Fassungen der App
   bleiben auf manchen Geräten noch lange in Gebrauch: Der Dienst muss sie weiter verstehen. Bekommt die Datenbank ein neues Feld, reicht `CREATE TABLE IF NOT EXISTS` nicht
+- `sudo hanafuda-konto` am Server: ein Konto umbenennen oder vom Spiel gegen Menschen sperren. Anstößige Namen fängt schon `konten/namen.mjs` ab
 - `sudo hanafuda-tester Admin` am Server legt ein Konto an, bei dem im Shop alles freigeschaltet ist, oder gibt ihm ein neues Passwort
 - Caddy schickt für alles `Cache-Control: no-cache`, den Speicher verwaltet allein `sw.js`
 

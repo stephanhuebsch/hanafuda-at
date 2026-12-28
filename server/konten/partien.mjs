@@ -42,8 +42,8 @@ const STREAMS = 5; // offene Kanäle je Konto
 
 const clone = structuredClone;
 
-// sql, together, now, refuse, pack, unpack: aus konten.mjs
-export function openGames({ db, sql, together, now, refuse, pack, unpack }) {
+// sql, together, now, refuse, refuseFor, pack, unpack: aus konten.mjs
+export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unpack }) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS players (                       -- Spielstärke je Spiel, s. glicko.mjs
       account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, game TEXT NOT NULL, rating REAL NOT NULL, rd REAL NOT NULL, vol REAL NOT NULL, day INTEGER NOT NULL,
@@ -54,6 +54,7 @@ export function openGames({ db, sql, together, now, refuse, pack, unpack }) {
       won INTEGER NOT NULL DEFAULT 0, lost INTEGER NOT NULL DEFAULT 0, tied INTEGER NOT NULL DEFAULT 0, day INTEGER NOT NULL, PRIMARY KEY (account, foe, game)
     ) STRICT;
     CREATE INDEX IF NOT EXISTS versus_foe ON versus(foe);
+    CREATE TABLE IF NOT EXISTS banned (account TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE, day INTEGER NOT NULL) STRICT; -- darf nicht gegen Menschen spielen, s. hanafuda-konto
     CREATE TABLE IF NOT EXISTS games (id TEXT PRIMARY KEY, data TEXT NOT NULL) STRICT; -- laufende Partien
     CREATE TABLE IF NOT EXISTS results (                       -- Ergebnisse, die noch kein Gerät gezählt hat
       account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, match TEXT NOT NULL, day INTEGER NOT NULL, data BLOB NOT NULL, PRIMARY KEY (account, match)
@@ -114,7 +115,8 @@ export function openGames({ db, sql, together, now, refuse, pack, unpack }) {
   }
 
   /* ---------- Was ein Spieler zu sehen bekommt ---------- */
-  const personOf = ({ name, avatar, bot }) => (bot ? { bot } : { name, avatar });
+  const nameOf = ({ id, name }) => sql("SELECT name FROM accounts WHERE id = ?").get(id)?.name ?? name; // inzwischen umbenannt?
+  const personOf = (x) => (x.bot ? { bot: x.bot } : { name: nameOf(x), avatar: x.avatar });
   const around = (m, p) => turned(seats(m), p).slice(1); // die anderen, wie p sie der Reihe nach sieht
   const foesOf = (m, p) => around(m, p).map((q) => personOf(m.players[q]));
   const sideOf = (m, s, p) => GAMES[m.game].side(s, p);
@@ -158,6 +160,7 @@ export function openGames({ db, sql, together, now, refuse, pack, unpack }) {
   function seek({ id: account }, { game = "koikoi", avatar, v }) {
     if (v !== V) refuse(409, "update");
     if (!Object.hasOwn(GAMES, game)) refuse(400, "broken");
+    if (sql("SELECT 1 FROM banned WHERE account = ?").get(account)) refuseFor(403, "broken", "banned");
     if (!online(account)) refuse(409, "noStream");
     const m = gameOf(account);
     if (m) { tell(account, viewFor(m, seat(m, account))); return {}; }
@@ -167,7 +170,7 @@ export function openGames({ db, sql, together, now, refuse, pack, unpack }) {
   }
   // match: Im selben Augenblick hat sich doch noch jemand gefunden
   const unseek = ({ id: account }) => { queue.delete(account); return { match: !!gameOf(account) }; };
-  // Am liebsten ähnlich stark; je länger jemand wartet, desto egaler wird es
+  // Am liebsten ähnlich stark; je länger jemand wartet, desto egaler wird es.
   function pair() {
     for (const [game, { seats: size }] of Object.entries(GAMES)) {
       const waiting = [...queue].filter(([, q]) => q.game === game).map(([account, q]) => ({ account, ...q, rating: strength(account, game).rating, room: 200 + (now() - q.since) / 1000 * 40 }))

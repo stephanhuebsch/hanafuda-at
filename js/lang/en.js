@@ -547,6 +547,8 @@ export default {
   "account.missingNew": "Please enter the new password.",
   "account.nameBad": "This name does not work. It needs 3 to 20 characters: Latin or Japanese letters, digits, and . _ - in between",
   "account.nameTaken": "This name is already taken.",
+  "account.nameNo": "You cannot use this name. Please choose another one.",
+  "account.banned": "You can no longer play against people with this account. If you think this is a mistake, write an email; the address is in the legal notice.",
   "account.passwordShort": "The password needs at least 8 characters.",
   "account.passwordLong": "The password is too long, 200 characters at most.",
   "account.passwordEasy": "This password is too easy to guess. Please choose another one.",
