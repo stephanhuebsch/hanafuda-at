@@ -202,10 +202,9 @@ export const AVATARS = [
   { id: "schleife", face: ["01-tanzaku", 373, 500, 230, "#e4ecd6"] },
 ].map(offer("avatar"));
 
-// Nur zum Testen: blendet am Ende des Shops einen Schalter ein, der alles öffnet. Vor der Veröffentlichung TESTING auf false setzen; dann gilt
-// er nur noch für Konten, die der Server zum Testen freigibt (Admin, s. server/konten/konten.mjs).
-const TESTING = true;
-export const testing = () => TESTING || store.get("tester");
+// Nur zum Testen: blendet am Ende des Shops einen Schalter ein, der alles öffnet. Das gilt allein für Konten, die der Server zum Testen
+// freigibt (Admin, s. server/konten/konten.mjs).
+export const testing = () => store.get("tester");
 const key = (item) => `${item.kind}:${item.id}`;
 export const isOpen = (item) => item.free || store.get("owned").includes(key(item)) || (testing() && store.get("testOpen"));
 export const buy = (item) => store.spend(key(item), item.price);

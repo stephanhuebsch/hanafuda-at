@@ -209,7 +209,8 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 - **Neuer Erfolg:** Eintrag in `SECTIONS` in `js/achievements.js`, Name und Text in allen Sprachen. Ist er mit einem Mal geschafft,
   reicht dort `once(id, symbol)` und an der richtigen Stelle im Spiel `store.reach(id)`; die Einblendung kommt von selbst.
 - **Bewegung:** `prefers-reduced-motion` beachten, wie es `js/table.js` und `js/accessory.js` tun.
-- **`TESTING`** in `js/designs.js` ist an, solange die App getestet wird: Dann lässt sich am Ende des Shops alles freischalten. Danach können das nur noch Konten zum Testen.
+- **Alles freischalten** lässt sich am Ende des Shops nur mit einem Konto zum Testen (Admin, `testing()` in `js/designs.js`), und nur, solange man angemeldet ist. Ohne
+  Server geht es bis zum nächsten Neuladen in der Konsole: `(await import("./js/store.js")).setTester(true)`.
 
 ## Testen
 
