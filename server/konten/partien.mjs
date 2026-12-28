@@ -16,12 +16,15 @@
 // Findet sich für Hachi-Hachi kein dritter, sitzt dort nach THIRD eine Figur (bot). Die spielt ganz gewöhnlich mit: Wer gegen sie verliert, hat verloren.
 // Bilanz und Spielstärke entstehen aus jedem Paar von Menschen für sich: Wer mehr Punkte hat, hat gegen den anderen gewonnen.
 //
+// Kommt ein Bot mit einem Stand nicht zurecht, spielt er irgendetwas Erlaubtes (anyMove() in spiele.mjs). Geht auch das nicht, wird die Partie abgebrochen und zählt nicht;
+// die anderen Partien stört das nie.
+//
 // Laufende Partien liegen auch in der Datenbank und überstehen einen Neustart. Was hier gespeichert wird, steht in der Datenschutzerklärung.
 import { firstDealer, matches as fitting } from "../../js/capture.js";
 import { DECK, fair, shuffled } from "../../js/deck.js";
 import { FIGURES, HUMAN, opponentOf, rosterOf } from "../../js/opponents.js";
 import { START, rate, rested } from "./glicko.mjs";
-import { GAMES, seatFor, turned } from "./spiele.mjs";
+import { GAMES, anyMove, seatFor, turned } from "./spiele.mjs";
 
 const V = 1; // Fassung dessen, was hin und her geht. Ältere Apps, die es nicht verstehen, bekommen „update“ und können nicht suchen
 const BOT = opponentOf("mittel"); // springt für Menschen ein
@@ -299,25 +302,39 @@ export function openGames({ db, sql, together, now, refuse, pack, unpack }) {
   async function bot(m) {
     if (m.busy) return;
     m.busy = true;
-    const n = m.steps.length, { bot: own, id } = m.players[m.s.turn];
+    const n = m.steps.length, { bot: own, id } = m.players[m.s.turn], late = () => m.over || m.idle || m.steps.length !== n; // Der Mensch war schneller
     try {
       const wish = await GAMES[m.game].bot(clone(m.s), own ? opponentOf(own) : BOT);
-      if (!m.over && !m.idle && m.steps.length === n) act(m, wish, !!id); // sonst war der Mensch schneller
+      if (!late()) act(m, wish, !!id);
+    } catch (e) {
+      console.error("Bot:", e);
+      if (!late()) act(m, anyMove(m.s), !!id);
     } finally { m.busy = false; }
+  }
+  // Mit dieser Partie stimmt etwas nicht. Ginge sie weiter, käme der Fehler zweimal in der Sekunde wieder
+  function abandon(m, e) {
+    console.error("Partie abgebrochen:", e);
+    m.over ??= { at: now(), reason: "void" };
+    try { finish(m); } catch (again) {
+      console.error("Abbrechen:", again);
+      games.delete(m.id);
+      sql("DELETE FROM games WHERE id = ?").run(m.id);
+    }
+  }
+  function check(m) {
+    for (const p of playing(m)) if (m.gone[p] !== null && now() - m.gone[p] >= GRACE) lose(m, p);
+    if (m.idle) {
+      if (now() - m.idle > VOID) { m.over = { at: now(), reason: "void" }; finish(m); }
+      return;
+    }
+    const p = m.s.turn, there = manned(m, p);
+    if (now() < (there ? m.until : m.botAt)) return;
+    if (there && !m.busy && ++m.missed[p] >= MISSES) lose(m, p);
+    bot(m).catch((e) => abandon(m, e));
   }
   // Zweimal in der Sekunde: Wessen Zeit ist um?
   function tick() {
-    for (const m of games.values()) {
-      for (const p of playing(m)) if (m.gone[p] !== null && now() - m.gone[p] >= GRACE) lose(m, p);
-      if (m.idle) {
-        if (now() - m.idle > VOID) { m.over = { at: now(), reason: "void" }; finish(m); }
-        continue;
-      }
-      const p = m.s.turn, there = manned(m, p);
-      if (now() < (there ? m.until : m.botAt)) continue;
-      if (there && !m.busy && ++m.missed[p] >= MISSES) lose(m, p);
-      bot(m).catch((e) => console.error("Bot:", e));
-    }
+    for (const m of games.values()) try { check(m); } catch (e) { abandon(m, e); }
     for (const [id, m] of past) if (now() - m.over.at > SHOWN) past.delete(id);
     if (queue.size > 1) pair();
   }

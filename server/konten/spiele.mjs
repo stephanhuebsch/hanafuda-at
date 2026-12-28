@@ -4,7 +4,7 @@
 // seats: so viele spielen mit · between: Millisekunden, die am Beginn einer Runde zur Bedenkzeit dazukommen (Ergebnis ansehen, austeilen, Kombinationen auf der
 // Hand) · create(geber) · engine: die Regeln · bot(stand, gegner): was die KI für den tut, der am Zug ist · side(stand, p): der Stand, wie ihn Spieler p sieht, der bei
 // sich selbst immer Spieler 0 ist · masked(stand): ohne alles, was er noch nicht sehen darf, dort steht null
-import { play } from "../../js/capture.js";
+import { matches, play } from "../../js/capture.js";
 import { chooseGiveUp, chooseOn, choosePick as pickFor88, choosePlay as playFor88 } from "../../js/hachihachi-ai.js";
 import * as hachihachi from "../../js/hachihachi-engine.js";
 import { NINTENDO } from "../../js/hachihachi-values.js";
@@ -17,6 +17,14 @@ export const turned = (list, p) => list.map((_, i) => list[(i + p) % list.length
 export const seatFor = (q, p, n) => (q === null || q === undefined ? q : (q - p + n) % n);
 const asMove = ({ card, target }) => (target === null ? [card] : [card, target]);
 const hidden = (cards) => cards.map(() => null);
+
+// Irgendetwas Erlaubtes für den, der am Zug ist, falls die KI versagt: die erste Karte mit dem ersten Partner, und lieber aufhören als weiterspielen
+export function anyMove(s) {
+  if (s.phase === "pick") return matches(s.field, s.drawn)[0];
+  if (s.phase !== "play") return false;
+  const card = s.hands[s.turn][0], [target] = matches(s.field, card);
+  return target === undefined ? [card] : [card, target];
+}
 
 export const GAMES = {
   koikoi: {
