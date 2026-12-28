@@ -6,6 +6,17 @@ Was eine Datei tut, steht in ihrem Kopfkommentar; hier steht nur, wie alles zusa
 Diese Datei bleibt aktuell: Ändert sich etwas, das hier steht, oder kommt etwas dazu, woran man künftig denken muss, wird sie im
 selben Commit angepasst.
 
+## Arbeitsweise
+
+- Jede abgeschlossene Änderung ist ein eigener Commit, nie mehrere gesammelt. Commit-Nachrichten englisch: „bereich: was sich für wen ändert; version 121“
+- **Ein Push auf `main` ist sofort bei allen Nutzern.** Größeres darum auf einem anderen Branch, und gepusht wird erst, wenn der Betreiber es sagt. Dasselbe gilt für Änderungen am Server
+- Mit dem Betreiber deutsch, in einfachen Worten; in der README keine Gedankenstriche, das klingt nach KI
+- Das Repo ist öffentlich: keine Passwörter, privaten Adressen oder Namen von Nutzern hinein, auch nicht in Commit-Nachrichten
+
+**Neuer Rechner:** Es fehlt nach dem Klonen nur, was nicht ins Repo gehört. Für die Arbeit am Spiel Node ab 24, für die Tests im Browser `pip install playwright && playwright install chromium`,
+für die Skripte in `tools/` jeweils, was in ihrem Kopf steht. In diesem Ordner einmal `git config user.email` auf die noreply-Adresse von GitHub setzen, sonst steht die private in jedem Commit.
+Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/config`. Zum Veröffentlichen reicht der Push.
+
 ## Aufbau
 
 - **Start:** `index.html` (alle Dialoge, Spielregeln und Quellenangaben, auf Deutsch), `style.css`, `js/start.js` (zeigt die Startseite), `js/app.js` (Ansichten und alles Übrige).
@@ -130,7 +141,7 @@ selben Commit angepasst.
 - **Gegen Menschen** (Gegner „Mensch“, nur mit Konto): `server/konten/partien.mjs` bringt Spieler zusammen, zwei für Koi-Koi, drei für Hachi-Hachi (nach kurzem Warten auch zwei und eine
   Figur), führt die Regeln aus und verrät niemandem Karten, die er nicht sehen darf.
   `js/duel.js` hält die Verbindung, `js/hidden.js` legt für jede unbekannte Karte irgendeine andere hin und tauscht sie unbemerkt, sobald man sie erfährt; am Tisch (`js/game-table.js`) heißt
-  das `link`. Was der Server über ein Spiel wissen muss, steht in `server/konten/spiele.mjs`; ein neues Spiel braucht dort einen Eintrag und in `ENGINES` in `js/duel.js`. `js/duel-dialogs.js`: suchen, verlassen, zurückkommen · `js/emotes.js`: fertige Sprüche, bewusst kein freier Text · `js/watch.js`: zuschauen, immer eine Runde
+  das `link`. Was der Server über ein Spiel wissen muss, steht in `server/konten/spiele.mjs`; ein neues Spiel braucht dort einen Eintrag und in `ENGINES` in `js/duel.js`. `js/duel-dialogs.js`: suchen, verlassen, zurückkommen · `js/attention.js`: ruft zurück, wenn das Fenster verdeckt ist (Titel, auf Wunsch eine Benachrichtigung) · `js/emotes.js`: fertige Sprüche, bewusst kein freier Text · `js/watch.js`: zuschauen, immer eine Runde
   hinterher · `js/game-duel.js`: was dabei am Tisch anders ist. Wer weg ist, für den spielt ein Bot; die Regeln dazu stehen oben in `partien.mjs`. Der Server benutzt die Regeln und
   Bots aus `js/` (`capture`, `deck`, `*-engine`, `*-ai`, `ai`, `opponents`): **Ändern sich diese Dateien, muss auch der Dienst neu auf den Server**, und in ihnen darf nichts stehen, was es nur
   im Browser gibt. Wen man nicht mehr treffen will (`avoid`, am Ende der Partie und in der Statistik), steht nur beim Server; der andere erfährt es nie, auch nicht über Umwege wie „jemand ist schon da“. Ändert sich, was hin und her geht, `V` in `partien.mjs` und `js/duel.js` erhöhen: Ältere Apps werden dann gebeten, sich zu aktualisieren
