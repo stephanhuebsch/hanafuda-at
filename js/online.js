@@ -1,4 +1,4 @@
-// Wie viele gerade spielen, dezent oben links auf der Startseite; ein Tipp darauf zeigt, wie viele davon ein Konto haben. Solange die App zu sehen ist,
+// Wie viele gerade spielen, dezent oben links auf der Startseite; zeigt die Maus darauf oder tippt man es an, steht da, wie viele davon ein Konto haben. Solange die App zu sehen ist,
 // meldet sie sich beim Server (server/konten/konten.mjs) und bekommt die Zahlen zurück; man selbst zählt mit. Die Kennung ist eine Zufallszahl, die nur in
 // diesem Fenster gilt und nirgends gespeichert wird: Am nächsten Tag oder nach dem Neuladen weiß niemand, dass es derselbe ist. Wer schließt oder neu lädt,
 // meldet sich ab, sonst zählte er nach dem Neuladen doppelt. Ohne Verbindung verschwindet die Anzeige.
@@ -34,7 +34,12 @@ async function ask() {
 
 export function setupOnline() {
   open(false);
-  tab.addEventListener("click", () => open(tab.getAttribute("aria-expanded") !== "true"));
+  // Die Maus klappt es beim Darüberfahren auf, ein Finger und die Tastatur mit einem Druck
+  let mouse = false;
+  box.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") open(true); });
+  box.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") open(false); });
+  tab.addEventListener("pointerdown", (e) => { mouse = e.pointerType === "mouse"; });
+  tab.addEventListener("click", (e) => { if (!mouse || !e.detail) open(tab.getAttribute("aria-expanded") !== "true"); });
   addEventListener("pointerdown", (e) => { if (!box.contains(e.target)) open(false); });
   addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
   addEventListener("account", () => { if (asked && isSignedIn() !== signedIn) { asked = 0; ask(); } }); // eben an- oder abgemeldet
