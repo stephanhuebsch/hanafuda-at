@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Erzeugt von tools/seiten/seiten.mjs, nicht von Hand ändern -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>こいこいのルールと役一覧（点数・札の画像つき）</title>
+<meta name="description" content="花札「こいこい」の遊び方：準備、手番の流れ、こいこいの判断、すべての役と点数を札の画像つきで説明します。印刷用PDFあり。無料でオンラインでも遊べます。">
+<link rel="canonical" href="https://hanafuda.at/ja/koikoi-rules.html">
+<link rel="alternate" hreflang="de" href="https://hanafuda.at/de/koi-koi-regeln.html">
+<link rel="alternate" hreflang="en" href="https://hanafuda.at/en/koi-koi-rules.html">
+<link rel="alternate" hreflang="ja" href="https://hanafuda.at/ja/koikoi-rules.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hanafuda">
+<meta property="og:title" content="こいこいのルールと役一覧（点数・札の画像つき）">
+<meta property="og:description" content="花札「こいこい」の遊び方：準備、手番の流れ、こいこいの判断、すべての役と点数を札の画像つきで説明します。印刷用PDFあり。無料でオンラインでも遊べます。">
+<meta property="og:url" content="https://hanafuda.at/ja/koikoi-rules.html">
+<meta property="og:image" content="https://hanafuda.at/seiten/tisch.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c5301f">
+<link rel="icon" href="../icons/gras/klein.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/gras/192.png" type="image/png" sizes="192x192">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/bricolage-grotesque-variable.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { color-scheme: light dark; --red: #b3261e; --stamp: #c5301f; --bar: #c5301f; --light: #fff6e6; --paper: #fbf6ec; --ink: #221d19; --soft: #655c53; --line: #ddd2c1; --leiste: url("../stamps/leiste.svg"); --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --red: #f3897a; --stamp: #a92d20; --bar: #6b1f17; --paper: #1f1b18; --ink: #f0e6d8; --soft: #b6a999; --line: #433a33; --leiste: url("../stamps/leiste-nacht.svg"); } }
+:lang(ja) { --sans: "Bricolage Grotesque", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, "Yu Gothic UI", system-ui, sans-serif; line-break: strict; word-break: auto-phrase; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.06rem/1.6 var(--sans); }
+a { color: var(--red); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
+header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 2px) max(18px, (100% - 760px) / 2) 0; background: var(--bar); color: var(--light); }
+header::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: var(--leiste) 50% 0 / 460px 20px repeat-x; }
+.logo { position: relative; z-index: 1; margin-left: -10px; }
+.logo img { display: block; }
+header nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; font-size: .95rem; }
+header nav > * { padding: 8px; color: inherit; font-weight: 500; }
+header nav strong { font-weight: 700; }
+@media (max-width: 359px) { header { gap: 4px; } .logo img { width: 100px; height: auto; } header nav { flex-wrap: nowrap; font-size: .86rem; } header nav > * { padding: 8px 4px; } }
+main { max-width: 760px; margin: 0 auto; padding: 42px 18px 20px; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.9rem, 7vw, 2.9rem); font-weight: 750; line-height: 1.12; text-wrap: balance; }
+h2 { margin: 2em 0 .5em; font-size: 1.5rem; line-height: 1.25; }
+h3 { margin: 1.5em 0 .3em; font-size: 1.12rem; line-height: 1.35; }
+p { margin: 0 0 .8em; }
+ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
+li { margin: .4em 0; }
+.lead { font-size: 1.16rem; }
+.hint { color: var(--soft); font-size: .95rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 1.6em 0; color: var(--soft); }
+.play { position: relative; z-index: 0; padding: .72em 1.7em; color: var(--light); font-size: 1.2rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.play::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp); -webkit-mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; }
+.play::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; }
+@media (hover: hover) { .play:hover::before { filter: brightness(.85); } }
+.table { display: block; width: 100%; height: auto; margin: 2em 0; border-radius: 6px; }
+.minis { display: flex; flex-wrap: wrap; gap: 6px; }
+.minis img { display: block; width: 52px; height: auto; border-radius: 3px; }
+.month { gap: 10px; margin: 1em 0; }
+.month img { width: min(110px, (100% - 30px) / 4); }
+.kinds, .yaku { list-style: none; padding: 0; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.kinds li { display: flex; align-items: center; gap: 12px; margin: 0; }
+.kinds p { margin: 0; line-height: 1.4; }
+.yaku li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+.yaku p { margin: 0; }
+.yaku .points { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.yaku .also { color: var(--soft); }
+.yaku :is(p, .minis) { flex-basis: 100%; }
+.yaku .minis { margin-top: 8px; }
+.glossary > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.glossary dt { font-weight: 700; }
+.glossary dt span { margin-left: .4em; color: var(--soft); font-weight: 500; }
+.glossary dd { margin: 0; }
+.glossary .minis { margin-top: 9px; }
+footer { max-width: 760px; margin: 40px auto 0; padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--soft); font-size: .92rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 14px; }
+footer nav a { padding: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="../"><img src="../lettering/mond.svg" alt="Hanafuda" width="125" height="65"></a>
+<nav aria-label="言語"><a href="../de/koi-koi-regeln.html" hreflang="de" lang="de">Deutsch</a><a href="../en/koi-koi-rules.html" hreflang="en" lang="en">English</a><strong>日本語</strong></nav>
+</header>
+<main>
+<h1>こいこいのルールと役一覧</h1>
+<p class="lead">こいこいは、花札でいちばんよく知られている二人用の遊びです。ここではhanafuda.atの初期設定のルールを説明します。任天堂の遊び方に沿ったものです。細かいルールや局数はゲームの中で変えられます。</p>
+<p class="go"><a class="play" href="../">今すぐ遊ぶ</a> <span>無料・登録不要・ブラウザですぐに</span></p>
+<p><a href="../regeln/koi-koi-ja.pdf">印刷用PDF（A4一枚）</a></p>
+<section>
+<h2>目的</h2>
+<p>二人で札を集めて役を作ります。対戦は3局で、最後に得点の多い人が勝ちです。</p>
+</section>
+<section>
+<h2>札</h2>
+<p>12か月それぞれに、同じ植物が描かれた札が4枚あります。また、どの札も次の4種類のどれかに分かれます。</p>
+<ul class="kinds">
+<li><div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="松、鶴と日の出 (1月)" width="122" height="200" loading="lazy"></div><p><strong>光札</strong><br>最も価値の高い5枚</p></li>
+<li><div class="minis"><img src="../vendor/cards-mantia/07-tane.svg" alt="萩、猪 (7月)" width="122" height="200" loading="lazy"></div><p><strong>タネ札</strong><br>生き物や物の札</p></li>
+<li><div class="minis"><img src="../vendor/cards-mantia/04-tanzaku.svg" alt="藤、赤い短冊 (4月)" width="122" height="200" loading="lazy"></div><p><strong>短冊札</strong><br>赤、文字入りの赤、青</p></li>
+<li><div class="minis"><img src="../vendor/cards-mantia/08-kasu-1.svg" alt="芒、カス (8月)" width="122" height="200" loading="lazy"></div><p><strong>カス札</strong><br>植物だけの札</p></li>
+</ul>
+</section>
+<section>
+<h2>準備</h2>
+<p>対戦の初めに、それぞれ裏向きの札を1枚めくり、月が一番早い人が親になります。同じ月なら点の高い札（光、タネ、短冊、カスの順）が勝ち、それも同じならもう一度めくります。それぞれに8枚ずつ配り、場に8枚を表向きに並べます。残りは裏向きの山札になります。親が先手です。</p>
+</section>
+<section>
+<h2>手番の流れ</h2>
+<ol>
+<li>手札から1枚出します。場に同じ月の札があれば、両方を取ります。なければ、出した札は表向きのまま場に残ります。</li>
+<li>山札のいちばん上をめくり、同じようにします。</li>
+</ol>
+<p>場に合う札が2枚あるときは、どちらかを選びます。3枚あるときは、すべて取ります。</p>
+</section>
+<section>
+<h2>こいこいか、勝負か</h2>
+<p>新しい役ができるか、役の得点が増えたら、次のどちらかを選びます。</p>
+<ul>
+<li><strong>勝負：</strong>局が終わり、役の得点が入ります。相手の得点はありません。</li>
+<li><strong>こいこい：</strong>局を続けて、さらに得点をねらいます。ただし相手が先にあがると、自分の得点はなくなります。相手の得点は2倍になります。</li>
+</ul>
+<p>7文以上であがると、得点が2倍になります。両方の条件に当てはまると4倍です。</p>
+<p>局に勝った人が次の親になります。全員の手札がなくなり、誰もあがらなかったときは、得点はなく、親が交代します。</p>
+</section>
+<section>
+<h2>役</h2>
+<p>複数の役は合計します。ただし光札の役は、いちばん高いものだけを数えます。</p>
+<ul class="yaku">
+<li>
+<strong>五光</strong> <span class="points">10文</span>
+<p>光札5枚すべて。</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="松、鶴と日の出 (1月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="桜、幕 (3月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="芒、満月 (8月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/11-hikari.svg" alt="柳、小野道風 (11月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-hikari.svg" alt="桐、鳳凰 (12月)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>四光</strong> <span class="points">8文</span>
+<p>小野道風を除く光札4枚。</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="松、鶴と日の出 (1月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="桜、幕 (3月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="芒、満月 (8月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-hikari.svg" alt="桐、鳳凰 (12月)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>雨四光</strong> <span class="points">7文</span>
+<p>小野道風と、ほかの光札3枚。</p>
+<div class="minis"><img src="../vendor/cards-mantia/11-hikari.svg" alt="柳、小野道風 (11月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-hikari.svg" alt="松、鶴と日の出 (1月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="桜、幕 (3月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="芒、満月 (8月)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>三光</strong> <span class="points">5文</span>
+<p>小野道風を除く光札3枚。</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="松、鶴と日の出 (1月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="桜、幕 (3月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="芒、満月 (8月)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>花見で一杯</strong> <span class="points">5文</span>
+<p>桜に幕と菊に盃。</p>
+<div class="minis"><img src="../vendor/cards-mantia/03-hikari.svg" alt="桜、幕 (3月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tane.svg" alt="菊、盃 (9月)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>月見で一杯</strong> <span class="points">5文</span>
+<p>芒に月と菊に盃。</p>
+<div class="minis"><img src="../vendor/cards-mantia/08-hikari.svg" alt="芒、満月 (8月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tane.svg" alt="菊、盃 (9月)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>猪鹿蝶</strong> <span class="points">5文</span>
+<p>この3枚。タネ札が1枚増えるごとに1文加わります。</p>
+<div class="minis"><img src="../vendor/cards-mantia/07-tane.svg" alt="萩、猪 (7月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tane.svg" alt="紅葉、鹿 (10月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-tane.svg" alt="牡丹、蝶 (6月)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>赤短</strong> <span class="points">5文</span>
+<p>文字入りの赤い短冊3枚。短冊札が1枚増えるごとに1文加わります。</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="松、文字入りの赤い短冊 (1月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-tanzaku.svg" alt="梅、文字入りの赤い短冊 (2月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-tanzaku.svg" alt="桜、文字入りの赤い短冊 (3月)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>青短</strong> <span class="points">5文</span>
+<p>青い短冊3枚。短冊札が1枚増えるごとに1文加わります。</p>
+<div class="minis"><img src="../vendor/cards-mantia/06-tanzaku.svg" alt="牡丹、青い短冊 (6月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tanzaku.svg" alt="菊、青い短冊 (9月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tanzaku.svg" alt="紅葉、青い短冊 (10月)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>赤短・青短の重複</strong> <span class="points">10文</span>
+<p>6枚すべて。赤短と青短を別々に数える代わりの役です。短冊札が1枚増えるごとに1文加わります。</p>
+</li>
+<li>
+<strong>タネ</strong> <span class="points">1文</span>
+<p>タネ札5枚。1枚増えるごとに1文加わります。猪鹿蝶とは重ねて数えません。</p>
+<div class="minis"><img src="../vendor/cards-mantia/02-tane.svg" alt="梅、うぐいす (2月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-tane.svg" alt="藤、ほととぎす (4月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-tane.svg" alt="菖蒲、八橋 (5月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-tane.svg" alt="芒、雁 (8月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/11-tane.svg" alt="柳、燕 (11月)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>タン</strong> <span class="points">1文</span>
+<p>短冊札5枚。1枚増えるごとに1文加わります。赤短、青短とは重ねて数えません。</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="松、文字入りの赤い短冊 (1月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-tanzaku.svg" alt="藤、赤い短冊 (4月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-tanzaku.svg" alt="菖蒲、赤い短冊 (5月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/07-tanzaku.svg" alt="萩、赤い短冊 (7月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tanzaku.svg" alt="菊、青い短冊 (9月)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>カス</strong> <span class="points">1文</span>
+<p>カス札10枚。1枚増えるごとに1文加わります。</p>
+</li>
+</ul>
+</section>
+<section>
+<h2>特別な場合</h2>
+<ul>
+<li>菊に盃は、タネ札としてもカス札としても数えます。</li>
+<li>手札に同じ月の札が4枚ある（手四）か、同じ月の2枚組が4組ある（くっつき）と、すぐに6文入って局が終わります。</li>
+<li>最初の場に同じ月の札が4枚あるときは、配り直します。二人とも手四やくっつきになるときも配り直します。</li>
+<li>最後の手札で新しい役ができたときは、選ぶ余地がないので、そのまま局が終わります。</li>
+</ul>
+<p class="hint">こいこいのルールは地域や家庭によって異なります。役の点数や特別なルールも違うことがあります。</p>
+</section>
+<p class="go"><a class="play" href="../">今すぐ遊ぶ</a> <span>無料・登録不要・ブラウザですぐに</span></p>
+</main>
+<footer>
+<nav aria-label="もっと読む"><a href="hanafuda-online.html">花札をオンラインで遊ぶ</a><a href="hachihachi-rules.html">八八のルール</a><a href="hanafuda-cards.html">48枚の札</a><a href="hanafuda-glossary.html">用語集</a><a href="https://github.com/stephanhuebsch/hanafuda-at">GitHubのソースコード</a><a href="legal.html">運営者情報とプライバシー</a></nav>
+<p>札の絵：Louie Mantia、すけじょ改変、<a href="https://commons.wikimedia.org/wiki/Category:Hanafuda">Wikimedia Commons</a>、<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja">CC BY-SA 4.0</a></p>
+</footer>
+</body>
+</html>

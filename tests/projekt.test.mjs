@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { current, worker } from "../tools/bilderliste/bilderliste.mjs";
+import { files, outdated } from "../tools/seiten/seiten.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url)), read = (file) => readFileSync(ROOT + file, "utf8");
 const page = read("index.html");
@@ -47,6 +48,23 @@ test("Die Prüfsummen der Bilder stimmen", () => {
   assert.ok(current(), "node tools/bilderliste/bilderliste.mjs");
 });
 
+test("Die Seiten zum Nachlesen stimmen mit der App überein, und jeder Link darin führt irgendwohin", () => {
+  assert.deepEqual(outdated(), [], "node tools/seiten/seiten.mjs");
+  const pages = { ...files(), "index.html": page };
+  for (const [file, text] of Object.entries(pages)) {
+    for (const [, link] of text.matchAll(/(?:href|src)="([^"#][^"]*)"/g)) {
+      const url = new URL(link, `https://hanafuda.at/${file}`);
+      if (url.origin === "https://hanafuda.at") assert.ok(url.pathname === "/" || existsSync(ROOT + url.pathname.slice(1)), `${file}: ${link}`);
+    }
+    if (!file.endsWith(".html")) continue;
+    const [title, description] = [/<title[^>]*>(.*?)<\/title>/, /name="description"[^>]* content="([^"]*)"/].map((r) => r.exec(text)[1]);
+    assert.ok(title.length <= 65, `${file}: Titel mit ${title.length} Zeichen, Google schneidet ihn ab`);
+    assert.ok(description.length <= 170, `${file}: Beschreibung mit ${description.length} Zeichen`);
+    assert.doesNotMatch(text, /undefined|\[object/, file);
+  }
+  assert.equal(new Set(Object.entries(pages).filter(([f]) => f.endsWith(".html")).map(([, text]) => /<title[^>]*>(.*?)<\/title>/.exec(text)[1])).size, Object.keys(pages).length - 2, "zwei Seiten mit demselben Titel");
+});
+
 test("Jeder Import führt zu einer Datei, die ihn auch ausführt", async () => {
   for (const file of modules) for (const [, names, from] of read(file).matchAll(/^import \{([^}]+)\} from "\.\/([^"]+)";/gm)) {
     const source = read(`js/${from}`);
@@ -64,7 +82,7 @@ test("Alle Texte in allen Sprachen, und mit denselben Werten", async () => {
     for (const key of keys(de)) assert.equal(kind(other[key]), kind(de[key]), `${name}: ${key}`);
   }
   // Was fest auf der Seite steht, steht deutsch in index.html
-  const wanted = [...new Set([...page.matchAll(/\sdata-t(?:-label|-title)?="([^"]+)"/g)].map(([, key]) => key))].sort();
+  const wanted = [...new Set([...page.matchAll(/\sdata-t(?:-label|-title|-content)?="([^"]+)"/g)].map(([, key]) => key))].sort();
   for (const [name, { page: texts }] of [["en", en], ["ja", ja]]) {
     assert.deepEqual(wanted.filter((key) => !(key in texts)), [], `${name}: fehlt`);
   }

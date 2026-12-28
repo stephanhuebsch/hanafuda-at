@@ -992,6 +992,9 @@ export default {
   ],
 
   page: {
+    siteTitle: "花札オンライン：こいこい・八八を無料で遊ぶ",
+    siteDescription: "こいこいと八八をブラウザで無料プレイ。11人のコンピューター相手にも、オンラインで人とも対戦できます。広告なし、登録不要、オフラインでも遊べます。",
+    readOnline: '読んだり共有したりできるページもあります：<a href="ja/koikoi-rules.html" target="_blank">こいこい</a>、<a href="ja/hachihachi-rules.html" target="_blank">八八</a>、<a href="ja/hanafuda-cards.html" target="_blank">48枚の札</a>、<a href="ja/hanafuda-glossary.html" target="_blank">用語集</a>。',
     koikoi: "こいこい",
     hachihachi: "八八",
     settings: "設定",

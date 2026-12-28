@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!-- Erzeugt von tools/seiten/seiten.mjs, nicht von Hand ändern -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hanafuda-Karten: alle 48 Karten und ihre Bedeutung</title>
+<meta name="description" content="Alle 48 Hanafuda-Karten nach Monaten, mit Bildern, Namen und den Geschichten dahinter: Kranich, Vollmond, der Dichter im Regen, Eber, Hirsch und Schmetterlinge.">
+<link rel="canonical" href="https://hanafuda.at/de/hanafuda-karten.html">
+<link rel="alternate" hreflang="de" href="https://hanafuda.at/de/hanafuda-karten.html">
+<link rel="alternate" hreflang="en" href="https://hanafuda.at/en/hanafuda-cards.html">
+<link rel="alternate" hreflang="ja" href="https://hanafuda.at/ja/hanafuda-cards.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hanafuda">
+<meta property="og:title" content="Hanafuda-Karten: alle 48 Karten und ihre Bedeutung">
+<meta property="og:description" content="Alle 48 Hanafuda-Karten nach Monaten, mit Bildern, Namen und den Geschichten dahinter: Kranich, Vollmond, der Dichter im Regen, Eber, Hirsch und Schmetterlinge.">
+<meta property="og:url" content="https://hanafuda.at/de/hanafuda-karten.html">
+<meta property="og:image" content="https://hanafuda.at/seiten/tisch.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c5301f">
+<link rel="icon" href="../icons/gras/klein.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/gras/192.png" type="image/png" sizes="192x192">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/bricolage-grotesque-variable.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { color-scheme: light dark; --red: #b3261e; --stamp: #c5301f; --bar: #c5301f; --light: #fff6e6; --paper: #fbf6ec; --ink: #221d19; --soft: #655c53; --line: #ddd2c1; --leiste: url("../stamps/leiste.svg"); --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --red: #f3897a; --stamp: #a92d20; --bar: #6b1f17; --paper: #1f1b18; --ink: #f0e6d8; --soft: #b6a999; --line: #433a33; --leiste: url("../stamps/leiste-nacht.svg"); } }
+:lang(ja) { --sans: "Bricolage Grotesque", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, "Yu Gothic UI", system-ui, sans-serif; line-break: strict; word-break: auto-phrase; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.06rem/1.6 var(--sans); }
+a { color: var(--red); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
+header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 2px) max(18px, (100% - 760px) / 2) 0; background: var(--bar); color: var(--light); }
+header::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: var(--leiste) 50% 0 / 460px 20px repeat-x; }
+.logo { position: relative; z-index: 1; margin-left: -10px; }
+.logo img { display: block; }
+header nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; font-size: .95rem; }
+header nav > * { padding: 8px; color: inherit; font-weight: 500; }
+header nav strong { font-weight: 700; }
+@media (max-width: 359px) { header { gap: 4px; } .logo img { width: 100px; height: auto; } header nav { flex-wrap: nowrap; font-size: .86rem; } header nav > * { padding: 8px 4px; } }
+main { max-width: 760px; margin: 0 auto; padding: 42px 18px 20px; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.9rem, 7vw, 2.9rem); font-weight: 750; line-height: 1.12; text-wrap: balance; }
+h2 { margin: 2em 0 .5em; font-size: 1.5rem; line-height: 1.25; }
+h3 { margin: 1.5em 0 .3em; font-size: 1.12rem; line-height: 1.35; }
+p { margin: 0 0 .8em; }
+ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
+li { margin: .4em 0; }
+.lead { font-size: 1.16rem; }
+.hint { color: var(--soft); font-size: .95rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 1.6em 0; color: var(--soft); }
+.play { position: relative; z-index: 0; padding: .72em 1.7em; color: var(--light); font-size: 1.2rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.play::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp); -webkit-mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; }
+.play::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; }
+@media (hover: hover) { .play:hover::before { filter: brightness(.85); } }
+.table { display: block; width: 100%; height: auto; margin: 2em 0; border-radius: 6px; }
+.minis { display: flex; flex-wrap: wrap; gap: 6px; }
+.minis img { display: block; width: 52px; height: auto; border-radius: 3px; }
+.month { gap: 10px; margin: 1em 0; }
+.month img { width: min(110px, (100% - 30px) / 4); }
+.kinds, .yaku { list-style: none; padding: 0; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.kinds li { display: flex; align-items: center; gap: 12px; margin: 0; }
+.kinds p { margin: 0; line-height: 1.4; }
+.yaku li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+.yaku p { margin: 0; }
+.yaku .points { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.yaku .also { color: var(--soft); }
+.yaku :is(p, .minis) { flex-basis: 100%; }
+.yaku .minis { margin-top: 8px; }
+.glossary > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.glossary dt { font-weight: 700; }
+.glossary dt span { margin-left: .4em; color: var(--soft); font-weight: 500; }
+.glossary dd { margin: 0; }
+.glossary .minis { margin-top: 9px; }
+footer { max-width: 760px; margin: 40px auto 0; padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--soft); font-size: .92rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 14px; }
+footer nav a { padding: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="../"><img src="../lettering/mond.svg" alt="Hanafuda" width="125" height="65"></a>
+<nav aria-label="Sprachen"><strong>Deutsch</strong><a href="../en/hanafuda-cards.html" hreflang="en" lang="en">English</a><a href="../ja/hanafuda-cards.html" hreflang="ja" lang="ja">日本語</a></nav>
+</header>
+<main>
+<h1>Die 48 Hanafuda-Karten und ihre Bedeutung</h1>
+<p class="lead">Ein Hanafuda-Deck hat 48 Karten: zwölf Monate mit je vier Karten, und jeder Monat hat seine Pflanze. Fünf Karten sind Lichter, neun Tane (Tiere und Gegenstände), zehn Schleifen und 24 einfache Kasu.</p>
+<p class="go"><a class="play" href="../">Jetzt spielen</a> <span>Kostenlos, ohne Anmeldung, direkt im Browser</span></p>
+<p class="hint">Beschrieben ist das klassische Kartenbild. Andere Designs zeigen manchmal nur einen Teil davon.</p>
+<section>
+<h2>Januar: Kiefer</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Kiefer, Kranich und Sonne (Januar)" width="122" height="200"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Kiefer, Rote Gedichtschleife (Januar)" width="122" height="200"><img src="../vendor/cards-mantia/01-kasu-1.svg" alt="Kiefer, Kasu (Januar)" width="122" height="200"><img src="../vendor/cards-mantia/01-kasu-2.svg" alt="Kiefer, Kasu (Januar)" width="122" height="200"></div>
+<h3>Kranich und Sonne (Licht)</h3>
+<p>Kiefer und Kranich stehen beide für ein langes Leben: Die Kiefer bleibt auch im Winter grün, und der Kranich soll tausend Jahre alt werden. Zusammen erinnern sie an Hōrai, den sagenhaften Berg der Unsterblichen. Die rote Sonne gilt als die erste, die im neuen Jahr aufgeht. In der Natur trifft man die beiden kaum zusammen an, denn Kraniche leben in Sümpfen und sitzen nicht auf Bäumen.</p>
+<h3>Rote Gedichtschleife</h3>
+<p>Auf der Schleife steht あかよろし, aka-yoroshi. Das zweite Zeichen sieht aus wie „no“, ist aber eine alte Schreibweise von „ka“. Was die Worte bedeuten, ist umstritten. Oft werden sie als „eindeutig gut“ erklärt, von akiraka ni yoroshii. Vieles spricht aber für aka, „rot“: Aka-yoroshi war ein alter Name für die Kombination aus den drei roten Gedichtschleifen, und die aus den blauen hieß entsprechend ao-yoroshi, von ao, „blau“. Dann wäre es kein Sinnspruch, sondern ein Hinweis für das Spiel.</p>
+<h3>Kasu</h3>
+<p>Die Kiefer steht in Japan für Neujahr: Bis heute schmückt man dann die Eingänge mit Kiefernzweigen. Auf alten Karten stand hier ein Gedicht aus dem 9. Jahrhundert, auf jeder der beiden Karten eine Hälfte: Selbst das immergrüne Laub der Kiefer bekommt im Frühling noch einen tieferen Ton. Vielleicht sollten die Karten so den erlaubten Gedichtkarten ähneln, denn das Glücksspiel war verboten.</p>
+</section>
+<section>
+<h2>Februar: Pflaume</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/02-tane.svg" alt="Pflaume, Buschsänger (Februar)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-tanzaku.svg" alt="Pflaume, Rote Gedichtschleife (Februar)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-kasu-1.svg" alt="Pflaume, Kasu (Februar)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-kasu-2.svg" alt="Pflaume, Kasu (Februar)" width="122" height="200" loading="lazy"></div>
+<h3>Buschsänger (Tane)</h3>
+<p>Pflaumenblüte und Buschsänger (uguisu) kündigen gemeinsam den Frühling an. „Pflaume und Buschsänger“ sagt man in Japan bis heute, wenn zwei gut zusammenpassen. In Wirklichkeit ist der Vogel unscheinbar graubraun, und man hört ihn eher, als dass man ihn sieht. Das leuchtende Grün auf vielen Karten passt besser zum Brillenvogel (mejiro). Auf alten Karten war der Buschsänger noch matt gefärbt.</p>
+<h3>Kasu</h3>
+<p>Die Pflaume blüht, wenn noch Schnee liegt. Im 8. Jahrhundert war sie die Lieblingsblume der Dichter, erst danach lief ihr die Kirsche den Rang ab. Auf alten Karten steht hier ein Gedicht: Deutlich hört man den Buschsänger, aber die weißen Pflaumenblüten sind im Schneegestöber nicht mehr zu erkennen. Gemalt sind die Blüten trotzdem rot.</p>
+</section>
+<section>
+<h2>März: Kirschblüte</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Kirschblüte, Vorhang (März)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-tanzaku.svg" alt="Kirschblüte, Rote Gedichtschleife (März)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-1.svg" alt="Kirschblüte, Kasu (März)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-2.svg" alt="Kirschblüte, Kasu (März)" width="122" height="200" loading="lazy"></div>
+<h3>Vorhang (Licht)</h3>
+<p>Hinter dem Vorhang wird gefeiert: Wenn die Kirschen blühen, trifft man sich unter den Bäumen zum hanami, dem Blütenschauen. Früher spannte man dafür Stoffbahnen zwischen die Bäume, als Schutz vor Wind und neugierigen Blicken. Adelige Familien zeigten darauf ihr Wappen. Wer hier dahinter sitzt, verrät die Karte nicht.</p>
+<h3>Rote Gedichtschleife</h3>
+<p>Auf der Schleife steht みよしの, mi-yoshino, „schönes Yoshino“. So heißt in alten Gedichten das Bergland von Yoshino bei Nara, das seit jeher für seine Kirschblüten berühmt ist. Das Wort stand schon auf Karten, auf denen die anderen roten Schleifen noch leer waren. Übrigens: Die Somei-Yoshino, heute Japans bekannteste Zierkirsche, stammt trotz ihres Namens nicht von dort. In Yoshino blühen vor allem Bergkirschen.</p>
+<h3>Kasu</h3>
+<p>Kirschblüten schon im März? Das kommt vom alten Kalender. Als die Karten entstanden, begann das Jahr etwa im Februar, und der dritte Monat fiel meist in den April. Darum steht auch der Herbstmond auf der Karte für August. Weil Kirschblüten nach wenigen Tagen fallen, erinnern sie in Japan seit jeher daran, dass alles Schöne vergeht.</p>
+</section>
+<section>
+<h2>April: Glyzinie</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/04-tane.svg" alt="Glyzinie, Kuckuck (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-tanzaku.svg" alt="Glyzinie, Rote Schleife (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-kasu-1.svg" alt="Glyzinie, Kasu (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-kasu-2.svg" alt="Glyzinie, Kasu (April)" width="122" height="200" loading="lazy"></div>
+<h3>Kuckuck (Tane)</h3>
+<p>Der Kuckuck hototogisu kommt nach Japan, wenn die Glyzinien blühen. Mit seinem ersten Ruf beginnt für die Dichter der Sommer. Die rote Mondsichel erinnert viele an ein Gedicht aus dem 12. Jahrhundert: Jemand blickt dorthin, wo der Kuckuck rief, und sieht nur noch den Mond der Morgendämmerung. Auf den ältesten Karten fehlt der Mond allerdings. Er kam erst in der Meiji-Zeit (1868–1912) dazu.</p>
+<h3>Rote Schleife</h3>
+<p>Eigentlich ist das keine Schleife, sondern ein Streifen Papier, ein tanzaku. Auf solche Streifen schreibt man bis heute Gedichte und Wünsche und hängt sie an Zweige. Auf alten Karten sieht man noch die Schnur dazu, später ließ man sie weg. Ein Hersteller druckte auf die Streifen von Glyzinie, Iris und Buschklee einmal das Wort tatesan. So heißt beim Hachi-Hachi der Stehende Drilling, den man mit drei Karten aus einem dieser Monate auf der Hand hat.</p>
+<h3>Kasu</h3>
+<p>Die Glyzinie, fuji, steckt im Namen der Fujiwara, der mächtigsten Adelsfamilie des alten Japan, und bis heute in vielen anderen Familiennamen. Auf alten Karten wartet hier jemand in einem Gedicht auf den Kuckuck: Am Teich vor dem Haus blüht die Glyzinie schon, wann kommt er endlich? Unter Spielern heißen die Karten wegen ihres Aussehens auch „schwarze Bohnen“.</p>
+</section>
+<section>
+<h2>Mai: Iris</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/05-tane.svg" alt="Iris, Brücke (Mai)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-tanzaku.svg" alt="Iris, Rote Schleife (Mai)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-kasu-1.svg" alt="Iris, Kasu (Mai)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-kasu-2.svg" alt="Iris, Kasu (Mai)" width="122" height="200" loading="lazy"></div>
+<h3>Brücke (Tane)</h3>
+<p>Bretter im Zickzack über dem Wasser: Das ist Yatsuhashi, die „acht Brücken“ aus den rund tausend Jahre alten Erzählungen von Ise. Ein Reisender rastet dort zwischen blühenden Schwertlilien und dichtet so wehmütig über seine ferne Frau, dass allen die Tränen in den Reis tropfen. Als dieser Reisende gilt der Dichter Ariwara no Narihira. Seither genügen in der japanischen Kunst ein paar Bretter und Iris, und jeder kennt die Szene.</p>
+<h3>Kasu</h3>
+<p>Genau genommen ist das eine kakitsubata, eine Schwertlilie, die im flachen Wasser wächst. Die meisten nennen den Monat trotzdem ayame, nach einer Verwandten, die es trockener mag. Auf alten Karten steht hier das Gedicht, das der Reisende an der Brücke Yatsuhashi verfasst haben soll. Die ersten Silben der fünf Zeilen ergeben den Namen der Blume: ka, ki, tsu, ba, ta.</p>
+</section>
+<section>
+<h2>Juni: Pfingstrose</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/06-tane.svg" alt="Pfingstrose, Schmetterlinge (Juni)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-tanzaku.svg" alt="Pfingstrose, Blaue Schleife (Juni)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-kasu-1.svg" alt="Pfingstrose, Kasu (Juni)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-kasu-2.svg" alt="Pfingstrose, Kasu (Juni)" width="122" height="200" loading="lazy"></div>
+<h3>Schmetterlinge (Tane)</h3>
+<p>Die Pfingstrose gilt in China als Königin der Blumen. Der Schmetterling steht für Verwandlung und Neubeginn, und gemeinsam sind sie in der Kunst ein beliebtes Glückszeichen. Auf den Karten waren sie nicht von Anfang an zusammen: In einem handgemalten Kartensatz aus der Zeit um 1700, einem Vorläufer der Hanafuda, gehört zur Pfingstrose noch ein Pfau.</p>
+<h3>Blaue Schleife</h3>
+<p>Blaue Schleifen gibt es nur bei Pfingstrose, Chrysantheme und Ahorn, auch wenn die Farbe oft eher wie Violett aussieht. Zusammen ergeben die drei eine Kombination, aotan, die früher auch ao-yoroshi hieß. In Japan bleiben sie heute unbeschriftet. Auf koreanischen Karten steht dagegen oft ihr Name darauf: cheongdan, „blaue Schleife“. Wie die roten sind es eigentlich Papierstreifen für Gedichte, tanzaku.</p>
+<h3>Kasu</h3>
+<p>Die Pfingstrose kam im 8. Jahrhundert aus China, wo sie als Königin der Blumen galt. Japans Dichter taten sich schwer mit ihr: zu groß, zu prächtig, zu fremd. Der Haiku-Dichter Buson machte sie im 18. Jahrhundert trotzdem berühmt. In seinem bekanntesten Gedicht über sie ist sie schon verblüht, und zwei, drei Blütenblätter liegen übereinander.</p>
+</section>
+<section>
+<h2>Juli: Buschklee</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/07-tane.svg" alt="Buschklee, Eber (Juli)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/07-tanzaku.svg" alt="Buschklee, Rote Schleife (Juli)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/07-kasu-1.svg" alt="Buschklee, Kasu (Juli)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/07-kasu-2.svg" alt="Buschklee, Kasu (Juli)" width="122" height="200" loading="lazy"></div>
+<h3>Eber (Tane)</h3>
+<p>Warum ein Wildschwein im Buschklee? In der alten Dichtung legt sich der Eber auf Buschklee und Gräsern schlafen: fusui no toko, das „Bett des ruhenden Ebers“. Der Mönch Yoshida Kenkō schrieb im 14. Jahrhundert, mit diesen Worten klinge selbst der furchterregende Eber sanft. In einem handgemalten Kartensatz aus der Zeit um 1700 sitzt an seiner Stelle noch ein Hase.</p>
+<h3>Kasu</h3>
+<p>Im Man’yōshū, der ältesten großen Gedichtsammlung Japans, kommt keine Pflanze so oft vor wie der Buschklee, hagi. Er blüht im Herbst, und der begann im alten Kalender mit dem siebten Monat. Das steckt sogar im Schriftzeichen: 萩 besteht aus „Gras“ und „Herbst“. Unter Spielern heißen die Karten wegen ihres Aussehens auch „rote Bohnen“.</p>
+</section>
+<section>
+<h2>August: Silbergras</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silbergras, Vollmond (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-tane.svg" alt="Silbergras, Wildgänse (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-kasu-1.svg" alt="Silbergras, Kasu (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-kasu-2.svg" alt="Silbergras, Kasu (August)" width="122" height="200" loading="lazy"></div>
+<h3>Vollmond (Licht)</h3>
+<p>Am 15. Tag des achten Monats feiert man tsukimi, das Mondschauen. Nach heutigem Kalender ist das im September oder Oktober. Der schwarze Hügel war einmal eine Wiese aus feinen Halmen. Beim Drucken setzten sich die Linien mit Farbe zu, bis nur eine dunkle Kuppe blieb. Weil sie an einen geschorenen Kopf erinnert, heißt die Karte auch bōzu, „Mönch“. Der Himmel war früher blassblau, knallrot ist er erst seit der Meiji-Zeit (1868–1912).</p>
+<h3>Wildgänse (Tane)</h3>
+<p>Im Herbst ziehen die Wildgänse aus dem Norden nach Japan. In der Dichtung gehören sie so fest zum Herbst wie der Kuckuck zum Sommer. In einem handgemalten Kartensatz aus der Zeit um 1700 fliegt über dem Silbergras noch ein Schmetterling. Gegen Ende des 19. Jahrhunderts waren die Gänse dann zeitweise so groß gezeichnet, dass sie mit Kranich und Phönix eine eigene Kombination bildeten: die „großen Vögel“.</p>
+<h3>Kasu</h3>
+<p>Das Silbergras steht für die Ebene von Musashino, wo heute Tokio liegt. Auf alten Karten ist hier ein Gedicht aus der Zeit um 1200 zu finden: Himmel und Ebene werden eins, und der Mond geht mitten aus dem Gras auf. Musashino nannte man früher auch das ganze Kartenspiel.</p>
+</section>
+<section>
+<h2>September: Chrysantheme</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/09-tane.svg" alt="Chrysantheme, Sakeschale (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tanzaku.svg" alt="Chrysantheme, Blaue Schleife (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-kasu-1.svg" alt="Chrysantheme, Kasu (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-kasu-2.svg" alt="Chrysantheme, Kasu (September)" width="122" height="200" loading="lazy"></div>
+<h3>Sakeschale (Tane)</h3>
+<p>Am neunten Tag des neunten Monats feierte man das Chrysanthemenfest. Man trank Sake mit Chrysanthemenblüten und wünschte einander ein langes Leben. Genau das steht auf der Schale: 寿, kotobuki, „langes Leben“. Dazu erzählt man eine Legende, die in China spielt: Ein Junge trinkt aus einem Bach, in den der Tau von Chrysanthemen tropft, und altert achthundert Jahre lang keinen Tag.</p>
+<h3>Kasu</h3>
+<p>Die Chrysantheme ist das Zeichen des japanischen Kaisers, sein Siegel zeigt sie mit 16 Blütenblättern. Kaiser Go-Toba soll sie um 1200 als Erster verwendet haben. Dem Kaiserhaus vorbehalten ist sie erst seit der Meiji-Zeit (1868–1912). Weil sie so lange blüht, galt sie schon in China als Blume des langen Lebens.</p>
+</section>
+<section>
+<h2>Oktober: Ahorn</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/10-tane.svg" alt="Ahorn, Hirsch (Oktober)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tanzaku.svg" alt="Ahorn, Blaue Schleife (Oktober)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-kasu-1.svg" alt="Ahorn, Kasu (Oktober)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-kasu-2.svg" alt="Ahorn, Kasu (Oktober)" width="122" height="200" loading="lazy"></div>
+<h3>Hirsch (Tane)</h3>
+<p>In der Dichtung ruft der Hirsch im bunten Herbstwald einsam nach seiner Gefährtin. Bekannter ist er heute, weil er auf der Karte den Kopf wegdreht. Davon kommt vermutlich das japanische Wort shikato, umgangssprachlich für „jemanden ignorieren“: aus shika (Hirsch) und tō (zehn), denn die Karte steht für den zehnten Monat und zählt zehn Punkte.</p>
+<h3>Kasu</h3>
+<p>Die Blätter liegen lose da, als trieben sie auf dem Wasser. Vielleicht ist der Fluss Tatsuta gemeint, der für sein Herbstlaub so berühmt ist wie Yoshino für die Kirschblüte. In einem alten Gedicht gleicht das Laub darauf einem Brokat, der zerreißt, wenn man hindurchwatet. Momiji heißt in Japan übrigens nicht nur der Ahorn, sondern buntes Herbstlaub überhaupt.</p>
+</section>
+<section>
+<h2>November: Weide</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/11-hikari.svg" alt="Weide, Dichter im Regen (November)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/11-tane.svg" alt="Weide, Schwalbe (November)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/11-tanzaku.svg" alt="Weide, Rote Schleife (November)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/11-kasu.svg" alt="Weide, Kasu (November)" width="122" height="200" loading="lazy"></div>
+<h3>Dichter im Regen (Licht)</h3>
+<p>Der Mann im Regen ist Ono no Michikaze, im 10. Jahrhundert vor allem für seine Schreibkunst berühmt. Als er aufgeben wollte, soll er einen Frosch gesehen haben, der immer wieder nach einem Weidenzweig sprang, bis er ihn erreichte. Da übte auch er weiter. Bekannt wurde die Geschichte durch ein Puppenspiel von 1754, ob sie stimmt, weiß niemand. Auf die Karte kam Michikaze erst um 1886. Vorher rannte hier ein Mann durchs Gewitter, den Schirm über den Kopf gezogen. Oft heißt es, das sei der Räuber Sadakurō aus einem Theaterstück von 1748, doch die Figur ist älter als das Stück.</p>
+<h3>Schwalbe (Tane)</h3>
+<p>Weide und Schwalbe gehören eigentlich in den Frühling: Dann werden die Zweige grün, und die Schwalben kehren zurück. Zum November passen sie nicht. In der Gegend um Nagoya zählte man die Monate der Karten anders, dort stand die Weide für den zweiten Monat, und der liegt im alten Kalender mitten im Frühling. Mit rotem Kopf und langen Schwanzfedern ist der Vogel ziemlich frei gezeichnet.</p>
+<h3>Rote Schleife</h3>
+<p>Auf dem klassischen Kartenbild ist das die einzige Schleife ohne die kleinen Punkte im Hintergrund. Vermutlich ist das ein Hinweis für das Spiel, denn wie alle Karten der Weide hat sie in vielen Spielen eine Sonderrolle: Beim Hachi-Hachi zum Beispiel zählt sie nicht zu den sieben Schleifen. Spieler nennen den ganzen Monat oft einfach ame, „Regen“.</p>
+<h3>Kasu</h3>
+<p>Unter der roten Farbe versteckt sich eine Szene: Der Donnergott Raijin hat seine Trommel verloren und angelt sie mit einem Haken zurück. Das war ein beliebtes Motiv der volkstümlichen Ōtsu-Bilder. Trommel und Kralle sind auf vielen Karten noch zu erkennen. Ursprünglich hingen hier nur Weidenzweige. Das auffällige Rot kam wohl dazu, weil die Karte in manchen Spielen ein Joker ist, die onifuda, „Teufelskarte“.</p>
+</section>
+<section>
+<h2>Dezember: Paulownie</h2>
+<div class="minis month"><img src="../vendor/cards-mantia/12-hikari.svg" alt="Paulownie, Phönix (Dezember)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-kasu-1.svg" alt="Paulownie, Kasu (Dezember)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-kasu-2.svg" alt="Paulownie, Kasu (Dezember)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-kasu-3.svg" alt="Paulownie, Kasu (Dezember)" width="122" height="200" loading="lazy"></div>
+<h3>Phönix (Licht)</h3>
+<p>Der Hōō aus der chinesischen Sage ist nicht der Phönix, der aus der Asche aufersteht. Er zeigt sich nur, wenn ein weiser Herrscher regiert, und lässt sich nur auf einem einzigen Baum nieder. In China war das ein anderer Baum, der Wutong, in Japan wurde daraus die Paulownie. Was auf der Karte wie Stacheln aussieht, sind die langen Schwanzfedern.</p>
+<h3>Kasu</h3>
+<p>Warum steht die Paulownie, die im Frühling blüht, für den Dezember? Oft heißt es, wegen eines Wortspiels: Kiri ist ihr Name und bedeutet auch „Ende“. Ihre Blüten sind ein altes Wappen, erst des Kaisers, dann des Feldherrn Toyotomi Hideyoshi und heute der japanischen Regierung. Auf eine dieser drei Karten drucken Hersteller gern ihren Namen, ähnlich wie bei uns auf das Pik-Ass.</p>
+</section>
+<p class="go"><a class="play" href="../">Jetzt spielen</a> <span>Kostenlos, ohne Anmeldung, direkt im Browser</span></p>
+</main>
+<footer>
+<nav aria-label="Weiterlesen"><a href="hanafuda-online-spielen.html">Hanafuda online spielen</a><a href="koi-koi-regeln.html">Koi-Koi: Regeln</a><a href="hachi-hachi-regeln.html">Hachi-Hachi: Regeln</a><a href="hanafuda-glossar.html">Glossar</a><a href="https://github.com/stephanhuebsch/hanafuda-at">Quelltext auf GitHub</a><a href="impressum.html">Impressum und Datenschutz</a></nav>
+<p>Kartenbilder: Louie Mantia, bearbeitet von すけじょ, <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">CC BY-SA 4.0</a></p>
+</footer>
+</body>
+</html>

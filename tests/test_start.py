@@ -24,6 +24,25 @@ class Start(Browser):
         self.assertRegex(text(page, "#koikoiBtn"), "Koi-Koi")
         shot(page, "sprache")
 
+    def test_seiten_zum_nachlesen(self):
+        """Titel und Beschreibung sind in der Sprache des Besuchers, die Seiten zum Nachlesen öffnen sich auch, wenn der Service Worker läuft, und ohne Skripte steht da, was hier ist"""
+        for locale, title in (("de-AT", "Hanafuda online spielen"), ("en-US", "Play Hanafuda online"), ("ja-JP", "花札オンライン")):
+            page = self.world.device(locale, locale=locale, workers="allow", **PHONE)
+            self.assertIn(title, page.title())
+            self.assertNotEqual(page.locator("meta[name=description]").get_attribute("content"), "")
+        until(page, "() => navigator.serviceWorker.controller")
+        page.goto(self.world.url + "ja/koikoi-rules.html")
+        self.assertEqual(text(page, "h1"), "こいこいのルールと役一覧")
+        page.click(".play >> nth=0")
+        ready(page)
+        context = self.world.browser.new_context(java_script_enabled=False, **PHONE)
+        page = context.new_page()
+        page.goto(self.world.url)
+        self.assertTrue(page.locator(".no-script").is_visible())
+        page.click(".no-script a[href='en/koi-koi-rules.html']", timeout=5000)
+        self.assertEqual(page.locator("h1").text_content(), "Koi-Koi rules and yaku")
+        context.close()
+
     def test_startseite_zuerst(self):
         """Die Karten sind da, bevor der große Rest geladen ist, und was man so lange antippt, wird nachgeholt"""
         context = self.world.browser.new_context(locale="de-AT", service_workers="block", **PHONE)

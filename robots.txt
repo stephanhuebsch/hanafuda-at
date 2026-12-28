@@ -1,0 +1,5 @@
+# Alle dürfen alles lesen, auch KIs: Das Spiel soll gefunden werden. Unter /api/ antwortet nur der Dienst für Konten und Partien
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://hanafuda.at/sitemap.xml

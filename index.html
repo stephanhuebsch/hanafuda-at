@@ -3,8 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>花札 – Hanafuda</title>
-  <meta name="description" content="Japanische Hanafuda-Karten spielen, auch offline.">
+  <title data-t="siteTitle">Hanafuda online spielen: Koi-Koi und Hachi-Hachi</title>
+  <meta name="description" data-t-content="siteDescription" content="Koi-Koi und Hachi-Hachi kostenlos im Browser spielen, gegen elf Computergegner oder live gegen Menschen. Ohne Werbung, ohne Anmeldung, auch offline.">
+  <!-- Für Suchmaschinen und Vorschauen in Nachrichten. Die Seiten zum Nachlesen in drei Sprachen macht tools/seiten/ -->
+  <link rel="canonical" href="https://hanafuda.at/">
+  <link rel="alternate" hreflang="de" href="https://hanafuda.at/de/hanafuda-online-spielen.html">
+  <link rel="alternate" hreflang="en" href="https://hanafuda.at/en/play-hanafuda-online.html">
+  <link rel="alternate" hreflang="ja" href="https://hanafuda.at/ja/hanafuda-online.html">
+  <link rel="alternate" hreflang="x-default" href="https://hanafuda.at/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Hanafuda">
+  <meta property="og:title" content="Hanafuda online spielen: Koi-Koi und Hachi-Hachi">
+  <meta property="og:description" content="Koi-Koi und Hachi-Hachi kostenlos im Browser spielen, gegen elf Computergegner oder live gegen Menschen. Ohne Werbung, ohne Anmeldung, auch offline.">
+  <meta property="og:url" content="https://hanafuda.at/">
+  <meta property="og:image" content="https://hanafuda.at/seiten/tisch.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["VideoGame", "WebApplication"], "name": "Hanafuda", "alternateName": ["花札", "hanafuda.at"], "url": "https://hanafuda.at/", "description": "Koi-Koi und Hachi-Hachi kostenlos im Browser spielen, gegen elf Computergegner oder live gegen Menschen. Ohne Werbung, ohne Anmeldung, auch offline.", "image": "https://hanafuda.at/seiten/tisch.jpg", "applicationCategory": "GameApplication", "genre": ["Card game", "Hanafuda", "Koi-Koi", "Hachi-Hachi"], "gamePlatform": "Web browser", "operatingSystem": "Any", "playMode": ["SinglePlayer", "MultiPlayer"], "inLanguage": ["de", "en", "ja"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": 0, "priceCurrency": "EUR"}, "author": {"@type": "Person", "name": "Stephan Hübsch"}, "sameAs": ["https://github.com/stephanhuebsch/hanafuda-at"]}</script>
   <meta name="theme-color" content="#c5301f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,10 +29,10 @@
   <meta name="apple-mobile-web-app-title" content="Hanafuda">
   <!-- Bei jeder Änderung alle ?v= hier sowie VERSION in sw.js auf dieselbe Zahl setzen -->
   <!-- Das Skript unten setzt hier das gewählte Icon ein (applyIcon in js/designs.js) -->
-  <link rel="manifest" href="icons/gras/manifest.json?v=268">
-  <link rel="icon" href="icons/gras/klein.svg?v=268" type="image/svg+xml">
-  <link rel="icon" href="icons/gras/192.png?v=268" type="image/png" sizes="192x192">
-  <link rel="apple-touch-icon" href="icons/gras/180.png?v=268">
+  <link rel="manifest" href="icons/gras/manifest.json?v=269">
+  <link rel="icon" href="icons/gras/klein.svg?v=269" type="image/svg+xml">
+  <link rel="icon" href="icons/gras/192.png?v=269" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/gras/180.png?v=269">
   <link rel="preload" href="lettering/mond.svg" as="image" type="image/svg+xml">
   <link rel="preload" href="vendor/fonts/bricolage-grotesque-variable.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Vor dem ersten Zeichnen, sonst blitzt kurz der voreingestellte Hintergrund auf und wird umsonst geladen.
@@ -45,98 +61,98 @@
       }
     } catch { /* kein Speicher: Voreinstellung */ }
   </script>
-  <link rel="stylesheet" href="style.css?v=268">
+  <link rel="stylesheet" href="style.css?v=269">
   <!-- Die Import Map hängt auch den Modulen, die sich gegenseitig laden, das ?v= an -->
   <script type="importmap">
   {
     "imports": {
-      "./js/account.js": "./js/account.js?v=268",
-      "./js/account-page.js": "./js/account-page.js?v=268",
-      "./js/achievements.js": "./js/achievements.js?v=268",
-      "./js/accessory.js": "./js/accessory.js?v=268",
-      "./js/ai.js": "./js/ai.js?v=268",
-      "./js/app.js": "./js/app.js?v=268",
-      "./js/archive.js": "./js/archive.js?v=268",
-      "./js/attention.js": "./js/attention.js?v=268",
-      "./js/backdrop.js": "./js/backdrop.js?v=268",
-      "./js/backup.js": "./js/backup.js?v=268",
-      "./js/capture.js": "./js/capture.js?v=268",
-      "./js/carry.js": "./js/carry.js?v=268",
-      "./js/cards.js": "./js/cards.js?v=268",
-      "./js/deck.js": "./js/deck.js?v=268",
-      "./js/duel.js": "./js/duel.js?v=268",
-      "./js/duel-dialogs.js": "./js/duel-dialogs.js?v=268",
-      "./js/emotes.js": "./js/emotes.js?v=268",
-      "./js/game-duel.js": "./js/game-duel.js?v=268",
-      "./js/hachihachi-values.js": "./js/hachihachi-values.js?v=268",
-      "./js/hidden.js": "./js/hidden.js?v=268",
-      "./js/watch.js": "./js/watch.js?v=268",
-      "./js/designs.js": "./js/designs.js?v=268",
-      "./js/dialogs.js": "./js/dialogs.js?v=268",
-      "./js/doors.js": "./js/doors.js?v=268",
-      "./js/foil.js": "./js/foil.js?v=268",
-      "./js/foil-glsl.js": "./js/foil-glsl.js?v=268",
-      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=268",
-      "./js/game-koikoi.js": "./js/game-koikoi.js?v=268",
-      "./js/game-rules.js": "./js/game-rules.js?v=268",
-      "./js/game-table.js": "./js/game-table.js?v=268",
-      "./js/games.js": "./js/games.js?v=268",
-      "./js/clouds.js": "./js/clouds.js?v=268",
-      "./js/garden.js": "./js/garden.js?v=268",
-      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=268",
-      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=268",
-      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=268",
-      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=268",
-      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=268",
-      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=268",
-      "./js/home-hand.js": "./js/home-hand.js?v=268",
-      "./js/i18n.js": "./js/i18n.js?v=268",
-      "./js/keys.js": "./js/keys.js?v=268",
-      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=268",
-      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=268",
-      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=268",
-      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=268",
-      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=268",
-      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=268",
-      "./js/koto.js": "./js/koto.js?v=268",
-      "./js/lang/de.js": "./js/lang/de.js?v=268",
-      "./js/lang/en.js": "./js/lang/en.js?v=268",
-      "./js/lang/ja.js": "./js/lang/ja.js?v=268",
-      "./js/layout.js": "./js/layout.js?v=268",
-      "./js/log.js": "./js/log.js?v=268",
-      "./js/lights.js": "./js/lights.js?v=268",
-      "./js/matches.js": "./js/matches.js?v=268",
-      "./js/online.js": "./js/online.js?v=268",
-      "./js/opponent-picker.js": "./js/opponent-picker.js?v=268",
-      "./js/opponents.js": "./js/opponents.js?v=268",
-      "./js/playground.js": "./js/playground.js?v=268",
-      "./js/portrait.js": "./js/portrait.js?v=268",
-      "./js/prints.js": "./js/prints.js?v=268",
-      "./js/quiz.js": "./js/quiz.js?v=268",
-      "./js/record.js": "./js/record.js?v=268",
-      "./js/replay.js": "./js/replay.js?v=268",
-      "./js/rules.js": "./js/rules.js?v=268",
-      "./js/settings.js": "./js/settings.js?v=268",
-      "./js/sheet.js": "./js/sheet.js?v=268",
-      "./js/shop.js": "./js/shop.js?v=268",
-      "./js/alive.js": "./js/alive.js?v=268",
-      "./js/merge.js": "./js/merge.js?v=268",
-      "./js/motion.js": "./js/motion.js?v=268",
-      "./js/music.js": "./js/music.js?v=268",
-      "./js/notice.js": "./js/notice.js?v=268",
-      "./js/sound.js": "./js/sound.js?v=268",
-      "./js/start.js": "./js/start.js?v=268",
-      "./js/stats.js": "./js/stats.js?v=268",
-      "./js/stock.js": "./js/stock.js?v=268",
-      "./js/store.js": "./js/store.js?v=268",
-      "./js/sway.js": "./js/sway.js?v=268",
-      "./js/table.js": "./js/table.js?v=268",
-      "./js/teacher.js": "./js/teacher.js?v=268",
-      "./js/trays.js": "./js/trays.js?v=268",
-      "./js/back.js": "./js/back.js?v=268",
-      "./js/deck-bar.js": "./js/deck-bar.js?v=268",
-      "./js/zones.js": "./js/zones.js?v=268",
-      "./js/viewer.js": "./js/viewer.js?v=268"
+      "./js/account.js": "./js/account.js?v=269",
+      "./js/account-page.js": "./js/account-page.js?v=269",
+      "./js/achievements.js": "./js/achievements.js?v=269",
+      "./js/accessory.js": "./js/accessory.js?v=269",
+      "./js/ai.js": "./js/ai.js?v=269",
+      "./js/app.js": "./js/app.js?v=269",
+      "./js/archive.js": "./js/archive.js?v=269",
+      "./js/attention.js": "./js/attention.js?v=269",
+      "./js/backdrop.js": "./js/backdrop.js?v=269",
+      "./js/backup.js": "./js/backup.js?v=269",
+      "./js/capture.js": "./js/capture.js?v=269",
+      "./js/carry.js": "./js/carry.js?v=269",
+      "./js/cards.js": "./js/cards.js?v=269",
+      "./js/deck.js": "./js/deck.js?v=269",
+      "./js/duel.js": "./js/duel.js?v=269",
+      "./js/duel-dialogs.js": "./js/duel-dialogs.js?v=269",
+      "./js/emotes.js": "./js/emotes.js?v=269",
+      "./js/game-duel.js": "./js/game-duel.js?v=269",
+      "./js/hachihachi-values.js": "./js/hachihachi-values.js?v=269",
+      "./js/hidden.js": "./js/hidden.js?v=269",
+      "./js/watch.js": "./js/watch.js?v=269",
+      "./js/designs.js": "./js/designs.js?v=269",
+      "./js/dialogs.js": "./js/dialogs.js?v=269",
+      "./js/doors.js": "./js/doors.js?v=269",
+      "./js/foil.js": "./js/foil.js?v=269",
+      "./js/foil-glsl.js": "./js/foil-glsl.js?v=269",
+      "./js/game-hachihachi.js": "./js/game-hachihachi.js?v=269",
+      "./js/game-koikoi.js": "./js/game-koikoi.js?v=269",
+      "./js/game-rules.js": "./js/game-rules.js?v=269",
+      "./js/game-table.js": "./js/game-table.js?v=269",
+      "./js/games.js": "./js/games.js?v=269",
+      "./js/clouds.js": "./js/clouds.js?v=269",
+      "./js/garden.js": "./js/garden.js?v=269",
+      "./js/hachihachi-ai.js": "./js/hachihachi-ai.js?v=269",
+      "./js/hachihachi-dialogs.js": "./js/hachihachi-dialogs.js?v=269",
+      "./js/hachihachi-engine.js": "./js/hachihachi-engine.js?v=269",
+      "./js/hachihachi-layout.js": "./js/hachihachi-layout.js?v=269",
+      "./js/hachihachi-rules.js": "./js/hachihachi-rules.js?v=269",
+      "./js/hachihachi-teacher.js": "./js/hachihachi-teacher.js?v=269",
+      "./js/home-hand.js": "./js/home-hand.js?v=269",
+      "./js/i18n.js": "./js/i18n.js?v=269",
+      "./js/keys.js": "./js/keys.js?v=269",
+      "./js/koikoi-ai.js": "./js/koikoi-ai.js?v=269",
+      "./js/koikoi-dialogs.js": "./js/koikoi-dialogs.js?v=269",
+      "./js/koikoi-engine.js": "./js/koikoi-engine.js?v=269",
+      "./js/koikoi-layout.js": "./js/koikoi-layout.js?v=269",
+      "./js/koikoi-rules.js": "./js/koikoi-rules.js?v=269",
+      "./js/koikoi-teacher.js": "./js/koikoi-teacher.js?v=269",
+      "./js/koto.js": "./js/koto.js?v=269",
+      "./js/lang/de.js": "./js/lang/de.js?v=269",
+      "./js/lang/en.js": "./js/lang/en.js?v=269",
+      "./js/lang/ja.js": "./js/lang/ja.js?v=269",
+      "./js/layout.js": "./js/layout.js?v=269",
+      "./js/log.js": "./js/log.js?v=269",
+      "./js/lights.js": "./js/lights.js?v=269",
+      "./js/matches.js": "./js/matches.js?v=269",
+      "./js/online.js": "./js/online.js?v=269",
+      "./js/opponent-picker.js": "./js/opponent-picker.js?v=269",
+      "./js/opponents.js": "./js/opponents.js?v=269",
+      "./js/playground.js": "./js/playground.js?v=269",
+      "./js/portrait.js": "./js/portrait.js?v=269",
+      "./js/prints.js": "./js/prints.js?v=269",
+      "./js/quiz.js": "./js/quiz.js?v=269",
+      "./js/record.js": "./js/record.js?v=269",
+      "./js/replay.js": "./js/replay.js?v=269",
+      "./js/rules.js": "./js/rules.js?v=269",
+      "./js/settings.js": "./js/settings.js?v=269",
+      "./js/sheet.js": "./js/sheet.js?v=269",
+      "./js/shop.js": "./js/shop.js?v=269",
+      "./js/alive.js": "./js/alive.js?v=269",
+      "./js/merge.js": "./js/merge.js?v=269",
+      "./js/motion.js": "./js/motion.js?v=269",
+      "./js/music.js": "./js/music.js?v=269",
+      "./js/notice.js": "./js/notice.js?v=269",
+      "./js/sound.js": "./js/sound.js?v=269",
+      "./js/start.js": "./js/start.js?v=269",
+      "./js/stats.js": "./js/stats.js?v=269",
+      "./js/stock.js": "./js/stock.js?v=269",
+      "./js/store.js": "./js/store.js?v=269",
+      "./js/sway.js": "./js/sway.js?v=269",
+      "./js/table.js": "./js/table.js?v=269",
+      "./js/teacher.js": "./js/teacher.js?v=269",
+      "./js/trays.js": "./js/trays.js?v=269",
+      "./js/back.js": "./js/back.js?v=269",
+      "./js/deck-bar.js": "./js/deck-bar.js?v=269",
+      "./js/zones.js": "./js/zones.js?v=269",
+      "./js/viewer.js": "./js/viewer.js?v=269"
     }
   }
   </script>
@@ -148,12 +164,23 @@
       try { id = JSON.parse(localStorage.getItem("hanafuda"))?.language; } catch { /* kein Speicher */ }
       const device = navigator.languages?.[0] || navigator.language || "";
       if (!["de", "en", "ja"].includes(id)) id = /^de(-(de|at|ch))?$/i.test(device) ? "de" : /^ja\b/i.test(device) ? "ja" : "en";
-      document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: `js/lang/${id}.js?v=268` }));
+      document.head.append(Object.assign(document.createElement("link"), { rel: "modulepreload", href: `js/lang/${id}.js?v=269` }));
     }
   </script>
-  <script type="module" src="js/start.js?v=268"></script>
+  <script type="module" src="js/start.js?v=269"></script>
 </head>
 <body>
+  <!-- Ohne Skripte geht das Spiel nicht; so weiß trotzdem jeder, was hier ist, auch eine Suchmaschine, die keine ausführt -->
+  <noscript>
+    <div class="no-script">
+      <h2>Hanafuda online spielen</h2>
+      <p>Hier spielst du die japanischen Kartenspiele Koi-Koi und Hachi-Hachi kostenlos im Browser, gegen den Computer oder live gegen Menschen. Dafür muss JavaScript eingeschaltet sein. Zum Lesen: <a href="de/hanafuda-online-spielen.html">Über das Spiel</a>, <a href="de/koi-koi-regeln.html">Koi-Koi: Regeln</a>, <a href="de/hachi-hachi-regeln.html">Hachi-Hachi: Regeln</a>, <a href="de/hanafuda-karten.html">Alle 48 Karten</a>, <a href="de/hanafuda-glossar.html">Glossar</a></p>
+      <div lang="en"><h2>Play Hanafuda online</h2>
+      <p>Play the Japanese card games Koi-Koi and Hachi-Hachi free in your browser, against the computer or live against people. The game needs JavaScript. To read: <a href="en/play-hanafuda-online.html">About the game</a>, <a href="en/koi-koi-rules.html">Koi-Koi rules</a>, <a href="en/hachi-hachi-rules.html">Hachi-Hachi rules</a>, <a href="en/hanafuda-cards.html">All 48 cards</a>, <a href="en/hanafuda-glossary.html">Glossary</a></p></div>
+      <div lang="ja"><h2>花札をオンラインで遊ぶ</h2>
+      <p>花札の「こいこい」と「八八」をブラウザで無料で遊べます。遊ぶにはJavaScriptを有効にしてください。<a href="ja/hanafuda-online.html">このゲームについて</a>、<a href="ja/koikoi-rules.html">こいこいのルール</a>、<a href="ja/hachihachi-rules.html">八八のルール</a>、<a href="ja/hanafuda-cards.html">48枚の札</a>、<a href="ja/hanafuda-glossary.html">用語集</a></p></div>
+    </div>
+  </noscript>
   <div class="trays" id="trays" aria-hidden="true">
     <div class="tray away" data-side="links" data-edge="links"><img alt="" fetchpriority="low" draggable="false"></div>
     <div class="tray away" data-side="rechts"><img alt="" fetchpriority="low" draggable="false"></div>
@@ -478,6 +505,7 @@
           <button class="nav-item" type="button" data-goto="glossar"><span class="icon i-book-open-text"></span><span><strong data-t="glossary">Glossar</strong><span data-t="glossaryNote">Von Akatan bis Yaku: was die Wörter bedeuten</span></span><span class="icon i-chevron-right"></span></button>
           <button class="nav-item" type="button" data-goto="impressum"><span class="icon i-shield"></span><span><strong data-t="legal">Impressum &amp; Datenschutz</strong><span data-t="legalNote">Wer dahintersteht und was mit deinen Daten passiert</span></span><span class="icon i-chevron-right"></span></button>
         </nav>
+        <p class="hint" data-t="readOnline">Zum Nachlesen und Weiterschicken gibt es eigene Seiten: <a href="de/koi-koi-regeln.html" target="_blank">Koi-Koi</a>, <a href="de/hachi-hachi-regeln.html" target="_blank">Hachi-Hachi</a>, <a href="de/hanafuda-karten.html" target="_blank">alle 48 Karten</a> und das <a href="de/hanafuda-glossar.html" target="_blank">Glossar</a>.</p>
         <p class="version" id="version"></p>
         <section class="log">
           <h3 data-t="logTitle">Fehlersuche</h3>

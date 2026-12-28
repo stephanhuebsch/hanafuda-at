@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Erzeugt von tools/seiten/seiten.mjs, nicht von Hand ändern -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>花札をオンラインで無料プレイ：こいこい・八八</title>
+<meta name="description" content="花札のこいこいと八八をブラウザで無料プレイ。11人のコンピューター相手にも、オンラインで人とも対戦できます。広告なし、ダウンロードも登録も不要です。">
+<link rel="canonical" href="https://hanafuda.at/ja/hanafuda-online.html">
+<link rel="alternate" hreflang="de" href="https://hanafuda.at/de/hanafuda-online-spielen.html">
+<link rel="alternate" hreflang="en" href="https://hanafuda.at/en/play-hanafuda-online.html">
+<link rel="alternate" hreflang="ja" href="https://hanafuda.at/ja/hanafuda-online.html">
+<link rel="alternate" hreflang="x-default" href="https://hanafuda.at/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hanafuda">
+<meta property="og:title" content="花札をオンラインで無料プレイ：こいこい・八八">
+<meta property="og:description" content="花札のこいこいと八八をブラウザで無料プレイ。11人のコンピューター相手にも、オンラインで人とも対戦できます。広告なし、ダウンロードも登録も不要です。">
+<meta property="og:url" content="https://hanafuda.at/ja/hanafuda-online.html">
+<meta property="og:image" content="https://hanafuda.at/seiten/tisch.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c5301f">
+<link rel="icon" href="../icons/gras/klein.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/gras/192.png" type="image/png" sizes="192x192">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Hanafuda","alternateName":["花札","hanafuda.at"],"url":"https://hanafuda.at/","description":"花札のこいこいと八八をブラウザで無料プレイ。11人のコンピューター相手にも、オンラインで人とも対戦できます。広告なし、ダウンロードも登録も不要です。","image":"https://hanafuda.at/seiten/tisch.jpg","applicationCategory":"GameApplication","genre":["Card game","Hanafuda","Koi-Koi","Hachi-Hachi"],"gamePlatform":"Web browser","operatingSystem":"Any","playMode":["SinglePlayer","MultiPlayer"],"inLanguage":["de","en","ja"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"author":{"@type":"Person","name":"Stephan Hübsch"},"sameAs":["https://github.com/stephanhuebsch/hanafuda-at"]}</script>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/bricolage-grotesque-variable.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { color-scheme: light dark; --red: #b3261e; --stamp: #c5301f; --bar: #c5301f; --light: #fff6e6; --paper: #fbf6ec; --ink: #221d19; --soft: #655c53; --line: #ddd2c1; --leiste: url("../stamps/leiste.svg"); --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --red: #f3897a; --stamp: #a92d20; --bar: #6b1f17; --paper: #1f1b18; --ink: #f0e6d8; --soft: #b6a999; --line: #433a33; --leiste: url("../stamps/leiste-nacht.svg"); } }
+:lang(ja) { --sans: "Bricolage Grotesque", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, "Yu Gothic UI", system-ui, sans-serif; line-break: strict; word-break: auto-phrase; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.06rem/1.6 var(--sans); }
+a { color: var(--red); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
+header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 2px) max(18px, (100% - 760px) / 2) 0; background: var(--bar); color: var(--light); }
+header::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: var(--leiste) 50% 0 / 460px 20px repeat-x; }
+.logo { position: relative; z-index: 1; margin-left: -10px; }
+.logo img { display: block; }
+header nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; font-size: .95rem; }
+header nav > * { padding: 8px; color: inherit; font-weight: 500; }
+header nav strong { font-weight: 700; }
+@media (max-width: 359px) { header { gap: 4px; } .logo img { width: 100px; height: auto; } header nav { flex-wrap: nowrap; font-size: .86rem; } header nav > * { padding: 8px 4px; } }
+main { max-width: 760px; margin: 0 auto; padding: 42px 18px 20px; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.9rem, 7vw, 2.9rem); font-weight: 750; line-height: 1.12; text-wrap: balance; }
+h2 { margin: 2em 0 .5em; font-size: 1.5rem; line-height: 1.25; }
+h3 { margin: 1.5em 0 .3em; font-size: 1.12rem; line-height: 1.35; }
+p { margin: 0 0 .8em; }
+ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
+li { margin: .4em 0; }
+.lead { font-size: 1.16rem; }
+.hint { color: var(--soft); font-size: .95rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 1.6em 0; color: var(--soft); }
+.play { position: relative; z-index: 0; padding: .72em 1.7em; color: var(--light); font-size: 1.2rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.play::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp); -webkit-mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; }
+.play::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; }
+@media (hover: hover) { .play:hover::before { filter: brightness(.85); } }
+.table { display: block; width: 100%; height: auto; margin: 2em 0; border-radius: 6px; }
+.minis { display: flex; flex-wrap: wrap; gap: 6px; }
+.minis img { display: block; width: 52px; height: auto; border-radius: 3px; }
+.month { gap: 10px; margin: 1em 0; }
+.month img { width: min(110px, (100% - 30px) / 4); }
+.kinds, .yaku { list-style: none; padding: 0; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.kinds li { display: flex; align-items: center; gap: 12px; margin: 0; }
+.kinds p { margin: 0; line-height: 1.4; }
+.yaku li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+.yaku p { margin: 0; }
+.yaku .points { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.yaku .also { color: var(--soft); }
+.yaku :is(p, .minis) { flex-basis: 100%; }
+.yaku .minis { margin-top: 8px; }
+.glossary > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.glossary dt { font-weight: 700; }
+.glossary dt span { margin-left: .4em; color: var(--soft); font-weight: 500; }
+.glossary dd { margin: 0; }
+.glossary .minis { margin-top: 9px; }
+footer { max-width: 760px; margin: 40px auto 0; padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--soft); font-size: .92rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 14px; }
+footer nav a { padding: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="../"><img src="../lettering/mond.svg" alt="Hanafuda" width="125" height="65"></a>
+<nav aria-label="言語"><a href="../de/hanafuda-online-spielen.html" hreflang="de" lang="de">Deutsch</a><a href="../en/play-hanafuda-online.html" hreflang="en" lang="en">English</a><strong>日本語</strong></nav>
+</header>
+<main>
+<h1>花札をオンラインで遊ぶ</h1>
+<p class="lead">hanafuda.atでは、花札の「こいこい」と「八八」をブラウザで無料で遊べます。強さの違う11人のコンピューターを相手に一人で遊ぶことも、オンラインで人と対戦することもできます。広告も課金もなく、インストールも必要ありません。</p>
+<p class="go"><a class="play" href="../">今すぐ遊ぶ</a> <span>無料・登録不要・ブラウザですぐに</span></p>
+<img class="table" src="../seiten/tisch.jpg" alt="hanafuda.atでこいこいを遊んでいる画面" width="1200" height="630">
+<section>
+<h2>できること</h2>
+<ul>
+<li><strong>二つの定番：</strong>二人で遊ぶ<a href="koikoi-rules.html">こいこい</a>と、三人で遊ぶ<a href="hachihachi-rules.html">八八</a>。ルールの細かい設定もできます</li>
+<li><strong>11人のコンピューター：</strong>やさしい相手から強い相手まで。鶴、歌人、鳳凰など、それぞれ打ち方が違います</li>
+<li><strong>オンライン対戦：</strong>同じくらいの強さの相手を探します</li>
+<li><strong>練習用のゲーム：</strong>一手ずつ説明を受けながら覚えられます。終わった対局の振り返りもできます</li>
+<li><strong>30種類の札のデザイン：</strong>定番のほか、浮世絵、折り紙、ドット絵など。遊んでためたコインで手に入ります</li>
+<li><strong>どこでも：</strong>スマートフォン、タブレット、パソコンに対応。日本語、英語、ドイツ語で、オフラインでも遊べます</li>
+</ul>
+</section>
+<section>
+<h2>花札とは</h2>
+<p>花札は日本の伝統的なカードです。一組は48枚で、12か月に4枚ずつ、1月は松、3月は桜、10月は紅葉というように、月ごとに決まった植物が描かれています。数字は書かれていません。同じ札でいろいろな遊び方ができ、いちばんよく知られているのがこいこいです。くわしくは「<a href="hanafuda-cards.html">48枚の札</a>」をご覧ください。</p>
+</section>
+<section>
+<h2>よくある質問</h2>
+<h3>無料で遊べますか？</h3>
+<p>はい。無料で、広告も課金もありません。札のデザインや背景は、遊んでためたコインで手に入ります。お金で買うものはありません。</p>
+<h3>アカウントは必要ですか？</h3>
+<p>コンピューターとの対戦には必要ありません。人と対戦するときや、複数の端末で記録を共有するときだけ必要です。ユーザー名とパスワードだけで作れ、メールアドレスはいりません。</p>
+<h3>人と対戦できますか？</h3>
+<p>はい。こいこいは二人、八八は三人で対戦できます。相手はアプリが探します。観戦はアカウントがなくてもできます。</p>
+<h3>ルールを知りません。何から始めればいいですか？</h3>
+<p>こいこいから始めるのがおすすめです。二つのうちではやさしく、練習用のゲームで一手ずつ説明を受けられます。読んで確かめたいときは<a href="koikoi-rules.html">こいこいのルール</a>をご覧ください。</p>
+<h3>スマートフォンやオフラインでも遊べますか？</h3>
+<p>はい。最新のブラウザならどれでも動き、アプリストアを使わずにホーム画面に追加できます。一度読み込めば、コンピューターとはオフラインでも遊べます。</p>
+<h3>誰が作っていますか？</h3>
+<p>ウィーンのStephan Hübschによる個人のプロジェクトです。ソースコードは<a href="https://github.com/stephanhuebsch/hanafuda-at">GitHub</a>で公開しています。</p>
+</section>
+</main>
+<footer>
+<nav aria-label="もっと読む"><a href="koikoi-rules.html">こいこいのルール</a><a href="hachihachi-rules.html">八八のルール</a><a href="hanafuda-cards.html">48枚の札</a><a href="hanafuda-glossary.html">用語集</a><a href="https://github.com/stephanhuebsch/hanafuda-at">GitHubのソースコード</a><a href="legal.html">運営者情報とプライバシー</a></nav>
+<p>札の絵：Louie Mantia、すけじょ改変、<a href="https://commons.wikimedia.org/wiki/Category:Hanafuda">Wikimedia Commons</a>、<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja">CC BY-SA 4.0</a></p>
+</footer>
+</body>
+</html>

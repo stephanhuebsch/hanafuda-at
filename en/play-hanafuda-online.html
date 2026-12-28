@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Erzeugt von tools/seiten/seiten.mjs, nicht von Hand ändern -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play Hanafuda Online: Free Koi-Koi and Hachi-Hachi</title>
+<meta name="description" content="Play the Japanese card games Koi-Koi and Hachi-Hachi free in your browser, against eleven computer opponents or live against people. No ads, no download, no sign-up.">
+<link rel="canonical" href="https://hanafuda.at/en/play-hanafuda-online.html">
+<link rel="alternate" hreflang="de" href="https://hanafuda.at/de/hanafuda-online-spielen.html">
+<link rel="alternate" hreflang="en" href="https://hanafuda.at/en/play-hanafuda-online.html">
+<link rel="alternate" hreflang="ja" href="https://hanafuda.at/ja/hanafuda-online.html">
+<link rel="alternate" hreflang="x-default" href="https://hanafuda.at/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hanafuda">
+<meta property="og:title" content="Play Hanafuda Online: Free Koi-Koi and Hachi-Hachi">
+<meta property="og:description" content="Play the Japanese card games Koi-Koi and Hachi-Hachi free in your browser, against eleven computer opponents or live against people. No ads, no download, no sign-up.">
+<meta property="og:url" content="https://hanafuda.at/en/play-hanafuda-online.html">
+<meta property="og:image" content="https://hanafuda.at/seiten/tisch.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c5301f">
+<link rel="icon" href="../icons/gras/klein.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/gras/192.png" type="image/png" sizes="192x192">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":["VideoGame","WebApplication"],"name":"Hanafuda","alternateName":["花札","hanafuda.at"],"url":"https://hanafuda.at/","description":"Play the Japanese card games Koi-Koi and Hachi-Hachi free in your browser, against eleven computer opponents or live against people. No ads, no download, no sign-up.","image":"https://hanafuda.at/seiten/tisch.jpg","applicationCategory":"GameApplication","genre":["Card game","Hanafuda","Koi-Koi","Hachi-Hachi"],"gamePlatform":"Web browser","operatingSystem":"Any","playMode":["SinglePlayer","MultiPlayer"],"inLanguage":["de","en","ja"],"isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"EUR"},"author":{"@type":"Person","name":"Stephan Hübsch"},"sameAs":["https://github.com/stephanhuebsch/hanafuda-at"]}</script>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/bricolage-grotesque-variable.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { color-scheme: light dark; --red: #b3261e; --stamp: #c5301f; --bar: #c5301f; --light: #fff6e6; --paper: #fbf6ec; --ink: #221d19; --soft: #655c53; --line: #ddd2c1; --leiste: url("../stamps/leiste.svg"); --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --red: #f3897a; --stamp: #a92d20; --bar: #6b1f17; --paper: #1f1b18; --ink: #f0e6d8; --soft: #b6a999; --line: #433a33; --leiste: url("../stamps/leiste-nacht.svg"); } }
+:lang(ja) { --sans: "Bricolage Grotesque", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, "Yu Gothic UI", system-ui, sans-serif; line-break: strict; word-break: auto-phrase; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.06rem/1.6 var(--sans); }
+a { color: var(--red); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
+header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 2px) max(18px, (100% - 760px) / 2) 0; background: var(--bar); color: var(--light); }
+header::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: var(--leiste) 50% 0 / 460px 20px repeat-x; }
+.logo { position: relative; z-index: 1; margin-left: -10px; }
+.logo img { display: block; }
+header nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; font-size: .95rem; }
+header nav > * { padding: 8px; color: inherit; font-weight: 500; }
+header nav strong { font-weight: 700; }
+@media (max-width: 359px) { header { gap: 4px; } .logo img { width: 100px; height: auto; } header nav { flex-wrap: nowrap; font-size: .86rem; } header nav > * { padding: 8px 4px; } }
+main { max-width: 760px; margin: 0 auto; padding: 42px 18px 20px; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.9rem, 7vw, 2.9rem); font-weight: 750; line-height: 1.12; text-wrap: balance; }
+h2 { margin: 2em 0 .5em; font-size: 1.5rem; line-height: 1.25; }
+h3 { margin: 1.5em 0 .3em; font-size: 1.12rem; line-height: 1.35; }
+p { margin: 0 0 .8em; }
+ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
+li { margin: .4em 0; }
+.lead { font-size: 1.16rem; }
+.hint { color: var(--soft); font-size: .95rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 1.6em 0; color: var(--soft); }
+.play { position: relative; z-index: 0; padding: .72em 1.7em; color: var(--light); font-size: 1.2rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.play::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp); -webkit-mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; }
+.play::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; }
+@media (hover: hover) { .play:hover::before { filter: brightness(.85); } }
+.table { display: block; width: 100%; height: auto; margin: 2em 0; border-radius: 6px; }
+.minis { display: flex; flex-wrap: wrap; gap: 6px; }
+.minis img { display: block; width: 52px; height: auto; border-radius: 3px; }
+.month { gap: 10px; margin: 1em 0; }
+.month img { width: min(110px, (100% - 30px) / 4); }
+.kinds, .yaku { list-style: none; padding: 0; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.kinds li { display: flex; align-items: center; gap: 12px; margin: 0; }
+.kinds p { margin: 0; line-height: 1.4; }
+.yaku li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+.yaku p { margin: 0; }
+.yaku .points { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.yaku .also { color: var(--soft); }
+.yaku :is(p, .minis) { flex-basis: 100%; }
+.yaku .minis { margin-top: 8px; }
+.glossary > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.glossary dt { font-weight: 700; }
+.glossary dt span { margin-left: .4em; color: var(--soft); font-weight: 500; }
+.glossary dd { margin: 0; }
+.glossary .minis { margin-top: 9px; }
+footer { max-width: 760px; margin: 40px auto 0; padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--soft); font-size: .92rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 14px; }
+footer nav a { padding: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="../"><img src="../lettering/mond.svg" alt="Hanafuda" width="125" height="65"></a>
+<nav aria-label="Languages"><a href="../de/hanafuda-online-spielen.html" hreflang="de" lang="de">Deutsch</a><strong>English</strong><a href="../ja/hanafuda-online.html" hreflang="ja" lang="ja">日本語</a></nav>
+</header>
+<main>
+<h1>Play Hanafuda online</h1>
+<p class="lead">On hanafuda.at you can play the Japanese card games Koi-Koi and Hachi-Hachi for free in your browser: on your own against eleven computer opponents of different strength, or live against real people. There are no ads, nothing to buy and nothing to install.</p>
+<p class="go"><a class="play" href="../">Play now</a> <span>Free, no sign-up, right in your browser</span></p>
+<img class="table" src="../seiten/tisch.jpg" alt="A game of Koi-Koi at the table on hanafuda.at" width="1200" height="630">
+<section>
+<h2>What you get</h2>
+<ul>
+<li><strong>Two classics:</strong> <a href="koi-koi-rules.html">Koi-Koi</a> for two players and <a href="hachi-hachi-rules.html">Hachi-Hachi</a> for three, with adjustable house rules</li>
+<li><strong>Eleven computer opponents</strong> from easy to strong, many with their own style of play, such as the Crane, the Poet and the Phoenix</li>
+<li><strong>Live games against people:</strong> the app looks for someone of about your strength</li>
+<li><strong>A guided first game</strong> that explains every move, and a teacher who reviews your finished games</li>
+<li><strong>30 card designs,</strong> from classic to ukiyo-e, origami and pixel art, unlocked with coins you earn by playing</li>
+<li><strong>Plays anywhere:</strong> phone, tablet and computer, in English, German and Japanese, even without internet</li>
+</ul>
+</section>
+<section>
+<h2>What is Hanafuda?</h2>
+<p>Hanafuda (花札, “flower cards”) are Japanese playing cards. A deck has 48 cards, four for each of the twelve months, and every month has its plant: pine for January, cherry blossom for March, maple for October. There are no numbers on them. Many different games are played with the same cards; the best known is Koi-Koi. More about them: <a href="hanafuda-cards.html">All 48 cards</a>.</p>
+</section>
+<section>
+<h2>Frequently asked questions</h2>
+<h3>Is Hanafuda on hanafuda.at free?</h3>
+<p>Yes. The game is free, with no ads and no purchases. Card designs and backgrounds cost coins that you earn by playing, never real money.</p>
+<h3>Do I need an account?</h3>
+<p>Not to play against the computer. You only need one to play against people or to keep your progress on several devices. It takes a user name and a password, no e-mail address.</p>
+<h3>Can I play against real people?</h3>
+<p>Yes, Koi-Koi for two and Hachi-Hachi for three. The app finds opponents for you. You can also watch other people’s games, even without an account.</p>
+<h3>I don’t know the rules yet. Where do I start?</h3>
+<p>With Koi-Koi. It is the simpler of the two games, and in the guided game a teacher explains every move. To read up on it, see the <a href="koi-koi-rules.html">Koi-Koi rules</a>.</p>
+<h3>Does it work on a phone and offline?</h3>
+<p>Yes. hanafuda.at runs in any current browser, and you can add it to your home screen like an app, without an app store. Once loaded, you can play against the computer offline too.</p>
+<h3>Who makes it?</h3>
+<p>Hanafuda is a private project by Stephan Hübsch from Vienna, Austria. It is open source; the code is on <a href="https://github.com/stephanhuebsch/hanafuda-at">GitHub</a>.</p>
+</section>
+</main>
+<footer>
+<nav aria-label="Read more"><a href="koi-koi-rules.html">Koi-Koi rules</a><a href="hachi-hachi-rules.html">Hachi-Hachi rules</a><a href="hanafuda-cards.html">All 48 cards</a><a href="hanafuda-glossary.html">Glossary</a><a href="https://github.com/stephanhuebsch/hanafuda-at">Source code on GitHub</a><a href="legal.html">Legal notice and privacy</a></nav>
+<p>Card pictures: Louie Mantia, edited by すけじょ, <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+</footer>
+</body>
+</html>

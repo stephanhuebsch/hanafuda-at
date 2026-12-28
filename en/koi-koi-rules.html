@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Erzeugt von tools/seiten/seiten.mjs, nicht von Hand ändern -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koi-Koi Rules: How to Play, with All Yaku and Points</title>
+<meta name="description" content="How to play Koi-Koi: setup, turns, when to call koi-koi, and every yaku with its points and card pictures. With a printable PDF, and free to play online.">
+<link rel="canonical" href="https://hanafuda.at/en/koi-koi-rules.html">
+<link rel="alternate" hreflang="de" href="https://hanafuda.at/de/koi-koi-regeln.html">
+<link rel="alternate" hreflang="en" href="https://hanafuda.at/en/koi-koi-rules.html">
+<link rel="alternate" hreflang="ja" href="https://hanafuda.at/ja/koikoi-rules.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hanafuda">
+<meta property="og:title" content="Koi-Koi Rules: How to Play, with All Yaku and Points">
+<meta property="og:description" content="How to play Koi-Koi: setup, turns, when to call koi-koi, and every yaku with its points and card pictures. With a printable PDF, and free to play online.">
+<meta property="og:url" content="https://hanafuda.at/en/koi-koi-rules.html">
+<meta property="og:image" content="https://hanafuda.at/seiten/tisch.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c5301f">
+<link rel="icon" href="../icons/gras/klein.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/gras/192.png" type="image/png" sizes="192x192">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/bricolage-grotesque-variable.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { color-scheme: light dark; --red: #b3261e; --stamp: #c5301f; --bar: #c5301f; --light: #fff6e6; --paper: #fbf6ec; --ink: #221d19; --soft: #655c53; --line: #ddd2c1; --leiste: url("../stamps/leiste.svg"); --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --red: #f3897a; --stamp: #a92d20; --bar: #6b1f17; --paper: #1f1b18; --ink: #f0e6d8; --soft: #b6a999; --line: #433a33; --leiste: url("../stamps/leiste-nacht.svg"); } }
+:lang(ja) { --sans: "Bricolage Grotesque", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, "Yu Gothic UI", system-ui, sans-serif; line-break: strict; word-break: auto-phrase; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.06rem/1.6 var(--sans); }
+a { color: var(--red); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
+header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 2px) max(18px, (100% - 760px) / 2) 0; background: var(--bar); color: var(--light); }
+header::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: var(--leiste) 50% 0 / 460px 20px repeat-x; }
+.logo { position: relative; z-index: 1; margin-left: -10px; }
+.logo img { display: block; }
+header nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; font-size: .95rem; }
+header nav > * { padding: 8px; color: inherit; font-weight: 500; }
+header nav strong { font-weight: 700; }
+@media (max-width: 359px) { header { gap: 4px; } .logo img { width: 100px; height: auto; } header nav { flex-wrap: nowrap; font-size: .86rem; } header nav > * { padding: 8px 4px; } }
+main { max-width: 760px; margin: 0 auto; padding: 42px 18px 20px; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.9rem, 7vw, 2.9rem); font-weight: 750; line-height: 1.12; text-wrap: balance; }
+h2 { margin: 2em 0 .5em; font-size: 1.5rem; line-height: 1.25; }
+h3 { margin: 1.5em 0 .3em; font-size: 1.12rem; line-height: 1.35; }
+p { margin: 0 0 .8em; }
+ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
+li { margin: .4em 0; }
+.lead { font-size: 1.16rem; }
+.hint { color: var(--soft); font-size: .95rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 1.6em 0; color: var(--soft); }
+.play { position: relative; z-index: 0; padding: .72em 1.7em; color: var(--light); font-size: 1.2rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.play::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp); -webkit-mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; }
+.play::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; }
+@media (hover: hover) { .play:hover::before { filter: brightness(.85); } }
+.table { display: block; width: 100%; height: auto; margin: 2em 0; border-radius: 6px; }
+.minis { display: flex; flex-wrap: wrap; gap: 6px; }
+.minis img { display: block; width: 52px; height: auto; border-radius: 3px; }
+.month { gap: 10px; margin: 1em 0; }
+.month img { width: min(110px, (100% - 30px) / 4); }
+.kinds, .yaku { list-style: none; padding: 0; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.kinds li { display: flex; align-items: center; gap: 12px; margin: 0; }
+.kinds p { margin: 0; line-height: 1.4; }
+.yaku li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+.yaku p { margin: 0; }
+.yaku .points { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.yaku .also { color: var(--soft); }
+.yaku :is(p, .minis) { flex-basis: 100%; }
+.yaku .minis { margin-top: 8px; }
+.glossary > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.glossary dt { font-weight: 700; }
+.glossary dt span { margin-left: .4em; color: var(--soft); font-weight: 500; }
+.glossary dd { margin: 0; }
+.glossary .minis { margin-top: 9px; }
+footer { max-width: 760px; margin: 40px auto 0; padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--soft); font-size: .92rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 14px; }
+footer nav a { padding: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="../"><img src="../lettering/mond.svg" alt="Hanafuda" width="125" height="65"></a>
+<nav aria-label="Languages"><a href="../de/koi-koi-regeln.html" hreflang="de" lang="de">Deutsch</a><strong>English</strong><a href="../ja/koikoi-rules.html" hreflang="ja" lang="ja">日本語</a></nav>
+</header>
+<main>
+<h1>Koi-Koi rules and yaku</h1>
+<p class="lead">Koi-Koi (こいこい) is the best-known game played with hanafuda cards, made for two players. These are the default rules on hanafuda.at; they follow the instructions of the card maker Nintendo. You can change house rules and the number of rounds in the game. Combinations of cards that score points are called yaku.</p>
+<p class="go"><a class="play" href="../">Play now</a> <span>Free, no sign-up, right in your browser</span></p>
+<p><a href="../regeln/koi-koi-en.pdf">Printable PDF, one A4 page</a></p>
+<section>
+<h2>Goal</h2>
+<p>Two players collect cards and form combinations with them. The game lasts three rounds. Whoever has the most points at the end wins.</p>
+</section>
+<section>
+<h2>The cards</h2>
+<p>Each of the twelve months has four cards showing the same plant. Every card is also one of four kinds:</p>
+<ul class="kinds">
+<li><div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"></div><p><strong>Bright</strong><br>the five most valuable cards</p></li>
+<li><div class="minis"><img src="../vendor/cards-mantia/07-tane.svg" alt="Bush clover, Boar (July)" width="122" height="200" loading="lazy"></div><p><strong>Tane</strong><br>animals and objects</p></li>
+<li><div class="minis"><img src="../vendor/cards-mantia/04-tanzaku.svg" alt="Wisteria, Red ribbon (April)" width="122" height="200" loading="lazy"></div><p><strong>Ribbon</strong><br>red, red with writing, or blue</p></li>
+<li><div class="minis"><img src="../vendor/cards-mantia/08-kasu-1.svg" alt="Silver grass, Kasu (August)" width="122" height="200" loading="lazy"></div><p><strong>Kasu</strong><br>plain cards with just the plant</p></li>
+</ul>
+</section>
+<section>
+<h2>Setup</h2>
+<p>At the start of the match, each player turns over a face-down card: whoever has the earliest month becomes the dealer. If two have the same month, the more valuable card counts (Bright before Tane, Ribbon and Kasu); if those are equal too, everyone draws again. Each player gets eight cards, and eight more lie face up on the table. The rest form the face-down draw pile. The dealer goes first.</p>
+</section>
+<section>
+<h2>A turn</h2>
+<ol>
+<li>Play a card from your hand. If there is a card of the same month on the table, you take both. Otherwise your card stays there face up.</li>
+<li>Turn over the top card of the draw pile. The same applies to it.</li>
+</ol>
+<p>If two cards on the table match, you choose one of them. If three match, you take them all.</p>
+</section>
+<section>
+<h2>Koi-koi or stop?</h2>
+<p>As soon as you have a new combination or extend one, you decide:</p>
+<ul>
+<li><strong>Stop:</strong> The round ends and you score your points. Your opponent gets nothing.</li>
+<li><strong>“Koi-koi”</strong> (roughly “come on”): The round continues and you try for more points. But if your opponent ends the round first, you get nothing and they score double.</li>
+</ul>
+<p>From 7 points, the score is doubled. If both doublings apply, it counts four times.</p>
+<p>The winner of a round deals the next one. If all hand cards have been played and nobody has ended the round, nobody scores and the other player becomes the dealer.</p>
+</section>
+<section>
+<h2>Combinations</h2>
+<p>Several combinations add up; of the bright combinations only the highest counts.</p>
+<ul class="yaku">
+<li>
+<strong>Five Brights</strong> <span class="also">Gokō <span lang="ja">五光</span></span> <span class="points">10 points</span>
+<p>All five bright cards.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/11-hikari.svg" alt="Willow, Poet in the rain (November)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-hikari.svg" alt="Paulownia, Phoenix (December)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Four Brights</strong> <span class="also">Shikō <span lang="ja">四光</span></span> <span class="points">8 points</span>
+<p>Four bright cards without the poet in the rain.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-hikari.svg" alt="Paulownia, Phoenix (December)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Rainy Four Brights</strong> <span class="also">Ame-Shikō <span lang="ja">雨四光</span></span> <span class="points">7 points</span>
+<p>The poet in the rain and three other bright cards.</p>
+<div class="minis"><img src="../vendor/cards-mantia/11-hikari.svg" alt="Willow, Poet in the rain (November)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Three Brights</strong> <span class="also">Sankō <span lang="ja">三光</span></span> <span class="points">5 points</span>
+<p>Three bright cards without the poet in the rain.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Cherry Blossom Viewing</strong> <span class="also">Hanami <span lang="ja">花見</span></span> <span class="points">5 points</span>
+<p>Curtain and sake cup.</p>
+<div class="minis"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tane.svg" alt="Chrysanthemum, Sake cup (September)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Moon Viewing</strong> <span class="also">Tsukimi <span lang="ja">月見</span></span> <span class="points">5 points</span>
+<p>Full moon and sake cup.</p>
+<div class="minis"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tane.svg" alt="Chrysanthemum, Sake cup (September)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Boar, Deer and Butterflies</strong> <span class="also">Ino-Shika-Chō <span lang="ja">猪鹿蝶</span></span> <span class="points">5 points</span>
+<p>These three cards. Every further tane card scores 1 more point.</p>
+<div class="minis"><img src="../vendor/cards-mantia/07-tane.svg" alt="Bush clover, Boar (July)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tane.svg" alt="Maple, Deer (October)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-tane.svg" alt="Peony, Butterflies (June)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Red Poetry Ribbons</strong> <span class="also">Akatan <span lang="ja">赤短</span></span> <span class="points">5 points</span>
+<p>The three red ribbons with writing. Every further ribbon scores 1 more point.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Pine, Red poetry ribbon (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-tanzaku.svg" alt="Plum, Red poetry ribbon (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-tanzaku.svg" alt="Cherry blossom, Red poetry ribbon (March)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Blue Ribbons</strong> <span class="also">Aotan <span lang="ja">青短</span></span> <span class="points">5 points</span>
+<p>All three blue ribbons. Every further ribbon scores 1 more point.</p>
+<div class="minis"><img src="../vendor/cards-mantia/06-tanzaku.svg" alt="Peony, Blue ribbon (June)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tanzaku.svg" alt="Chrysanthemum, Blue ribbon (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tanzaku.svg" alt="Maple, Blue ribbon (October)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Poetry and Blue Ribbons</strong> <span class="points">10 points</span>
+<p>All six together, instead of the two separate combinations. Every further ribbon scores 1 more point.</p>
+</li>
+<li>
+<strong>Five Tane</strong> <span class="points">1 point</span>
+<p>Any five tane cards. Every further one scores 1 more point. Does not count together with Boar, Deer and Butterflies.</p>
+<div class="minis"><img src="../vendor/cards-mantia/02-tane.svg" alt="Plum, Bush warbler (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-tane.svg" alt="Wisteria, Cuckoo (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-tane.svg" alt="Iris, Bridge (May)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-tane.svg" alt="Silver grass, Geese (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/11-tane.svg" alt="Willow, Swallow (November)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Five Ribbons</strong> <span class="points">1 point</span>
+<p>Any five ribbons. Every further one scores 1 more point. Does not count together with poetry or blue ribbons.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Pine, Red poetry ribbon (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-tanzaku.svg" alt="Wisteria, Red ribbon (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-tanzaku.svg" alt="Iris, Red ribbon (May)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/07-tanzaku.svg" alt="Bush clover, Red ribbon (July)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tanzaku.svg" alt="Chrysanthemum, Blue ribbon (September)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Ten Kasu</strong> <span class="points">1 point</span>
+<p>Any ten kasu cards. Every further one scores 1 more point.</p>
+</li>
+</ul>
+</section>
+<section>
+<h2>Special cases</h2>
+<ul>
+<li>The sake cup counts as tane and as kasu at the same time.</li>
+<li>Four cards of one month or four pairs in your hand score 6 points right away and end the round.</li>
+<li>If four cards of one month lie on the table at the start, the cards are dealt again. The same goes if both players would score instant points.</li>
+<li>A new combination made with your last hand card ends the round, as there is nothing left to decide.</li>
+</ul>
+<p class="hint">Koi-koi is not played the same way everywhere. Point values and special rules may differ.</p>
+</section>
+<p class="go"><a class="play" href="../">Play now</a> <span>Free, no sign-up, right in your browser</span></p>
+</main>
+<footer>
+<nav aria-label="Read more"><a href="play-hanafuda-online.html">Play Hanafuda online</a><a href="hachi-hachi-rules.html">Hachi-Hachi rules</a><a href="hanafuda-cards.html">All 48 cards</a><a href="hanafuda-glossary.html">Glossary</a><a href="https://github.com/stephanhuebsch/hanafuda-at">Source code on GitHub</a><a href="legal.html">Legal notice and privacy</a></nav>
+<p>Card pictures: Louie Mantia, edited by すけじょ, <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+</footer>
+</body>
+</html>

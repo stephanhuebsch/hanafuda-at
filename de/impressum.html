@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<!-- Erzeugt von tools/seiten/seiten.mjs, nicht von Hand ändern -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Impressum und Datenschutz: hanafuda.at</title>
+<meta name="description" content="Wer hinter hanafuda.at steht und was mit deinen Daten passiert.">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#c5301f">
+<link rel="icon" href="../icons/gras/klein.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/gras/192.png" type="image/png" sizes="192x192">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/bricolage-grotesque-variable.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { color-scheme: light dark; --red: #b3261e; --stamp: #c5301f; --bar: #c5301f; --light: #fff6e6; --paper: #fbf6ec; --ink: #221d19; --soft: #655c53; --line: #ddd2c1; --leiste: url("../stamps/leiste.svg"); --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --red: #f3897a; --stamp: #a92d20; --bar: #6b1f17; --paper: #1f1b18; --ink: #f0e6d8; --soft: #b6a999; --line: #433a33; --leiste: url("../stamps/leiste-nacht.svg"); } }
+:lang(ja) { --sans: "Bricolage Grotesque", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, "Yu Gothic UI", system-ui, sans-serif; line-break: strict; word-break: auto-phrase; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.06rem/1.6 var(--sans); }
+a { color: var(--red); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
+header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 2px) max(18px, (100% - 760px) / 2) 0; background: var(--bar); color: var(--light); }
+header::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: var(--leiste) 50% 0 / 460px 20px repeat-x; }
+.logo { position: relative; z-index: 1; margin-left: -10px; }
+.logo img { display: block; }
+header nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; font-size: .95rem; }
+header nav > * { padding: 8px; color: inherit; font-weight: 500; }
+header nav strong { font-weight: 700; }
+@media (max-width: 359px) { header { gap: 4px; } .logo img { width: 100px; height: auto; } header nav { flex-wrap: nowrap; font-size: .86rem; } header nav > * { padding: 8px 4px; } }
+main { max-width: 760px; margin: 0 auto; padding: 42px 18px 20px; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.9rem, 7vw, 2.9rem); font-weight: 750; line-height: 1.12; text-wrap: balance; }
+h2 { margin: 2em 0 .5em; font-size: 1.5rem; line-height: 1.25; }
+h3 { margin: 1.5em 0 .3em; font-size: 1.12rem; line-height: 1.35; }
+p { margin: 0 0 .8em; }
+ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
+li { margin: .4em 0; }
+.lead { font-size: 1.16rem; }
+.hint { color: var(--soft); font-size: .95rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 1.6em 0; color: var(--soft); }
+.play { position: relative; z-index: 0; padding: .72em 1.7em; color: var(--light); font-size: 1.2rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.play::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp); -webkit-mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; }
+.play::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; }
+@media (hover: hover) { .play:hover::before { filter: brightness(.85); } }
+.table { display: block; width: 100%; height: auto; margin: 2em 0; border-radius: 6px; }
+.minis { display: flex; flex-wrap: wrap; gap: 6px; }
+.minis img { display: block; width: 52px; height: auto; border-radius: 3px; }
+.month { gap: 10px; margin: 1em 0; }
+.month img { width: min(110px, (100% - 30px) / 4); }
+.kinds, .yaku { list-style: none; padding: 0; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.kinds li { display: flex; align-items: center; gap: 12px; margin: 0; }
+.kinds p { margin: 0; line-height: 1.4; }
+.yaku li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+.yaku p { margin: 0; }
+.yaku .points { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.yaku .also { color: var(--soft); }
+.yaku :is(p, .minis) { flex-basis: 100%; }
+.yaku .minis { margin-top: 8px; }
+.glossary > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.glossary dt { font-weight: 700; }
+.glossary dt span { margin-left: .4em; color: var(--soft); font-weight: 500; }
+.glossary dd { margin: 0; }
+.glossary .minis { margin-top: 9px; }
+footer { max-width: 760px; margin: 40px auto 0; padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--soft); font-size: .92rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 14px; }
+footer nav a { padding: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="../"><img src="../lettering/mond.svg" alt="Hanafuda" width="125" height="65"></a>
+<nav aria-label="Sprachen"><strong>Deutsch</strong><a href="../en/legal.html" hreflang="en" lang="en">English</a><a href="../ja/legal.html" hreflang="ja" lang="ja">日本語</a></nav>
+</header>
+<main>
+<h1>Impressum und Datenschutz</h1>
+<section>
+<h2>Impressum</h2>
+<p><strong>Stephan Hübsch, Wien</strong><br><a href="mailto:stephan@hanafuda.at">stephan@hanafuda.at</a></p>
+<p>Medieninhaber (Offenlegung nach § 25 MedienG). Hanafuda ist ein privates Projekt, kostenlos und ohne Werbung.</p>
+</section>
+<section>
+<h2>Datenschutz</h2>
+<p>Hier gibt es keine Werbung und keine Besucherstatistik, und die App lädt nichts von anderen Anbietern. Ein Konto ist freiwillig; ohne Konto setzt die Seite auch kein Cookie. Verantwortlich ist Stephan Hübsch, Kontakt siehe oben.</p>
+</section>
+<section>
+<h2>Auf deinem Gerät</h2>
+<p>Spielstand, Einstellungen, frühere Spiele, das Protokoll für die Fehlersuche und die Dateien für das Spielen ohne Internet liegen im Speicher deines Browsers. Ohne sie würde die App nicht funktionieren (§ 165 Abs. 3 TKG 2021). Ohne Konto wird nichts davon übertragen, und wenn du in deinem Browser die Daten dieser Website löschst, ist alles weg.</p>
+</section>
+<section>
+<h2>Wenn du ein Konto anlegst</h2>
+<p>Dann liegen auf dem Server: dein Benutzername, dein Passwort (nur als Prüfwert, aus dem es sich nicht ablesen lässt), dein Spielstand mit den Einstellungen, deine früheren Spiele, der Tag, an dem du das Konto angelegt und zuletzt benutzt hast, und eine Kennung für jedes angemeldete Gerät. Damit du angemeldet bleibst, setzt die Seite ein einziges Cookie, das nur dafür da ist. Rechtsgrundlage ist, dass du das Konto nutzen willst (Art. 6 Abs. 1 lit. b DSGVO). Gegen das Erraten von Passwörtern zählt der Server Versuche je IP-Adresse, höchstens einen Tag lang und nur im Arbeitsspeicher.</p>
+<p>Löschen kannst du das Konto jederzeit selbst in den Einstellungen unter „Konto“. Benutzt du es 24 Monate lang nicht, wird es von selbst gelöscht. Aus den Sicherungen des Servers verschwindet es spätestens 14 Tage danach.</p>
+</section>
+<section>
+<h2>Wenn du gegen Menschen spielst</h2>
+<p>Deine Gegner sehen deinen Benutzernamen, dein Profilbild, deine Züge und die Sprüche, die du antippst. Dasselbe sehen, eine Runde später und auch ohne Konto, alle, die gerade zuschauen, samt den Karten. Der Server speichert die laufende Partie, bis sie zu Ende ist, das Ergebnis, bis eines deiner Geräte es abgeholt hat (höchstens 60 Tage), wie oft du gegen wen gewonnen und verloren hast, je Spiel eine geschätzte Spielstärke, wen du nicht mehr treffen willst, und falls du dich danebenbenommen hast, dass du nicht mehr gegen Menschen spielen darfst. Die Spielstärke dient nur dazu, passende Gegner zu finden, und wird niemandem gezeigt; auch wen du meidest, erfährt niemand. Mit deinem Konto wird all das gelöscht. Nur in den früheren Spielen deiner Gegner bleibt dein Name stehen. Rechtsgrundlage ist, dass du mit anderen spielen willst (Art. 6 Abs. 1 lit. b DSGVO).</p>
+</section>
+<section>
+<h2>Beim Laden und Spielen</h2>
+<p>Dein Browser schickt dem Server deine IP-Adresse und technische Angaben, etwa welche Datei er braucht, sonst könnte dieser nicht antworten. Besuche werden nicht aufgezeichnet. Damit du auf der Startseite siehst, wie viele gerade online sind, meldet sich die App etwa jede Minute mit einer Zufallszahl, die bei jedem Öffnen neu ist; der Server vergisst sie nach eineinhalb Minuten. Bist du angemeldet, sieht er dabei auch dein Konto, damit er Gäste und Spieler mit Konto getrennt zählen kann. Wer die Gezählten sind, zeigt er niemandem. Nur bei Fehlern und abgewehrten Zugriffen kann die IP-Adresse in einem Protokoll stehen, das nach etwa einem Monat gelöscht wird. Rechtsgrundlage ist das berechtigte Interesse, die Website sicher und zuverlässig anzubieten (Art. 6 Abs. 1 lit. f DSGVO). Den Server stellt World4You Internet Services GmbH, Linz, bereit; er steht bei deren Subunternehmen IONOS SE in Deutschland.</p>
+</section>
+<section>
+<h2>Wenn du schreibst</h2>
+<p>Deine E-Mail-Adresse und Nachricht werden nur verwendet, um dir zu antworten, und gelöscht, sobald sie nicht mehr gebraucht werden (Art. 6 Abs. 1 lit. f DSGVO). Das Postfach liegt bei der Proton AG in der Schweiz, für die ein Angemessenheitsbeschluss der EU gilt.</p>
+</section>
+<section>
+<h2>Deine Rechte</h2>
+<p>Du kannst Auskunft über deine Daten, ihre Berichtigung, Löschung oder eingeschränkte Verarbeitung verlangen und der Verarbeitung widersprechen. Eine E-Mail genügt. Beschweren kannst du dich bei der <a href="https://www.dsb.gv.at/">Österreichischen Datenschutzbehörde</a>, Barichgasse 40–42, 1030 Wien.</p>
+</section>
+<p class="hint">Stand: Dezember 2026</p>
+</main>
+<footer>
+<nav aria-label="Weiterlesen"><a href="hanafuda-online-spielen.html">Hanafuda online spielen</a><a href="koi-koi-regeln.html">Koi-Koi: Regeln</a><a href="hachi-hachi-regeln.html">Hachi-Hachi: Regeln</a><a href="hanafuda-karten.html">Alle 48 Karten</a><a href="hanafuda-glossar.html">Glossar</a><a href="https://github.com/stephanhuebsch/hanafuda-at">Quelltext auf GitHub</a></nav>
+</footer>
+</body>
+</html>

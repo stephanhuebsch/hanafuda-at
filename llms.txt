@@ -1,0 +1,37 @@
+# Hanafuda (hanafuda.at)
+
+> On hanafuda.at you can play the Japanese card games Koi-Koi and Hachi-Hachi for free in your browser: on your own against eleven computer opponents of different strength, or live against real people. There are no ads, nothing to buy and nothing to install.
+
+- Play: https://hanafuda.at/
+- Price: free, no ads, no purchases, no tracking
+- Account: not needed to play against the computer; user name and password only (no e-mail address) to play against people or to sync progress
+- Games: Koi-Koi (two players), Hachi-Hachi (three players), with adjustable house rules
+- Opponents: eleven computer opponents, or live games against people
+- Learning: guided first game, printable rules, review of finished games move by move
+- Devices: any current browser on phone, tablet or computer; can be installed as an app and works offline
+- Languages: English, German, Japanese
+- Open source: https://github.com/stephanhuebsch/hanafuda-at
+
+## English
+
+- [Play Hanafuda online](https://hanafuda.at/en/play-hanafuda-online.html): Play the Japanese card games Koi-Koi and Hachi-Hachi free in your browser, against eleven computer opponents or live against people. No ads, no download, no sign-up.
+- [Koi-Koi rules](https://hanafuda.at/en/koi-koi-rules.html): How to play Koi-Koi: setup, turns, when to call koi-koi, and every yaku with its points and card pictures. With a printable PDF, and free to play online.
+- [Hachi-Hachi rules](https://hanafuda.at/en/hachi-hachi-rules.html): How to play Hachi-Hachi (八八): 88 card points, field multiplier, combinations in hand and from captured cards. With a printable PDF, and free to play online.
+- [All 48 cards](https://hanafuda.at/en/hanafuda-cards.html): All 48 hanafuda cards by month, with pictures, names and the stories behind them: the crane, the full moon, the poet in the rain, the boar, deer and butterflies.
+- [Glossary](https://hanafuda.at/en/hanafuda-glossary.html): The most important Japanese terms around hanafuda and Koi-Koi in brief: yaku, hikari, tane, tanzaku, kasu, ino-shika-chō, oya, teshi and more.
+
+## Deutsch
+
+- [Hanafuda online spielen](https://hanafuda.at/de/hanafuda-online-spielen.html): Koi-Koi und Hachi-Hachi kostenlos im Browser spielen, gegen elf Computergegner oder live gegen Menschen. Ohne Werbung, auf Deutsch, am Handy und am Computer.
+- [Koi-Koi: Regeln](https://hanafuda.at/de/koi-koi-regeln.html): Koi-Koi einfach erklärt: Vorbereitung, Ablauf, alle Kombinationen (Yaku) mit Punkten und Kartenbildern. Mit PDF zum Ausdrucken und kostenlos online spielbar.
+- [Hachi-Hachi: Regeln](https://hanafuda.at/de/hachi-hachi-regeln.html): Hachi-Hachi (八八) auf Deutsch erklärt: 88 Kartenpunkte, Feldfaktor, Kombinationen auf der Hand und aus gewonnenen Karten. Mit PDF, kostenlos online spielbar.
+- [Alle 48 Karten](https://hanafuda.at/de/hanafuda-karten.html): Alle 48 Hanafuda-Karten nach Monaten, mit Bildern, Namen und den Geschichten dahinter: Kranich, Vollmond, der Dichter im Regen, Eber, Hirsch und Schmetterlinge.
+- [Glossar](https://hanafuda.at/de/hanafuda-glossar.html): Die wichtigsten japanischen Begriffe rund um Hanafuda und Koi-Koi kurz erklärt: Yaku, Hikari, Tane, Tanzaku, Kasu, Ino-Shika-Chō, Oya, Teshi und mehr.
+
+## 日本語
+
+- [花札をオンラインで遊ぶ](https://hanafuda.at/ja/hanafuda-online.html): 花札のこいこいと八八をブラウザで無料プレイ。11人のコンピューター相手にも、オンラインで人とも対戦できます。広告なし、ダウンロードも登録も不要です。
+- [こいこいのルール](https://hanafuda.at/ja/koikoi-rules.html): 花札「こいこい」の遊び方：準備、手番の流れ、こいこいの判断、すべての役と点数を札の画像つきで説明します。印刷用PDFあり。無料でオンラインでも遊べます。
+- [八八のルール](https://hanafuda.at/ja/hachihachi-rules.html): 花札「八八」の遊び方：88点の数え方、場の倍率、手役と出来役を札の画像つきで説明します。印刷用PDFあり。無料でオンラインでも遊べます。
+- [48枚の札](https://hanafuda.at/ja/hanafuda-cards.html): 花札48枚を月ごとに画像つきで紹介します。松に鶴、芒に月、柳に小野道風、猪鹿蝶など、それぞれの絵柄の名前と由来も説明します。
+- [用語集](https://hanafuda.at/ja/hanafuda-glossary.html): 花札とこいこいでよく使われる言葉を短く説明します。役、光札、タネ札、短冊、カス、猪鹿蝶、親、手四、くっつきなど。

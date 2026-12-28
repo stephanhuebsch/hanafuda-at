@@ -1,5 +1,7 @@
 # Hanafuda 花札
 
+*[English](#english) · [日本語](#日本語)*
+
 **Japanische Hanafuda-Karten im Browser: Koi-Koi und Hachi-Hachi, allein gegen elf Gegner oder live gegen echte Menschen.**
 
 ### [Jetzt spielen auf hanafuda.at](https://hanafuda.at)
@@ -18,6 +20,21 @@ Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut.
   <img src=".github/screenshots/sammlung.webp" width="24%" alt="Kartensammlung nach Monaten">
 </p>
 
+## English
+
+**[Play Hanafuda on hanafuda.at](https://hanafuda.at/en/play-hanafuda-online.html):** the Japanese card games Koi-Koi (two players) and Hachi-Hachi
+(three players), free in your browser. Play against eleven computer opponents or live against people. No ads, no tracking, nothing to buy, and no
+account needed to play against the computer. Works on phone, tablet and computer, also offline, in English, German and Japanese.
+
+New to the game? A guided first game explains every move. To read: [Koi-Koi rules](https://hanafuda.at/en/koi-koi-rules.html),
+[Hachi-Hachi rules](https://hanafuda.at/en/hachi-hachi-rules.html), [all 48 cards and their meanings](https://hanafuda.at/en/hanafuda-cards.html),
+[glossary](https://hanafuda.at/en/hanafuda-glossary.html).
+
+## 日本語
+
+**[hanafuda.atで花札を遊ぶ](https://hanafuda.at/ja/hanafuda-online.html)：** こいこい（二人）と八八（三人）をブラウザで無料で遊べます。11人のコンピューター相手にも、オンラインで人とも対戦できます。広告も課金もなく、コンピューターとの対戦には登録もいりません。
+[こいこいのルール](https://hanafuda.at/ja/koikoi-rules.html)、[八八のルール](https://hanafuda.at/ja/hachihachi-rules.html)、[花札48枚の種類と意味](https://hanafuda.at/ja/hanafuda-cards.html)
+
 ## Das steckt drin
 
 ### Spielen
@@ -31,7 +48,8 @@ Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut.
 ### Lernen
 
 - **Lernspiel:** Eine geführte Partie erklärt alles vom ersten Zug an
-- **Regeln zum Nachschlagen und Ausdrucken:** jedes Spiel auf einer Seite A4
+- **Regeln zum Nachschlagen und Ausdrucken:** [Koi-Koi](https://hanafuda.at/de/koi-koi-regeln.html) und [Hachi-Hachi](https://hanafuda.at/de/hachi-hachi-regeln.html), jedes Spiel auf einer Seite A4
+- **Kartenkunde:** [alle 48 Karten und ihre Bedeutung](https://hanafuda.at/de/hanafuda-karten.html)
 - **Partien auswerten:** Jedes frühere Spiel lässt sich Zug für Zug ansehen. Der Lehrmeister zeigt, wo es besser gegangen wäre, und du kannst von jeder Stelle aus weiterspielen
 
 ### Sammeln und gestalten

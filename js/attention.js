@@ -3,7 +3,7 @@
 import { IOS } from "./sheet.js";
 
 const TAG = "duell";
-const plain = document.title;
+let plain = null; // der Titel, solange dort etwas anderes steht
 
 export const mayAsk = () => "Notification" in window && Notification.permission === "default" && !IOS;
 export const allowed = () => "Notification" in window && Notification.permission === "granted" && !IOS;
@@ -14,17 +14,19 @@ const worker = () => navigator.serviceWorker?.getRegistration().catch(() => null
 // notify: auch als Benachrichtigung
 export async function callBack(text, { notify = false } = {}) {
   if (!document.hidden) return;
+  plain ??= document.title;
   document.title = `● ${text}`;
   if (!notify || !allowed()) return;
   const options = { body: text, icon: document.querySelector('link[rel="icon"][sizes]')?.href, tag: TAG, lang: document.documentElement.lang };
   const here = await worker();
   if (!document.hidden) return;
   // Android kennt nur den Weg über den Service Worker; was beim Antippen geschieht, steht in sw.js
-  if (here?.active) return here.showNotification(plain, options).catch(() => {});
-  try { new Notification(plain, options).onclick = () => focus(); } catch { /* geht hier nicht */ }
+  if (here?.active) return here.showNotification("Hanafuda", options).catch(() => {});
+  try { new Notification("Hanafuda", options).onclick = () => focus(); } catch { /* geht hier nicht */ }
 }
 document.addEventListener("visibilitychange", async () => {
   if (document.hidden) return;
-  document.title = plain;
+  if (plain) document.title = plain;
+  plain = null;
   if (allowed()) (await (await worker())?.getNotifications({ tag: TAG }))?.forEach((n) => n.close());
 });

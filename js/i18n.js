@@ -35,7 +35,7 @@ export function localize(item, group, fields = ["name"]) {
   return item;
 }
 
-// data-t: Inhalt · data-t-label: aria-label und, falls vorhanden, title · data-t-title: Titel einer Dialogseite
+// data-t: Inhalt · data-t-label: aria-label und, falls vorhanden, title · data-t-title: Titel einer Dialogseite · data-t-content: Inhalt eines meta
 const originals = new Map();
 // Lädt die gewählte Sprache, wenn sie noch nicht da ist, und stellt die Seite um. Kommt sie nicht, wirft es, und alles bleibt, wie es war
 export async function applyLanguage() {
@@ -55,5 +55,6 @@ export async function applyLanguage() {
       if (n.title) n.title = v;
     });
   }
+  for (const n of document.querySelectorAll("[data-t-content]")) put(n, "content", n.dataset.tContent, () => n.content, (v) => { n.content = v; });
   for (const n of document.querySelectorAll("[data-t-title]")) put(n, "title", n.dataset.tTitle, () => n.dataset.title, (v) => { n.dataset.title = v; });
 }

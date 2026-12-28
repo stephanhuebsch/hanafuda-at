@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Erzeugt von tools/seiten/seiten.mjs, nicht von Hand ändern -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hanafuda Glossary: from Akatan to Yaku</title>
+<meta name="description" content="The most important Japanese terms around hanafuda and Koi-Koi in brief: yaku, hikari, tane, tanzaku, kasu, ino-shika-chō, oya, teshi and more.">
+<link rel="canonical" href="https://hanafuda.at/en/hanafuda-glossary.html">
+<link rel="alternate" hreflang="de" href="https://hanafuda.at/de/hanafuda-glossar.html">
+<link rel="alternate" hreflang="en" href="https://hanafuda.at/en/hanafuda-glossary.html">
+<link rel="alternate" hreflang="ja" href="https://hanafuda.at/ja/hanafuda-glossary.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hanafuda">
+<meta property="og:title" content="Hanafuda Glossary: from Akatan to Yaku">
+<meta property="og:description" content="The most important Japanese terms around hanafuda and Koi-Koi in brief: yaku, hikari, tane, tanzaku, kasu, ino-shika-chō, oya, teshi and more.">
+<meta property="og:url" content="https://hanafuda.at/en/hanafuda-glossary.html">
+<meta property="og:image" content="https://hanafuda.at/seiten/tisch.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c5301f">
+<link rel="icon" href="../icons/gras/klein.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/gras/192.png" type="image/png" sizes="192x192">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/bricolage-grotesque-variable.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { color-scheme: light dark; --red: #b3261e; --stamp: #c5301f; --bar: #c5301f; --light: #fff6e6; --paper: #fbf6ec; --ink: #221d19; --soft: #655c53; --line: #ddd2c1; --leiste: url("../stamps/leiste.svg"); --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --red: #f3897a; --stamp: #a92d20; --bar: #6b1f17; --paper: #1f1b18; --ink: #f0e6d8; --soft: #b6a999; --line: #433a33; --leiste: url("../stamps/leiste-nacht.svg"); } }
+:lang(ja) { --sans: "Bricolage Grotesque", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, "Yu Gothic UI", system-ui, sans-serif; line-break: strict; word-break: auto-phrase; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.06rem/1.6 var(--sans); }
+a { color: var(--red); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
+header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 2px) max(18px, (100% - 760px) / 2) 0; background: var(--bar); color: var(--light); }
+header::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: var(--leiste) 50% 0 / 460px 20px repeat-x; }
+.logo { position: relative; z-index: 1; margin-left: -10px; }
+.logo img { display: block; }
+header nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; font-size: .95rem; }
+header nav > * { padding: 8px; color: inherit; font-weight: 500; }
+header nav strong { font-weight: 700; }
+@media (max-width: 359px) { header { gap: 4px; } .logo img { width: 100px; height: auto; } header nav { flex-wrap: nowrap; font-size: .86rem; } header nav > * { padding: 8px 4px; } }
+main { max-width: 760px; margin: 0 auto; padding: 42px 18px 20px; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.9rem, 7vw, 2.9rem); font-weight: 750; line-height: 1.12; text-wrap: balance; }
+h2 { margin: 2em 0 .5em; font-size: 1.5rem; line-height: 1.25; }
+h3 { margin: 1.5em 0 .3em; font-size: 1.12rem; line-height: 1.35; }
+p { margin: 0 0 .8em; }
+ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
+li { margin: .4em 0; }
+.lead { font-size: 1.16rem; }
+.hint { color: var(--soft); font-size: .95rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 1.6em 0; color: var(--soft); }
+.play { position: relative; z-index: 0; padding: .72em 1.7em; color: var(--light); font-size: 1.2rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.play::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp); -webkit-mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; }
+.play::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; }
+@media (hover: hover) { .play:hover::before { filter: brightness(.85); } }
+.table { display: block; width: 100%; height: auto; margin: 2em 0; border-radius: 6px; }
+.minis { display: flex; flex-wrap: wrap; gap: 6px; }
+.minis img { display: block; width: 52px; height: auto; border-radius: 3px; }
+.month { gap: 10px; margin: 1em 0; }
+.month img { width: min(110px, (100% - 30px) / 4); }
+.kinds, .yaku { list-style: none; padding: 0; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.kinds li { display: flex; align-items: center; gap: 12px; margin: 0; }
+.kinds p { margin: 0; line-height: 1.4; }
+.yaku li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+.yaku p { margin: 0; }
+.yaku .points { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.yaku .also { color: var(--soft); }
+.yaku :is(p, .minis) { flex-basis: 100%; }
+.yaku .minis { margin-top: 8px; }
+.glossary > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.glossary dt { font-weight: 700; }
+.glossary dt span { margin-left: .4em; color: var(--soft); font-weight: 500; }
+.glossary dd { margin: 0; }
+.glossary .minis { margin-top: 9px; }
+footer { max-width: 760px; margin: 40px auto 0; padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--soft); font-size: .92rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 14px; }
+footer nav a { padding: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="../"><img src="../lettering/mond.svg" alt="Hanafuda" width="125" height="65"></a>
+<nav aria-label="Languages"><a href="../de/hanafuda-glossar.html" hreflang="de" lang="de">Deutsch</a><strong>English</strong><a href="../ja/hanafuda-glossary.html" hreflang="ja" lang="ja">日本語</a></nav>
+</header>
+<main>
+<h1>Hanafuda glossary</h1>
+<p class="lead">You come across many Japanese words around hanafuda. This is what they mean.</p>
+<p class="go"><a class="play" href="../">Play now</a> <span>Free, no sign-up, right in your browser</span></p>
+<h2>Cards</h2>
+<dl class="glossary">
+<div>
+<dt>Hanafuda <span lang="ja">花札</span></dt>
+<dd>“Flower cards”: 48 cards, four for each of the twelve months. Every month has its plant, and only cards of the same month match.</dd>
+</div>
+<div>
+<dt>Bright <span lang="ja">光</span> Hikari</dt>
+<dd>The five most valuable cards: crane, curtain, full moon, poet in the rain and phoenix. In combinations they are called kō, another reading of the same character.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/11-hikari.svg" alt="Willow, Poet in the rain (November)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-hikari.svg" alt="Paulownia, Phoenix (December)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Tane <span lang="ja">種</span></dt>
+<dd>Literally “seeds”. Nine cards with animals or objects, such as the boar, the bridge or the sake cup.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/07-tane.svg" alt="Bush clover, Boar (July)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-tane.svg" alt="Iris, Bridge (May)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tane.svg" alt="Chrysanthemum, Sake cup (September)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Ribbon <span lang="ja">短冊</span> Tanzaku</dt>
+<dd>Really a narrow strip of paper for writing poems and wishes on. Ten cards: three red ones with writing, four plain red ones, three blue ones.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/04-tanzaku.svg" alt="Wisteria, Red ribbon (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Pine, Red poetry ribbon (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-tanzaku.svg" alt="Peony, Blue ribbon (June)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Kasu <span lang="ja">カス</span></dt>
+<dd>Literally “dregs”. 24 plain cards that almost always show just the plant. On their own they are worth little, but ten of them score.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/08-kasu-1.svg" alt="Silver grass, Kasu (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-1.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-kasu-1.svg" alt="Paulownia, Kasu (December)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Akatan <span lang="ja">赤短</span></dt>
+<dd>The three red ribbons with writing, called “Red Poetry Ribbons” in the rules. Pine and plum say aka-yoroshi, cherry blossom says mi-yoshino, the old name of a region famous for its cherry trees.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Pine, Red poetry ribbon (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-tanzaku.svg" alt="Plum, Red poetry ribbon (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-tanzaku.svg" alt="Cherry blossom, Red poetry ribbon (March)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Aotan <span lang="ja">青短</span></dt>
+<dd>The three blue ribbons of peony, chrysanthemum and maple.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/06-tanzaku.svg" alt="Peony, Blue ribbon (June)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tanzaku.svg" alt="Chrysanthemum, Blue ribbon (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tanzaku.svg" alt="Maple, Blue ribbon (October)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Onifuda <span lang="ja">鬼札</span></dt>
+<dd>“Demon card”: a joker that came with some regional decks. In some places a willow card was played that way instead. There is no joker in Koi-Koi or Hachi-Hachi.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/11-kasu.svg" alt="Willow, Kasu (November)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Hwatu <span lang="ko">화투</span></dt>
+<dd>The Korean sister of hanafuda, with the same twelve months and games of its own, above all Go-Stop.</dd>
+</div>
+</dl>
+<h2>In play</h2>
+<dl class="glossary">
+<div>
+<dt>Oya <span lang="ja">親</span></dt>
+<dd>Literally “parent”: the dealer, who deals and plays first. The others are called ko (<span lang="ja">子</span>), “child”.</dd>
+</div>
+<div>
+<dt>Yaku <span lang="ja">役</span></dt>
+<dd>A combination of cards that scores points.</dd>
+</div>
+<div>
+<dt>Koi-Koi <span lang="ja">こいこい</span></dt>
+<dd>Roughly “come on, come on!”. You call it when you make a new combination but play on for more points instead of stopping. That is where the game gets its name.</dd>
+</div>
+<div>
+<dt>Shōbu <span lang="ja">勝負</span></dt>
+<dd>“Showdown”: the call to stop and take your points. The opposite of koi-koi.</dd>
+</div>
+<div>
+<dt>Tefuda, bafuda, yamafuda <span lang="ja">手札 · 場札 · 山札</span></dt>
+<dd>The cards in your hand, the open cards on the table and the face-down pile.</dd>
+</div>
+<div>
+<dt>Teshi <span lang="ja">手四</span></dt>
+<dd>Four cards of one month in your hand right after the deal. In Koi-Koi this scores instantly if that rule is switched on.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-tanzaku.svg" alt="Cherry blossom, Red poetry ribbon (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-1.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-2.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Kuttsuki <span lang="ja">くっつき</span></dt>
+<dd>Four pairs in your hand, that is four times two cards of one month. In Koi-Koi it counts like teshi.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Pine, Red poetry ribbon (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-kasu-1.svg" alt="Pine, Kasu (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-tane.svg" alt="Wisteria, Cuckoo (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-kasu-1.svg" alt="Wisteria, Kasu (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/07-tane.svg" alt="Bush clover, Boar (July)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/07-kasu-1.svg" alt="Bush clover, Kasu (July)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tane.svg" alt="Maple, Deer (October)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-kasu-1.svg" alt="Maple, Kasu (October)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Hachi-Hachi <span lang="ja">八八</span></dt>
+<dd>“Eight-eight”: a game for three. All the cards together are worth 264 card points, and a third of that is 88.</dd>
+</div>
+<div>
+<dt>Teyaku, dekiyaku <span lang="ja">手役 · 出来役</span></dt>
+<dd>The two kinds of combinations in Hachi-Hachi: teyaku are in your hand right after the deal, dekiyaku are built from cards you win.</dd>
+</div>
+<div>
+<dt>Mon, kan <span lang="ja">文 · 貫</span></dt>
+<dd>Old units of money used to keep score in Hachi-Hachi. In Tokyo, twelve mon make one kan, elsewhere ten.</dd>
+</div>
+</dl>
+<h2>Combinations</h2>
+<dl class="glossary">
+<div>
+<dt>Gokō <span lang="ja">五光</span></dt>
+<dd>Five Brights: all five bright cards.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/11-hikari.svg" alt="Willow, Poet in the rain (November)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-hikari.svg" alt="Paulownia, Phoenix (December)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Shikō <span lang="ja">四光</span></dt>
+<dd>Four Brights without the poet in the rain.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-hikari.svg" alt="Paulownia, Phoenix (December)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Ame-Shikō <span lang="ja">雨四光</span></dt>
+<dd>“Rainy Four Brights”: the poet in the rain and three other brights. He counts for less in Koi-Koi, so the combination scores lower than shikō.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/11-hikari.svg" alt="Willow, Poet in the rain (November)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Sankō <span lang="ja">三光</span></dt>
+<dd>Three Brights without the poet in the rain.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Hanami <span lang="ja">花見</span></dt>
+<dd>Cherry blossom viewing: in spring people meet to eat and drink under the flowering cherry trees, in the past often behind curtains like this one. In the game, sake is part of it: the combination is curtain and sake cup.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tane.svg" alt="Chrysanthemum, Sake cup (September)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Tsukimi <span lang="ja">月見</span></dt>
+<dd>Moon viewing: in autumn people admire the full moon and put up silver grass, the plant of August. The combination is full moon and sake cup.</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tane.svg" alt="Chrysanthemum, Sake cup (September)" width="122" height="200" loading="lazy"></dd>
+</div>
+<div>
+<dt>Ino-Shika-Chō <span lang="ja">猪鹿蝶</span></dt>
+<dd>Boar (ino), deer (shika) and butterflies (chō).</dd>
+<dd class="minis"><img src="../vendor/cards-mantia/07-tane.svg" alt="Bush clover, Boar (July)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tane.svg" alt="Maple, Deer (October)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-tane.svg" alt="Peony, Butterflies (June)" width="122" height="200" loading="lazy"></dd>
+</div>
+</dl>
+<p class="go"><a class="play" href="../">Play now</a> <span>Free, no sign-up, right in your browser</span></p>
+</main>
+<footer>
+<nav aria-label="Read more"><a href="play-hanafuda-online.html">Play Hanafuda online</a><a href="koi-koi-rules.html">Koi-Koi rules</a><a href="hachi-hachi-rules.html">Hachi-Hachi rules</a><a href="hanafuda-cards.html">All 48 cards</a><a href="https://github.com/stephanhuebsch/hanafuda-at">Source code on GitHub</a><a href="legal.html">Legal notice and privacy</a></nav>
+<p>Card pictures: Louie Mantia, edited by すけじょ, <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+</footer>
+</body>
+</html>

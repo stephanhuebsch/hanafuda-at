@@ -154,6 +154,10 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js` (Dialogblätter), `js/rules.js`
 - **Regeln zum Ausdrucken:** `regeln/<spiel>-<sprache>.pdf`, je eine Seite A4, macht `tools/regelblatt/` aus den Regeltexten der App. Ändern sich Regeltexte, Punktwerte oder
   Voreinstellungen, das Skript neu ausführen und die Blätter ansehen. Ein neues Spiel braucht auch eines
+- **Gefunden werden:** Die App ist eine einzige Adresse und braucht Skripte. Damit Suchmaschinen und KIs sie finden, gibt es in `de/`, `en/` und `ja/` fertige Seiten (Einstieg, Regeln, Karten,
+  Glossar, Impressum), dazu `sitemap.xml` und `llms.txt`. Alles macht `node tools/seiten/seiten.mjs` aus den Texten der App: **nach jeder Änderung an Regeltexten, Glossar, Kartengeschichten,
+  Impressum oder an dem, was die App kann (`tools/seiten/texte.mjs`), neu ausführen**, sonst scheitert `tests/projekt.test.mjs`, und nichts geht online. Ihre Adressen nie ändern und nie auf `/` enden lassen.
+  Titel, Beschreibung und die Angaben für Suchmaschinen der App selbst stehen im Kopf von `index.html`, `seiten/tisch.jpg` ist das Bild für Vorschauen in Nachrichten
 - **Tastenkürzel** (`js/keys.js`, am Spieltisch `key()` in `js/game-table.js`): Ein neues kommt auch in die Übersicht, Seite `tasten` in `index.html`, in allen Sprachen.
   Eine Ziffer darf nie eine Frage am Tisch beantworten: Wer schon die nächste Karte wählen will, hätte sonst aufgehört
 - **Glossar** (Über die App, Seite `glossar` in `index.html`): deutsch dort, übersetzt in `en.js` und `ja.js` (`g…`, `g…Text`). Auch hier gilt: erst nachlesen, dann schreiben

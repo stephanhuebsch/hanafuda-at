@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Erzeugt von tools/seiten/seiten.mjs, nicht von Hand ändern -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hachi-Hachi Rules: the Hanafuda Game for Three Players</title>
+<meta name="description" content="How to play Hachi-Hachi (八八): 88 card points, field multiplier, combinations in hand and from captured cards. With a printable PDF, and free to play online.">
+<link rel="canonical" href="https://hanafuda.at/en/hachi-hachi-rules.html">
+<link rel="alternate" hreflang="de" href="https://hanafuda.at/de/hachi-hachi-regeln.html">
+<link rel="alternate" hreflang="en" href="https://hanafuda.at/en/hachi-hachi-rules.html">
+<link rel="alternate" hreflang="ja" href="https://hanafuda.at/ja/hachihachi-rules.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hanafuda">
+<meta property="og:title" content="Hachi-Hachi Rules: the Hanafuda Game for Three Players">
+<meta property="og:description" content="How to play Hachi-Hachi (八八): 88 card points, field multiplier, combinations in hand and from captured cards. With a printable PDF, and free to play online.">
+<meta property="og:url" content="https://hanafuda.at/en/hachi-hachi-rules.html">
+<meta property="og:image" content="https://hanafuda.at/seiten/tisch.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c5301f">
+<link rel="icon" href="../icons/gras/klein.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/gras/192.png" type="image/png" sizes="192x192">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/bricolage-grotesque-variable.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { color-scheme: light dark; --red: #b3261e; --stamp: #c5301f; --bar: #c5301f; --light: #fff6e6; --paper: #fbf6ec; --ink: #221d19; --soft: #655c53; --line: #ddd2c1; --leiste: url("../stamps/leiste.svg"); --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --red: #f3897a; --stamp: #a92d20; --bar: #6b1f17; --paper: #1f1b18; --ink: #f0e6d8; --soft: #b6a999; --line: #433a33; --leiste: url("../stamps/leiste-nacht.svg"); } }
+:lang(ja) { --sans: "Bricolage Grotesque", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, "Yu Gothic UI", system-ui, sans-serif; line-break: strict; word-break: auto-phrase; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.06rem/1.6 var(--sans); }
+a { color: var(--red); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
+header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 2px) max(18px, (100% - 760px) / 2) 0; background: var(--bar); color: var(--light); }
+header::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: var(--leiste) 50% 0 / 460px 20px repeat-x; }
+.logo { position: relative; z-index: 1; margin-left: -10px; }
+.logo img { display: block; }
+header nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; font-size: .95rem; }
+header nav > * { padding: 8px; color: inherit; font-weight: 500; }
+header nav strong { font-weight: 700; }
+@media (max-width: 359px) { header { gap: 4px; } .logo img { width: 100px; height: auto; } header nav { flex-wrap: nowrap; font-size: .86rem; } header nav > * { padding: 8px 4px; } }
+main { max-width: 760px; margin: 0 auto; padding: 42px 18px 20px; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.9rem, 7vw, 2.9rem); font-weight: 750; line-height: 1.12; text-wrap: balance; }
+h2 { margin: 2em 0 .5em; font-size: 1.5rem; line-height: 1.25; }
+h3 { margin: 1.5em 0 .3em; font-size: 1.12rem; line-height: 1.35; }
+p { margin: 0 0 .8em; }
+ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
+li { margin: .4em 0; }
+.lead { font-size: 1.16rem; }
+.hint { color: var(--soft); font-size: .95rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 1.6em 0; color: var(--soft); }
+.play { position: relative; z-index: 0; padding: .72em 1.7em; color: var(--light); font-size: 1.2rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.play::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp); -webkit-mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; }
+.play::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; }
+@media (hover: hover) { .play:hover::before { filter: brightness(.85); } }
+.table { display: block; width: 100%; height: auto; margin: 2em 0; border-radius: 6px; }
+.minis { display: flex; flex-wrap: wrap; gap: 6px; }
+.minis img { display: block; width: 52px; height: auto; border-radius: 3px; }
+.month { gap: 10px; margin: 1em 0; }
+.month img { width: min(110px, (100% - 30px) / 4); }
+.kinds, .yaku { list-style: none; padding: 0; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.kinds li { display: flex; align-items: center; gap: 12px; margin: 0; }
+.kinds p { margin: 0; line-height: 1.4; }
+.yaku li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+.yaku p { margin: 0; }
+.yaku .points { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.yaku .also { color: var(--soft); }
+.yaku :is(p, .minis) { flex-basis: 100%; }
+.yaku .minis { margin-top: 8px; }
+.glossary > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.glossary dt { font-weight: 700; }
+.glossary dt span { margin-left: .4em; color: var(--soft); font-weight: 500; }
+.glossary dd { margin: 0; }
+.glossary .minis { margin-top: 9px; }
+footer { max-width: 760px; margin: 40px auto 0; padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--soft); font-size: .92rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 14px; }
+footer nav a { padding: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="../"><img src="../lettering/mond.svg" alt="Hanafuda" width="125" height="65"></a>
+<nav aria-label="Languages"><a href="../de/hachi-hachi-regeln.html" hreflang="de" lang="de">Deutsch</a><strong>English</strong><a href="../ja/hachihachi-rules.html" hreflang="ja" lang="ja">日本語</a></nav>
+</header>
+<main>
+<h1>Hachi-Hachi rules and combinations</h1>
+<p class="lead">Hachi-Hachi (八八, “eight-eight”) is the great classic hanafuda game for three players. These are the default rules on hanafuda.at. In the game you can switch to the traditional rules from Tokyo.</p>
+<p class="go"><a class="play" href="../">Play now</a> <span>Free, no sign-up, right in your browser</span></p>
+<p><a href="../regeln/hachi-hachi-en.pdf">Printable PDF, one A4 page</a></p>
+<section>
+<h2>Goal</h2>
+<p>Hachi-Hachi means “eight-eight”. Three players collect cards, and each tries to get more than 88 card points. Combinations score on top. Whatever one player wins, the others pay, so your score can drop below zero. The game lasts three rounds. Whoever has the most points at the end wins.</p>
+</section>
+<section>
+<h2>The cards</h2>
+<p>All 48 cards together are worth 264 card points, and a third of that is 88:</p>
+<ul class="kinds">
+<li><div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"></div><p><strong>Bright</strong><br>20 card points</p></li>
+<li><div class="minis"><img src="../vendor/cards-mantia/07-tane.svg" alt="Bush clover, Boar (July)" width="122" height="200" loading="lazy"></div><p><strong>Tane</strong><br>10 card points</p></li>
+<li><div class="minis"><img src="../vendor/cards-mantia/04-tanzaku.svg" alt="Wisteria, Red ribbon (April)" width="122" height="200" loading="lazy"></div><p><strong>Ribbon</strong><br>5 card points</p></li>
+<li><div class="minis"><img src="../vendor/cards-mantia/08-kasu-1.svg" alt="Silver grass, Kasu (August)" width="122" height="200" loading="lazy"></div><p><strong>Kasu</strong><br>1 card point</p></li>
+</ul>
+</section>
+<section>
+<h2>Setup</h2>
+<p>At the start of the match, each player turns over a face-down card: whoever has the earliest month becomes the dealer. If two have the same month, the more valuable card counts (Bright before Tane, Ribbon and Kasu); if those are equal too, everyone draws again. Each player gets seven cards, and six more lie face up on the table. The rest form the face-down draw pile. The dealer goes first; the winner of a round deals the next one. If four cards of one month lie on the table, the cards are dealt again.</p>
+</section>
+<section>
+<h2>The field multiplier</h2>
+<p>If a bright card lies on the table at the start, all points of this round are multiplied:</p>
+<ul class="kinds">
+<li><div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"></div><p><strong>Double</strong><br>crane, curtain, full moon</p></li>
+<li><div class="minis"><img src="../vendor/cards-mantia/11-hikari.svg" alt="Willow, Poet in the rain (November)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-hikari.svg" alt="Paulownia, Phoenix (December)" width="122" height="200" loading="lazy"></div><p><strong>Fourfold</strong><br>poet in the rain, phoenix</p></li>
+</ul>
+<p>With several bright cards, the highest multiplier comes first. The others apply one after another in the next rounds.</p>
+</section>
+<section>
+<h2>A turn</h2>
+<ol>
+<li>Play a card from your hand. If there is a card of the same month on the table, you take both. Otherwise your card stays there face up.</li>
+<li>Turn over the top card of the draw pile. The same applies to it.</li>
+</ol>
+<p>If two cards on the table match, you choose one of them. If three match, you take them all.</p>
+</section>
+<section>
+<h2>Combinations in your hand</h2>
+<p>If you hold one of these combinations after the deal, each of the other two pays you its points at the end of the round. All four willow cards count as kasu here.</p>
+<p>Only the highest one of each group counts. If you have one from both groups, only the higher one counts.</p>
+<h3>Same months</h3>
+<ul class="yaku">
+<li>
+<strong>Triplet</strong> <span class="points">10 points</span>
+<p>Three cards of one month.</p>
+<div class="minis"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-tane.svg" alt="Silver grass, Geese (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-kasu-1.svg" alt="Silver grass, Kasu (August)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Standing Triplet</strong> <span class="points">15 points</span>
+<p>A triplet of wisteria, iris or bush clover, or the three paulownia kasu.</p>
+<div class="minis"><img src="../vendor/cards-mantia/04-tanzaku.svg" alt="Wisteria, Red ribbon (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-kasu-1.svg" alt="Wisteria, Kasu (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-kasu-2.svg" alt="Wisteria, Kasu (April)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Three Pairs</strong> <span class="points">20 points</span>
+<p>Two cards of one month, three times.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Pine, Red poetry ribbon (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-kasu-1.svg" alt="Pine, Kasu (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-tane.svg" alt="Peony, Butterflies (June)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-kasu-1.svg" alt="Peony, Kasu (June)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tane.svg" alt="Chrysanthemum, Sake cup (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-kasu-1.svg" alt="Chrysanthemum, Kasu (September)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Two Triplets</strong> <span class="points">30 points</span>
+<p>Three cards of one month, twice.</p>
+<div class="minis"><img src="../vendor/cards-mantia/02-tane.svg" alt="Plum, Bush warbler (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-kasu-1.svg" alt="Plum, Kasu (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-kasu-2.svg" alt="Plum, Kasu (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tane.svg" alt="Maple, Deer (October)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-kasu-1.svg" alt="Maple, Kasu (October)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-kasu-2.svg" alt="Maple, Kasu (October)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Triplet and Standing Triplet</strong> <span class="points">35 points</span>
+<p>One of the two triplets is a standing one.</p>
+</li>
+<li>
+<strong>Two Standing Triplets</strong> <span class="points">40 points</span>
+<p>Both triplets are standing ones.</p>
+</li>
+<li>
+<strong>Four of a Month</strong> <span class="points">30 points</span>
+<p>All four cards of one month.</p>
+<div class="minis"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-tanzaku.svg" alt="Cherry blossom, Red poetry ribbon (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-1.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-2.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Triplet and Two Pairs</strong> <span class="points">30 points</span>
+<p>All seven cards belong to it.</p>
+<div class="minis"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-kasu-1.svg" alt="Silver grass, Kasu (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-kasu-2.svg" alt="Silver grass, Kasu (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Pine, Red poetry ribbon (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-kasu-1.svg" alt="Pine, Kasu (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-tane.svg" alt="Peony, Butterflies (June)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-kasu-1.svg" alt="Peony, Kasu (June)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Four of a Month and a Pair</strong> <span class="points">35 points</span>
+<p>The seventh card can be any card.</p>
+<div class="minis"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-tanzaku.svg" alt="Cherry blossom, Red poetry ribbon (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-1.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-2.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tanzaku.svg" alt="Maple, Blue ribbon (October)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-kasu-1.svg" alt="Maple, Kasu (October)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Four of a Month and a Triplet</strong> <span class="points">50 points</span>
+<p>The rarest hand.</p>
+<div class="minis"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-tanzaku.svg" alt="Cherry blossom, Red poetry ribbon (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-1.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-2.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-kasu-1.svg" alt="Pine, Kasu (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-kasu-2.svg" alt="Pine, Kasu (January)" width="122" height="200" loading="lazy"></div>
+</li>
+</ul>
+<h3>Mostly kasu</h3>
+<ul class="yaku">
+<li>
+<strong>Ribbons and Kasu</strong> <span class="points">15 points</span>
+<p>At least two ribbons, otherwise only kasu.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Pine, Red poetry ribbon (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-tanzaku.svg" alt="Wisteria, Red ribbon (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-1.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-kasu-1.svg" alt="Iris, Kasu (May)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-kasu-1.svg" alt="Silver grass, Kasu (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-kasu-1.svg" alt="Chrysanthemum, Kasu (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-kasu-1.svg" alt="Paulownia, Kasu (December)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>One Ribbon</strong> <span class="points">20 points</span>
+<p>One ribbon, otherwise only kasu.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Pine, Red poetry ribbon (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-kasu-1.svg" alt="Plum, Kasu (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-1.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-kasu-1.svg" alt="Iris, Kasu (May)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-kasu-1.svg" alt="Silver grass, Kasu (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-kasu-1.svg" alt="Chrysanthemum, Kasu (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-kasu-1.svg" alt="Paulownia, Kasu (December)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>One Tane</strong> <span class="points">20 points</span>
+<p>One tane card, otherwise only kasu.</p>
+<div class="minis"><img src="../vendor/cards-mantia/06-tane.svg" alt="Peony, Butterflies (June)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-kasu-1.svg" alt="Plum, Kasu (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-1.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-kasu-1.svg" alt="Iris, Kasu (May)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-kasu-1.svg" alt="Silver grass, Kasu (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-kasu-1.svg" alt="Chrysanthemum, Kasu (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-kasu-1.svg" alt="Paulownia, Kasu (December)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>One Bright</strong> <span class="points">20 points</span>
+<p>One bright card, otherwise only kasu.</p>
+<div class="minis"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-kasu-1.svg" alt="Plum, Kasu (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-1.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-kasu-1.svg" alt="Iris, Kasu (May)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/07-kasu-1.svg" alt="Bush clover, Kasu (July)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-kasu-1.svg" alt="Chrysanthemum, Kasu (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-kasu-1.svg" alt="Paulownia, Kasu (December)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Only Kasu</strong> <span class="points">25 points</span>
+<p>Seven kasu.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-kasu-1.svg" alt="Pine, Kasu (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-kasu-1.svg" alt="Plum, Kasu (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-kasu-1.svg" alt="Cherry blossom, Kasu (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-kasu-1.svg" alt="Iris, Kasu (May)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-kasu-1.svg" alt="Silver grass, Kasu (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-kasu-1.svg" alt="Chrysanthemum, Kasu (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/11-tanzaku.svg" alt="Willow, Red ribbon (November)" width="122" height="200" loading="lazy"></div>
+</li>
+</ul>
+</section>
+<section>
+<h2>Combinations of captured cards</h2>
+<p>Each of the other two pays you these points as well. Several combinations are added up.</p>
+<ul class="yaku">
+<li>
+<strong>Five Brights</strong> <span class="also">Gokō <span lang="ja">五光</span></span> <span class="points">75 points</span>
+<p>All five bright cards.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/11-hikari.svg" alt="Willow, Poet in the rain (November)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-hikari.svg" alt="Paulownia, Phoenix (December)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Four Brights</strong> <span class="also">Shikō <span lang="ja">四光</span></span> <span class="points">50 points</span>
+<p>Four bright cards without the poet in the rain.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-hikari.svg" alt="Pine, Crane and sun (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-hikari.svg" alt="Cherry blossom, Curtain (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/08-hikari.svg" alt="Silver grass, Full moon (August)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/12-hikari.svg" alt="Paulownia, Phoenix (December)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Seven Ribbons</strong> <span class="points">50 points</span>
+<p>Seven ribbons; the willow ribbon does not count. They replace poetry ribbons and blue ribbons, unless you have both.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Pine, Red poetry ribbon (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-tanzaku.svg" alt="Plum, Red poetry ribbon (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-tanzaku.svg" alt="Cherry blossom, Red poetry ribbon (March)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-tanzaku.svg" alt="Wisteria, Red ribbon (April)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-tanzaku.svg" alt="Iris, Red ribbon (May)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-tanzaku.svg" alt="Peony, Blue ribbon (June)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/07-tanzaku.svg" alt="Bush clover, Red ribbon (July)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Red Poetry Ribbons</strong> <span class="also">Akatan <span lang="ja">赤短</span></span> <span class="points">35 points</span>
+<p>The three red ribbons with writing.</p>
+<div class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="Pine, Red poetry ribbon (January)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-tanzaku.svg" alt="Plum, Red poetry ribbon (February)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-tanzaku.svg" alt="Cherry blossom, Red poetry ribbon (March)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Blue Ribbons</strong> <span class="also">Aotan <span lang="ja">青短</span></span> <span class="points">35 points</span>
+<p>All three blue ribbons.</p>
+<div class="minis"><img src="../vendor/cards-mantia/06-tanzaku.svg" alt="Peony, Blue ribbon (June)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tanzaku.svg" alt="Chrysanthemum, Blue ribbon (September)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tanzaku.svg" alt="Maple, Blue ribbon (October)" width="122" height="200" loading="lazy"></div>
+</li>
+<li>
+<strong>Boar, Deer and Butterflies</strong> <span class="also">Ino-Shika-Chō <span lang="ja">猪鹿蝶</span></span> <span class="points">35 points</span>
+<p>These three cards.</p>
+<div class="minis"><img src="../vendor/cards-mantia/07-tane.svg" alt="Bush clover, Boar (July)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tane.svg" alt="Maple, Deer (October)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-tane.svg" alt="Peony, Butterflies (June)" width="122" height="200" loading="lazy"></div>
+</li>
+</ul>
+</section>
+<section>
+<h2>Stop or play on?</h2>
+<p>As soon as you have a new combination, you decide:</p>
+<ul>
+<li><strong>Stop:</strong> The round ends and you get your points. Card points do not count then.</li>
+<li><strong>Play on:</strong> If you make another combination, all of them count. If you make no more, you only get half. Before each of your turns you can also give up and take half.</li>
+<li>If another player ends the round after you have played on, you also pay the third player’s share. On top of that you pay each of them half of your own combinations.</li>
+</ul>
+</section>
+<section>
+<h2>All cards played</h2>
+<p>If nobody has a combination of captured cards, card points count. You get every point above 88 and pay every point you are short of it. The round goes to the player with the most card points, or, if tied, to the one whose turn came earlier in the round.</p>
+<p>Now and then something special happens. Each of the other two pays for this, too.</p>
+<ul class="yaku">
+<li>
+<strong>Three Times 88</strong> <span class="points">50 points</span>
+<p>All three players have exactly 88 card points. The dealer gets the points.</p>
+</li>
+<li>
+<strong>168 Card Points</strong> <span class="points">50 points</span>
+<p>At least 168 card points.</p>
+</li>
+<li>
+<strong>Sixteen Kasu</strong> <span class="points">50 points</span>
+<p>At least 16 kasu; all willow cards count as kasu. 17 cards score 10 points more, 18 score 25 and 19 score 50 more.</p>
+</li>
+</ul>
+<p class="hint">Hachi-Hachi has many local rules. “Nintendo” follows the maker’s simplified instructions, “Classic” the traditional rules from Tokyo, where 12 points are called one kan. The rules for four to seven players, where some sit out, are not included here.</p>
+</section>
+<p class="go"><a class="play" href="../">Play now</a> <span>Free, no sign-up, right in your browser</span></p>
+</main>
+<footer>
+<nav aria-label="Read more"><a href="play-hanafuda-online.html">Play Hanafuda online</a><a href="koi-koi-rules.html">Koi-Koi rules</a><a href="hanafuda-cards.html">All 48 cards</a><a href="hanafuda-glossary.html">Glossary</a><a href="https://github.com/stephanhuebsch/hanafuda-at">Source code on GitHub</a><a href="legal.html">Legal notice and privacy</a></nav>
+<p>Card pictures: Louie Mantia, edited by すけじょ, <a href="https://commons.wikimedia.org/wiki/Category:Hanafuda">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p>
+</footer>
+</body>
+</html>

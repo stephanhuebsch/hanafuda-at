@@ -221,6 +221,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   :root { --y: calc(var(--safe-t) + 14px); } /* so viel verdeckt die Leiste in jeder Ansicht, das Bild beginnt erst darunter */
 }
 
+.no-script { position: fixed; z-index: 10; inset: 0; overflow: auto; padding: 24px max(20px, (100% - 680px) / 2); background: var(--paper); color: var(--ink); }
+.no-script a { color: var(--red); }
+.no-script h2 { margin-top: 1em; }
+
 /* ---------- Startseite ---------- */
 .home { user-select: none; -webkit-user-select: none; position: fixed; z-index: 2; inset: var(--top) 0 0; /* beginnt unter der Kopfzeile, wie der Tisch */ display: flex; flex-direction: column; align-items: center; justify-content: center; gap: min(5vh, 2.5rem); padding: 0 var(--safe-r) var(--safe-b) var(--safe-l); --w: clamp(84px, 15vmin, 150px); }
 .home h1 { font: 400 min(40vw, 36vh, 20rem)/1.05 var(--brush); white-space: nowrap; }
@@ -912,7 +916,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .log .btn { margin-top: .7rem; }
 #logStatus { margin-top: .4rem; }
 .version { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .92rem; }
-.nav + .version { margin-top: 0; border-top: 0; } /* unter dem letzten Eintrag steht schon eine Linie */
+.nav + .hint { margin-top: 16px; }
+.nav + .hint a { color: var(--red); }
 /* Tastenkürzel */
 .keys > div { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
 .keys > div:last-child { border-bottom: 0; }

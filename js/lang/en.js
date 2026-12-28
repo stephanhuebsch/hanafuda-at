@@ -994,6 +994,9 @@ export default {
   ],
 
   page: {
+    siteTitle: "Play Hanafuda online: Koi-Koi and Hachi-Hachi",
+    siteDescription: "Play Koi-Koi and Hachi-Hachi free in your browser, against eleven computer opponents or live against people. No ads, no sign-up, works offline.",
+    readOnline: 'There are separate pages to read and share: <a href="en/koi-koi-rules.html" target="_blank">Koi-Koi</a>, <a href="en/hachi-hachi-rules.html" target="_blank">Hachi-Hachi</a>, <a href="en/hanafuda-cards.html" target="_blank">all 48 cards</a> and the <a href="en/hanafuda-glossary.html" target="_blank">glossary</a>.',
     koikoi: "Koi-Koi",
     hachihachi: "Hachi-Hachi",
     settings: "Settings",

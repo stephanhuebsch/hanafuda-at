@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Erzeugt von tools/seiten/seiten.mjs, nicht von Hand ändern -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>運営者情報とプライバシー：hanafuda.at</title>
+<meta name="description" content="hanafuda.atの運営者と、データの取り扱いについて。">
+<meta name="robots" content="noindex, follow">
+<meta name="theme-color" content="#c5301f">
+<link rel="icon" href="../icons/gras/klein.svg" type="image/svg+xml">
+<link rel="icon" href="../icons/gras/192.png" type="image/png" sizes="192x192">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../vendor/fonts/bricolage-grotesque-variable.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+:root { color-scheme: light dark; --red: #b3261e; --stamp: #c5301f; --bar: #c5301f; --light: #fff6e6; --paper: #fbf6ec; --ink: #221d19; --soft: #655c53; --line: #ddd2c1; --leiste: url("../stamps/leiste.svg"); --sans: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --red: #f3897a; --stamp: #a92d20; --bar: #6b1f17; --paper: #1f1b18; --ink: #f0e6d8; --soft: #b6a999; --line: #433a33; --leiste: url("../stamps/leiste-nacht.svg"); } }
+:lang(ja) { --sans: "Bricolage Grotesque", "Hiragino Sans", "Noto Sans JP", "Noto Sans CJK JP", Meiryo, "Yu Gothic UI", system-ui, sans-serif; line-break: strict; word-break: auto-phrase; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1.06rem/1.6 var(--sans); }
+a { color: var(--red); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid #ffc94d; outline-offset: 3px; }
+header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: calc(env(safe-area-inset-top, 0px) + 2px) max(18px, (100% - 760px) / 2) 0; background: var(--bar); color: var(--light); }
+header::after { content: ""; position: absolute; inset: calc(100% - 10px) 0 auto; height: 20px; background: var(--leiste) 50% 0 / 460px 20px repeat-x; }
+.logo { position: relative; z-index: 1; margin-left: -10px; }
+.logo img { display: block; }
+header nav { position: relative; z-index: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; font-size: .95rem; }
+header nav > * { padding: 8px; color: inherit; font-weight: 500; }
+header nav strong { font-weight: 700; }
+@media (max-width: 359px) { header { gap: 4px; } .logo img { width: 100px; height: auto; } header nav { flex-wrap: nowrap; font-size: .86rem; } header nav > * { padding: 8px 4px; } }
+main { max-width: 760px; margin: 0 auto; padding: 42px 18px 20px; }
+h1 { margin: 0 0 .5em; font-size: clamp(1.9rem, 7vw, 2.9rem); font-weight: 750; line-height: 1.12; text-wrap: balance; }
+h2 { margin: 2em 0 .5em; font-size: 1.5rem; line-height: 1.25; }
+h3 { margin: 1.5em 0 .3em; font-size: 1.12rem; line-height: 1.35; }
+p { margin: 0 0 .8em; }
+ul, ol { margin: 0 0 1em; padding-left: 1.25em; }
+li { margin: .4em 0; }
+.lead { font-size: 1.16rem; }
+.hint { color: var(--soft); font-size: .95rem; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; margin: 1.6em 0; color: var(--soft); }
+.play { position: relative; z-index: 0; padding: .72em 1.7em; color: var(--light); font-size: 1.2rem; font-weight: 600; line-height: 1.2; text-decoration: none; }
+.play::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--stamp); -webkit-mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1.svg") 0 0 / 100% 100%; }
+.play::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; mask: url("../stamps/breit-1-rahmen.svg") 0 0 / 100% 100%; }
+@media (hover: hover) { .play:hover::before { filter: brightness(.85); } }
+.table { display: block; width: 100%; height: auto; margin: 2em 0; border-radius: 6px; }
+.minis { display: flex; flex-wrap: wrap; gap: 6px; }
+.minis img { display: block; width: 52px; height: auto; border-radius: 3px; }
+.month { gap: 10px; margin: 1em 0; }
+.month img { width: min(110px, (100% - 30px) / 4); }
+.kinds, .yaku { list-style: none; padding: 0; }
+.kinds { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.kinds li { display: flex; align-items: center; gap: 12px; margin: 0; }
+.kinds p { margin: 0; line-height: 1.4; }
+.yaku li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; margin: 0; padding: 14px 0; border-top: 1px solid var(--line); }
+.yaku p { margin: 0; }
+.yaku .points { margin-left: auto; font-weight: 600; white-space: nowrap; }
+.yaku .also { color: var(--soft); }
+.yaku :is(p, .minis) { flex-basis: 100%; }
+.yaku .minis { margin-top: 8px; }
+.glossary > div { padding: 12px 0; border-top: 1px solid var(--line); }
+.glossary dt { font-weight: 700; }
+.glossary dt span { margin-left: .4em; color: var(--soft); font-weight: 500; }
+.glossary dd { margin: 0; }
+.glossary .minis { margin-top: 9px; }
+footer { max-width: 760px; margin: 40px auto 0; padding: 18px 18px calc(28px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); color: var(--soft); font-size: .92rem; }
+footer nav { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-bottom: 14px; }
+footer nav a { padding: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+<a class="logo" href="../"><img src="../lettering/mond.svg" alt="Hanafuda" width="125" height="65"></a>
+<nav aria-label="言語"><a href="../de/impressum.html" hreflang="de" lang="de">Deutsch</a><a href="../en/legal.html" hreflang="en" lang="en">English</a><strong>日本語</strong></nav>
+</header>
+<main>
+<h1>運営者情報とプライバシー</h1>
+<section>
+<h2>運営者情報</h2>
+<p><strong>Stephan Hübsch（オーストリア、ウィーン）</strong><br><a href="mailto:stephan@hanafuda.at">stephan@hanafuda.at</a></p>
+<p>メディア所有者（オーストリア・メディア法第25条に基づく開示）。「Hanafuda」は個人のプロジェクトで、無料、広告なしです。</p>
+</section>
+<section>
+<h2>プライバシー</h2>
+<p>広告もアクセス解析もありません。ほかの会社のサーバーから何かを読み込むこともありません。アカウントは任意で、アカウントがなければクッキーも使いません。管理者はStephan Hübschです。連絡先は上をご覧ください。</p>
+</section>
+<section>
+<h2>お使いの端末</h2>
+<p>ゲームの記録、設定、過去の対局、不具合を調べるための記録、オフラインで遊ぶためのファイルは、ブラウザの中に保存されます。アプリが動くために必要なものです（オーストリア電気通信法2021第165条第3項）。アカウントがなければ送信されることはなく、ブラウザでこのサイトのデータを削除すると、すべて消えます。</p>
+</section>
+<section>
+<h2>アカウントを作成するとき</h2>
+<p>サーバーに保存されるもの：ユーザー名、パスワード（ハッシュ化した値だけで、そのままの形では保存しません）、設定を含むゲームの記録、過去の対局、アカウントを作成した日と最後に使った日、ログイン中の端末ごとの識別子。ログインを保つために、そのためだけのクッキーを1つ使います。法的根拠は、アカウントの利用です（GDPR第6条第1項(b)）。パスワードの推測を防ぐため、IPアドレスごとの試行回数を数えます。最長1日で、メモリの中だけです。</p>
+<p>アカウントは、設定の「アカウント」でいつでも自分で削除できます。24か月間使わないと、自動的に削除されます。サーバーのバックアップからは、その後14日以内に消えます。</p>
+</section>
+<section>
+<h2>人と対戦するとき</h2>
+<p>対戦相手には、あなたのユーザー名、プロフィール画像、打った手、選んだひとことが見えます。観戦している人にも、アカウントがなくても、1回分遅れて、札も含めて同じものが見えます。サーバーは、進行中の対戦を終わるまで、結果をあなたの端末のどれかが受け取るまで（最長60日）、誰に何回勝ち何回負けたか、ゲームごとの強さの推定値、もう対戦したくない相手、そして迷惑行為があった場合は人と対戦できなくなっていることを保存します。推定値は、ちょうどよい相手を探すためだけに使い、誰にも見せません。誰を避けているかも、誰にも知らされません。これらはすべて、アカウントと一緒に削除されます。対戦相手の過去の対戦にだけ、あなたの名前が残ります。法的根拠は、ほかの人と遊びたいというあなたの希望です（GDPR第6条第1項(b)）。</p>
+</section>
+<section>
+<h2>読み込み中とプレイ中</h2>
+<p>ブラウザは、サーバーが応答できるように、IPアドレスと、必要なファイルなどの技術的な情報を送ります。アクセスは記録されません。今何人がオンラインかをホーム画面に表示するため、アプリは約1分ごとに、開くたびに新しくなる乱数を送ります。サーバーは1分半後にそれを忘れます。ログインしている場合は、ゲストとアカウントのある人を分けて数えるため、アカウントもわかります。それが誰なのかは、誰にも表示されません。エラーや遮断したアクセスの場合にだけ、IPアドレスが記録に残ることがあり、約1か月後に削除されます。法的根拠は、サイトを安全かつ安定して提供するという正当な利益です（GDPR第6条第1項(f)）。サーバーの提供元：World4You Internet Services GmbH, Linz（オーストリア）。サーバーは、同社の委託先であるIONOS SEのもと、ドイツにあります。</p>
+</section>
+<section>
+<h2>メールをくださるとき</h2>
+<p>メールアドレスと内容は、返信のためだけに使い、不要になれば削除します（GDPR第6条第1項(f)）。メールボックスはスイスのProton AGにあります。スイスについては、EUの十分性認定があります。</p>
+</section>
+<section>
+<h2>あなたの権利</h2>
+<p>ご自身のデータの開示、訂正、削除、処理の制限を求めること、処理に異議を申し立てることができます。メールでご連絡ください。苦情は<a href="https://www.dsb.gv.at/">オーストリアデータ保護庁</a>（Barichgasse 40–42, 1030 Wien）に申し立てることができます。</p>
+</section>
+<p class="hint">2026年12月現在。正文はドイツ語版です。</p>
+</main>
+<footer>
+<nav aria-label="もっと読む"><a href="hanafuda-online.html">花札をオンラインで遊ぶ</a><a href="koikoi-rules.html">こいこいのルール</a><a href="hachihachi-rules.html">八八のルール</a><a href="hanafuda-cards.html">48枚の札</a><a href="hanafuda-glossary.html">用語集</a><a href="https://github.com/stephanhuebsch/hanafuda-at">GitHubのソースコード</a></nav>
+</footer>
+</body>
+</html>
