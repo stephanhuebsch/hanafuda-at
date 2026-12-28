@@ -21,7 +21,6 @@ export const OPPONENTS = [
   { id: "leicht", face: ["03-kasu-1", 408, 600, 175, "#f9dbe4"], factor: 1, games: 0, slip: 1, fog: 12 },
   { id: "mittel", face: ["09-kasu-2", 568, 904, 270, "#e6e0c8"], factor: 2, games: 40, slip: .1, fog: 2 },
   { id: "stark", face: ["06-kasu-2", 472, 1032, 350, "#d5e3cf"], factor: 5, games: 400, slip: 0, fog: 0 },
-  { id: "mensch", face: ["05-tane", 470, 1190, 360, "#e3eef0"], factor: 3, games: 40, slip: .1, fog: 2 },
   { id: "wildschwein", face: ["07-tane", 312, 960, 260, "#ffd9b0"], factor: 1, ...FIGURE, on: "immer" },
   { id: "reh", face: ["10-tane", 300, 600, 215, "#f7d9c4"], factor: 2, ...FIGURE, on: "nie" },
   { id: "buschsaenger", face: ["02-tane", 310, 580, 210, "#f8d3dc"], factor: 2, ...FIGURE, on: "vorn" },
@@ -31,14 +30,15 @@ export const OPPONENTS = [
   { id: "wildgans", face: ["08-tane", 640, 585, 215, "#d9dde6"], factor: 1, ...FIGURE, wants: { kasu: .08 } },
   { id: "kuckuck", face: ["04-tane", 300, 650, 230, "#dcd3ef"], factor: 3, ...FIGURE, denies: .05 },
   { id: "phoenix", face: ["12-hikari", 300, 440, 240, "#ffffff"], factor: 3, games: 40, slip: .15, fog: 2, behind: { games: 400, slip: 0 } },
+  { id: "mensch", face: ["05-tane", 470, 1190, 360, "#e3eef0"], factor: 3, games: 40, slip: .1, fog: 2 },
 ];
 export const HUMAN = "mensch";
 export const LEVELS = ["leicht", "mittel", "stark"];
 export const BOTS = OPPONENTS.map((o) => o.id).filter((id) => id !== HUMAN);
 export const FIGURES = BOTS.filter((id) => !LEVELS.includes(id));
-// Wer in einem Spiel zur Wahl steht. Damit das Raster mit „mensch“ voll bleibt, fehlt je eine Figur: bei Koi-Koi die Wildgans, bei Hachi-Hachi der Buschsänger
+// Wer in einem Spiel zur Wahl steht, der Mensch zuletzt. Damit das Raster mit „mensch“ voll bleibt, fehlt je eine Figur: bei Koi-Koi die Wildgans, bei Hachi-Hachi der Buschsänger
 const ABSENT = { koikoi: "wildgans", hachihachi: "buschsaenger" };
-export const rosterOf = (game) => [...LEVELS, HUMAN, ...FIGURES.filter((id) => id !== ABSENT[game])];
+export const rosterOf = (game) => [...LEVELS, ...FIGURES.filter((id) => id !== ABSENT[game]), HUMAN];
 export const opponentOf = (id) => OPPONENTS.find((o) => o.id === id);
 // Münzen: gegen mehrere der Schnitt
 export const factorOf = (foes) => foes.reduce((n, id) => n + opponentOf(id).factor, 0) / foes.length;
