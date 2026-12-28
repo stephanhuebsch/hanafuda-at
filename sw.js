@@ -8,12 +8,14 @@
 //  - Eine Version wird nur vollständig übernommen: Passt index.html (noch) nicht zu VERSION, weil der
 //    Server gerade erst umstellt, bricht die Installation ab und der Browser versucht es später wieder.
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
-// was die neue Version nicht mehr braucht, fliegt beim Update raus.
+// was die neue Version nicht mehr braucht, fliegt beim Update raus. Bilder ebenso, erkannt an ihrer Prüfsumme (sw-pictures.js).
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 265;
+importScripts("sw-pictures.js"); // PICTURES: Datei → Prüfsumme
+const VERSION = 266;
 const VENDOR = 7;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
+const PICTURE_CACHE = "hanafuda-pictures"; // unter „Datei?h=Prüfsumme“
 const DRAWN = "hanafuda-bilder"; // gezeichnete Hintergründe; die verwaltet js/backdrop.js
 
 const APP_ICONS = ["gras", "hang", "karte", "grossmond", "susuki", "siegel", "bluetenmond", "wildgaense", "pinsel", "lack"];
@@ -21,14 +23,15 @@ const APP_FILES = [
   "./",
   ...[
     "style.css",
-    "js/app.js", "js/accessory.js", "js/account.js", "js/account-page.js", "js/ai.js", "js/alive.js", "js/achievements.js", "js/archive.js", "js/attention.js", "js/back.js", "js/backdrop.js", "js/backup.js", "js/capture.js", "js/cards.js", "js/carry.js", "js/clouds.js", "js/deck-bar.js", "js/deck.js", "js/duel.js", "js/duel-dialogs.js", "js/emotes.js", "js/game-duel.js", "js/hachihachi-values.js", "js/hidden.js", "js/watch.js", "js/designs.js", "js/dialogs.js", "js/doors.js", "js/foil.js", "js/foil-glsl.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/garden.js", "js/hachihachi-rules.js", "js/hachihachi-teacher.js", "js/home-hand.js", "js/keys.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/matches.js", "js/merge.js", "js/motion.js", "js/music.js", "js/notice.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/koikoi-teacher.js", "js/koto.js", "js/layout.js", "js/lights.js", "js/log.js", "js/online.js", "js/opponent-picker.js", "js/opponents.js", "js/playground.js", "js/portrait.js", "js/prints.js", "js/quiz.js", "js/record.js", "js/replay.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/shop.js", "js/sound.js", "js/start.js", "js/stats.js", "js/store.js", "js/sway.js", "js/table.js", "js/teacher.js", "js/trays.js", "js/viewer.js", "js/zones.js",
+    "js/app.js", "js/accessory.js", "js/account.js", "js/account-page.js", "js/ai.js", "js/alive.js", "js/achievements.js", "js/archive.js", "js/attention.js", "js/back.js", "js/backdrop.js", "js/backup.js", "js/capture.js", "js/cards.js", "js/carry.js", "js/clouds.js", "js/deck-bar.js", "js/deck.js", "js/duel.js", "js/duel-dialogs.js", "js/emotes.js", "js/game-duel.js", "js/hachihachi-values.js", "js/hidden.js", "js/watch.js", "js/designs.js", "js/dialogs.js", "js/doors.js", "js/foil.js", "js/foil-glsl.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/garden.js", "js/hachihachi-rules.js", "js/hachihachi-teacher.js", "js/home-hand.js", "js/keys.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/matches.js", "js/merge.js", "js/motion.js", "js/music.js", "js/notice.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/koikoi-teacher.js", "js/koto.js", "js/layout.js", "js/lights.js", "js/log.js", "js/online.js", "js/opponent-picker.js", "js/opponents.js", "js/playground.js", "js/portrait.js", "js/prints.js", "js/quiz.js", "js/record.js", "js/replay.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/shop.js", "js/sound.js", "js/start.js", "js/stock.js", "js/stats.js", "js/store.js", "js/sway.js", "js/table.js", "js/teacher.js", "js/trays.js", "js/viewer.js", "js/zones.js",
     "backgrounds/monate.json", "backgrounds/hokusai.json", "backgrounds/neonwand.json", "icons/gras/manifest.json", "icons/gras/192.png",
     ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),
-  // aus style.css, dort ohne ?v=
+];
+// Bilder, ohne ?v=. Sie behalten wie vendor/ ihren Speicher über Updates hinweg; ihre Prüfsummen in sw-pictures.js sagen, welche sich geändert haben.
+// Nach jeder Änderung an diesen Listen oder an einem Bild: node tools/bilderliste/bilderliste.mjs
+const PICTURE_FILES = [
   "backgrounds/kartenruecken.webp", "backgrounds/kartenschatten.webp",
-  ...["hoch", "tablet", "quer-140", "quer-156", "quer-174", "quer-194", "quer-216", "quer-241"].flatMap((id) => [`backgrounds/shoji/${id}.webp`, `backgrounds/shoji/${id}-nacht.webp`]), // wie SHAPES in js/doors.js
-  ...Array.from({ length: 12 }, (_, i) => [".svg", "-x.svg", "-y.svg", "-xy.svg", "-spuren.webp"].map((part) => `backgrounds/abgenutzt/${i + 1}${part}`)).flat(),
   ...["spielmatte", "tatami", "tatami-beige", "wellen", "hanfblatt", "koiteich", "mondnacht", "kirschzweig", "bambus", "fuji", "herbstlaub", "marmor-weiss", "marmor-schwarz", "steingarten", "goldrisse", "laternen", "kiefer", "vorhang", "iris", "susuki", "weide", "monate", "hokusai", "neonwand", "duell", ...Array.from({ length: 12 }, (_, i) => `jahreslauf-${i + 1}`)].flatMap((id) => [`backgrounds/klein/${id}.webp`, `backgrounds/klein/nacht/${id}.webp`]),
   ...["schwarz", "hell", "rot", "bambus", "pflaume", "nuss", "sushi", "ramen", "suess", "sake", "maneki", "daruma", "faecher", "kraniche", "temari"].flatMap((id) => [`backgrounds/tablett/${id}-links.svg`, `backgrounds/tablett/${id}-rechts.svg`]),
   ...["gras", "hang", "karte", "grossmond", "susuki", "siegel", "bluetenmond", "wildgaense", "pinsel", "lack"].map((id) => `backgrounds/huellen/${id}.svg`),
@@ -39,6 +42,11 @@ const APP_FILES = [
   "stamps/leiste.svg", "stamps/leiste-nacht.svg", "stamps/tafel.svg", "stamps/tafel-schmal.svg", "stamps/schild.svg",
   ...["breit-1", "breit-2", "breit-3", "breit-4", "schmal-1", "schmal-2", "schmal-3", "schmal-4", "schmal-5", "schmal-6", "schmal-7", "schmal-8"]
     .flatMap((f) => [`stamps/${f}.svg`, `stamps/${f}-rahmen.svg`]),
+];
+// Davon speichert der Worker nur, was dieses Gerät braucht; js/stock.js sagt es ihm
+const ON_DEMAND = [
+  ...["hoch", "tablet", "quer-140", "quer-156", "quer-174", "quer-194", "quer-216", "quer-241"].flatMap((id) => [`backgrounds/shoji/${id}.webp`, `backgrounds/shoji/${id}-nacht.webp`]), // wie SHAPES in js/doors.js
+  ...Array.from({ length: 12 }, (_, i) => [".svg", "-x.svg", "-y.svg", "-xy.svg", "-spuren.webp"].map((part) => `backgrounds/abgenutzt/${i + 1}${part}`)).flat(),
 ];
 
 const month = (n) => String(n).padStart(2, "0");
@@ -89,35 +97,55 @@ const MATCH = { ignoreVary: true };
 // „no-cache“: beim Server nachfragen, nie blind den HTTP-Cache nehmen (GitHub Pages: max-age=600)
 const fresh = (url) => fetch(new Request(url, { cache: "no-cache", credentials: "same-origin" }));
 
+const load = async (file) => {
+  const res = await fresh(file);
+  if (!res.ok) throw new Error(`${file}: ${res.status}`);
+  return res;
+};
+const urlOf = (file) => new URL(file, location.href).href;
+const stored = async (cache) => new Set((await cache.keys()).map((r) => r.url));
+
 async function fill(name, files) {
-  const cache = await caches.open(name);
+  const cache = await caches.open(name), there = await stored(cache);
   await Promise.all(files.map(async (file) => {
-    if (await cache.match(file, MATCH)) return;
-    const res = await fresh(file);
-    if (!res.ok) throw new Error(`${file}: ${res.status}`);
+    if (there.has(urlOf(file))) return;
+    const res = await load(file);
     if (file === "./" && !(await res.clone().text()).includes(`js/start.js?v=${VERSION}"`)) throw new Error("index.html gehört zu einer anderen Version");
     await cache.put(file, res);
+  }));
+}
+const pictureKey = (file) => `${file}?h=${PICTURES[file]}`;
+// Speichert ein Bild, aber nur das, zu dem die Prüfsumme gehört: Während der Server umstellt, kann es noch das alte sein
+async function keep(cache, file, res) {
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", await res.clone().arrayBuffer())), hex = [...hash.slice(0, 4)].map((b) => b.toString(16).padStart(2, "0")).join("");
+  if (hex !== PICTURES[file]) return false;
+  await cache.put(pictureKey(file), res);
+  return true;
+}
+async function fillPictures(files) {
+  const cache = await caches.open(PICTURE_CACHE), there = await stored(cache);
+  await Promise.all(files.filter((file) => PICTURES[file] && !there.has(urlOf(pictureKey(file)))).map(async (file) => {
+    if (!await keep(cache, file, await load(file))) throw new Error(`${file} gehört zu einer anderen Version`);
   }));
 }
 // Zuerst index.html: Passt sie, stammen auch die übrigen Dateien aus derselben Veröffentlichung
 async function fillAll() {
   await fill(APP_CACHE, ["./"]);
-  await Promise.all([fill(APP_CACHE, APP_FILES), fill(VENDOR_CACHE, VENDOR_FILES)]);
+  await Promise.all([fill(APP_CACHE, APP_FILES), fillPictures(PICTURE_FILES), fill(VENDOR_CACHE, VENDOR_FILES)]);
 }
 
 self.addEventListener("install", (e) => e.waitUntil(fillAll().then(() => self.skipWaiting())));
 
-async function prune() {
-  const cache = await caches.open(VENDOR_CACHE);
-  const keep = new Set([...VENDOR_FILES, ...Object.keys(DECKS).flatMap(deckFiles)].map((f) => new URL(f, location.href).href));
-  await Promise.all((await cache.keys()).filter((r) => !keep.has(r.url)).map((r) => cache.delete(r)));
+async function prune(name, files) {
+  const cache = await caches.open(name), wanted = new Set(files.map(urlOf));
+  await Promise.all((await cache.keys()).filter((r) => !wanted.has(r.url)).map((r) => cache.delete(r)));
 }
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("hanafuda-") && ![APP_CACHE, VENDOR_CACHE, DRAWN].includes(k)).map((k) => caches.delete(k))))
-      .then(prune)
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("hanafuda-") && ![APP_CACHE, PICTURE_CACHE, VENDOR_CACHE, DRAWN].includes(k)).map((k) => caches.delete(k))))
+      .then(() => Promise.all([prune(VENDOR_CACHE, [...VENDOR_FILES, ...Object.keys(DECKS).flatMap(deckFiles)]), prune(PICTURE_CACHE, Object.keys(PICTURES).map(pictureKey))]))
       .then(() => self.clients.claim())
   );
 });
@@ -125,7 +153,7 @@ self.addEventListener("activate", (e) => {
 self.addEventListener("message", (e) => {
   if (!e.data?.fill) return;
   e.waitUntil(self.clients.claim()); // nach Strg+Shift+R lädt der Browser die Seite am Worker vorbei; ab hier kommt wieder alles aus dem Speicher
-  e.waitUntil(fillAll().then(() => fill(VENDOR_CACHE, deckFiles(e.data.fill))).catch(() => {}));
+  e.waitUntil(fillAll().then(() => Promise.all([fill(VENDOR_CACHE, deckFiles(e.data.fill)), fillPictures(e.data.pictures || [])])).catch(() => {}));
 });
 
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout")), ms))]);
@@ -145,19 +173,23 @@ async function page(req) {
   }
 }
 
+const BASE = new URL("./", location.href).href;
+
 async function asset(req) {
-  const hit = await caches.match(req, MATCH);
+  const file = req.url.startsWith(BASE) ? req.url.slice(BASE.length) : "", picture = Object.hasOwn(PICTURES, file);
+  const hit = await caches.match(picture ? pictureKey(file) : req, MATCH);
   if (hit) return hit;
   try {
     const res = await fresh(req.url);
-    if (res.ok) {
+    if (res.ok && picture) await keep(await caches.open(PICTURE_CACHE), file, res.clone());
+    else if (res.ok) {
       const isVendor = new URL(req.url).pathname.includes("/vendor/");
       const cache = await caches.open(isVendor ? VENDOR_CACHE : APP_CACHE);
       await cache.put(req, res.clone());
     }
     return res;
   } catch {
-    // Offline und nicht gespeichert: notfalls dieselbe Datei mit anderem ?v=
+    // Offline und nicht gespeichert: notfalls dieselbe Datei aus einer anderen Version
     return (await caches.match(req, { ...MATCH, ignoreSearch: true })) || Response.error();
   }
 }

@@ -28,6 +28,7 @@ import { startWatching } from "./watch.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet, setupSheet } from "./sheet.js";
 import { showHome, takeHome } from "./start.js";
+import { stockUp } from "./stock.js";
 import { setupShop } from "./shop.js";
 import { applyVolume, musicFor, play } from "./sound.js";
 import { createLesson } from "./teacher.js";
@@ -541,8 +542,6 @@ function reopenViewer() {
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => {});
-  // Fehlende Dateien im Offline-Speicher nachladen, auch die Karten des gewählten Designs. Der Worker übernimmt damit auch eine Seite, die
-  // an ihm vorbei geladen wurde
-  navigator.serviceWorker.ready.then((r) => r.active?.postMessage({ fill: currentDesign().id }));
+  stockUp();
   if (currentDesign().own) loadDesign(currentDesign()).catch(() => {}); // aus vielen Designs, die kennt der Worker nicht
 }

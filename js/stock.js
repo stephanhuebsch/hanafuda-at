@@ -1,0 +1,12 @@
+// Sagt dem Service Worker (sw.js), was er für dieses Gerät zusätzlich im Speicher haben soll, damit es auch offline da ist: die Karten des gewählten Designs, die
+// Schiebetüren in der Form dieses Bildschirms, und die Bilder für abgenutzte Karten nur, wenn sie eingeschaltet sind. Bei der Gelegenheit lädt er nach, was ihm sonst fehlt,
+// und übernimmt auch eine Seite, die an ihm vorbei geladen wurde.
+import { currentDesign, wornPictures } from "./designs.js";
+import { doorPictures } from "./doors.js";
+import * as store from "./store.js";
+
+export async function stockUp() {
+  if (!("serviceWorker" in navigator)) return;
+  const { active } = await navigator.serviceWorker.ready;
+  active?.postMessage({ fill: currentDesign().id, pictures: [...doorPictures(), ...(store.get("worn") ? wornPictures() : [])] });
+}

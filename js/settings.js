@@ -12,6 +12,7 @@ import { ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
 import { setupMatches } from "./matches.js";
 import { drawCards } from "./rules.js";
+import { stockUp } from "./stock.js";
 import { element, fill, openSheet, saveFile, setupConfirm, setupPages, setupSheet, stickyHeads } from "./sheet.js";
 import { renderStats } from "./stats.js";
 import { applyVolume, loadSounds, play } from "./sound.js";
@@ -116,7 +117,7 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     shop.refresh();
   }
   $("black").addEventListener("change", () => setTheme("black", $("black").checked));
-  $("worn").addEventListener("change", () => { store.set("worn", $("worn").checked); applyWorn(); });
+  $("worn").addEventListener("change", () => { store.set("worn", $("worn").checked); applyWorn(); stockUp(); });
   $("sway").addEventListener("change", async () => {
     const on = $("sway").checked, allowed = !on || !!(await askSway()); // iOS fragt nach
     store.set("sway", on && allowed);

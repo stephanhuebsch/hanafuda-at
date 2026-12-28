@@ -359,7 +359,9 @@ export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesi
 // liegt. In der Sammlung gibt es nichts zu verraten, dort hat sie mit frayLike() immer dieselben Spuren wie ihre Vorderseite
 const WORN = 12; // so viele Fassungen gibt es, jede auch gespiegelt: zusammen 48, für jede Karte eine eigene
 const MIRRORED = [["", "1 1"], ["-x", "-1 1"], ["-y", "1 -1"], ["-xy", "-1 -1"]]; // Umriss, Spuren
-const wornFile = (n, part) => new URL(`../backgrounds/abgenutzt/${n}${part}`, import.meta.url).href;
+const wornPath = (n, part) => `backgrounds/abgenutzt/${n}${part}`;
+const wornFile = (n, part) => new URL(`../${wornPath(n, part)}`, import.meta.url).href;
+export const wornPictures = () => Array.from({ length: WORN }, (_, i) => ["-spuren.webp", ...MIRRORED.map(([turned]) => `${turned}.svg`)].map((part) => wornPath(i + 1, part))).flat();
 // i: 0 bis 47. Nach zwölf Karten, also drei Monaten, beginnen die Fassungen von vorn, gespiegelt und um fünf Plätze versetzt: So stehen
 // die vier, die einander ähneln, im Raster nie untereinander
 function fray(face, i) {
@@ -378,7 +380,7 @@ let wornImages = null;
 export async function applyWorn() {
   if (store.get("worn")) {
     // crossOrigin: So lädt auch CSS die Masken, und der Browser nimmt dann diese hier
-    wornImages ||= Array.from({ length: WORN }, (_, i) => ["-spuren.webp", ...MIRRORED.map(([turned]) => `${turned}.svg`)].map((part) => Object.assign(new Image(), { crossOrigin: "anonymous", src: wornFile(i + 1, part) }))).flat();
+    wornImages ||= wornPictures().map((path) => Object.assign(new Image(), { crossOrigin: "anonymous", src: new URL(`../${path}`, import.meta.url).href }));
     try { await Promise.all(wornImages.map((img) => img.decode())); } catch { wornImages = null; }
   }
   document.documentElement.toggleAttribute("data-worn", store.get("worn") && !!wornImages);

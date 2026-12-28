@@ -12,9 +12,14 @@ const SHUT = 340, REST = 120, OPEN = 700; // Millisekunden. tuerzu.wav schlägt 
 const pictures = new Map(); // Bild → { stage, doors, ready }
 let running = null; // beendet, was gerade läuft, sofort
 
-function shape() {
-  const off = (name) => Math.abs(Math.log(innerWidth / innerHeight / SHAPES[name]));
+function shape(ratio = innerWidth / innerHeight) {
+  const off = (name) => Math.abs(Math.log(ratio / SHAPES[name]));
   return Object.keys(SHAPES).reduce((best, name) => (off(name) < off(best) ? name : best));
+}
+// Was dieser Bildschirm braucht, bei Tag und bei Nacht: am Handy auch gedreht, sonst auch im Vollbild. Für den Offline-Speicher, s. js/stock.js
+export function doorPictures() {
+  const other = matchMedia("(pointer: coarse)").matches ? innerHeight / innerWidth : screen.width / screen.height;
+  return [...new Set([shape(), shape(other)])].flatMap((name) => [`backgrounds/shoji/${name}.webp`, `backgrounds/shoji/${name}-nacht.webp`]);
 }
 function build() {
   const name = `${shape()}${document.documentElement.dataset.theme === "dark" ? "-nacht" : ""}`;

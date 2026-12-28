@@ -202,6 +202,9 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
   Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 121“).
   Wird schon vor dem Push am Handy getestet (Server im Heimnetz), nach jeder Runde von Änderungen erhöhen: Safari mischt sonst alte und
   neue Module, und fehlt einem davon ein Export, startet `js/app.js` oder schon `js/start.js` nicht; die Startseite steht da, aber kein Knopf tut etwas
+- **Bilder:** Kommt eines dazu (in die Listen in `sw.js`), ändert es sich oder fällt es weg: `node tools/bilderliste/bilderliste.mjs`. Das schreibt `sw-pictures.js` mit den
+  Prüfsummen neu; der Service Worker behält Bilder über Updates hinweg und lädt nur, was eine neue hat. Was nur manche Geräte brauchen (Schiebetüren, abgenutzte Karten),
+  steht in `ON_DEMAND`, und `js/stock.js` fordert es an.
 - **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Klänge und
   Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
 - **`vendor/`:** Dateien dort ändern sich nie. Wird doch eine ausgetauscht: neuer Dateiname, oder `VENDOR` in `sw.js` hochzählen.
