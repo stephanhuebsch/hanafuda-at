@@ -131,3 +131,42 @@ class Start(Browser):
             page.click("#backBtn")
             ready(page)
             self.assertEqual(page.evaluate("location.hash"), "")
+
+    def test_tipp_auf_die_statusleiste(self):
+        """iOS scrollt dabei nur die Seite selbst an den Anfang; das offene Fenster kommt mit, und zwar nur bei diesem Tipp"""
+        iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1"
+        p = self.world.device(**PHONE, user_agent=iphone)
+        top = lambda dialog: p.evaluate("(d) => document.querySelector(d).querySelector('.sheet-body, .viewer-grid').scrollTop", dialog)
+        down = lambda dialog: p.evaluate("(d) => { document.querySelector(d).querySelector('.sheet-body, .viewer-grid').scrollTop = 600; }", dialog)
+        tap = lambda: p.evaluate("scrollTo(0, 0)") # was iOS tut
+        def ready_again():
+            until(p, "() => scrollY === 1")
+            p.evaluate("() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))") # sonst höbe sich beides im selben Bild auf
+        place = "() => JSON.stringify(document.querySelector('#koikoiBtn').getBoundingClientRect())"
+        before = p.evaluate(place)
+        self.assertEqual(p.evaluate("[scrollY, document.documentElement.scrollHeight - innerHeight]"), [0, 0])
+        for opener, dialog in (("#shopBtn", "#shopDialog"), ("#collectionBtn", "#viewer")):
+            p.click(opener)
+            ready_again()
+            self.assertEqual(p.evaluate(place), before) # dahinter verrutscht nichts
+            for _ in range(2):
+                down(dialog)
+                self.assertGreater(top(dialog), 400)
+                tap()
+                until(p, "(d) => document.querySelector(d).querySelector('.sheet-body, .viewer-grid').scrollTop === 0", dialog)
+                ready_again()
+            # Dreht man das Gerät, holt die App die Seite selbst an den Anfang: Das ist kein Tipp
+            down(dialog)
+            at = top(dialog)
+            p.evaluate("dispatchEvent(new Event('resize'))")
+            until(p, "() => scrollY === 0")
+            p.wait_for_timeout(1500) # sie tut es dreimal, zuletzt nach einer Sekunde
+            ready_again()
+            self.assertEqual(top(dialog), at)
+            p.keyboard.press("Escape")
+            until(p, "(d) => !document.querySelector(d).open && scrollY === 0 && !document.documentElement.hasAttribute('data-resting')", dialog)
+        # Überall sonst bleibt die Seite, wie sie war
+        p = self.world.device("Android", **PHONE)
+        p.click("#shopBtn")
+        p.wait_for_timeout(700)
+        self.assertEqual(p.evaluate("[scrollY, document.documentElement.hasAttribute('data-resting')]"), [0, False])

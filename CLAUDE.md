@@ -158,6 +158,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Glossar, Impressum), dazu `sitemap.xml` und `llms.txt`. Alles macht `node tools/seiten/seiten.mjs` aus den Texten der App: **nach jeder Änderung an Regeltexten, Glossar, Kartengeschichten,
   Impressum oder an dem, was die App kann (`tools/seiten/texte.mjs`), neu ausführen**, sonst scheitert `tests/projekt.test.mjs`, und nichts geht online. Ihre Adressen nie ändern und nie auf `/` enden lassen.
   Titel, Beschreibung und die Angaben für Suchmaschinen der App selbst stehen im Kopf von `index.html`, `seiten/tisch.jpg` ist das Bild für Vorschauen in Nachrichten
+- **Tipp auf die Statusleiste** (`js/status-tap.js`, nur iOS): scrollt ein offenes Fenster nach oben. Dafür steht die Seite, solange eines offen ist, um ein Pixel gescrollt da
+  (`data-resting`). Wer die Seite selbst scrollt, nimmt darum `toStart()`, sonst gilt es als Tipp. Ein Fenster mit eigener Klasse für seinen scrollenden Teil gehört in `LISTS`
 - **Tastenkürzel** (`js/keys.js`, am Spieltisch `key()` in `js/game-table.js`): Ein neues kommt auch in die Übersicht, Seite `tasten` in `index.html`, in allen Sprachen.
   Eine Ziffer darf nie eine Frage am Tisch beantworten: Wer schon die nächste Karte wählen will, hätte sonst aufgehört
 - **Glossar** (Über die App, Seite `glossar` in `index.html`): deutsch dort, übersetzt in `en.js` und `ja.js` (`g…`, `g…Text`). Auch hier gilt: erst nachlesen, dann schreiben

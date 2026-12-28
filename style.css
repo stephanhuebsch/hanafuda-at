@@ -56,6 +56,9 @@
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; }
+/* Solange am iPhone ein Fenster offen ist, das scrollt, ist die Seite um ein Pixel höher und so weit gescrollt; top gleicht es aus, s. js/status-tap.js */
+html[data-resting] { overflow-y: auto; scrollbar-width: none; }
+html[data-resting] body { position: relative; top: 1px; }
 body { height: 100%; margin: 0; overflow: hidden; color: var(--light); font: 1rem/1.5 var(--sans); -webkit-tap-highlight-color: transparent; }
 h1, h2, h3, p, ul { margin: 0; padding: 0; }
 button { font: inherit; color: inherit; touch-action: manipulation; }

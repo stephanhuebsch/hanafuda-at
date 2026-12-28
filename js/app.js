@@ -28,6 +28,7 @@ import { startWatching } from "./watch.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet, setupSheet } from "./sheet.js";
 import { showHome, takeHome } from "./start.js";
+import { setupStatusTap, toStart } from "./status-tap.js";
 import { stockUp } from "./stock.js";
 import { setupShop } from "./shop.js";
 import { applyVolume, musicFor, play } from "./sound.js";
@@ -380,11 +381,12 @@ function settle() {
   settling.forEach(clearTimeout);
   settling = [0, 350, 1000].map((ms) => setTimeout(() => {
     const typing = document.activeElement?.matches(".deck-name, .field input"); // die Tastatur schiebt das Feld ins Bild
-    if (!typing && !(visualViewport?.scale > 1.01)) scrollTo(0, 0); // und wer hineinzoomt, will den Ausschnitt behalten
+    if (!typing && !(visualViewport?.scale > 1.01)) toStart(); // und wer hineinzoomt, will den Ausschnitt behalten
   }, ms));
 }
 for (const type of ["resize", "orientationchange", "pageshow"]) addEventListener(type, settle);
 visualViewport?.addEventListener("resize", settle);
+setupStatusTap();
 
 // Anderes Design oder andere Veredelung: Karten auf dem Tisch und auf der Startseite neu zeichnen
 function redrawCards() {
