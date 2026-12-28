@@ -11,7 +11,7 @@ selben Commit angepasst.
 - Jede abgeschlossene Änderung ist ein eigener Commit, nie mehrere gesammelt. Commit-Nachrichten englisch: „bereich: was sich für wen ändert; version 121“
 - **Ein Push auf `main` ist sofort bei allen Nutzern.** Größeres darum auf einem anderen Branch, und gepusht wird erst, wenn der Betreiber es sagt. Dasselbe gilt für Änderungen am Server
 - Mit dem Betreiber deutsch, in einfachen Worten; in der README keine Gedankenstriche, das klingt nach KI
-- Die README ist englisch (`README.md`), `README.de.md` und `README.ja.md` sagen dasselbe: Änderungen immer in alle drei. Ihre Bilder macht `tools/bildschirmfotos/` in allen Sprachen
+- Die README ist englisch (`README.md`), `README.de.md` und `README.ja.md` sagen dasselbe: Änderungen immer in alle drei. Ihre Bilder macht `tools/bildschirmfotos/` in allen Sprachen, das Banner mit den Kartendesigns `banner.py` dort (ein besonders schönes neues Design in `ROWS` aufnehmen)
 - Das Repo ist öffentlich: keine Passwörter, privaten Adressen oder Namen von Nutzern hinein, auch nicht in Commit-Nachrichten
 
 **Neuer Rechner:** Es fehlt nach dem Klonen nur, was nicht ins Repo gehört. Für die Arbeit am Spiel Node ab 24, für die Tests im Browser `pip install playwright && playwright install chromium`,

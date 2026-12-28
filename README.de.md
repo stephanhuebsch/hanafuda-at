@@ -39,6 +39,8 @@ Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut.
 
 ### Sammeln und gestalten
 
+![Die Kranichkarte in vielen der Kartendesigns, darunter Ukiyo-e, Stickerei, Buntglas, Neon und Tusche](.github/screenshots/designs.webp)
+
 - **35 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
 - **Hintergründe, Kartenhüllen, Profilbilder und Accessoires:** alles mit Münzen, die man beim Spielen verdient. Für echtes Geld gibt es nichts
 - **Kartensammlung:** alle 48 Karten groß ansehen, die Designs vergleichen und daraus ein eigenes Deck zusammenstellen

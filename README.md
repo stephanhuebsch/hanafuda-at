@@ -39,6 +39,8 @@ is right here, so you can see for yourself what the app does.
 
 ### Collect and customise
 
+![The crane card in many of the card designs, among them ukiyo-e, embroidery, stained glass, neon and ink painting](.github/screenshots/designs.webp)
+
 - **35 card designs:** classic, ukiyo-e, origami, Bauhaus, manga, neon, pixel art and more
 - **Backgrounds, card sleeves, profile pictures and accessories:** all for coins you earn by playing. Nothing costs real money
 - **Card collection:** Look at all 48 cards up close, compare the designs and build your own deck from them
