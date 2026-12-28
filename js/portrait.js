@@ -1,9 +1,9 @@
-// Profilbild eines Gegners oder das eigene (AVATARS in js/designs.js): der Kopf aus dem Kartenbild von „Klassisch“, bei den Stärken eine Blume. Wie groß, sagt --p.
+// Profilbild eines Gegners oder das eigene (AVATARS in js/designs.js): der Kopf aus dem Kartenbild von „Klassisch“, bei den Stärken eine Blume, bei „Mensch“ ein Siegel mit Fragezeichen. Wie groß, sagt --p.
 // Rund ist es durch style.css. Die der Gegner sind fertige Bilder in backgrounds/gegner/, gezeichnet von tools/profilbilder/ mit cut();
 // das eigene, immer klein, ist ein Ausschnitt aus dem SVG der Karte
 import { AVATARS, currentAvatar } from "./designs.js";
 import { el } from "./dialogs.js";
-import { HUMAN, OPPONENTS, opponentOf } from "./opponents.js";
+import { HUMAN, OPPONENTS, opponentOf, toneOf } from "./opponents.js";
 
 export const W = 976, H = 1600; // Maße der Kartenbilder …
 const EDGE = 50; // … und ihr Rand
@@ -21,8 +21,8 @@ const frame = (background) => {
 export function portrait(id, big = false) {
   const face = id.startsWith("avatar:") && AVATARS.find((a) => id === `avatar:${a.id}`)?.face;
   if (face) return picture(face);
-  const { id: known, face: [,,,, tone] } = opponentOf(id) || opponentOf(HUMAN);
-  return frame(`${tone} url("${file(known, big)}") center / cover`);
+  const known = opponentOf(id) || opponentOf(HUMAN);
+  return frame(`${toneOf(known)} url("${file(known.id, big)}") center / cover`);
 }
 // Das eigene; null, wenn man keines gewählt hat
 export const ownPortrait = () => (currentAvatar().face ? picture(currentAvatar().face) : null);

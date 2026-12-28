@@ -789,6 +789,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .hero .portrait { --p: max(120cqw, 100cqh); position: absolute; left: calc(55% - var(--p) / 2); top: -5%; border-radius: 0; }
 /* Dunkel ist das Bild nur, wo der Text steht: Der Verlauf ist so hoch wie er und beginnt um --rise darüber */
 .hero .words { --rise: 52px; position: absolute; z-index: 1; inset: auto 0 0; padding: var(--rise) 18px 10px calc(18px + var(--safe-l)); background: linear-gradient(transparent, color-mix(in srgb, var(--night) 16%, transparent) calc(var(--rise) * .4), color-mix(in srgb, var(--night) 58%, transparent) var(--rise), color-mix(in srgb, var(--night) 84%, transparent) calc(var(--rise) + 2.4em), var(--night)); }
+/* Das Siegel von „Mensch“ ist kein Ausschnitt, der die Fläche füllt: Es steht ganz und genau in der Mitte des Platzes über dem Text. Das Papier (tone in
+   js/opponents.js) geht als Schatten rundherum weiter */
+.hero[data-id="mensch"] { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+.hero[data-id="mensch"] .art { position: relative; inset: auto; container: art / size; overflow: visible; box-shadow: 0 0 0 100vmax #efe2c6; }
+.hero[data-id="mensch"] .portrait { --p: calc(1.17 * min(100cqw, 100cqh)); left: calc(50% - var(--p) / 2); top: calc(50% - var(--p) / 2); }
+.hero[data-id="mensch"] .words { position: relative; inset: auto; margin-top: calc(var(--rise) * -.7); }
 .hero strong { display: block; font: 800 2.1rem/1.05 var(--sans); text-shadow: 0 1px 10px color-mix(in srgb, var(--night) 70%, transparent); }
 .hero p { max-width: 40ch; margin-top: 7px; line-height: 1.4; }
 .hero .state { display: flex; flex-wrap: wrap; gap: 0 1.4em; font-size: .92rem; font-variant-numeric: tabular-nums; color: var(--glow); }
@@ -822,6 +828,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
   #opponentDialog.starting::before { content: none; } /* dahinter wächst die Leiste schon zu der des Spiels */
   #opponentDialog { box-shadow: none !important; }
   .arena { inset: var(--y) 0 0; }
+  .hero[data-id="mensch"] .art { margin-top: 12px; } /* so weit ragt die Leiste ins Bild */
   #opponentDialog .icon-btn { top: 18px; }
 }
 @media (orientation: landscape) and (max-height: 559px) {

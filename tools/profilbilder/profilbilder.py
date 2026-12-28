@@ -1,10 +1,10 @@
 # Zeichnet die Profilbilder der Gegner (js/opponents.js) als fertige Bilder: Ausschnitte aus den Karten von „Klassisch“, eingefärbt mit
-# ihrem Grundton. Als SVG in dieser Vergrößerung müsste sie der Browser bei jedem Wechsel neu zeichnen, und Firefox steht so lange.
+# ihrem Grundton. Nur „Mensch“ ist gezeichnet, in mensch.svg daneben (tone statt face in js/opponents.js). Als SVG in dieser Vergrößerung müsste sie der Browser bei jedem Wechsel neu zeichnen, und Firefox steht so lange.
 #
 #   python tools/profilbilder/profilbilder.py                 alle
 #   python tools/profilbilder/profilbilder.py reh phoenix     nur diese
 #
-# Neu auszuführen, sobald sich in js/opponents.js ein face oder up ändert, eine Figur dazukommt oder sich cut() in js/portrait.js ändert.
+# Neu auszuführen, sobald sich in js/opponents.js ein face, tone oder up ändert, eine Figur dazukommt oder sich cut() in js/portrait.js ändert.
 # Schreibt backgrounds/gegner/<id>-gross.webp (Gegnerwahl) und <id>-klein.webp (Kacheln, Tisch, Erfolge …). Wo der Ausschnitt liegt,
 # rechnet cut() aus. Gezeichnet wird in Chrome ohne Fenster; liegt Chrome woanders, den Pfad in der Umgebungsvariable CHROME angeben.
 import http.server, json, os, subprocess, sys, tempfile, threading
@@ -14,12 +14,13 @@ OUT = os.path.join(APP, "backgrounds", "gegner")
 CHROME = os.environ.get("CHROME", r"C:\Program Files\Google\Chrome\Application\chrome.exe")
 
 PAGE = """<!DOCTYPE html><meta charset="utf-8"><script type="module">
-import { OPPONENTS } from "/js/opponents.js";
-import { BIG, cut, W, H } from "/js/portrait.js";
+import { OPPONENTS, toneOf } from "/js/opponents.js";
+import { BIG, cut, W as CARD_W, H as CARD_H } from "/js/portrait.js";
 const only = %s;
-async function draw({ id, face, up }, name, size, zoom) {
-  const { card, tone, x, y, r } = cut(face, zoom, zoom < 1 ? up : 0), k = size / 2 / r;
-  const svg = new DOMParser().parseFromString(await (await fetch(`/vendor/cards-mantia/${card}.svg`)).text(), "image/svg+xml").documentElement;
+async function draw(o, name, size, zoom) {
+  const { id, face, up } = o, tone = toneOf(o), { card, x, y, r } = face ? cut(face, zoom, zoom < 1 ? up : 0) : { x: 600, y: 600, r: 600 }, k = size / 2 / r;
+  const [file, W, H] = face ? [`vendor/cards-mantia/${card}`, CARD_W, CARD_H] : [`tools/profilbilder/${id}`, 1200, 1200];
+  const svg = new DOMParser().parseFromString(await (await fetch(`/${file}.svg`)).text(), "image/svg+xml").documentElement;
   svg.setAttribute("width", W * k); // sonst zeichnete der Browser es klein und vergrößerte es unscharf
   svg.setAttribute("height", H * k);
   const image = new Image();
@@ -28,7 +29,7 @@ async function draw({ id, face, up }, name, size, zoom) {
   const c = Object.assign(document.createElement("canvas"), { width: size, height: size }), g = c.getContext("2d");
   g.fillStyle = tone;
   g.fillRect(0, 0, size, size);
-  g.globalCompositeOperation = "multiply";
+  if (face) g.globalCompositeOperation = "multiply";
   g.drawImage(image, (r - x) * k, (r - y) * k, W * k, H * k);
   await fetch(`/${id}-${name}.webp`, { method: "POST", body: await new Promise((done) => c.toBlob(done, "image/webp", .86)) });
 }

@@ -39,6 +39,9 @@ Other:
   vendor/fonts/               SIL Open Font License 1.1
   vendor/lucide/              Lucide Icons and Contributors, ISC License
   icons/own/stern.svg         after the Lucide icon "star", ISC License
+  tools/profilbilder/mensch.svg, backgrounds/gegner/mensch-*.webp
+                              the question mark is after the Lucide icon
+                              "circle-question-mark", ISC License
   vendor/sounds/              CC0 1.0, some files CC BY 4.0 (Oculus VR, LLC)
 
 Licence texts:

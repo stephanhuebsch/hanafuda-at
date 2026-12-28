@@ -7,9 +7,10 @@
 // up: So viel höher sitzt der Kopf im großen Bild der Gegnerwahl, in Radien, damit ihn der Text darunter nicht verdeckt ·
 // face: Profilbild (js/portrait.js): [karte, x, y, radius, grundton], ein Kreis im Kartenbild von „Klassisch“. Die Stärken sind Blumen,
 // je stärker, desto üppiger: Kirschblüte, Chrysantheme, Pfingstrose; die Figuren sind Tiere und Personen. Ändert sich hier etwas an
-// face oder up, zeichnet tools/profilbilder/ die Bilder neu
+// face oder up, zeichnet tools/profilbilder/ die Bilder neu ·
+// tone statt face: Das Bild ist kein Ausschnitt aus einer Karte, sondern tools/profilbilder/<id>.svg; tone ist der Grund dahinter
 //
-// „mensch“ steht für einen Gegner aus Fleisch und Blut, den der Server findet (js/duel.js); sein Bild ist die Brücke der Iris-Karte. games, slip
+// „mensch“ steht für einen Gegner aus Fleisch und Blut, den der Server findet (js/duel.js); sein Bild ist ein Siegel mit Fragezeichen. games, slip
 // und fog braucht er trotzdem: Spielt man eine frühere Partie ab einer Stellung anders weiter, übernimmt die KI seine Karten.
 //
 // Eigene Art, ausgewertet in ai.js, koikoi-ai.js und hachihachi-ai.js:
@@ -30,7 +31,7 @@ export const OPPONENTS = [
   { id: "wildgans", face: ["08-tane", 640, 585, 215, "#d9dde6"], factor: 1, ...FIGURE, wants: { kasu: .08 } },
   { id: "kuckuck", face: ["04-tane", 300, 650, 230, "#dcd3ef"], factor: 3, ...FIGURE, denies: .05 },
   { id: "phoenix", face: ["12-hikari", 300, 440, 240, "#ffffff"], factor: 3, games: 40, slip: .15, fog: 2, behind: { games: 400, slip: 0 } },
-  { id: "mensch", face: ["05-tane", 470, 1190, 360, "#e3eef0"], factor: 3, games: 40, slip: .1, fog: 2 },
+  { id: "mensch", tone: "#efe2c6", factor: 3, games: 40, slip: .1, fog: 2 },
 ];
 export const HUMAN = "mensch";
 export const LEVELS = ["leicht", "mittel", "stark"];
@@ -39,6 +40,7 @@ export const FIGURES = BOTS.filter((id) => !LEVELS.includes(id));
 // Wer in einem Spiel zur Wahl steht, der Mensch zuletzt. Damit das Raster mit „mensch“ voll bleibt, fehlt je eine Figur: bei Koi-Koi die Wildgans, bei Hachi-Hachi der Buschsänger
 const ABSENT = { koikoi: "wildgans", hachihachi: "buschsaenger" };
 export const rosterOf = (game) => [...LEVELS, ...FIGURES.filter((id) => id !== ABSENT[game]), HUMAN];
+export const toneOf = ({ tone, face }) => tone || face[4]; // die Farbe hinter dem Bild
 export const opponentOf = (id) => OPPONENTS.find((o) => o.id === id);
 // Münzen: gegen mehrere der Schnitt
 export const factorOf = (foes) => foes.reduce((n, id) => n + opponentOf(id).factor, 0) / foes.length;

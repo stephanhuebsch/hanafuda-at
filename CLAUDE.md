@@ -32,7 +32,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   von `tools/shoji/` mit dem Werkzeug aus `js/prints.js`, in mehreren Seitenverhältnissen, damit nichts verzerrt: `SHAPES` in `js/doors.js`); wischt man sie am Handy nach unten, endet das Bild als gerissenes Papier (`tools/risskante/`, `.pulled` in `style.css`); bei Hachi-Hachi zwei, mit Plätzen. In der Partie und in den Einstellungen stehen ihre ids als `foes`, in der
   Statistik als `won.<id>`: nie ändern. Bis Version 152 gab es nur `level`; das liest `foesIn()` noch. Die Figuren kommen aus den Karten,
   die drei Stärken sind Blumen; jedes Profilbild (`js/portrait.js`) ist ein Ausschnitt aus `vendor/cards-mantia/`, als fertiges Bild in `backgrounds/gegner/`: Als SVG so
-  stark vergrößert bliebe Firefox bei jedem Wechsel stehen. **Nach jeder neuen Figur und jeder Änderung an `face` oder `up` in `js/opponents.js` oder an `cut()` in
+  stark vergrößert bliebe Firefox bei jedem Wechsel stehen. Nur „Mensch“ ist gezeichnet, ein Siegel mit Fragezeichen (`tools/profilbilder/mensch.svg`, `tone` statt `face`); in der
+  Gegnerwahl steht es ganz und mittig über dem Text (`.hero[data-id="mensch"]` in `style.css`). **Nach jeder neuen Figur und jeder Änderung an `face` oder `up` in `js/opponents.js` oder an `cut()` in
   `js/portrait.js` `python tools/profilbilder/profilbilder.py` ausführen**, sonst fehlt das Bild oder es bleibt das alte. Neue Figur: Eintrag dort, dieser Lauf, ihre id in der
   Liste für `backgrounds/gegner/` in `sw.js`, dazu `level.<id>`,
   `level.<id>.note` und `say.<id>` in allen Sprachen; die Erfolge `g-figuren` und `g-alle` nennen ihre Zahl im Text, je Spiel kommt von selbst

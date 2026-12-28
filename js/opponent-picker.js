@@ -13,7 +13,7 @@ import { behind, doorsReady, doorsRunning, enter, leave, prepareDoors, skipDoors
 import { t } from "./i18n.js";
 import { isPhone } from "./layout.js";
 import { noteAgain } from "./log.js";
-import { FIGURES, HUMAN, factorOf, opponentOf, rosterOf } from "./opponents.js";
+import { FIGURES, HUMAN, factorOf, opponentOf, rosterOf, toneOf } from "./opponents.js";
 import { loadPortraits, portrait } from "./portrait.js";
 import { closeSheet, openSheet, setupSheet, swipeDown } from "./sheet.js";
 import { play } from "./sound.js";
@@ -70,7 +70,7 @@ export function pickOpponents(game, last, human = false) {
     hero.dataset.id = id;
     hero.dataset.key = key;
     const art = el("div", "art", portrait(id, true));
-    art.style.backgroundColor = o.face[4];
+    art.style.backgroundColor = toneOf(o);
     const words = el("div", "", el("strong", "", nameOf(id)), el("p", "", t(id !== HUMAN ? `level.${id}.note` : !isSignedIn() ? "level.mensch.out" : several ? "level.mensch.note.hachihachi" : "level.mensch.note")),
       el("p", "state", el("span", "", ...(won ? [icon("check")] : []), t("opponentWins", won, stats[`played.${id}`] || 0)),
         ...(several ? [el("span", "", t("opponentCoins", o.factor))] : [])));
