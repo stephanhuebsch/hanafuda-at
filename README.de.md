@@ -13,13 +13,6 @@
 Es gibt nichts zu kaufen, keine Premium-Version und keine Wartezeiten. Du brauchst weder ein Konto noch eine E-Mail-Adresse. Der gesamte
 Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut.
 
-<p align="center">
-  <img src=".github/screenshots/de/start.webp" width="24%" alt="Startseite">
-  <img src=".github/screenshots/de/gegner.webp" width="24%" alt="Auswahl der Gegner, hier der Phönix">
-  <img src=".github/screenshots/de/menschen.webp" width="24%" alt="Hachi-Hachi gegen zwei Menschen">
-  <img src=".github/screenshots/de/sammlung.webp" width="24%" alt="Kartensammlung nach Monaten">
-</p>
-
 ## Das steckt drin
 
 ### Spielen

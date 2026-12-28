@@ -12,13 +12,6 @@
 
 課金も有料版も待ち時間もありません。アカウントもメールアドレスも必要ありません。ソースコードはすべてここにあるので、アプリが何をしているかを自分で確かめられます。
 
-<p align="center">
-  <img src=".github/screenshots/ja/start.webp" width="24%" alt="ホーム画面">
-  <img src=".github/screenshots/ja/gegner.webp" width="24%" alt="相手選び。写真は鳳凰">
-  <img src=".github/screenshots/ja/menschen.webp" width="24%" alt="二人を相手に八八">
-  <img src=".github/screenshots/ja/sammlung.webp" width="24%" alt="月ごとの札のコレクション">
-</p>
-
 ## できること
 
 ### 遊ぶ

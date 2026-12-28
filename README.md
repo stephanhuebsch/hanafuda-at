@@ -13,13 +13,6 @@
 There is nothing to buy, no premium version and no waiting. You need neither an account nor an email address. All of the source code
 is right here, so you can see for yourself what the app does.
 
-<p align="center">
-  <img src=".github/screenshots/en/start.webp" width="24%" alt="Home screen">
-  <img src=".github/screenshots/en/gegner.webp" width="24%" alt="Choosing an opponent, here the Phoenix">
-  <img src=".github/screenshots/en/menschen.webp" width="24%" alt="Hachi-Hachi against two people">
-  <img src=".github/screenshots/en/sammlung.webp" width="24%" alt="Card collection by month">
-</p>
-
 ## What you get
 
 ### Play

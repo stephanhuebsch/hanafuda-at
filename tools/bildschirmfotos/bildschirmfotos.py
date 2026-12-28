@@ -1,10 +1,10 @@
-"""Macht die Bildschirmfotos für die README, je Sprache in einen Ordner: .github/screenshots/<sprache>/.
+"""Macht das Bildschirmfoto vom Spieltisch für die README, je Sprache in einen Ordner: .github/screenshots/<sprache>/.
 
     python tools/bildschirmfotos/bildschirmfotos.py           alle drei Sprachen
     python tools/bildschirmfotos/bildschirmfotos.py en        nur diese
 
-Spielt dafür wirklich ein paar Züge, die Karten sind also jedes Mal andere: danach ansehen und, wenn sie nicht gefallen, noch einmal. Die Namen der
-Spieler sind erfunden. Braucht Pillow, Playwright für Python und Node ab 24, wie die Tests (tests/helfer.py).
+Spielt dafür wirklich ein paar Züge, die Karten sind also jedes Mal andere: danach ansehen und, wenn sie nicht gefallen, noch einmal. Braucht
+Pillow, Playwright für Python und Node ab 24, wie die Tests (tests/helfer.py).
 """
 import io, pathlib, sys
 from PIL import Image
@@ -14,7 +14,6 @@ sys.path.insert(0, str(HERE))
 from tests.helfer import *
 
 LOCALES = dict(en="en-GB", de="de-AT", ja="ja-JP")
-TALL = dict(PHONE, device_scale_factor=540 / 390) # 540 × 1169
 BROAD = dict(viewport=dict(width=1200, height=712), device_scale_factor=4 / 3) # 1600 × 950
 
 
@@ -32,20 +31,8 @@ def choose(page, game, foe):
     page.click(f".tile[data-id={foe}]")
 
 def all_of(world, lang):
-    locale = dict(locale=LOCALES[lang])
-    page = world.device("Handy", **TALL, **locale)
-    page.add_style_tag(content="#online { visibility: hidden; }") # hier ist ja sonst niemand
-    save(page, lang, "start")
-    page.click("#collectionBtn")
-    save(page, lang, "sammlung")
-    page.keyboard.press("Escape")
-    until(page, "() => !document.querySelector('#viewer').open")
-    choose(page, "koikoi", "phoenix")
-    save(page, lang, "gegner")
-    page.context.close()
-
-    # Am Tisch: ein paar Züge, dann eine Karte aus der Hand, zu der etwas passt
-    page = world.device("Computer", hurry=4, **BROAD, **locale)
+    # Ein paar Züge, dann eine Karte aus der Hand, zu der etwas passt
+    page = world.device("Computer", hurry=4, **BROAD, locale=LOCALES[lang])
     choose(page, "koikoi", "kranich")
     page.locator("#opponentGo .btn.primary").click()
     until(page, "() => location.hash === '#koi-koi' && document.querySelectorAll('#table .card').length === 48")
@@ -57,16 +44,6 @@ def all_of(world, lang):
         if page.evaluate("() => !!document.querySelector('.card.match')"): break
     save(page, lang, "tisch")
     page.context.close()
-
-    people = [world.player(name, **TALL, **locale) for name in ("Aiko", "Haruki", "Momo")]
-    meet(*people, game="hachihachi")
-    play(people, 4)
-    people[0].wait_for_timeout(1500)
-    people[1].click(".emote-btn")
-    people[1].locator(".emotes .emote").nth(2).click()
-    people[0].wait_for_selector(".bubble:not([hidden])")
-    save(people[0], lang, "menschen", 150)
-    for p in people: p.context.close()
 
 
 if __name__ == "__main__":
