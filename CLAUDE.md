@@ -121,7 +121,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Großansicht bewegt sich die Karte immer, sonst reihum höchstens drei sichtbare (`choose()` in `js/foil.js`), mit „Bewegung reduzieren“ keine. Nach Änderungen alle
   betroffenen Karten in mehreren Augenblicken ansehen: Ist ein Ausschlag größer als der weiche Rand seiner Ellipse, faltet sich das Bild und Linien verschmieren
 - **Licht im Kirchenfenster** (Kartendesign „Buntglas“; `light: "glass"` in `DESIGNS`): In der Großansicht wandert die Sonne hinter den Scheiben, mit Laub davor und farbigen Strahlen im Raum, auch
-  unter jeder Veredelung (`window()` in `js/foil-glsl.js`). Was Blei ist, erkennt sie daran, dass es dunkel ist: Neue Scheiben brauchen darum mindestens eine helle Grundfarbe
+  unter jeder Veredelung (`window()` in `js/foil-glsl.js`). Der Effekt bleibt bewusst sanft, etwa 0,8- bis 1,2-mal so hell wie das Bild: Stärker wurden manche Farben grell, andere düster. Was Blei ist, erkennt sie daran, dass es dunkel ist: Neue Scheiben brauchen darum mindestens eine helle Grundfarbe
 - **Funkelnde Goldfäden** (Kartendesign „Stickerei“; `light: "thread"` in `DESIGNS`): Wo Goldfaden liegt, ist das Bild um einen Hauch durchsichtig (`SPUR` in `stickerei.py`), sonst sähe
   die App ihn nicht von gelber Seide unterschieden. `threads()` in `js/foil-glsl.js` lässt genau diese Stellen aufblitzen, in der Großansicht immer, am Tisch reihum bei wenigen Karten
 - **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss und ein halb durchsichtiges Bild mit
