@@ -6,7 +6,7 @@
 //
 // Im animierten Design (js/alive.js) bewegt sich außerdem das Bild: in der Großansicht immer, auf dem Tisch reihum einige wenige
 // Karten für ein paar Sekunden, s. choose(). Unveredelt haben sie die Veredelung „plain“; ihre Leinwand ist leer, solange sie ruhen.
-// Bei der Stickerei ist es das Funkeln der Goldfäden
+// Beim Buntglas ist es das Licht hinter den Scheiben, nur in der Großansicht, bei der Stickerei das Funkeln der Goldfäden
 import { pose } from "./alive.js";
 import { note } from "./log.js";
 import { FRAGMENTS, VERTEX } from "./foil-glsl.js";
@@ -38,7 +38,8 @@ export function warmUp() {
 
 // Leinwand für eine Karte. look: { id, card, src, big, edge, inset, dark, glow, painted }. Gleiche id heißt gleiches Bild, das
 // teilen sich alle · card: ihre Karte · src, big: Bilddatei klein und groß; Schriftdecks haben keine, dann malt write() die
-// Schrift ab · alive: animiertes Design · light: „thread“ für Goldfäden · die übrigen wie bei DESIGNS in js/designs.js, edge ist dort rim
+// Schrift ab · alive: animiertes Design · light: „glass“ für Buntglas, „thread“ für
+// Goldfäden · die übrigen wie bei DESIGNS in js/designs.js, edge ist dort rim
 export function foil(finish, look) {
   const canvas = document.createElement("canvas");
   canvas.className = `foil foil-${finish}`;
@@ -209,7 +210,7 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0) {
   }
   const force = look ? s.force * s.force * (3 - 2 * s.force) : 0;
   const moves = force > 0 && s.look.alive && pose(s.look.card, t, force * (s.w <= SMALL ? 1.35 : 1)); // klein sähe man es sonst kaum
-  gl.uniform1f(at.thread, s.look.light === "thread" ? force : 0); gl.uniform1f(at.time, t % 3600);
+  gl.uniform1f(at.lamp, s.look.light === "glass" ? force : 0); gl.uniform1f(at.thread, s.look.light === "thread" ? force : 0); gl.uniform1f(at.time, t % 3600);
   gl.uniform1i(at.zones, moves ? moves.count : 0); gl.uniform1f(at.flash, moves ? moves.flash : 0);
   if (moves) gl.uniform4fv(at["zone[0]"], moves.zones);
   gl.uniform1i(at.art, 0); gl.uniform1i(at.info, 1);
@@ -477,7 +478,7 @@ function ready(prog) {
     if (!gl.isContextLost()) { prog.failed = true; console.error(gl.getProgramInfoLog(prog.p), ...gl.getAttachedShaders(prog.p).map((s) => gl.getShaderInfoLog(s))); }
     return false;
   }
-  prog.at = Object.fromEntries(["art", "info", "tilt", "site[0]", "seed", "edge", "dark", "glow", "painted", "px", "zone[0]", "zones", "flash", "thread", "time"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
+  prog.at = Object.fromEntries(["art", "info", "tilt", "site[0]", "seed", "edge", "dark", "glow", "painted", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
   return true;
 }
 function texture(fill) {

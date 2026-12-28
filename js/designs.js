@@ -65,7 +65,7 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // Farben, modern neu gezeichnete, besonders alles, was aus der Reihe fällt. Die Reihenfolge gilt auch für „in allen Designs“;
 // das erste Design ist die Vorgabe.
 // from: nimmt die Bilder eines anderen Decks · alive: Das Bild bewegt sich, s. js/alive.js; nur für die Karten von mantia
-// light: „thread“: Goldfäden funkeln, s. lit() in js/foil-glsl.js
+// light: „glass“: In der Großansicht wandert Licht hinter den Scheiben · „thread“: Goldfäden funkeln, s. lit() in js/foil-glsl.js
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
 export const DESIGNS = [
   { id: "mantia", group: "klassisch", free: true, type: "svg", edge: "#000" },
@@ -92,7 +92,8 @@ export const DESIGNS = [
   { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c", glow: true },
   { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1" },
   { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true },
-  { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, painted: true, inset: .06, light: "thread" }, // zeichnet tools/kartendesigns/
+  { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, painted: true, inset: .06, light: "thread" }, // dieses und das nächste zeichnet tools/kartendesigns/
+  { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, painted: 2, inset: .04, light: "glass" },
   { id: "schrift", group: "besonders", edge: "#000", glow: true },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
   { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", painted: true },
@@ -345,8 +346,8 @@ export const FINISHES = [{ id: "gold", from: 100 }, { id: "holo", from: 500 }, {
 export const playsOf = (card) => store.get("plays")[card.id] || 0;
 export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (testing() && store.get("testOpen")));
 export const finishOf = (card) => finishesOf(card).find((f) => f.id === store.get("finish")[card.id])?.id;
-function refine(face, card, design) {
-  const finish = finishOf(card) || ((design.alive || design.light) && "plain");
+function refine(face, card, design, big) {
+  const finish = finishOf(card) || ((design.alive || (design.light && (big || design.light === "thread"))) && "plain");
   if (!finish || (finish === "plain" && !canFoil())) return;
   if (!canFoil()) return face.append(el("i", "rim")); // Browser ohne WebGL
   const file = (big) => design.type && cardFile(card, design, big);
@@ -405,7 +406,7 @@ export function renderFace(card, only, big = false, sleeve = only || card.design
     face.style.setProperty("--edge", design.edge);
   } else face.classList.add("design-schrift");
   face.append(...(design.type ? imageFace : textFace)(card, design, big));
-  if (!only) refine(face, card, design);
+  if (!only) refine(face, card, design, big);
   fray(face, DECK.findIndex((c) => c.id === card.id));
   return sleeve.edge ? inSleeve(face, sleeve) : face;
 }

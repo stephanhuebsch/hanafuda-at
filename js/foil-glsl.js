@@ -1,5 +1,6 @@
 // Die Veredelungen als Shader (GLSL) für js/foil.js: Goldrand, Milchstraße, Kintsugi. Hier steht nur, wie sie aussehen.
-// Dazu live(): verbiegt das Kartenbild im animierten Design, und lit(): Funkeln auf den Goldfäden von „Stickerei“. Alles drei geht mit und ohne Veredelung.
+// Dazu live(): verbiegt das Kartenbild im animierten Design, und lit(): Licht hinter den Scheiben von „Buntglas“,
+// Funkeln auf den Goldfäden von „Stickerei“. Alles drei geht mit und ohne Veredelung.
 //
 // Gerechnet wird in den Achsen der Karte, eine Kartenbreite ist 1. Lampe und Raum stehen still, die Karte dreht sich: Darum
 // wandern Glanz und Farben beim Neigen so wie bei einer echten Folie. Jede Veredelung ist eine Funktion design(); sie liefert
@@ -24,6 +25,7 @@ uniform float px;           // Größe eines Bildpunkts
 uniform vec4 zone[64];      // Bewegungen im animierten Design, je vier Vektoren, s. pose() in js/alive.js
 uniform int zones;          // wie viele
 uniform float flash;        // Blitz
+uniform float lamp;         // Buntglas: wie stark man das Licht dahinter sieht, 0 bis 1
 uniform float thread;       // Stickerei: wie stark die Goldfäden funkeln, 0 bis 1
 uniform float time;         // Sekunden
 const float TALL = 1.63867, PI = 3.14159265;
@@ -66,6 +68,34 @@ vec2 live(vec2 at) {
 vec3 picture(vec2 at) {
   vec3 c = texture(art, at).rgb;
   return flash > 0. ? mix(c, vec3(1., .95, .62), flash * .8 * smoothstep(.25, .6, c.r - c.b)) : c;
+}
+
+// Buntglas: Hinter dem Fenster steht die Sonne, davor bewegt sich Laub. Beim Neigen bleibt sie, wo sie ist, und scheint durch andere
+// Scheiben. Blei hält das Licht auf, helles Glas überstrahlt es; durch das Glas fallen farbige Strahlen in den Raum
+vec3 window(vec3 c, vec2 at) {
+  vec2 q = vec2(at.x, at.y * TALL), sun = vec2(.5 + .20 * sin(time * .21), .56 + .16 * sin(time * .16 + 1.)) + tilt * vec2(-.85, -.85), away = q - sun;
+  float d2 = dot(away, away), near = exp(-d2 * 3.4), core = exp(-d2 * 16.);
+  float pane = smoothstep(.13, .42, max(c.r, max(c.g, c.b)));      // Glas oder Blei
+  vec2 bent = q + .10 * (c.rg - c.bb);                             // jede Farbe bricht das Licht anders, so blitzt Scheibe für Scheibe auf
+  float sway = .5 * noise(bent * 2.1 + vec2(time * .16, time * .09)) + .3 * noise(bent * 4.7 - vec2(time * .21, -time * .12) + 7.) + .2 * noise(bent * 11. + vec2(-time * .3, time * .22));
+  float leaves = smoothstep(.36, .66, sway);
+  float level = .40 + .34 * leaves + near * (.34 + .86 * leaves) + core * .45;
+  vec3 g = c * mix(1., level, pane);
+  g += c * c * pane * near * leaves * .42;                         // satte Farben leuchten am stärksten
+  // Strahlen: was in Richtung Sonne an Glas liegt, färbt sie; Blei wirft dunkle Streifen
+  vec3 ray = vec3(0); float all = 0., w = 1.;
+  for (int i = 0; i < 14; i++) {
+    vec2 s = sun + away * (1. - .052 * (float(i) + .6 * hash(gl_FragCoord.xy)));
+    ray += textureLod(art, vec2(s.x, s.y / TALL), 3.).rgb * w; all += w; w *= .93;
+  }
+  ray /= all;
+  float a = atan(away.y, away.x), fan = .55 * noise(vec2(a * 5., time * .17)) + .45 * noise(vec2(a * 13. + 3., time * .24 + 5.));
+  float beam = smoothstep(.40, .66, fan) * smoothstep(.01, .12, d2) * exp(-d2 * 1.1);
+  vec3 halo = textureLod(art, at, 5.).rgb;                         // Überstrahlen, auch über die Ruten
+  vec3 air = ray * mix(ray, vec3(1), .12) * beam * .85 + halo * halo * (near * (.10 + .30 * leaves) + core * .30);
+  g = 1. - (1. - min(g, 1.)) * (1. - clamp(air, 0., 1.));
+  vec2 b = min(q, vec2(1., TALL) - q);
+  return mix(c, g, lamp * smoothstep(.012, .034, min(b.x, b.y)));  // der Rahmen gehört nicht zum Fenster
 }
 
 vec3 toCard(vec3 w) { float c = cos(tilt.x), s = sin(tilt.x); w = vec3(c * w.x - s * w.z, w.y, s * w.x + c * w.z); c = cos(tilt.y); s = sin(tilt.y); return vec3(w.x, c * w.y - s * w.z, s * w.y + c * w.z); }
@@ -118,7 +148,7 @@ vec3 threads(vec3 c, vec2 at) {
   }
   return mix(c, o, thread);
 }
-vec3 lit(vec3 c, vec2 at) { return thread > 0. ? threads(c, at) : c; }
+vec3 lit(vec3 c, vec2 at) { return lamp > 0. ? window(c, at) : thread > 0. ? threads(c, at) : c; }
 
 // Was das Kartenbild an dieser Stelle ist, erkennt es an der Farbe: Linie, dunkle Fläche, Farbe oder Papier
 vec3 pic; float ink, fill_, colour, paper;
@@ -137,7 +167,7 @@ void main() {
   V = normalize(toCard(vec3(0, 0, 2.7)) - q); L = normalize(toCard(vec3(-.9, -1.7, 2.3)) - q); H = normalize(L + V);
   src = live(uv);
   vec4 c = design();
-  if (zones > 0 || thread > 0.) c = vec4(mix(lit(picture(src), src), c.rgb, c.a), 1.); // sonst sähe man durch den Goldrand das unbewegte Bild
+  if (zones > 0 || lamp + thread > 0.) c = vec4(mix(lit(picture(src), src), c.rgb, c.a), 1.); // sonst sähe man durch den Goldrand das unbewegte Bild
   c.rgb = clamp(c.rgb, 0., 1.); result = vec4(c.rgb * c.a, c.a);
 }`;
 // Ein Hauch Lack über der ganzen Karte
@@ -261,7 +291,7 @@ vec4 design() {
   return vec4(mix(gold(m), gloss(col), smoothstep(1. - max(.08, soften), 1. + max(.10, soften), x)), 1.);
 }`;
 
-// ---- Ohne Veredelung: nur das bewegte Bild, s. js/alive.js, oder das Funkeln der Stickerei
+// ---- Ohne Veredelung: nur das bewegte Bild, s. js/alive.js, das Licht im Buntglas oder das Funkeln der Stickerei
 const PLAIN = "vec4 design() { return vec4(0); }";
 
 export const FRAGMENTS = Object.fromEntries(Object.entries({ plain: PLAIN, gold: GOLD, holo: GALAXY, kintsugi: KINTSUGI }).map(([id, code]) => [id, COMMON + code + MAIN]));

@@ -49,6 +49,7 @@ export default {
 
   "design.mantia.name": "Classic",
   "design.stickerei.name": "Embroidery",
+  "design.buntglas.name": "Stained Glass",
   "design.schrift.name": "Lettering",
   "design.gruen.name": "Leaf Green",
   "design.hwatu.name": "Hwatu",

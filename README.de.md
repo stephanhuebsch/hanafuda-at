@@ -39,7 +39,7 @@ Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut.
 
 ### Sammeln und gestalten
 
-- **31 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
+- **32 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
 - **Hintergründe, Kartenhüllen, Profilbilder und Accessoires:** alles mit Münzen, die man beim Spielen verdient. Für echtes Geld gibt es nichts
 - **Kartensammlung:** alle 48 Karten groß ansehen, die Designs vergleichen und daraus ein eigenes Deck zusammenstellen
 - **Über 140 Erfolge** und eine ausführliche Statistik
