@@ -1034,7 +1034,7 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 .facts .text-btn { min-height: 32px; margin-block: -6px; }
 #winBelow { display: flex; flex-wrap: wrap; justify-content: center; margin: 8px 0 -10px; column-gap: 14px; }
 #winBelow:empty, #avoided:empty { display: none; }
-.avoid { font-size: .9rem; color: var(--ink-soft); }
+.quiet-line { font-size: .9rem; color: var(--ink-soft); }
 .seek-faces { --p: 64px; display: flex; align-items: center; justify-content: center; gap: 14px; margin: .8rem 0 1rem; }
 .seek-faces .portrait:last-child { opacity: .45; }
 .seek-dots { display: flex; gap: 7px; }

@@ -1,4 +1,5 @@
 // Fenster rund um Partien gegen Menschen: einen Gegner suchen, eine Partie verlassen oder in sie zurückkehren, die Bilanz.
+import { allowed, askPermission, callBack, mayAsk } from "./attention.js";
 import { currentAvatar } from "./designs.js";
 import { el } from "./dialogs.js";
 import { avoid, claim, look, seek, stopSeeking } from "./duel.js";
@@ -21,7 +22,7 @@ export const versusLines = (foes, versus) => foes.flatMap((foe, i) => (met(versu
 
 // Nach der Partie: wen man nicht mehr treffen will. Der andere erfährt nichts davon; rückgängig geht es auch in der Statistik
 export const avoidLines = (foes) => foes.filter(({ bot }) => !bot).map(({ name }) => {
-  const line = el("p", "avoid"), show = (...content) => line.replaceChildren(...content);
+  const line = el("p", "quiet-line"), show = (...content) => line.replaceChildren(...content);
   const button = (label, on) => {
     const b = el("button", "text-btn", label);
     b.type = "button";
@@ -56,17 +57,29 @@ function card({ title, body, buttons, sound = "auf" }) {
   $("duelActions").firstChild?.focus({ preventScroll: true });
   return new Promise((done) => { answer = done; });
 }
+// Unter der Uhr: Man darf inzwischen woanders hin
+function callMe() {
+  const line = el("p", "quiet-line"), told = () => { line.textContent = t(allowed() ? "notify.on" : "notify.off"); };
+  if (allowed()) told();
+  else if (mayAsk()) {
+    const b = el("button", "text-btn", t("notify.ask"));
+    b.type = "button";
+    b.addEventListener("click", async () => { b.disabled = true; await askPermission(); told(); });
+    line.append(b);
+  } else line.hidden = true;
+  return line;
+}
 const close = () => { answer = null; return closeSheet($("duelDialog")); };
 async function choose(options) { const value = await card(options); await close(); return value; }
 
 // Liefert das Duell, "bot", wenn man nicht länger warten will, oder null
 export async function findFoe(game) {
-  const clock = el("strong", "seek-clock", "0:00"), text = el("p", "", t("duel.seeking")), since = Date.now();
+  const clock = el("strong", "seek-clock", "0:00"), text = el("p", "", t("duel.seeking")), notify = callMe(), since = Date.now();
   const stop = { label: t("cancel"), value: null }, bot = { label: t("duel.bot"), value: "bot", className: "primary" };
   let offered = false, there = 1;
   const picture = el("div", "seek-faces", faceOf({ avatar: currentAvatar().id }), el("span", "seek-dots", el("i", ""), el("i", ""), el("i", "")), portrait(HUMAN), ...(game === "hachihachi" ? [portrait(HUMAN)] : []));
   const say = () => { text.textContent = t(there > 1 ? "duel.third" : offered ? "duel.patience" : "duel.seeking"); };
-  const show = (buttons, sound) => card({ title: t("duel.seekTitle"), body: [picture, text, clock], buttons, sound });
+  const show = (buttons, sound) => card({ title: t("duel.seekTitle"), body: [picture, text, clock, notify], buttons, sound });
   let told;
   const said = new Promise((done) => { told = done; });
   show([stop]).then(told);
@@ -94,6 +107,7 @@ export async function findFoe(game) {
   if (found.fresh) {
     navigator.vibrate?.(30);
     play("erfolg");
+    callBack(t("duel.found", namesOf(found.nothing().foes)), { notify: true });
     const all = found.nothing().foes, before = versusLines(all, found.versus), people = all.filter(({ bot }) => !bot).length;
     card({ title: namesOf(all), body: [el("div", "seek-found", ...all.map(faceOf)), ...(before.length ? before : [el("p", "", t("duel.firstTime", people))])], buttons: [], sound: null });
     await new Promise((done) => setTimeout(done, MEET));

@@ -6,10 +6,12 @@
 // people: wer mitspielt, je Gegner { name, avatar } oder null für einen Bot. Welche Karte der Server nicht verrät, für die liegt irgendeine andere da, s. hidden.js. Passt etwas nicht zusammen oder ist der Tisch weit
 // zurück, etwa nach einer Pause im Hintergrund, holt rebuild() den ganzen Stand neu.
 import { request, isSignedIn } from "./account.js";
+import { callBack } from "./attention.js";
 import { play } from "./capture.js";
 import * as hachihachi from "./hachihachi-engine.js";
 import { NINTENDO } from "./hachihachi-values.js";
 import { fillIn, follow } from "./hidden.js";
+import { t } from "./i18n.js";
 import * as koikoi from "./koikoi-engine.js";
 import { note } from "./log.js";
 import { HUMAN } from "./opponents.js";
@@ -141,6 +143,7 @@ function createDuel(view) {
         waiting.get(e.n)?.forEach((done) => done(e));
         waiting.delete(e.n);
         if (d.behind() && !document.hidden) return d.rebuild();
+        if (clock && !clock.who) callBack(t("yourTurn")); // nur wenn die App verdeckt ist
         on.step?.();
       }
       on.change?.();
