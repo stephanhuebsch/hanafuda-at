@@ -1,31 +1,31 @@
-// Sprachen. Neue Sprache: js/lang/en.js übersetzen, hier und in index.html (Import Map) und sw.js eintragen.
+// Sprachen. Neue Sprache: js/lang/en.js übersetzen, hier und in index.html (Import Map und das Skript danach) und sw.js eintragen.
+// Geladen wird nur die gewählte. applyLanguage() muss darum fertig sein, bevor irgendwo t() steht; beim Start wartet js/app.js darauf.
 // Schrift und Umbruch für Japanisch: style.css, :lang(ja).
 // Namen von Kartendesigns, Hintergründen und Icons dürfen höchstens 120 px breit sein, sonst passen sie nicht in ihre Zeile.
 // Die deutschen Texte der Seite stehen in index.html; Elemente mit data-t="schlüssel" bekommen in anderen
 // Sprachen den Text aus page. Alles, was die Skripte schreiben, holen sie mit t("schlüssel").
-import de from "./lang/de.js";
-import en from "./lang/en.js";
-import ja from "./lang/ja.js";
 import * as store from "./store.js";
 
 export const LANGUAGES = [
-  { id: "de", name: "Deutsch", texts: de },
-  { id: "en", name: "English", texts: en },
-  { id: "ja", name: "日本語", texts: ja },
+  { id: "de", name: "Deutsch", load: () => import("./lang/de.js") },
+  { id: "en", name: "English", load: () => import("./lang/en.js") },
+  { id: "ja", name: "日本語", load: () => import("./lang/ja.js") },
 ];
 
 // Ohne eigene Wahl gilt die Sprache des Geräts: Deutsch für Deutschland, Österreich und die Schweiz (Firefox
-// meldet nur „de“), Japanisch für Geräte auf Japanisch, für alle anderen Englisch
+// meldet nur „de“), Japanisch für Geräte auf Japanisch, für alle anderen Englisch. Dieselbe Regel steht im Skript in index.html
 const detect = () => {
   const device = navigator.languages?.[0] || navigator.language || "";
   const id = /^de(-(de|at|ch))?$/i.test(device) ? "de" : /^ja\b/i.test(device) ? "ja" : "en";
   return LANGUAGES.find((l) => l.id === id);
 };
-export const currentLanguage = () => LANGUAGES.find((l) => l.id === store.get("language")) || detect();
+const wanted = () => LANGUAGES.find((l) => l.id === store.get("language")) || detect();
+let current = LANGUAGES[0], texts = {}; // was gerade gilt
+export const currentLanguage = () => current;
 
 // Manche Texte sind Funktionen, etwa für Einzahl und Mehrzahl: t("wins", 3)
 export function t(key, ...values) {
-  const text = currentLanguage().texts[key] ?? de[key] ?? key;
+  const text = texts[key] ?? key;
   return typeof text === "function" ? text(...values) : text;
 }
 
@@ -37,9 +37,12 @@ export function localize(item, group, fields = ["name"]) {
 
 // data-t: Inhalt · data-t-label: aria-label und, falls vorhanden, title · data-t-title: Titel einer Dialogseite
 const originals = new Map();
-export function applyLanguage() {
-  const { id, texts } = currentLanguage();
-  document.documentElement.lang = id;
+// Lädt die gewählte Sprache, wenn sie noch nicht da ist, und stellt die Seite um. Kommt sie nicht, wirft es, und alles bleibt, wie es war
+export async function applyLanguage() {
+  const next = wanted(), loaded = (await next.load()).default;
+  if (next !== wanted()) return applyLanguage(); // inzwischen schon wieder eine andere
+  [current, texts] = [next, loaded];
+  document.documentElement.lang = current.id;
   const put = (node, slot, key, read, write) => {
     const seen = originals.get(node) || originals.set(node, {}).get(node);
     seen[slot] ??= read();

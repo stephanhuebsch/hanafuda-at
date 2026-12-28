@@ -1404,6 +1404,7 @@ export default {
     matchesMore: "Show more",
     clearMatches: "Clear list",
     clearMatchesAsk: "All past games you did not mark with a star will be deleted. Statistics and achievements stay.",
+    delete: "Delete",
     review: "Past match",
     reviewMatch: "View match",
     toHome: "Back to start",

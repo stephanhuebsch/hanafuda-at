@@ -248,9 +248,10 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
 
   function renderLanguage() {
     fill($("languages"), LANGUAGES.map((l) => {
-      const b = segment(l.name, l === currentLanguage(), () => {
+      const b = segment(l.name, l === currentLanguage(), async () => {
+        const before = store.get("language");
         store.set("language", l.id);
-        applyLanguage();
+        try { await applyLanguage(); } catch { store.set("language", before); return play("gehtnicht"); } // offline und noch nicht gespeichert
         buildGames();
         go("sprache"); // auch der Titel wechselt die Sprache
         onLanguage();
@@ -272,8 +273,8 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     ({ dataset: { settings } }) => go(settings || "", !!settings));
   stickyHeads($("settingsDialog").querySelector(".sheet-body"), ".page:not([hidden]) h3");
   // In einem anderen Fenster oder auf einem anderen Gerät wurde etwas geändert
-  addEventListener("elsewhere", () => {
-    applyLanguage();
+  addEventListener("elsewhere", async () => {
+    await applyLanguage().catch(() => {});
     applyVolume();
     shop.applyAll();
     shop.refresh();

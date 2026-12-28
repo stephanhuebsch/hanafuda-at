@@ -397,7 +397,7 @@ function redrawCards() {
 }
 
 setupSound();
-applyLanguage();
+await applyLanguage();
 applyTheme();
 applyWorn();
 applyIcon();

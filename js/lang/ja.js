@@ -1402,6 +1402,7 @@ export default {
     matchesMore: "もっと見る",
     clearMatches: "一覧を空にする",
     clearMatchesAsk: "星を付けていない過去の対戦をすべて削除します。統計と実績は残ります。",
+    delete: "削除",
     review: "過去の対戦",
     reviewMatch: "対戦を見直す",
     toHome: "ホームへ",
