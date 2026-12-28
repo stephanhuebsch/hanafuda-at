@@ -1,109 +1,94 @@
 # Hanafuda 花札
 
-*[English](#english) · [日本語](#日本語)*
+***English** · [Deutsch](README.de.md) · [日本語](README.ja.md)*
 
-**Japanische Hanafuda-Karten im Browser: Koi-Koi und Hachi-Hachi, allein gegen elf Gegner oder live gegen echte Menschen.**
+**Japanese Hanafuda cards in your browser: play Koi-Koi and Hachi-Hachi online, alone against eleven computer opponents or live against real people.**
 
-### [Jetzt spielen auf hanafuda.at](https://hanafuda.at)
+### [Play now at hanafuda.at](https://hanafuda.at)
 
-![Eine Partie Koi-Koi am Spieltisch](.github/screenshots/tisch.webp)
+![A game of Koi-Koi at the table](.github/screenshots/en/tisch.webp)
 
-**Kostenlos. Open Source. Keine Werbung. Kein Tracking.**
+**Free. Open source. No ads. No tracking.**
 
-Es gibt nichts zu kaufen, keine Premium-Version und keine Wartezeiten. Du brauchst weder ein Konto noch eine E-Mail-Adresse. Der gesamte
-Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut.
+There is nothing to buy, no premium version and no waiting. You need neither an account nor an email address. All of the source code
+is right here, so you can see for yourself what the app does.
 
 <p align="center">
-  <img src=".github/screenshots/start.webp" width="24%" alt="Startseite">
-  <img src=".github/screenshots/gegner.webp" width="24%" alt="Auswahl der Gegner, hier der Phönix">
-  <img src=".github/screenshots/menschen.webp" width="24%" alt="Hachi-Hachi gegen zwei Menschen">
-  <img src=".github/screenshots/sammlung.webp" width="24%" alt="Kartensammlung nach Monaten">
+  <img src=".github/screenshots/en/start.webp" width="24%" alt="Home screen">
+  <img src=".github/screenshots/en/gegner.webp" width="24%" alt="Choosing an opponent, here the Phoenix">
+  <img src=".github/screenshots/en/menschen.webp" width="24%" alt="Hachi-Hachi against two people">
+  <img src=".github/screenshots/en/sammlung.webp" width="24%" alt="Card collection by month">
 </p>
 
-## English
+## What you get
 
-**[Play Hanafuda on hanafuda.at](https://hanafuda.at/en/play-hanafuda-online.html):** the Japanese card games Koi-Koi (two players) and Hachi-Hachi
-(three players), free in your browser. Play against eleven computer opponents or live against people. No ads, no tracking, nothing to buy, and no
-account needed to play against the computer. Works on phone, tablet and computer, also offline, in English, German and Japanese.
+### Play
 
-New to the game? A guided first game explains every move. To read: [Koi-Koi rules](https://hanafuda.at/en/koi-koi-rules.html),
-[Hachi-Hachi rules](https://hanafuda.at/en/hachi-hachi-rules.html), [all 48 cards and their meanings](https://hanafuda.at/en/hanafuda-cards.html),
-[glossary](https://hanafuda.at/en/hanafuda-glossary.html).
+- **Two classics:** Koi-Koi for two players and Hachi-Hachi for three, with adjustable rules
+- **Eleven opponents with a character of their own:** from easy to hard, plus figures from the cards such as the Crane, the Poet and the Phoenix, each with its own way of playing
+- **Against people:** One click, and the app looks for someone of about your strength. If you step away for a moment, a bot plays for you
+- **Watch:** Follow other people’s matches, even without an account
+- **Phrases instead of chat:** “Nice move!” and “Well played!” with one tap, and everyone reads them in their own language
 
-## 日本語
+### Learn
 
-**[hanafuda.atで花札を遊ぶ](https://hanafuda.at/ja/hanafuda-online.html)：** こいこい（二人）と八八（三人）をブラウザで無料で遊べます。11人のコンピューター相手にも、オンラインで人とも対戦できます。広告も課金もなく、コンピューターとの対戦には登録もいりません。
-[こいこいのルール](https://hanafuda.at/ja/koikoi-rules.html)、[八八のルール](https://hanafuda.at/ja/hachihachi-rules.html)、[花札48枚の種類と意味](https://hanafuda.at/ja/hanafuda-cards.html)
+- **Guided first game:** It explains everything from the first move on
+- **Rules to look up and print:** [Koi-Koi](https://hanafuda.at/en/koi-koi-rules.html) and [Hachi-Hachi](https://hanafuda.at/en/hachi-hachi-rules.html), each game on a single A4 page, plus a [glossary](https://hanafuda.at/en/hanafuda-glossary.html)
+- **About the cards:** [all 48 Hanafuda cards and their meanings](https://hanafuda.at/en/hanafuda-cards.html)
+- **Review your matches:** Go through any past match move by move. The teacher shows where you could have done better, and you can play on from any position
 
-## Das steckt drin
+### Collect and customise
 
-### Spielen
+- **30 card designs:** classic, ukiyo-e, origami, Bauhaus, manga, neon, pixel art and more
+- **Backgrounds, card sleeves, profile pictures and accessories:** all for coins you earn by playing. Nothing costs real money
+- **Card collection:** Look at all 48 cards up close, compare the designs and build your own deck from them
+- **More than 140 achievements** and detailed statistics
 
-- **Zwei Klassiker:** Koi-Koi zu zweit und Hachi-Hachi zu dritt, mit einstellbaren Regeln
-- **Elf Gegner mit eigenem Charakter:** von leicht bis stark, dazu Figuren von den Karten wie Kranich, Dichter und Phönix, jede mit ihrer eigenen Spielweise
-- **Gegen Menschen:** Ein Klick, und die App sucht jemanden, der ungefähr gleich stark ist. Wer kurz weg ist, wird von einem Bot vertreten
-- **Zuschauen:** Sieh anderen bei ihren Partien zu, auch ohne Konto
-- **Sprüche statt Chat:** „Schöner Zug!“ und „Gut gespielt!“ mit einem Tipp, und jeder liest sie in seiner Sprache
+### Everywhere
 
-### Lernen
+- **Installable** on phone, tablet and computer, no app store needed
+- **Playable offline** once the page has loaded
+- **English, German and Japanese**
+- **With mouse, finger or keyboard,** and with a screen reader too
+- **An account if you want one:** The same progress on all your devices, with just a username and a password
 
-- **Lernspiel:** Eine geführte Partie erklärt alles vom ersten Zug an
-- **Regeln zum Nachschlagen und Ausdrucken:** [Koi-Koi](https://hanafuda.at/de/koi-koi-regeln.html) und [Hachi-Hachi](https://hanafuda.at/de/hachi-hachi-regeln.html), jedes Spiel auf einer Seite A4
-- **Kartenkunde:** [alle 48 Karten und ihre Bedeutung](https://hanafuda.at/de/hanafuda-karten.html)
-- **Partien auswerten:** Jedes frühere Spiel lässt sich Zug für Zug ansehen. Der Lehrmeister zeigt, wo es besser gegangen wäre, und du kannst von jeder Stelle aus weiterspielen
+## Your data is yours
 
-### Sammeln und gestalten
+- No ads, no visitor statistics, and the app loads nothing from other providers
+- Without an account, your progress stays on your device, and the site does not set a single cookie
+- With an account, the server stores only what the game needs. You can delete it yourself at any time
+- You can export your progress as a file and import it again
 
-- **30 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
-- **Hintergründe, Kartenhüllen, Profilbilder und Accessoires:** alles mit Münzen, die man beim Spielen verdient. Für echtes Geld gibt es nichts
-- **Kartensammlung:** alle 48 Karten groß ansehen, die Designs vergleichen und daraus ein eigenes Deck zusammenstellen
-- **Über 140 Erfolge** und eine ausführliche Statistik
+## How it is built
 
-### Überall
+Plain HTML, CSS and JavaScript, with no framework, no build step and no dependencies. The server for accounts and for matches against
+people is a small Node.js program, also without any packages, and lives in [`server/`](server). It uses the same rules as the app,
+shuffles the cards itself and never tells anyone about cards they are not allowed to see. Comments in the code are in German.
 
-- **Installierbar** auf Handy, Tablet und Computer, ohne App-Store
-- **Offline spielbar,** sobald die Seite einmal geladen ist
-- **Deutsch, Englisch und Japanisch**
-- **Mit Maus, Finger oder Tastatur,** auch mit Bildschirmleser
-- **Konto, wenn du willst:** Derselbe Spielstand auf allen Geräten, nur mit Benutzername und Passwort
-
-## Deine Daten gehören dir
-
-- Keine Werbung, keine Besucherstatistik, und die App lädt nichts von anderen Anbietern
-- Ohne Konto bleibt dein Spielstand auf deinem Gerät, und die Seite setzt kein einziges Cookie
-- Mit Konto speichert der Server nur, was für das Spielen nötig ist. Du kannst es jederzeit selbst löschen
-- Dein Spielstand lässt sich als Datei exportieren und wieder einlesen
-
-## Technik
-
-Reines HTML, CSS und JavaScript, ohne Framework, ohne Build-Schritt und ohne Abhängigkeiten. Der Server für Konten und Partien gegen Menschen
-ist ein kleines Node.js-Programm, ebenfalls ohne fremde Pakete, und liegt in [`server/`](server). Es benutzt dieselben Regeln wie die App,
-mischt selbst und verrät niemandem Karten, die er nicht sehen darf.
-
-## Lokal starten
+## Run it locally
 
 ```bash
 python3 -m http.server 8000
 ```
 
-Dann `http://localhost:8000/` öffnen. Damit läuft alles bis auf Konten und Partien gegen Menschen; mit ihnen (Node.js ab 24):
+Then open `http://localhost:8000/`. Everything works except accounts and matches against people. To include those (Node.js 24 or later):
 
 ```bash
 node tools/lokal/lokal.mjs
 ```
 
-Alle Tests, die ohne Browser und die mit (dafür braucht es Playwright für Python):
+All tests, with and without a browser (this needs Playwright for Python):
 
 ```bash
 python3 tests/alle.py
 ```
 
-## Lizenz
+## License
 
-Copyright 2026 Stephan Hübsch. Das Programm steht unter der [Apache-Lizenz 2.0](LICENSE): Du darfst es verwenden, ändern und
-weitergeben, auch kommerziell. Dabei musst du den Copyright-Vermerk, die Lizenz und die Datei [NOTICE](NOTICE) mit der Namensnennung
-mitgeben und geänderte Dateien als geändert kennzeichnen.
+Copyright 2026 Stephan Hübsch. The program is licensed under the [Apache License 2.0](LICENSE): You may use, change and share it, also
+commercially. When you do, include the copyright notice, the license and the [NOTICE](NOTICE) file with its attributions, and mark the
+files you changed.
 
-**Das gilt nicht für alle Bilder und Klänge.** Viele Kartendesigns stammen von anderen und haben eigene Lizenzen, meist CC BY-SA 4.0. Zwei
-davon (`vendor/cards-minimal/` und `vendor/cards-pop/`) dürfen nur nicht kommerziell genutzt werden. Die vollständige Liste steht in
-[NOTICE](NOTICE), die Einzelquellen stehen jeweils in `SOURCES.txt`.
+**This does not cover all images and sounds.** Many card designs were made by others and have their own licenses, mostly CC BY-SA 4.0. Two
+of them (`vendor/cards-minimal/` and `vendor/cards-pop/`) may only be used non-commercially. The full list is in [NOTICE](NOTICE), and the
+individual sources are in each `SOURCES.txt`.

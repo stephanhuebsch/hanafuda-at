@@ -10,7 +10,7 @@ set -euo pipefail
 SERVER=${HANAFUDA_SERVER:-hanafuda}
 ADRESSE=${HANAFUDA_ADRESSE:-https://hanafuda.at}
 # Nur für die Entwicklung, gehört nicht auf den Server. LICENSE und NOTICE müssen mit
-WEG=(/.github/ /.gitattributes /.gitignore /CLAUDE.md /README.md /server/ /tests/ /tools/)
+WEG=(/.github/ /.gitattributes /.gitignore /CLAUDE.md "/README*.md" /server/ /tests/ /tools/)
 
 cd "$(dirname "$0")/.."
 probe=()
