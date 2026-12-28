@@ -846,6 +846,7 @@ export default {
   "duel.void": "Everyone was away for too long. The match does not count.",
   "duel.foeResigned": (names) => `${names.join(" and ")} resigned.`,
   "duel.youResigned": "You resigned.",
+  "duel.tooSoon": "No round had been finished yet, so this earns no coins and no achievements.",
   "duel.youLeft": "A bot was playing for you at the end, so the match counts as lost.",
   "duel.foeLeft": (names) => `${names.join(" and ")} ${names.length === 1 ? "was" : "were"} no longer there at the end.`,
   "duel.noCount": (names) => `${names.join(" and ")} ${names.length === 1 ? "was" : "were"} no longer there at the end. Losing to a substitute bot does not count.`,

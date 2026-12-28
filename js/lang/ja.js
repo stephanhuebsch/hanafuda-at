@@ -844,6 +844,7 @@ export default {
   "duel.void": "全員が長く離れていたため、この対戦は記録されません。",
   "duel.foeResigned": (names) => `${names.join("と")}が投了しました。`,
   "duel.youResigned": "投了しました。",
+  "duel.tooSoon": "まだ1回も終わっていないため、コインと実績は付きません。",
   "duel.youLeft": "最後はボットが代わりに打っていたため、負けになります。",
   "duel.foeLeft": (names) => `${names.join("と")}は最後にはいませんでした。`,
   "duel.noCount": (names) => `${names.join("と")}は最後にはいませんでした。代わりのボットに負けても記録されません。`,

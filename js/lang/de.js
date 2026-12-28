@@ -847,6 +847,7 @@ export default {
   "duel.void": "Alle waren zu lange weg. Die Partie zählt nicht.",
   "duel.foeResigned": (names) => `${names.join(" und ")} ${names.length === 1 ? "hat" : "haben"} aufgegeben.`,
   "duel.youResigned": "Du hast aufgegeben.",
+  "duel.tooSoon": "Weil noch keine Runde zu Ende war, gibt es dafür keine Münzen und keine Erfolge.",
   "duel.youLeft": "Am Ende hat ein Bot für dich gespielt, darum zählt die Partie als verloren.",
   "duel.foeLeft": (names) => `${names.join(" und ")} ${names.length === 1 ? "war" : "waren"} am Ende nicht mehr da.`,
   "duel.noCount": (names) => `${names.join(" und ")} ${names.length === 1 ? "war" : "waren"} am Ende nicht mehr da. Gegen einen Ersatz-Bot zählt das nicht als Niederlage.`,

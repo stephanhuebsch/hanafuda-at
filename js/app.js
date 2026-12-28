@@ -201,9 +201,13 @@ async function enterDuel() {
   if (!duel) return goHome(true);
   startDuel(duel);
 }
+// Gibt jemand noch in der ersten Runde auf, ist nichts gespielt: Ein solcher Sieg steht nur in der Bilanz beim Server und bringt weder Münzen noch Erfolge.
+// Sonst ließe sich beides mit einem Freund sammeln, der zehnmal gleich aufgibt
+const tooSoon = ({ outcome, record }) => outcome === "won" && !record;
 // Zählt das Ergebnis, s. resultFor() in server/konten/partien.mjs; liefert die Münzen. Aufgeben bringt keine, und was ein Bot für einen gewonnen hat, auch nicht
-function countDuel({ id: match, game: id, outcome, reason, quit, away, foes, scores, record, versus }) {
-  const won = outcome === "won", ids = foes.map(({ bot }) => bot || HUMAN);
+function countDuel(result) {
+  if (tooSoon(result)) return 0;
+  const { id: match, game: id, outcome, reason, quit, away, foes, scores, record, versus } = result, won = outcome === "won", ids = foes.map(({ bot }) => bot || HUMAN);
   const coins = quit[0] || away[0] || !record ? 0 : Math.round(PLAY[id].coins({ scores, rules: record.rules }) * (won ? factorOf(ids) : 1));
   if (outcome !== "none") store.recordGame(id, won, reason === "resigned" ? [HUMAN] : ids, outcome === "lost"); // eine Figur, die nur mitspielte, ist dann nicht besiegt
   if (won) store.mark(id, "sieg");
@@ -226,7 +230,7 @@ async function showDuelEnd(duel, s = null) {
   const first = reason !== "void" && await claim(result.id).catch(() => false); // sonst zählt es beim nächsten Start
   if (currentDuel() !== duel) return;
   const coins = first ? countDuel(result) : 0;
-  if (first && outcome === "won") {
+  if (first && outcome === "won" && !tooSoon(result)) {
     markStyle(duel.game);
     if (s) playing.markWin(s);
   }
@@ -238,7 +242,7 @@ async function showDuelEnd(duel, s = null) {
     : outcome === "none" ? ["duel.noCount", left] : left.length ? ["duel.foeLeft", left] : null;
   const standing = { scores, foes: foes.map(({ bot }) => bot || HUMAN), people: foes.map((foe) => (foe.bot ? null : foe)) };
   $("winTitle").textContent = t(outcome === "none" ? "duel.noneTitle" : outcome);
-  $("winText").textContent = [...(reason === "void" ? [] : [playing.finalText(standing)]), ...(why ? [t(...why)] : [])].join(" ");
+  $("winText").textContent = [...(reason === "void" ? [] : [playing.finalText(standing)]), ...(why ? [t(...why)] : []), ...(tooSoon(result) ? [t("duel.tooSoon")] : [])].join(" ");
   $("winSpeech").replaceChildren(...(versus && outcome !== "none" ? versusLines(foes, versus) : []));
   openEnd(newsFor(coins), coins, outcome === "none" ? "tied" : outcome, avoidLines(foes));
 }
