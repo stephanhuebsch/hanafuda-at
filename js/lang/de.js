@@ -48,6 +48,7 @@ export default {
   quizFirstTry: (n) => `${n} davon auf Anhieb`,
 
   "design.mantia.name": "Klassisch",
+  "design.buehne.name": "Bühne",
   "design.stickerei.name": "Stickerei",
   "design.buntglas.name": "Buntglas",
   "design.porzellan.name": "Porzellan",

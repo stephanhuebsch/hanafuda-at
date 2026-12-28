@@ -66,6 +66,7 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // das erste Design ist die Vorgabe.
 // from: nimmt die Bilder eines anderen Decks · alive: Das Bild bewegt sich, s. js/alive.js; nur für die Karten von mantia
 // light: „glass“: In der Großansicht wandert Licht hinter den Scheiben · „thread“: Goldfäden funkeln, s. lit() in js/foil-glsl.js
+// room: Hinter der Karte liegt ein Raum, in den man in der Großansicht beim Neigen hineinsieht, s. js/room.js; die Dateien dazu in raum/
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
 export const DESIGNS = [
   { id: "mantia", group: "klassisch", free: true, type: "svg", edge: "#000" },
@@ -92,6 +93,7 @@ export const DESIGNS = [
   { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c", glow: true },
   { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1" },
   { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true },
+  { id: "buehne", group: "besonders", type: "webp", edge: "#241a17", rim: .042, dark: true, painted: 2, room: true }, // zeichnet tools/tatebanko/
   { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, painted: true, inset: .06, light: "thread" }, // dieses und die nächsten zeichnet tools/kartendesigns/
   { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, painted: 2, inset: .04, light: "glass" },
   { id: "porzellan", group: "besonders", type: "webp", edge: "#1d2f7d", inset: .06 },
@@ -314,6 +316,9 @@ export function applyIcon() {
 const faceOf = (card, design) => (design?.own ? design.faces.get(card.id) : design);
 const filesOf = (design, big) => DECK.map((card) => [card, faceOf(card, design)]).filter(([, d]) => d?.type && !(big && d.type === "svg")).map(([card, d]) => cardFile(card, d, big));
 
+// Was zu den Räumen dahinter gehört, je Karte, Monat und Deck, s. js/room.js
+const roomsOf = (design) => [...new Set(DECK.flatMap((card) => { const d = faceOf(card, design); return d?.room ? [card.id, card.id.slice(0, 2), "deck"].map((f) => deckFile(d, `raum/${f}.bin`)) : []; }))];
+
 // Lädt die Karten eines Designs so, wie Tisch und Raster sie zeigen, und liefert die Bilder; SVGs gibt es nur in einer Größe. Der Service
 // Worker behält sie für offline. Scheitert ohne Verbindung
 export const loadFaces = (design) => Promise.all(filesOf(design, false).map((src) => new Promise((done, failed) => {
@@ -328,7 +333,7 @@ let later = null;
 export async function loadDesign(design) {
   const mine = later = {};
   const faces = await loadFaces(design);
-  if (later === mine) setTimeout(() => keepBig(filesOf(design, true), () => later === mine), 1500);
+  if (later === mine) setTimeout(() => keepBig([...filesOf(design, true), ...roomsOf(design)], () => later === mine), 1500);
   return faces;
 }
 async function keepBig(files, wanted) {
@@ -350,11 +355,11 @@ export const playsOf = (card) => store.get("plays")[card.id] || 0;
 export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (testing() && store.get("testOpen")));
 export const finishOf = (card) => finishesOf(card).find((f) => f.id === store.get("finish")[card.id])?.id;
 function refine(face, card, design, big) {
-  const finish = finishOf(card) || ((design.alive || (design.light && (big || design.light === "thread"))) && "plain");
+  const finish = finishOf(card) || ((design.alive || (design.room && big) || (design.light && (big || design.light === "thread"))) && "plain");
   if (!finish || (finish === "plain" && !canFoil())) return;
   if (!canFoil()) return face.append(el("i", "rim")); // Browser ohne WebGL
   const file = (big) => design.type && cardFile(card, design, big);
-  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, edge: design.rim || .056, inset: design.inset, dark: design.dark, glow: design.glow, painted: design.painted }));
+  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, room: big && design.room && deckFile(design, "raum/"), edge: design.rim || .056, inset: design.inset, dark: design.dark, glow: design.glow, painted: design.painted }));
 }
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
 export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id, DECK.map(finishOf)]);
@@ -404,6 +409,7 @@ export function renderFace(card, only, big = false, sleeve = only || card.design
   const face = el("div", `face front design-${design.id}`);
   face.style.setProperty("--month", MONTHS[card.month][design.dark ? "bright" : "color"]);
   face.classList.toggle("dunkel", !!design.dark);
+  face.classList.toggle("with-room", !!design.room);
   if (design.type) {
     face.classList.add("design-bild");
     face.style.setProperty("--edge", design.edge);

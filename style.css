@@ -1094,6 +1094,7 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
    gekreuzt. Dann zerschneidet er die Karte, und an der Naht schimmert als feine senkrechte Linie der Hintergrund durch */
 .big-card.turning { transform-style: preserve-3d; }
 .big-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 50%), rgb(255 255 255 / .38), transparent 60%); box-shadow: var(--soft-edge); opacity: var(--shine, 0); will-change: opacity; }
+.big-card:has(.with-room)::after { opacity: calc(var(--shine, 0) * .4); } /* sonst läge Dunst vor dem Raum hinter der Karte */
 .viewer-cover { position: fixed; z-index: 1; pointer-events: none; }
 .viewer-fly { position: fixed; z-index: 1; top: 0; left: 0; pointer-events: none; } /* fliegt vom Cover-Flow zurück ins Raster, s. flyToGrid() */
 .mini.landing { z-index: 1; } /* scrollt man dabei, hängt sie an ihrem Platz */

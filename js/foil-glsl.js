@@ -20,6 +20,7 @@ uniform float seed;         // je Karte anders
 uniform float edge;         // Breite des Rahmens
 uniform float dark;         // 1 = Kartendesign mit dunklem Papier
 uniform float glow;         // 1 = dunkle Linien leuchten vor dem Nachthimmel
+uniform bool opened;         // das Bild zeigt den Raum hinter der Karte (js/room.js)
 uniform float painted;      // 1 = Gemälde: ohne Flächen und Umrisse, bleibt als Ganzes stehen; 2 = heller Druck, das Bild kommt stärker durch
 uniform float px;           // Größe eines Bildpunkts
 uniform vec4 zone[64];      // Bewegungen im animierten Design, je vier Vektoren, s. pose() in js/alive.js
@@ -169,7 +170,7 @@ void main() {
   V = normalize(toCard(vec3(0, 0, 2.7)) - q); L = normalize(toCard(vec3(-.9, -1.7, 2.3)) - q); H = normalize(L + V);
   src = live(uv);
   vec4 c = design();
-  if (zones > 0 || lamp + thread > 0.) c = vec4(mix(lit(picture(src), src), c.rgb, c.a), 1.); // sonst sähe man durch den Goldrand das unbewegte Bild
+  if (zones > 0 || opened || lamp + thread > 0.) c = vec4(mix(lit(picture(src), src), c.rgb, c.a), 1.); // sonst sähe man durch den Goldrand das unbewegte Bild
   c.rgb = clamp(c.rgb, 0., 1.); result = vec4(c.rgb * c.a, c.a);
 }`;
 // Ein Hauch Lack über der ganzen Karte

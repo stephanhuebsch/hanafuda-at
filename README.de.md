@@ -46,10 +46,11 @@ Und wer das Spiel schon kann, lässt seine Partien auswerten und sieht, welcher 
 ![Die Kranichkarte in vielen der Kartendesigns, darunter Ukiyo-e, Stickerei, Buntglas, Neon und Tusche](.github/screenshots/banner-sammeln.webp)
 
 Deine Punkte bringen dir Münzen, und mit ihnen richtest du dir im Shop deinen Tisch neu ein. Viele Kartendesigns sind eigens für diese App
-entstanden, etwa Stickerei, Buntglas und Tusche. Bei Ukiyo-e ist jede Karte ein Ausschnitt aus einem echten japanischen Farbholzschnitt. Und
+entstanden, etwa Stickerei, Buntglas und Tusche. Bei der Bühne steht hinter jeder Karte ein kleiner Raum aus Papier, wie in den japanischen
+Guckkästen namens Tatebanko: Neigst du die Karte in der Großansicht, siehst du hinein. Bei Ukiyo-e ist jede Karte ein Ausschnitt aus einem echten japanischen Farbholzschnitt. Und
 Karten, die du oft genug gespielt hast, kannst du veredeln: mit Goldrand, Milchstraße oder Kintsugi.
 
-- **35 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
+- **36 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
 - **Hintergründe, Kartenhüllen, Profilbilder und Accessoires:** alles mit Münzen, die man beim Spielen verdient. Für echtes Geld gibt es nichts
 - **Kartensammlung:** alle 48 Karten groß ansehen, die Designs vergleichen und daraus ein eigenes Deck zusammenstellen
 - **Über 140 Erfolge** und eine ausführliche Statistik

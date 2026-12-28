@@ -122,6 +122,10 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   betroffenen Karten in mehreren Augenblicken ansehen: Ist ein Ausschlag größer als der weiche Rand seiner Ellipse, faltet sich das Bild und Linien verschmieren
 - **Licht im Kirchenfenster** (Kartendesign „Buntglas“; `light: "glass"` in `DESIGNS`): In der Großansicht wandert die Sonne hinter den Scheiben, mit Laub davor und farbigen Strahlen im Raum, auch
   unter jeder Veredelung (`window()` in `js/foil-glsl.js`). Der Effekt bleibt bewusst sanft, etwa 0,8- bis 1,2-mal so hell wie das Bild: Stärker wurden manche Farben grell, andere düster. Was Blei ist, erkennt sie daran, dass es dunkel ist: Neue Scheiben brauchen darum mindestens eine helle Grundfarbe
+- **Raum hinter der Karte** (Kartendesign „Bühne“; `room: true` in `DESIGNS`): Nur in der Großansicht ist die Karte ein Fenster in einen Guckkasten nach Art der japanischen Tatebanko, in den man beim Neigen
+  hineinsieht, auch unter jeder Veredelung. Überall sonst liegt dort das fertige Bild, das kostet am Tisch nichts. `js/room.js` lädt die Bögen einer Karte (`vendor/cards-<id>/raum/`, je Karte eine Datei, dazu eine je Monat und eine
+  fürs Deck mit dem, was mehrere brauchen) und kommt erst, wenn eine solche Karte groß zu sehen ist; `js/room-glsl.js` verfolgt je Bildpunkt einen Blickstrahl und ist das Aussehen von Papier und Licht. Schatten rechnet sie nur
+  einmal beim Öffnen. Mit „Bewegung reduzieren“ bewegt sich nichts von selbst. Ein neues Deck dieser Art gehört auch in `ROOMS` in `sw.js`, sonst fehlt der Raum offline
 - **Funkelnde Goldfäden** (Kartendesign „Stickerei“; `light: "thread"` in `DESIGNS`): Wo Goldfaden liegt, ist das Bild um einen Hauch durchsichtig (`SPUR` in `stickerei.py`), sonst sähe
   die App ihn nicht von gelber Seide unterschieden. `threads()` in `js/foil-glsl.js` lässt genau diese Stellen aufblitzen, in der Großansicht immer, am Tisch reihum bei wenigen Karten
 - **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss und ein halb durchsichtiges Bild mit
@@ -195,9 +199,10 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Ukiyo-e (`ukiyoe.py`, Werkzeug `drucke.py`) zeichnet nichts: Jede Karte ist ein Ausschnitt aus dem Scan eines gemeinfreien Farbholzschnitts, manche mit einer Figur aus einem
   zweiten. So bleibt es auch bei Änderungen: lieber ein anderes Blatt suchen als etwas dazumalen. Die Scans liegen nicht im Repo; welche es sind und wie man sie lädt, steht oben in der Datei.
   Die Museen sperren, wer viele Anfragen zugleich schickt: eins nach dem anderen laden
-- **Tatebanko** (`tools/tatebanko/`, Entwurf, noch nicht in der App): Karten, in die man beim Neigen hineinsieht wie in einen Guckkasten, bisher nur der Kranich in drei Fassungen.
-  `python tools/tatebanko/zeichnen.py ORDNER` zeichnet sie und schreibt eine Seite zum Ausprobieren. Jede Karte besteht aus 13 bis 18 Bögen Papier, jeder mit seinem Platz im Raum; `raum.js` verfolgt
-  dafür je Bildpunkt einen Blickstrahl. An Wänden endet jede Kulisse, sonst ragt sie beim Neigen hindurch
+- **Tatebanko** (`tools/tatebanko/`) macht die Kartendesigns mit Raum, s. „Raum hinter der Karte“. Je Design ein Skript, das alle 48 Karten als Bögen Papier zeichnet (`@teil`) und in `karte(monat, art)` sagt, welche
+  Bögen auf welcher Karte stehen; `bogen.py` ist das gemeinsame Werkzeug, `karten.py` baut: `python tools/tatebanko/karten.py ORDNER buehne 03 --schau` zeigt den März gerade und geneigt, ohne Monat und ohne `--schau` entsteht
+  das fertige Deck. Nur so ein vollständiger Lauf darf nach `vendor/`: Ein Lauf mit einzelnen Monaten schreibt auch die gemeinsamen Dateien in `raum/` neu, und dann fehlt den anderen Karten etwas. Das Bild einer Karte malt derselbe
+  Shader wie den Raum, darum gehen sie beim Öffnen ohne Sprung ineinander über. An Wänden endet jede Kulisse, und was hinter etwas weitergeht, muss weit genug gezeichnet sein, sonst sieht man beim Neigen sein Ende. Höchstens 24 Bögen je Karte
 
 ## Server und Veröffentlichen
 
@@ -250,7 +255,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
   (`js/i18n.js`), ein fehlender Text fällt also nicht auf Deutsch zurück; ob alle da sind, prüft `tests/projekt.test.mjs`.
 - **Neues Kartendesign:** `DESIGNS` in `js/designs.js` (`group` ist der Abschnitt im Shop: klassisch, modern oder
   besonders), `DECKS` in `sw.js`, Name in allen Sprachen, Ordner `vendor/cards-<id>/` mit den 48 Karten, `lichter.webp`,
-  `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`), dazu Quelle und Lizenz auf der Seite `quellen` in `index.html`.
+  `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`, solche mit Raum `raum/`), dazu Quelle und Lizenz auf der Seite `quellen` in `index.html`.
   Reine Schriftdecks (`schrift`, `schrift-schwarz`) haben kein `type`, keinen Ordner und keinen Eintrag in `DECKS`; ihr Aussehen
   steht in `style.css` unter `.design-schrift`.
 - **Neuer Hintergrund:** eine Funktion in `SCENES` in `js/prints.js`, dazu `BACKGROUNDS` in `js/designs.js` (`color` ist die Farbe am

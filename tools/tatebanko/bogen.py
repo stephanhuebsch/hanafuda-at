@@ -1,4 +1,4 @@
-"""Werkzeug für das Kartendesign „Tatebanko“: ein Bogen Papier, der in einer bestimmten Tiefe im Guckkasten steht.
+"""Werkzeug für die Kartendesigns „Bühne“, „Goldwolken“ und „Laterne“: ein Bogen Papier, der in einer bestimmten Tiefe im Guckkasten steht.
 
 Gezeichnet wird so, wie man die Karte ungeneigt sieht, in den Maßen der anderen Kartendesigns (976 × 1600). Tiefer im Raum wirkt alles kleiner, darum
 wird jeder Bogen um weit(d) vergrößert in den Kasten gestellt: Ungeneigt sitzt dann alles genau dort, wo es gezeichnet wurde. Tiefen sind in
@@ -7,6 +7,7 @@ Kartenbreiten. Braucht numpy, scipy, pillow und pycairo.
 import math
 import pathlib
 import sys
+from collections import namedtuple
 from contextlib import contextmanager
 
 import cairo
@@ -18,7 +19,6 @@ sys.path.insert(0, str(pathlib.Path(__file__).parents[1] / "kartendesigns"))
 from natur import *  # noqa: Formen der Pflanzen und Tiere
 
 W, H, AUGE = 976, 1600, 2.7  # AUGE: Abstand des Auges in Kartenbreiten wie in js/foil-glsl.js
-GROSS = (832, 1344)  # so groß wird jeder Bogen gespeichert, ganz gleich, wie viel er zeigt
 weit = lambda d: 1 + d / AUGE
 
 
@@ -157,10 +157,25 @@ class Bogen:
         z[..., :3] = np.clip(z[..., :3] * m[..., None], 0, 1)
         self.lege(z)
 
-    def bild(self):
+    def bild(self, fein=1., rand=6):
+        """Das fertige Bild, auf das zugeschnitten, was darauf ist, und der Ausschnitt (0 bis 1); fein: Bildpunkte je Maß der Karte"""
         z = self.feld()
+        voll = z[..., 3] > .012
+        # Schmale Reste von Blättern, die eine Wand abschneidet
+        teile, n = nd.label(voll)
+        am_rand = set(np.unique(teile[:, 0])) | set(np.unique(teile[:, -1]))
+        for i, ort in enumerate(nd.find_objects(teile), 1):
+            if n > 1 and i in am_rand and ort[1].stop - ort[1].start < 16 * self.k:
+                z[ort][teile[ort] == i] = 0
+                voll[ort][teile[ort] == i] = False
+        ys, xs = np.nonzero(voll.any(1))[0], np.nonzero(voll.any(0))[0]
+        r = int(rand * self.k)
+        y0, y1, x0, x1 = max(ys[0] - r, 0), min(ys[-1] + r + 1, self.h), max(xs[0] - r, 0), min(xs[-1] + r + 1, self.w)
+        z = z[y0:y1, x0:x1]
+        f = min(fein / self.k, 1, 1000 / z.shape[1], 1640 / z.shape[0])
+        gross = max(8, round(z.shape[1] * f)), max(8, round(z.shape[0] * f))
         z = np.concatenate([z[..., :3] * z[..., 3:], z[..., 3:]], 2)
-        k = [np.asarray(Image.fromarray(z[..., i]).resize(GROSS, Image.LANCZOS)) for i in range(4)]
+        k = [np.asarray(Image.fromarray(z[..., i]).resize(gross, Image.LANCZOS)) for i in range(4)]
         a = np.clip(k[3], 0, 1)
         rgb = np.clip(np.stack(k[:3], 2) / np.maximum(a, 1e-3)[..., None], 0, 1)
         # Wo nichts ist, die Farbe vom nächsten Rand: Sonst zieht die Kompression dunkle Säume herein
@@ -168,7 +183,8 @@ class Bogen:
         if leer.any() and not leer.all():
             i = nd.distance_transform_edt(leer, return_distances=False, return_indices=True)
             rgb = rgb[i[0], i[1]]
-        return Image.fromarray((np.dstack([rgb, a]) * 255 + .5).astype(np.uint8), "RGBA")
+        aus = np.dstack([rgb, a]) if (a < .995).any() else rgb
+        return Image.fromarray((aus * 255 + .5).astype(np.uint8)), (x0 / self.w, y0 / self.h, x1 / self.w, y1 / self.h)
 
     # ------------------------------------------------ Im Kasten: Mitte und die beiden Kanten als Vektoren, y nach unten, z zum Auge
     def platz(self):
@@ -178,17 +194,90 @@ class Bogen:
 
 
 class Szene:
-    """Sammelt die Bögen einer Karte von vorn nach hinten"""
+    """Sammelt die Bögen eines Teils von vorn nach hinten"""
 
-    def __init__(self, id):
-        self.id, self.boegen, self.bilder = id, [], []
+    def __init__(self):
+        self.boegen, self.bilder = [], []
 
-    def dazu(self, b, platz=None, art=0, dick=0., wirft=1., bild=None, gelenk=None):
-        """b: Bogen oder None, dann zeigt er das Bild Nummer bild noch einmal · platz: statt gerade in der Tiefe d · art: s. raum.js ·
-        gelenk: [Punkt, Achse, Ausschlag in Grad], um die der Bogen langsam hin und her schwingt"""
+    def dazu(self, b, platz=None, art=0, dick=0., wirft=1., bild=None, gelenk=None, licht=0., fein=1., guete=82, ganz=False):
+        """b: Bogen oder None, dann zeigt er das Bild Nummer bild noch einmal · platz: statt gerade in der Tiefe d · art, licht: s. M und E in js/room-glsl.js ·
+        gelenk: [Punkt, Achse, Ausschlag in Grad, Tempo, Verzug], um die der Bogen langsam hin und her schwingt · ganz: nicht zuschneiden"""
         if bild is None:
             bild = len(self.bilder)
-            self.bilder.append(b.bild())
-        p, u, v = platz or b.platz()
-        self.boegen.append(dict(p=p, u=u, v=v, m=[dick, art, wirft, bild], **(dict(g=[list(gelenk[0]), list(gelenk[1]), [gelenk[2], 0, 0]]) if gelenk else {})))
+            i, teil = b.bild(fein, 1e9 if ganz else 6)
+            self.bilder.append((i, guete, teil))
+        x0, y0, x1, y1 = self.bilder[bild][2]
+        p, u, v = (np.array(q, float) for q in platz or b.platz())
+        p, u, v = p + u * ((x0 + x1) / 2 - .5) + v * ((y0 + y1) / 2 - .5), u * (x1 - x0), v * (y1 - y0)
+        g = gelenk and dict(g=[list(gelenk[0]), list(gelenk[1]), list(gelenk[2:])])
+        self.boegen.append(dict(p=p.tolist(), u=u.tolist(), v=v.tolist(), m=[dick, art, wirft, bild], **(dict(e=licht) if licht else {}), **(g or {})))
         return bild
+
+
+Auftrag = namedtuple("Auftrag", "modul name werte")
+
+
+def teil(f):
+    """Macht aus f(s, …) ein Teil: Der Aufruf ohne s zeichnet noch nichts, sondern merkt es nur vor. Gleiche Teile mit gleichen Werten entstehen so nur einmal"""
+    def vormerken(*werte):
+        return Auftrag(f.__module__, f.__name__, werte)
+    vormerken.zeichnen = f
+    vormerken.__name__, vormerken.__module__ = f.__name__, f.__module__
+    return vormerken
+
+
+def drehen(p, u, v, um, achse, grad):
+    """Dreht einen Bogen im Raum: um den Punkt um, um eine der Achsen 0, 1, 2"""
+    a = math.radians(grad)
+    c, s = math.cos(a), math.sin(a)
+    i, j = [(1, 2), (2, 0), (0, 1)][achse]
+    m = np.eye(3)
+    m[i, i] = m[j, j] = c
+    m[i, j], m[j, i] = -s, s
+    return m @ (np.array(p) - um) + um, m @ np.array(u), m @ np.array(v)
+
+
+# ------------------------------------------------ Von Hand geschnitten, für alle drei Designs
+def zittern(p, seed, st=1.1):
+    """Von Hand geschnitten: Linien sind nie ganz glatt"""
+    p = np.asarray(p, float)
+    r = np.random.default_rng(seed)
+    n = nd.gaussian_filter1d(r.normal(size=(len(p), 2)), 3, axis=0, mode="wrap") * 3.4 * st
+    return p + n
+
+
+HOLZ = ["#a06f47", "#8a5a3a", "#5a3829"]
+
+
+def geaest(b, aeste, farbe=HOLZ, rinde="#1b1820", fuss=True, linie=4.8):
+    """Stamm und Äste [(Punkte, Breiten)] in einem Stück: erst alle Umrisse, darüber alle Flächen, so sieht man keine Ansätze. fuss: Der erste steht mit
+    Wurzeln am Boden"""
+    formen = []
+    for i, (p, w) in enumerate(aeste):
+        f = zittern(rohr(p, w, 16, rund=True), i + len(p), 2.2 if max(w) > 34 else 1)
+        if i == 0 and fuss:
+            (x, y), k = p[0], w[0]
+            f = [f, spline([(x - k * 1.02, y + 3), (x - k * .74, y - k * .16), (x - k * .47, y - k * .62), (x - k * .30, y - k * 1.2), (x + k * .30, y - k * 1.2), (x + k * .46, y - k * .58), (x + k * .78, y - k * .15), (x + k * 1.06, y + 3)], 10)]
+        else:
+            f = [f]
+        formen += [(q, max(w)) for q in f]
+    for f, w in formen:
+        b.lin(f, linie * 2 if w > 34 else linie * 1.5, rinde, zu=True)
+    alles = np.concatenate([f for f, _ in formen])
+    for f, w in formen:  # die Farbe verläuft über den ganzen Baum, nicht über jeden Ast für sich
+        b.pfad(f)
+        b.farbe(list(farbe), 1, alles, 78)
+        b.c.fill()
+    r = np.random.default_rng(len(aeste))
+    for p, w in aeste:
+        if max(w) < 34:
+            continue
+        c = spline(p, 26)
+        for i in range(8, len(c) - 4, 5):
+            k = np.interp(i / len(c) * (len(w) - 1), range(len(w)), w)
+            if k < 26:
+                continue
+            for s in (-.24, .10, .32):  # Borke wie Schuppen
+                q = c[i] + [s * k + r.uniform(-6, 6), r.uniform(-6, 6)]
+                a = np.linspace(.2, math.pi - .2, 9)
+                b.lin(np.stack([q[0] + k * .15 * np.cos(a), q[1] + k * .13 * np.sin(a)], 1), 2.2, rinde, .62, False)
