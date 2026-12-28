@@ -1404,18 +1404,21 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
   .viewer-track { grid-column: 2; }
   .viewer-info { grid-area: 2 / 1; align-items: center; padding-block: 0; }
   /* In der Galerie ist das Schild eine Tafel fast über die ganze Höhe und reicht bis über die linke Nachbarkarte: Sie und alle
-     davor verschwinden darunter. Die Knöpfe oben links liegen auf ihr. Der Streifen beginnt erst hinter ihr (bei 38 %) und
+     davor verschwinden darunter. Ohne rote Leiste (am Computer) liegen die Knöpfe oben links auf ihr. Der Streifen beginnt erst hinter ihr (bei 38 %) und
      blendet dort aus; das sieht man nur, wenn die Tafel beim Wischen nach oben oder unten verblasst.
      69 % ist die Mitte der großen Karte, --w + 24px der Abstand zur nächsten */
   .gallery { --plate-end: max(38vw + 24px, 69vw - var(--w) - 14px); --buttons: 0px; }
-  .gallery:has(.viewer-modes:not([hidden])), .gallery.as-designs { --buttons: 44px; }
+  @media not all and (hover: none) and (pointer: coarse) {
+    .gallery:has(.viewer-modes:not([hidden])), .gallery.as-designs { --buttons: 44px; }
+    .gallery:not(.as-grid) :is(.viewer-modes .icon-btn, .viewer-back) { color: var(--ink-soft); }
+    .gallery:not(.as-grid) .viewer-modes [aria-pressed="true"] { color: var(--red); }
+  }
   .gallery .viewer-info { z-index: 1; align-items: stretch; justify-content: flex-end; width: var(--plate-end); margin-top: -10px; padding: 0 0 12px calc(var(--safe-l) + 4px); }
   .gallery .viewer-plate { align-content: center; width: min(100%, 400px); padding: calc(var(--buttons) + 8px) 10px 10px; }
   .gallery .viewer-plate::before { -webkit-mask-image: url("stamps/tafel.svg"); mask-image: url("stamps/tafel.svg"); }
-  .gallery:not(.as-grid) :is(.viewer-modes .icon-btn, .viewer-back) { color: var(--ink-soft); }
-  .gallery:not(.as-grid) .viewer-modes [aria-pressed="true"] { color: var(--red); }
   .gallery .viewer-track { --mask: linear-gradient(90deg, transparent, #000 calc(var(--plate-end) - 38vw - 8px), #000 95%, transparent); -webkit-mask-image: var(--mask); mask-image: var(--mask); }
   .viewer-text strong { font-size: 1.05rem; }
+  @media (max-width: 700px) { .gallery .viewer-more { padding-inline: .6em; } .viewer-more .icon { display: none; } } /* sonst ragt der Knopf aus der Tafel */
   /* Mit der Geschichte reicht die Tafel bis kurz vor die große Karte; Zeichen und Art der Karte machen dem Text Platz */
   .viewer.with-story { --more: 0px; }
   .with-story.gallery { --plate-end: calc(69vw - var(--w) / 2 - 16px); }
@@ -1428,16 +1431,16 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 /* Am Handy: Knöpfe in der roten Leiste, an derselben Stelle wie im Spiel */
 @media (hover: none) and (pointer: coarse) {
   .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .viewer-turn, .quiz-count) { top: calc(var(--safe-t) + 4px); }
-  .viewer-grid { --head: calc(var(--safe-t) + 70px); }
-}
-/* Das Raster beginnt genau unter der Leiste und blendet dort nicht aus: Die Karten verschwinden hinter ihrer ausgefransten Kante. isolate hält
-   alles darin unter ihr. Quer am Handy bleibt der weiche Rand, dort ist die Leiste nur ein Streifen, und die Knöpfe schweben darunter */
-@media (hover: none) and (pointer: coarse) and (min-height: 501px) {
-  .viewer-grid { top: var(--bar-h); padding-top: 28px; scroll-padding-top: 28px; isolation: isolate; -webkit-mask-image: none; mask-image: none; }
+  /* Das Raster beginnt genau unter der Leiste und blendet dort nicht aus: Die Karten verschwinden hinter ihrer ausgefransten Kante. isolate hält
+     alles darin unter ihr */
+  .viewer-grid { --head: calc(var(--safe-t) + 70px); top: var(--bar-h); padding-top: 28px; scroll-padding-top: 28px; isolation: isolate; -webkit-mask-image: none; mask-image: none; }
 }
 @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
   :root { --y: var(--safe-t); }
-  .viewer-bar { height: calc(var(--safe-t) + 14px); }
+  /* Quer beginnt auch alles andere erst unter der Leiste */
+  .viewer { --w: min(40vw, (100dvh - var(--bar-h) - var(--safe-b) - 34px) / 1.63867); }
+  .viewer[open] { grid-template-rows: calc(var(--bar-h) + 8px) minmax(0, 1fr) var(--foot); }
+  .as-quiz.viewer[open] { grid-template-rows: calc(var(--bar-h) + 14px) minmax(0, 1fr) calc(var(--safe-b) + 8px); }
   .gallery .viewer-info { margin-top: 4px; }
-  .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .viewer-turn, .quiz-count) { top: calc(var(--safe-t) + 20px); }
+  .with-story .story-text { max-height: calc(100dvh - var(--bar-h) - var(--safe-b) - 148px); }
 }

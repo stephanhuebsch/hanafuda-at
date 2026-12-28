@@ -62,8 +62,9 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
 - **Passende Karten hervorheben** (Schalter unter Spiel, `hints` im Spielstand) gilt für alle Spiele. Ausgeschaltet darf auch sonst
   nichts verraten, was zusammenpasst: weder Kopfzeile noch freier Platz noch Tastaturfokus. Das regelt `js/game-table.js`
 - **Galerie:** `js/viewer.js` geöffnet auf der Startseite („Kartensammlung“), mit vier Ansichten: Raster, Cover-Flow, Quiz (`js/quiz.js`), Spielwiese (`js/playground.js`;
-  Reibung zwischen aufeinanderliegenden Karten in `js/carry.js`, nur dort). Quer am Handy liegt im Cover-Flow links eine Tafel
-  mit Beschreibung und Knöpfen über den Karten; ihre Breite (`--plate-end` in `style.css`) hängt an der Kartengröße.
+  Reibung zwischen aufeinanderliegenden Karten in `js/carry.js`, nur dort). Am Handy und Tablet stehen die Knöpfe aller Ansichten in der
+  roten Leiste, hoch wie quer, und das Raster verschwindet hinter ihr; am Computer gibt es keine Leiste, dort blendet es aus. Quer am Handy liegt im Cover-Flow links eine Tafel
+  mit Beschreibung über den Karten; ihre Breite (`--plate-end` in `style.css`) hängt an der Kartengröße.
   Hoch am Handy und am Tablet hat das Schild nur drei Zeilen, ab 900 px Breite steht alles nebeneinander; `--label` ist seine Höhe, nach ihr richtet sich die Karte. Neue Texte dort dürfen bei 320 px nicht umbrechen.
   Auf dem Schild unter der Karte öffnet „Geschichte“ den Hintergrund zur Karte; das Schild wächst dafür um `--more`, die Karte wird
   kleiner. Welche Karte welchen Text hat, sagt `storyOf()` in `js/cards.js`, die Texte heißen `story.…`. Sie beschreiben das
