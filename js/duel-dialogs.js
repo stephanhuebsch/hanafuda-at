@@ -3,6 +3,7 @@ import { currentAvatar } from "./designs.js";
 import { el } from "./dialogs.js";
 import { claim, look, seek, stopSeeking } from "./duel.js";
 import { t } from "./i18n.js";
+import { HUMAN } from "./opponents.js";
 import { portrait } from "./portrait.js";
 import { closeSheet, openSheet } from "./sheet.js";
 import { play } from "./sound.js";
@@ -11,8 +12,12 @@ const PATIENCE = 30; // Sekunden, nach denen es einen Bot zur Wahl gibt
 const MEET = 2600; // Millisekunden, die der Gegner vor der Partie zu sehen ist
 
 const $ = (id) => document.getElementById(id);
-const faceOf = ({ avatar }) => portrait(`avatar:${avatar}`);
-export const versusLine = ({ name, avatar }, { won, lost, tied }) => el("p", "versus", faceOf({ avatar }), el("span", "", t("duel.versus", name, won, lost, tied)));
+const faceOf = ({ avatar, bot }) => portrait(bot || `avatar:${avatar}`);
+const listed = (names) => names.reduce((a, b) => t("duel.and", a, b));
+export const namesOf = (foes) => listed(foes.map(({ name, bot }) => name || t(`level.${bot}`)));
+const met = (v) => !!v && v.won + v.lost + v.tied > 0;
+// Die Bilanz gegen jeden Menschen, mit dem es schon eine gibt
+export const versusLines = (foes, versus) => foes.flatMap((foe, i) => (met(versus[i]) ? [el("p", "versus", faceOf(foe), el("span", "", t("duel.versus", foe.name, versus[i].won, versus[i].lost, versus[i].tied)))] : []));
 
 // buttons: [{ label, value, className }]; Escape und „Zurück“ zählen wie der letzte
 let answer = null;
@@ -35,11 +40,12 @@ const close = () => { answer = null; return closeSheet($("duelDialog")); };
 async function choose(options) { const value = await card(options); await close(); return value; }
 
 // Liefert das Duell, "bot", wenn man nicht länger warten will, oder null
-export async function findFoe() {
+export async function findFoe(game) {
   const clock = el("strong", "seek-clock", "0:00"), text = el("p", "", t("duel.seeking")), since = Date.now();
   const stop = { label: t("cancel"), value: null }, bot = { label: t("duel.bot"), value: "bot", className: "primary" };
-  let offered = false;
-  const picture = el("div", "seek-faces", faceOf({ avatar: currentAvatar().id }), el("span", "seek-dots", el("i", ""), el("i", ""), el("i", "")), portrait("mensch"));
+  let offered = false, there = 1;
+  const picture = el("div", "seek-faces", faceOf({ avatar: currentAvatar().id }), el("span", "seek-dots", el("i", ""), el("i", ""), el("i", "")), portrait(HUMAN), ...(game === "hachihachi" ? [portrait(HUMAN)] : []));
+  const say = () => { text.textContent = t(there > 1 ? "duel.third" : offered ? "duel.patience" : "duel.seeking"); };
   const show = (buttons, sound) => card({ title: t("duel.seekTitle"), body: [picture, text, clock], buttons, sound });
   let told;
   const said = new Promise((done) => { told = done; });
@@ -49,11 +55,11 @@ export async function findFoe() {
     clock.textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
     if (offered || seconds < PATIENCE) return;
     offered = true;
-    text.textContent = t("duel.patience");
+    say();
     show([bot, stop], null).then(told);
   }, 250);
   let found;
-  try { found = await Promise.race([seek(currentAvatar().id), said.then((value) => ({ value }))]); } catch (e) {
+  try { found = await Promise.race([seek(game, currentAvatar().id, (n) => { there = n; say(); }), said.then((value) => ({ value }))]); } catch (e) {
     clearInterval(timer);
     await choose({ title: t("duel.seekFailed"), body: [el("p", "", t(e.message === "update" ? "duel.update" : `account.${e.message}`))], buttons: [{ label: t("close"), value: null, className: "primary" }], sound: null });
     return null;
@@ -64,8 +70,8 @@ export async function findFoe() {
   if (found.fresh) {
     navigator.vibrate?.(30);
     play("erfolg");
-    const { foe, versus } = found, met = versus.won + versus.lost + versus.tied;
-    card({ title: foe.name, body: [el("div", "seek-found", faceOf(foe)), el("p", "", met ? t("duel.versus", foe.name, versus.won, versus.lost, versus.tied) : t("duel.firstTime"))], buttons: [], sound: null });
+    const all = found.nothing().foes, before = versusLines(all, found.versus), people = all.filter(({ bot }) => !bot).length;
+    card({ title: namesOf(all), body: [el("div", "seek-found", ...all.map(faceOf)), ...(before.length ? before : [el("p", "", t("duel.firstTime", people))])], buttons: [], sound: null });
     await new Promise((done) => setTimeout(done, MEET));
   }
   await close();
@@ -73,8 +79,11 @@ export async function findFoe() {
 }
 
 // true: aufgeben
-export const askLeave = (foe) => choose({ title: t("duel.leaveTitle"), body: [el("p", "", t("duel.leaveText", foe.name))],
+export function askLeave(duel) {
+  const others = duel.names((who) => !duel.quit[who]);
+  return choose({ title: t("duel.leaveTitle"), body: [el("p", "", others.length === 1 ? t("duel.leaveText", others[0]) : t("duel.leaveTextMore"))],
   buttons: [{ label: t("duel.resign"), value: true, className: "red" }, { label: t("duel.stay"), value: false, className: "primary" }] });
+}
 export const tellError = (key) => choose({ title: t("duel.failed"), body: [el("p", "", t(key))], buttons: [{ label: t("close"), value: null, className: "primary" }] });
 
 // Auf der Startseite: Läuft noch eine Partie, oder ging eine zu Ende, während man weg war? count(ergebnis) zählt sie und liefert die Münzen.
@@ -88,11 +97,11 @@ export async function checkDuels(count, resign) {
   }
   if (document.querySelector("dialog[open]") || location.hash) return false;
   if (news.length) await choose({ title: t("duel.meanwhile"), body: news.flatMap(([result, coins]) => [
-    el("p", "versus", faceOf(result.foe), el("span", "", t(`duel.late.${result.outcome}`, result.foe.name), ...(coins ? [" ", t("duel.lateCoins", coins)] : [])))]),
+    el("p", "versus", faceOf(result.foes[0]), el("span", "", t(`duel.late.${result.outcome}`, namesOf(result.foes)), ...(coins ? [" ", t("duel.lateCoins", coins)] : [])))]),
     buttons: [{ label: t("close"), value: null, className: "primary" }] });
   const { match } = found;
   if (!match || document.querySelector("dialog[open]") || location.hash) return false;
-  const back = await choose({ title: t("duel.running"), body: [el("p", "versus", faceOf(match.foe), el("span", "", t("duel.runningText", match.foe.name, match.round, match.rounds, ...match.scores)))],
+  const back = await choose({ title: t("duel.running"), body: [el("p", "versus", faceOf(match.foes[0]), el("span", "", t("duel.runningText", namesOf(match.foes), match.round, match.rounds, match.scores)))],
     buttons: [{ label: t("duel.back"), value: true, className: "primary" }, { label: t("duel.resign"), value: "resign", className: "red" }, { label: t("duel.later"), value: false }] });
   if (back === "resign") { try { await resign(match.id); } catch { await tellError("account.offline"); } return false; }
   return back;

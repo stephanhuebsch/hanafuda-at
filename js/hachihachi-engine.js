@@ -8,8 +8,8 @@
 // Zahlung malgenommen.
 import { at, complete, expect, monthOf, stuck, sum } from "./capture.js";
 import * as turn from "./capture.js";
-import { DECK, TYPES, shuffled } from "./deck.js";
-import { VALUES, over16, over168 } from "./hachihachi-rules.js";
+import { DECK, TYPES, fair, shuffled } from "./deck.js";
+import { VALUES, over16, over168 } from "./hachihachi-values.js";
 
 export const HAND = 7; // Karten für jeden, also auch Züge je Runde
 const PLAYERS = [0, 1, 2], FIELD = 6;
@@ -94,7 +94,7 @@ const factorOf = (c) => (DECK[c].type !== "hikari" ? 1 : monthOf(c) >= WILLOW ? 
 
 function deal(s) {
   do {
-    s.deck = shuffled(DECK.map((_, i) => i));
+    s.deck = shuffled(DECK.map((_, i) => i), fair);
     s.hands = PLAYERS.map(() => s.deck.splice(0, HAND)); // unsortiert, wie sie in die Hand kommen
     s.field = s.deck.splice(0, FIELD);
   } while (stuck(s.field));

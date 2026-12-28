@@ -3,7 +3,7 @@ import { best, byGut, fancy, gut, habit, judge, month, mood, moves, study, table
 import { matches, sum } from "./capture.js";
 import { DECK, TYPES } from "./deck.js";
 import { PAR, canGiveUp, decide, giveUp, yakuOf } from "./hachihachi-engine.js";
-import { VALUES, over16, over168 } from "./hachihachi-rules.js";
+import { VALUES, over16, over168 } from "./hachihachi-values.js";
 
 const SPREAD = { nintendo: 90, kan: 190 }; // typische Punkte einer Runde
 const WILLOW = 10;

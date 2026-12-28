@@ -3,8 +3,8 @@
 //
 // Solange die Partie läuft, liegt sie als log im gespeicherten Stand: { v, at, rounds: [{ start, moves }] }. Partien von vor
 // Version 171 haben keins und werden nicht aufgehoben. Danach kommt sie ins Archiv (archive.js):
-//   { v, id, game, kind: "ai" (gegen die KI) oder "human" (die schreibt der Server, s. resultFor() in server/konten/partien.mjs; dazu human:
-//   { name, avatar }, der Gegner, und outcome: won, lost, tied oder none, denn wer geht, verliert auch mit mehr Punkten), at: Ende der Partie, foes, rules, rounds, scores, fav, played: [{ start, moves }], review, edition }
+//   { v, id, game, kind: "ai" (gegen die KI) oder "human" (die schreibt der Server, s. resultFor() in server/konten/partien.mjs; dazu people:
+//   je Gegner { name, avatar } oder null für einen Bot, und outcome: won, lost, tied oder none, denn wer geht, verliert auch mit mehr Punkten), at: Ende der Partie, foes, rules, rounds, scores, fav, played: [{ start, moves }], review, edition }
 // moves: je nach Phase, in der sie fielen: play → [karte, getroffene] oder "half" (mit der Hälfte aufhören) · pick → genommene ·
 //   decide → true für weiter
 // review: was der Lehrmeister zu den eigenen Entscheidungen sagt, je Runde eine Liste mit so vielen Einträgen wie moves oder null,
@@ -47,7 +47,7 @@ export function decideBy(game, s, move) {
 // Alle Stellungen, in denen jemand zu entscheiden hatte, und das Ende jeder Runde: je Runde [{ s, move }], am Ende ohne move
 export function positions(game, record) {
   return record.played.map(({ start, moves }, k) => {
-    const s = { ...structuredClone(start), rules: record.rules, rounds: record.rounds, round: k + 1, foes: record.foes, ...(record.human && { human: record.human }) };
+    const s = { ...structuredClone(start), rules: record.rules, rounds: record.rounds, round: k + 1, foes: record.foes, ...(record.people && { people: record.people }) };
     if (s.phase === "hands") game.rules.begin(s);
     const list = moves.map((move) => {
       const before = structuredClone(s);

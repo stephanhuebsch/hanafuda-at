@@ -326,7 +326,7 @@ export function openAccounts({ folder, now = Date.now }) {
     "POST /api/play/leave": [LIMITS.small, signed(games.leave)],
     "POST /api/play/here": [LIMITS.small, signed(games.here)],
     "POST /api/play/claim": [LIMITS.small, signed(games.claim)],
-    "GET /api/play/foes": [0, signed((who) => games.foes(who))],
+    "GET /api/play/foes": [0, signed((who, _, query) => games.foes(who, query))],
     "GET /api/watch": [0, (req, ip, get, query) => games.watch(query)],
     "GET /api/watch/round": [0, (req, ip, get, query) => games.watchRound(query)],
   };

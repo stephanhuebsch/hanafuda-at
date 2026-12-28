@@ -1,27 +1,37 @@
-// Koi-Koi mit Menschen am Spieltisch (game-table.js): gegen einen (js/duel.js) oder zwei anderen zusehen (js/watch.js).
+// Die Spiele mit Menschen am Spieltisch (game-table.js): gegen sie spielen (js/duel.js) oder ihnen zusehen (js/watch.js).
 import { dropAsk } from "./dialogs.js";
+import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { t } from "./i18n.js";
 
-const READ = 20000; // Millisekunden: So lange steht das Ergebnis einer Runde höchstens da, der andere will weiter
+const GAMES = { koikoi, hachihachi };
+const READ = 20000, HANDS = 12000; // Millisekunden: So lange stehen das Ergebnis einer Runde und die Kombinationen auf der Hand höchstens da, die anderen wollen weiter
 
-export const duelGame = (duel) => ({
-  ...koikoi,
-  link: duel,
-  badge: (s, who, acting) => koikoi.badge(s, who, acting) || (duel.away[who] ? "Bot" : ""),
-  async showRound(s) {
-    const late = setTimeout(dropAsk, READ);
-    await Promise.race([koikoi.showRound(s), new Promise((done) => setTimeout(done, READ))]);
-    clearTimeout(late);
-  },
-});
+const limited = (ms, work) => async (...args) => {
+  const late = setTimeout(dropAsk, ms);
+  try { return await work(...args); } finally { clearTimeout(late); }
+};
 
-// names: die beiden Spieler, [{ name, avatar }]; unten sitzt der erste
-export const watchGame = (players) => ({
-  ...koikoi,
-  name: (who) => players[who].name,
-  portrait: (who) => `avatar:${players[who].avatar}`,
-  turn: (who) => ["turnOf", players[who].name],
-  starts: (who) => ["startsNow", players[who].name],
-  call: (who) => [`${t("koi")}!`, t("callsOn", players[who].name)],
-});
+export function duelGame(duel) {
+  const game = GAMES[duel.game], { hands } = game.phases;
+  return {
+    ...game,
+    link: duel,
+    badge: (s, who, acting) => game.badge(s, who, acting) || (duel.away[who] || duel.quit[who] ? "Bot" : ""),
+    showRound: limited(READ, game.showRound),
+    phases: { ...game.phases, ...(hands && { hands: limited(HANDS, hands) }) },
+  };
+}
+
+// players: alle Spieler, [{ name, avatar } oder { bot }]; unten sitzt der erste
+export function watchGame(id, players) {
+  const game = GAMES[id], name = (who) => players[who].name || t(`level.${players[who].bot}`);
+  return {
+    ...game,
+    name,
+    portrait: (who) => players[who].bot || `avatar:${players[who].avatar}`,
+    turn: (who) => ["turnOf", name(who)],
+    starts: (who) => ["startsNow", name(who)],
+    call: (who) => [id === "koikoi" ? `${t("koi")}!` : t("playOn"), t("callsOn", name(who))],
+  };
+}

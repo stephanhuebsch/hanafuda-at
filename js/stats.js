@@ -35,9 +35,9 @@ const opponents = (game, s) => [
 ];
 
 // Die Bilanz gegen jeden Menschen. Die kennt nur der Server, also kommt sie nach
-function humans() {
+function humans(game) {
   const box = element("div", "");
-  if (isSignedIn()) foes().then((all_) => {
+  if (isSignedIn()) foes(game).then((all_) => {
     if (all_.length) box.append(element("h4", "", t("stat.humans")), list(all_.map(({ name, won, lost, tied }) => [name, t("duel.score", won, lost, tied)])));
   }, () => {}); // ohne Verbindung eben nicht
   return box;
@@ -59,7 +59,7 @@ function koikoi(s) {
       [t("stat.top"), s.top || 0],
     ]),
     ...opponents("koikoi", s),
-    humans(),
+    humans("koikoi"),
     element("h4", "", t("stat.yaku")),
     yakuRows(names, s),
   ];
@@ -80,6 +80,7 @@ function hachihachi(s) {
       [t("stat.top"), s.top || 0],
     ]),
     ...opponents("hachihachi", s),
+    humans("hachihachi"),
     element("h4", "", t("stat.yakuHand")),
     yakuRows(names("hand"), s),
     element("h4", "", t("stat.yakuTaken")),

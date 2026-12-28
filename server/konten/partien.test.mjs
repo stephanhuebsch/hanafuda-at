@@ -8,7 +8,9 @@ import { after, before, test } from "node:test";
 import { DatabaseSync } from "node:sqlite";
 import { firstDealer, matches, play } from "../../js/capture.js";
 import { fillIn, follow, leftOf } from "../../js/hidden.js";
-import * as engine from "../../js/koikoi-engine.js";
+import * as hachihachi from "../../js/hachihachi-engine.js";
+import { NINTENDO } from "../../js/hachihachi-values.js";
+import * as koikoi from "../../js/koikoi-engine.js";
 import { positions, resultOf } from "../../js/record.js";
 import { openAccounts } from "./konten.mjs";
 import { rate, rested, START } from "./glicko.mjs";
@@ -25,7 +27,7 @@ before(async () => {
 after(() => { accounts.hangUp(); server.close(); server.closeAllConnections(); accounts.close(); rmSync(folder, { recursive: true }); });
 const until = async (ok, what = "") => { for (let i = 0; i < 1000; i++) { if (ok()) return; for (const p of everyone) if (p.broken) throw p.broken; await new Promise((go) => setTimeout(go, 5)); } throw new Error(`kam nicht: ${what}`); };
 
-const everyone = [], rules = { ...engine, play };
+const everyone = [], GAMES = { koikoi: { rules: { ...koikoi, play }, set: koikoi.NINTENDO }, hachihachi: { rules: hachihachi, set: NINTENDO } };
 // Ein Spieler: Anfragen, der offene Kanal und der Stand, wie ihn die App führt
 async function player(name) {
   const address = `10.1.0.${++ip}`, self = { name, heard: [], cookie: "" };
@@ -58,21 +60,28 @@ async function player(name) {
     }
     if (e.type === "step") self.step(e);
     if (e.type === "over") self.over = e;
-    if (e.type === "status") self.away = e.away;
+    if (e.type === "status") Object.assign(self, { away: e.away, quit: e.quit });
   };
-  self.deal = ({ k, start: s }) => { self.s = Object.assign(fillIn(s), { rules: engine.NINTENDO, rounds: 6 }); assert.equal(s.round, k + 1); if (s.phase !== "roundEnd") assert.deepEqual([...s.hands[1], ...s.deck].filter((c) => c !== null), [], "verdeckte Karten verraten"); };
+  self.deal = ({ k, start: s }) => {
+    self.s = Object.assign(fillIn(s), { rules: GAMES[self.view.game].set, rounds: 6 });
+    assert.equal(s.round, k + 1);
+    const shown = (s.handYaku || []).flat().flatMap((y) => y.cards); // Kombinationen auf der Hand liegen offen
+    if (s.phase !== "roundEnd") assert.deepEqual([...s.hands.slice(1).flat(), ...s.deck].filter((c) => c !== null && !shown.includes(c)), [], "verdeckte Karten verraten");
+    if (s.phase === "hands") GAMES[self.view.game].rules.begin(self.s);
+  };
   self.step = (e) => {
     assert.equal(e.n, self.n++);
     assert.equal(self.s.turn, e.who);
-    follow(rules, self.s, e);
+    follow(GAMES[self.view.game].rules, self.s, e);
     assert.equal(self.s.phase === "roundEnd", !!e.full);
-    if (e.full) assert.equal(leftOf(self.s, e.full.hands[1]).length, self.s.hands[1].length);
+    if (e.full) self.s.hands.forEach((hand, q) => assert.equal(leftOf(self.s, e.full.hands[q]).length, hand.length));
     for (const d of e.deals) { self.last = self.s; self.deal(d); }
   };
   // Irgendein gültiger Zug
   self.wish = () => {
     const { s } = self;
     if (s.phase === "decide") return Math.random() < .3;
+    if (s.phase === "play" && s.goneOn?.[0] && Math.random() < .3) return "half";
     if (s.phase === "pick") return matches(s.field, s.drawn)[0];
     const card = s.hands[0][Math.floor(Math.random() * s.hands[0].length)], [target] = matches(s.field, card);
     return target === undefined ? [card] : [card, target];
@@ -82,7 +91,7 @@ async function player(name) {
   assert.equal((await self.ask("POST", "account", { name, password: "drei rote Schleifen" })).status, 200);
   return self;
 }
-const seek = (p) => p.ask("POST", "play/seek", { avatar: "mond", v: 1 });
+const seek = (p, game = "koikoi") => p.ask("POST", "play/seek", { game, avatar: "mond", v: 1 });
 async function pairUp(...names) {
   const both = await Promise.all(names.map(player));
   for (const p of both) { await p.listen(); assert.equal((await seek(p)).status, 200); }
@@ -133,7 +142,7 @@ test("Suchen: nur angemeldet, mit Kanal, nicht gegen sich selbst", async () => {
 
 test("Eine ganze Partie", async () => {
   const [a, b] = await pairUp("Ahorn", "Birke");
-  assert.deepEqual([a.view.foe, b.view.foe], [{ name: "Birke", avatar: "mond" }, { name: "Ahorn", avatar: "mond" }]);
+  assert.deepEqual([a.view.foes, b.view.foes], [[{ name: "Birke", avatar: "mond" }], [{ name: "Ahorn", avatar: "mond" }]]);
   assert.deepEqual(a.view.lots, b.view.lots.map(([x, y]) => [y, x]));
   assert.equal(firstDealer(a.view.lots.at(-1)), a.view.deals[0].start.dealer);
   assert.deepEqual(a.s.field, b.s.field);
@@ -169,7 +178,7 @@ test("Eine ganze Partie", async () => {
   assert.equal(a.over.reason, "played");
   // Die Aufzeichnung lässt sich ansehen
   for (const p of [a, b]) {
-    const { record } = p.over, rounds = positions({ rules }, record);
+    const { record } = p.over, rounds = positions(GAMES.koikoi, record);
     assert.equal(rounds.length, 6);
     assert.deepEqual(rounds.at(-1).at(-1).s.scores, p.over.scores);
     assert.equal(resultOf(record), Math.sign(p.over.scores[0] - p.over.scores[1]));
@@ -179,7 +188,7 @@ test("Eine ganze Partie", async () => {
   assert.equal((await open(6)).over.reason, "played");
   // Bilanz, Spielstärke, einmal abholen
   const count = { won: 0, lost: 0, tied: 0, [a.over.outcome]: 1 };
-  assert.deepEqual(a.over.versus, count);
+  assert.deepEqual(a.over.versus, [count]);
   assert.deepEqual((await a.ask("GET", "play/foes")).foes, [{ name: "Birke", ...count }]);
   const rating = (name) => row("SELECT rating FROM players JOIN accounts ON id = account WHERE name = ?", name).rating;
   assert.ok(sign ? Math.sign(rating("Ahorn") - rating("Birke")) === sign : rating("Ahorn") === rating("Birke"));
@@ -272,17 +281,17 @@ test("Aufgeben, Sprüche, Neustart, Konto löschen", async () => {
   assert.equal(b.n, n);
   assert.deepEqual([b.s.field, b.s.turn], [a.s.field, 1 - a.s.turn]);
   await playOn(a, b, 2);
-  assert.equal((await a.ask("GET", "play")).match.foe.name, "Jasmin");
+  assert.equal((await a.ask("GET", "play")).match.foes[0].name, "Jasmin");
   await b.ask("DELETE", "account", {});
   await until(() => a.over, "Sieg");
-  assert.deepEqual([a.over.outcome, a.over.reason, a.over.by], ["won", "resigned", 1]);
+  assert.deepEqual([a.over.outcome, a.over.reason, a.over.quit], ["won", "resigned", [false, true]]);
   assert.deepEqual((await a.ask("GET", "play/foes")).foes, []); // mit dem Konto verschwindet auch die Bilanz
   assert.equal((await (await fetch(`${base}watch?not=`)).json()).match?.id === a.view.id, false);
 });
 
 test("Ähnlich Starke zuerst", async () => {
   const people = await Promise.all(["Kiefer", "Linde", "Mispel"].map(player)), db = new DatabaseSync(join(folder, "konten.db"));
-  for (const [i, rating] of [1200, 2000, 2050].entries()) db.prepare("INSERT INTO players SELECT id, ?, 60, 0.06, ? FROM accounts WHERE name = ?").run(rating, Math.floor(clock / 864e5), people[i].name);
+  for (const [i, rating] of [1200, 2000, 2050].entries()) db.prepare("INSERT INTO players SELECT id, 'koikoi', ?, 60, 0.06, ? FROM accounts WHERE name = ?").run(rating, Math.floor(clock / 864e5), people[i].name);
   db.close();
   for (const p of people) await p.listen();
   for (const p of people.slice(0, 2)) await seek(p);
@@ -297,4 +306,97 @@ test("Ähnlich Starke zuerst", async () => {
   clock += 2e4;
   accounts.tick();
   await until(() => people[0].view, "nach einer Weile ist es egal");
+});
+
+// Hachi-Hachi: alle spielen, bis die Partie zu Ende ist; Bots ziehen, wenn die Uhr weitergeht
+async function playAll(people, n = Infinity) {
+  for (; n > 0 && people.some((p) => !p.over); n--) {
+    const here = people.filter((p) => !p.over), at = here[0].n, mover = here.find((p) => p.s.turn === 0);
+    clock += 2000;
+    if (mover) { const wish = mover.wish(), res = await mover.move(wish); assert.equal(res.status, 200, JSON.stringify([wish, mover.s.phase, res])); } else { clock += 2e4; accounts.tick(); }
+    await until(() => here.every((p) => p.over || (p.n > at && p.s.phase !== "roundEnd")), "Zug bei allen");
+  }
+}
+const sameTable = (people) => {
+  const [a, ...others] = people;
+  for (const p of others) assert.deepEqual([[...p.s.field].sort(), p.s.factor, p.s.round], [[...a.s.field].sort(), a.s.factor, a.s.round]);
+};
+
+test("Hachi-Hachi zu dritt", async () => {
+  const people = await Promise.all(["Olive", "Pappel", "Quitte"].map(player)), [a, b, c] = people;
+  for (const p of people) await p.listen();
+  await seek(a, "hachihachi"); await seek(b, "hachihachi");
+  assert.equal(a.view, undefined);
+  await until(() => a.heard.at(-1).there === 2 && b.heard.at(-1).there === 2, "zwei sind da");
+  const alone = await player("Robinie"); // Koi-Koi sucht für sich
+  await alone.listen(); await seek(alone);
+  await seek(c, "hachihachi");
+  await until(() => people.every((p) => p.view), "Partie");
+  assert.equal(alone.view, undefined);
+  await alone.ask("DELETE", "play/seek");
+  // Jeder sieht die anderen in der Reihenfolge, in der gespielt wird
+  for (const p of people) {
+    const [next, last] = p.view.foes.map((f) => people.find((x) => x.name === f.name));
+    assert.deepEqual([next.view.foes[1].name, last.view.foes[0].name], [p.name, p.name]);
+    assert.deepEqual(p.view.lots.map(([, x]) => x), next.view.lots.map(([x]) => x));
+    assert.equal((p.s.turn + 2) % 3, next.s.turn);
+  }
+  await playAll(people, 9);
+  sameTable(people);
+  assert.equal((await (await fetch(`${base}watch?not=&game=hachihachi`)).json()).match?.id === a.view.id, a.s.round > 1);
+  await playAll(people);
+  for (const p of people) {
+    const { scores, record, outcome, foes, versus } = p.over, most = Math.max(...scores.slice(1));
+    assert.equal(scores.reduce((x, y) => x + y), 0);
+    assert.equal(outcome, scores[0] > most ? "won" : scores[0] < most ? "lost" : "tied");
+    assert.deepEqual(record.people, foes);
+    assert.deepEqual(positions(GAMES.hachihachi, record).at(-1).at(-1).s.scores, scores);
+    versus.forEach((v, i) => assert.deepEqual(v, { won: 0, lost: 0, tied: 0, [["lost", "tied", "won"][Math.sign(scores[0] - scores[i + 1]) + 1]]: 1 }));
+  }
+  assert.equal((await a.ask("GET", "play/foes?game=hachihachi")).foes.length, 2);
+  assert.equal((await a.ask("GET", "play/foes?game=koikoi")).foes.length, 0);
+  const { match } = await (await fetch(`${base}watch?not=&game=hachihachi`)).json();
+  assert.deepEqual([match.game, match.players.length], ["hachihachi", 3]);
+  const { over } = await (await fetch(`${base}watch/round?id=${match.id}&k=6`)).json();
+  assert.equal(over.scores[over.winner], Math.max(...over.scores));
+});
+
+test("Hachi-Hachi zu zweit mit einer Figur; einer gibt auf", async () => {
+  const people = await Promise.all(["Schlehe", "Tanne"].map(player)), [a, b] = people;
+  for (const p of people) { await p.listen(); await seek(p, "hachihachi"); }
+  clock += 5000; accounts.tick();
+  assert.equal(a.view, undefined);
+  clock += 8000; accounts.tick();
+  await until(() => a.view && b.view, "Partie");
+  assert.equal(a.view.foes.filter((f) => f.bot).length, 1);
+  await playAll(people, 12);
+  sameTable(people);
+  await b.ask("POST", "play/leave", { match: b.view.id });
+  await until(() => a.over && b.over, "Ende");
+  assert.deepEqual([a.over.outcome, a.over.reason, b.over.outcome, b.over.reason], ["won", "resigned", "lost", "resigned"]);
+  const at = b.over.foes.findIndex((f) => f.name === "Schlehe");
+  assert.equal(b.over.versus[at].lost, 1);
+  assert.equal(b.over.versus[1 - at], null);
+});
+
+test("Hachi-Hachi: Zwei spielen weiter, wenn der dritte aufgibt", async () => {
+  const people = await Promise.all(["Ulme", "Vogelbeere", "Weide"].map(player)), [a, b, c] = people;
+  for (const p of people) { await p.listen(); await seek(p, "hachihachi"); }
+  await until(() => people.every((p) => p.view), "Partie");
+  await playAll(people, 5);
+  await c.ask("POST", "play/leave", { match: c.view.id });
+  await until(() => c.over && a.quit?.includes(true) && b.quit?.includes(true), "aufgegeben");
+  assert.deepEqual([c.over.outcome, a.over, b.over], ["lost", null, null]);
+  assert.equal((await c.ask("GET", "play")).match, null);
+  assert.equal((await c.move(true)).error, "stale");
+  await seek(c); // kann gleich etwas anderes spielen
+  await c.ask("DELETE", "play/seek");
+  // Neustart mittendrin
+  accounts.hangUp(); accounts.close(); start();
+  await a.listen(`?match=${a.view.id}&after=${a.n}`); await b.listen();
+  await playAll([a, b]);
+  const sat = a.over.foes.findIndex((f) => f.name === "Weide"), theirs = a.over.scores[sat + 1], other = a.over.scores[2 - sat];
+  assert.equal(a.over.outcome, a.over.scores[0] > Math.max(theirs, other) ? "won" : other > a.over.scores[0] ? "lost" : "none");
+  assert.deepEqual(a.over.versus[sat], { won: Number(a.over.scores[0] > theirs), lost: 0, tied: 0 });
+  assert.equal(row("SELECT count(*) AS n FROM games").n, 0);
 });

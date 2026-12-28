@@ -18,7 +18,7 @@ export function createEmotes(root, link) {
   const panel = el("div", "emotes");
   panel.hidden = true;
   panel.setAttribute("role", "group");
-  const bubbles = [0, 1].map((who) => {
+  const bubbles = [0, ...link.foes.map((_, i) => i + 1)].map((who) => {
     const b = el("p", `bubble who-${who}`);
     b.hidden = true;
     b.setAttribute("role", "status");
@@ -68,14 +68,18 @@ export function createEmotes(root, link) {
       b.animate({ opacity: [0, 1, 1, 0], scale: [.6, 1, 1, .96], offset: [0, .05, .93, 1] }, { duration: STAYS }).finished.then(() => { b.hidden = true; }, () => {});
     },
     place(plate, wide) {
-      where = [0, 1].map(plate);
+      where = bubbles.map((_, who) => plate(who));
       const [{ x, y, w, h }] = where;
       button.setAttribute("aria-label", button.title = t("emotes"));
       panel.setAttribute("aria-label", t("emotes"));
       button.style.transform = `translate(${x + w - SIZE * .55}px, ${y + h - SIZE * .55}px)`;
       // Quer steht die Auswahl neben der Tafel, hoch darüber
       Object.assign(panel.style, wide ? { left: `${x + w + 20}px`, bottom: "10px" } : { left: `${Math.max(8, x - 8)}px`, bottom: `${root.clientHeight - y + 10}px` });
-      bubbles.forEach((b, who) => { const p = where[who]; Object.assign(b.style, { left: `${p.x + p.w + 12}px`, top: `${p.y + p.h / 2}px` }); });
+      bubbles.forEach((b, who) => {
+        const p = where[who], left = p.x > root.clientWidth / 2; // eine Tafel am rechten Rand hat ihre Blase links
+        b.classList.toggle("left", left);
+        Object.assign(b.style, { left: left ? "" : `${p.x + p.w + 12}px`, right: left ? `${root.clientWidth - p.x + 12}px` : "", top: `${p.y + p.h / 2}px` });
+      });
     },
   };
 }

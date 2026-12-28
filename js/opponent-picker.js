@@ -3,7 +3,7 @@
 // und am Handy schließt ein Wisch vom großen Bild nach unten die Wahl. Hinein und wieder hinaus geht es durch Shoji-Türen (js/doors.js).
 // Bei mehreren Gegnern gibt es Plätze: Wen man antippt, der kommt auf den markierten; ein anderer Platz ist erst markiert, wenn man
 // ihn selbst antippt, unten oder als großes Bild. Am Handy ist nur der markierte groß zu sehen.
-// Ist es ein Mensch, sucht gleich hier ein Fenster nach einem (js/duel-dialogs.js); erst wenn er da ist, geht die Wahl zu Ende.
+// „Mensch“ gilt für alle Plätze zugleich. Dann sucht gleich hier ein Fenster nach einem (js/duel-dialogs.js); erst wenn er da ist, geht die Wahl zu Ende.
 import { isSignedIn } from "./account.js";
 import { left } from "./back.js";
 import { icon } from "./designs.js";
@@ -34,13 +34,14 @@ const button = (className, onClick, ...content) => {
 };
 const nameOf = (id) => t(`level.${id}`);
 
-// last: die zuletzt gewählten. Liefert die ids der gewählten, "watch": zuschauen, null: nichts davon. Bei [HUMAN] ist das Duell schon da, s.
+// last: die zuletzt gewählten Bots · human: Zuletzt waren es Menschen. Liefert die ids der gewählten, "watch": zuschauen, null: nichts davon. Bei HUMAN ist das Duell schon da, s.
 // currentDuel() in js/duel.js
-export function pickOpponents(game, last) {
+export function pickOpponents(game, last, human = false) {
   const ALL = rosterOf(game);
   last = last.map((id) => (ALL.includes(id) ? id : ALL[0]));
   const dialog = $("opponentDialog"), stats = store.gameStats(game), wins = (id) => stats[`won.${id}`] || 0;
-  const several = last.length > 1, seats = [...last];
+  const several = last.length > 1, seats = human ? last.map(() => HUMAN) : [...last];
+  let bots = [...last]; // wer dort sitzt, wenn man sich wieder gegen Menschen entscheidet
   let marked = 0; // der Platz, auf den der nächste kommt
   let peek = null; // auf wen die Maus gerade zeigt
   const finish = (choice) => { dialog.classList.add("starting"); answer?.(choice); answer = null; closeSheet(dialog); };
@@ -50,9 +51,9 @@ export function pickOpponents(game, last) {
     if (!isSignedIn()) return signIn();
     if (searching) return;
     searching = true;
-    const found = await findFoe();
+    const found = await findFoe(game);
     searching = false;
-    if (found && answer) finish(found === "bot" ? ["mittel"] : [HUMAN]);
+    if (found && answer) finish(last.map(() => (found === "bot" ? "mittel" : HUMAN)));
   }
 
   // ---------- Die großen Bilder, je Platz eins ----------
@@ -69,7 +70,7 @@ export function pickOpponents(game, last) {
     hero.dataset.key = key;
     const art = el("div", "art", portrait(id, true));
     art.style.backgroundColor = o.face[4];
-    const words = el("div", "", el("strong", "", nameOf(id)), el("p", "", t(id === HUMAN && !isSignedIn() ? "level.mensch.out" : `level.${id}.note`)),
+    const words = el("div", "", el("strong", "", nameOf(id)), el("p", "", t(id !== HUMAN ? `level.${id}.note` : !isSignedIn() ? "level.mensch.out" : several ? "level.mensch.note.hachihachi" : "level.mensch.note")),
       el("p", "state", el("span", "", ...(won ? [icon("check")] : []), t("opponentWins", won, stats[`played.${id}`] || 0)),
         ...(several ? [el("span", "", t("opponentCoins", o.factor))] : [])));
     hero.replaceChildren(art, el("div", "words", words)); // der dunkle Verlauf dahinter bewegt sich beim Wechsel nicht mit
@@ -120,7 +121,8 @@ export function pickOpponents(game, last) {
   // from: der Stand, von dem aus gewählt wird
   function choose(id, from = [...seats]) {
     if (seats[marked] === id) return;
-    seats.splice(0, seats.length, ...from);
+    if (!from.includes(HUMAN)) bots = [...from];
+    seats.splice(0, seats.length, ...(id === HUMAN ? from.map(() => HUMAN) : bots));
     // Jede Figur gibt es nur einmal: Sitzt sie schon auf einem anderen Platz, tauschen die beiden
     const other = seats.indexOf(id);
     if (FIGURES.includes(id) && other >= 0 && other !== marked) seats[other] = seats[marked];
@@ -144,11 +146,12 @@ export function pickOpponents(game, last) {
       const at = seats.flatMap((id, i) => (id === b.dataset.id ? [i + 1] : []));
       b.setAttribute("aria-pressed", String(at.length > 0));
       b.querySelector(".place")?.remove();
-      if (several && at.length) b.querySelector(".pic").append(el("span", "place", at.join("+")));
+      if (several && at.length && !seats.includes(HUMAN)) b.querySelector(".pic").append(el("span", "place", at.join("+")));
     }
-    const human = seats[0] === HUMAN;
-    watch.hidden = !human;
-    go.replaceChildren(el("span", "", several ? t("startMatch") : human ? t(isSignedIn() ? "duel.seek" : "account.login") : t("playAgainst", nameOf(seats[0]), FIGURES.includes(seats[0])), el("small", "", t(several ? "opponentCoins" : "winCoins", factorOf(seats)))));
+    const people = seats[0] === HUMAN;
+    watch.hidden = !people;
+    for (const b of places) b.hidden = people;
+    go.replaceChildren(el("span", "", people ? t(isSignedIn() ? "duel.seek" : "account.login") : several ? t("startMatch") : t("playAgainst", nameOf(seats[0]), FIGURES.includes(seats[0])), el("small", "", t(several && !people ? "opponentCoins" : "winCoins", factorOf(seats)))));
   }
   // Pfeiltasten gehen durch die Kacheln; bei einem Gegner wählen sie gleich, und Enter beginnt
   onKey = (e) => {

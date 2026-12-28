@@ -16,7 +16,7 @@ import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
 import { renderOnline, setupOnline } from "./online.js";
 import { pickOpponents, setupOpponentPicker } from "./opponent-picker.js";
-import { FIGURES, HUMAN, factorOf, opponentOf } from "./opponents.js";
+import { FIGURES, HUMAN, factorOf } from "./opponents.js";
 import { speech } from "./portrait.js";
 import { setupRules } from "./rules.js";
 import * as archive from "./archive.js";
@@ -25,7 +25,7 @@ import { recordOf } from "./record.js";
 import { setupKeys } from "./keys.js";
 import { startReplay } from "./replay.js";
 import { claim, currentDuel, letGo, resume } from "./duel.js";
-import { askLeave, checkDuels, findFoe, setupDuelDialog, tellError, versusLine } from "./duel-dialogs.js";
+import { askLeave, checkDuels, findFoe, setupDuelDialog, tellError, versusLines } from "./duel-dialogs.js";
 import { duelGame } from "./game-duel.js";
 import { startWatching } from "./watch.js";
 import { setupSettings } from "./settings.js";
@@ -200,10 +200,11 @@ async function enterDuel() {
   startDuel(duel);
 }
 // Zählt das Ergebnis, s. resultFor() in server/konten/partien.mjs; liefert die Münzen. Aufgeben bringt keine, und was ein Bot für einen gewonnen hat, auch nicht
-function countDuel({ outcome, reason, by, away, scores, record }) {
-  const won = outcome === "won", coins = away[0] || (reason === "resigned" && !by) ? 0 : Math.max(0, scores[0]) * (won ? opponentOf(HUMAN).factor : 1);
-  if (outcome !== "none") store.recordGame("koikoi", won, [HUMAN], outcome === "lost");
-  if (won) store.mark("koikoi", "sieg");
+function countDuel({ game: id, outcome, reason, quit, away, foes, scores, record }) {
+  const won = outcome === "won", ids = foes.map(({ bot }) => bot || HUMAN);
+  const coins = quit[0] || away[0] || !record ? 0 : Math.round(PLAY[id].coins({ scores, rules: record.rules }) * (won ? factorOf(ids) : 1));
+  if (outcome !== "none") store.recordGame(id, won, reason === "resigned" ? [HUMAN] : ids, outcome === "lost"); // eine Figur, die nur mitspielte, ist dann nicht besiegt
+  if (won) store.mark(id, "sieg");
   store.earn(coins);
   if (record) archive.add(record);
   return coins;
@@ -213,28 +214,31 @@ async function showDuelEnd(duel, s = null) {
   if (duel.shown) return;
   duel.shown = true;
   clock(false);
-  const result = await duel.result, { outcome, reason, by, scores, foe, away, record, versus } = result;
+  const result = await duel.result, { outcome, reason, scores, foes, quit, away, record, versus } = result;
   if (currentDuel() !== duel) return;
   const first = reason !== "void" && await claim(result.id).catch(() => false); // sonst zählt es beim nächsten Start
   if (currentDuel() !== duel) return;
   const coins = first ? countDuel(result) : 0;
   if (first && outcome === "won") {
-    markStyle("koikoi");
+    markStyle(duel.game);
     if (s) playing.markWin(s);
   }
   lastMatch = first && record ? Promise.resolve(record.id) : null;
   $("realBtn").hidden = true;
   $("reviewBtn").hidden = !lastMatch;
-  const why = reason === "void" ? "duel.void" : reason === "resigned" ? (by ? "duel.foeResigned" : "duel.youResigned") : away[0] ? "duel.youLeft" : away[1] ? (outcome === "won" ? "duel.foeLeft" : "duel.noCount") : null;
+  const names = (gone) => foes.filter((foe, i) => gone[i + 1]).map((foe) => foe.name), left = names(away.map((x, i) => x || quit[i]));
+  const why = reason === "void" ? ["duel.void"] : quit[0] ? ["duel.youResigned"] : reason === "resigned" ? ["duel.foeResigned", names(quit)] : away[0] ? ["duel.youLeft"]
+    : outcome === "none" ? ["duel.noCount", left] : left.length ? ["duel.foeLeft", left] : null;
+  const standing = { scores, foes: foes.map(({ bot }) => bot || HUMAN), people: foes.map((foe) => (foe.bot ? null : foe)) };
   $("winTitle").textContent = t(outcome === "none" ? "duel.noneTitle" : outcome);
-  $("winText").textContent = [...(reason === "void" ? [] : [t("finalScore", ...scores)]), ...(why ? [t(why, foe.name)] : [])].join(" ");
-  $("winSpeech").replaceChildren(...(versus && outcome !== "none" ? [versusLine(foe, versus)] : []));
+  $("winText").textContent = [...(reason === "void" ? [] : [playing.finalText(standing)]), ...(why ? [t(...why)] : [])].join(" ");
+  $("winSpeech").replaceChildren(...(versus && outcome !== "none" ? versusLines(foes, versus) : []));
   openEnd(newsFor(coins), coins, outcome === "none" ? "tied" : outcome);
 }
 async function leaveDuel() {
   const duel = currentDuel();
   if (!duel || duel.over) return goHome(true);
-  if (!await askLeave(duel.foe) || duel.over) return;
+  if (!await askLeave(duel) || duel.over) return;
   try { await duel.resign(); } catch { await tellError("account.offline"); }
 }
 // Auf der Startseite: Läuft noch eine Partie, oder ist inzwischen eine zu Ende?
@@ -289,18 +293,18 @@ function route() {
 function showOthers() {
   clock(false);
   musicFor("menue");
-  $("table").dataset.game = "koikoi";
+  const wanted = history.state?.game || "koikoi";
   $("table").replaceChildren();
-  game = startWatching($("table"), {
+  game = startWatching($("table"), wanted, {
     onStatus(text, round) {
       $("statusText").textContent = text;
       $("statusRound").textContent = round;
     },
     onRoom: () => game && showTrays(game.boxes),
     async onPlay() {
-      GAMES.find((g) => g.id === "koikoi").rules.setHuman(); // steht dann schon zur Wahl
+      GAMES.find((g) => g.id === wanted).rules.setHuman(); // steht dann schon zur Wahl
       await goHome();
-      $("koikoiBtn").click();
+      $(`${wanted}Btn`).click();
     },
   });
   showTrays(game.boxes);
@@ -435,7 +439,7 @@ async function askMatch(id) {
   const match = savedMatch(PLAY[id]);
   const answer = match ? await PLAY[id].askResume(match) : "new";
   if (answer === "new") {
-    const back = musicFor("wahl"), foes = await pickOpponents(id, id === "koikoi" && rules.human() ? [HUMAN] : rules.foes());
+    const back = musicFor("wahl"), foes = await pickOpponents(id, rules.foes(), rules.human());
     if (!foes) { back(); return null; }
     if (foes === "watch") return foes;
     if (foes[0] === HUMAN) { rules.setHuman(); return "human"; } // die alte Partie bleibt liegen
@@ -449,7 +453,7 @@ for (const { id, hash } of GAMES) {
     const answer = await askMatch(id);
     if (answer === null || answer === "abort") return;
     await settled();
-    history.pushState({ fromHome: true }, "", { human: DUEL, watch: WATCH }[answer] || hash);
+    history.pushState({ fromHome: true, game: id }, "", { human: DUEL, watch: WATCH }[answer] || hash);
     route();
   });
   // Am Ende der Spielregeln, die sich nur von der Startseite aus öffnen lassen
@@ -465,7 +469,7 @@ $("realBtn").addEventListener("click", async () => {
   if (answer === null) return openSheet($("winDialog"));
   if (answer === "abort") return goHome();
   await settled();
-  history.replaceState({ ...history.state, lesson: false }, "", { human: DUEL, watch: WATCH }[answer] || location.hash);
+  history.replaceState({ ...history.state, lesson: false, game: playing.id }, "", { human: DUEL, watch: WATCH }[answer] || location.hash);
   route();
 });
 $("backBtn").addEventListener("click", goHome);
@@ -479,14 +483,14 @@ $("reviewBtn").addEventListener("click", async () => {
 $("againBtn").addEventListener("click", async () => {
   if (routed !== DUEL) { closeSheet($("winDialog")); return startGame(); }
   await closeSheet($("winDialog"));
-  const found = await findFoe();
+  const { id } = playing, { rules, hash } = GAMES.find((g) => g.id === id), found = await findFoe(id);
   if (routed !== DUEL) return;
   if (!found) return goHome(true);
   if (found !== "bot") return startDuel(found);
-  GAMES.find((g) => g.id === "koikoi").rules.setFoes(["mittel"]);
-  store.setMatch("koikoi", null);
+  rules.setFoes(rules.foes().map(() => "mittel"));
+  store.setMatch(id, null);
   await settled();
-  history.replaceState(history.state, "", GAMES.find((g) => g.id === "koikoi").hash);
+  history.replaceState(history.state, "", hash);
   route();
 });
 $("winDialog").addEventListener("cancel", (e) => { e.preventDefault(); goHome(true); });

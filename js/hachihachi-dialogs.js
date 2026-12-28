@@ -3,15 +3,19 @@
 import { DECK } from "./cards.js";
 import { ask, askToResume, el, mini, row, showOverview, yakuList, yakuName } from "./dialogs.js";
 import { SETS, cardPoints, decide, giveUp, kasuOf } from "./hachihachi-engine.js";
-import { VALUES } from "./hachihachi-rules.js";
+import { VALUES } from "./hachihachi-values.js";
 import { t } from "./i18n.js";
 import { FIGURES } from "./opponents.js";
 import { ownPortrait, portrait } from "./portrait.js";
 
 const PLAYERS = [0, 1, 2];
-// Figuren heißen bei ihrem Namen, die Stärken Aki und Haru: So sind auch zwei gleiche zu unterscheiden. Im Lernspiel fehlt s
-export const isNamed = (who, s) => who > 0 && FIGURES.includes(s?.foes[who - 1]);
-export const nameOf = (who, s) => t(isNamed(who, s) ? `level.${s.foes[who - 1]}` : ["you", "player1", "player2"][who]);
+// Menschen (s.people: je Gegner { name, avatar } oder null) und Figuren heißen bei ihrem Namen, die Stärken Aki und Haru: So sind auch zwei gleiche zu
+// unterscheiden. Im Lernspiel fehlt s
+const personOf = (who, s) => (who ? s?.people?.[who - 1] : null);
+const isNamed = (who, s) => who > 0 && FIGURES.includes(s?.foes[who - 1]);
+export const nameOf = (who, s) => personOf(who, s)?.name ?? t(isNamed(who, s) ? `level.${s.foes[who - 1]}` : ["you", "player1", "player2"][who]);
+// Was portrait() braucht; null: ohne Bild
+export const faceOf = (who, s) => (personOf(who, s) ? `avatar:${personOf(who, s).avatar}` : isNamed(who, s) ? s.foes[who - 1] : null);
 const name = (id) => (["caughtFourth", "escaped", "goOnPenalty"].includes(id) ? t(`item.${id}`) : yakuName("hachihachi", id));
 const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
 export const minus = (n) => String(n).replace("-", "−");
@@ -72,7 +76,7 @@ function bill(items, s) {
 
 // In der Tabelle ist es eng: Wer ein Profilbild hat, steht dort damit
 function face(who, s) {
-  const picture = isNamed(who, s) ? portrait(s.foes[who - 1]) : who ? null : ownPortrait();
+  const id = faceOf(who, s), picture = id ? portrait(id) : who ? null : ownPortrait();
   return picture ? el("th", "", picture, el("span", "unseen", nameOf(who, s))) : el("th", "", nameOf(who, s));
 }
 

@@ -3,7 +3,8 @@
 // values: Punktwerte für die Spielregeln, soweit sie von den Einstellungen abhängen. Den Ablauf am Tisch beschreiben
 // game-koikoi.js und game-hachihachi.js
 import { t } from "./i18n.js";
-import { VALUES, hachihachi } from "./hachihachi-rules.js";
+import { hachihachi } from "./hachihachi-rules.js";
+import { VALUES } from "./hachihachi-values.js";
 import { koikoi } from "./koikoi-rules.js";
 
 export const GAMES = [

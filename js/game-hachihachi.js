@@ -2,7 +2,7 @@
 // nach einer neuen Kombination aufzuhören oder weiterzuspielen.
 import { t } from "./i18n.js";
 import { chooseGiveUp, chooseOn, choosePick, choosePlay } from "./hachihachi-ai.js";
-import { askGiveUp, askOn, askResume, isNamed, minus, nameOf, showCombos, showHands, showRound } from "./hachihachi-dialogs.js";
+import { askGiveUp, askOn, askResume, faceOf, minus, nameOf, showCombos, showHands, showRound } from "./hachihachi-dialogs.js";
 import { HAND, PAR, begin, canGiveUp, decide, draw, giveUp, newMatch, nextRound, pick, play, valid, yakuOf } from "./hachihachi-engine.js";
 import { measure } from "./hachihachi-layout.js";
 import { hachihachi } from "./hachihachi-rules.js";
@@ -26,7 +26,7 @@ export default {
   dealing: (s) => [[0, 4], [4, 7]].flatMap(([from, to], k) => [...[1, 2, 3].flatMap((i) => s.hands[(s.dealer + i) % 3].slice(from, to)), ...s.field.slice(k * 3, k * 3 + 3)]),
   ai: { play: choosePlay, pick: choosePick },
   name: nameOf,
-  portrait: (who, s) => (isNamed(who, s) ? s.foes[who - 1] : null),
+  portrait: faceOf,
   turn: (who, s) => (who === ME ? ["yourTurn"] : ["turnOf", nameOf(who, s)]),
   starts: (who, s) => (who === ME ? ["youStart"] : ["startsNow", nameOf(who, s)]),
   round: (s) => (s.lesson ? t("lesson") : t("roundOf", s.round, s.rounds)) + (s.factor > 1 ? ` · ${t("factorShort", s.factor)}` : ""),
@@ -63,12 +63,12 @@ export default {
       begin(s);
       keep();
     },
-    async decide(s, { pause, settle, keep, shout, refreshTurn, levelOf, sound, gone, consult }) {
+    async decide(s, { pause, settle, keep, shout, refreshTurn, levelOf, sound, gone, consult, theirs }) {
       const who = s.turn, mine = who === ME;
       refreshTurn(mine ? null : ["turnOf", nameOf(who, s)]);
       sound("kombination");
       await pause(250);
-      const on = mine ? await consult(() => askOn(s, yakuOf(s.taken[ME], s.rules))) : await settle(700, chooseOn(s, who, levelOf(who)));
+      const on = mine ? await consult(() => askOn(s, yakuOf(s.taken[ME], s.rules))) : await settle(700, theirs ? theirs() : chooseOn(s, who, levelOf(who)));
       if (gone()) return;
       note(s, on);
       decide(s, on);

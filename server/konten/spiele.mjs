@@ -1,0 +1,59 @@
+// Was partien.mjs über jedes Spiel wissen muss. Die Regeln und die Bots sind dieselben wie in der App (js/), gespielt wird gegen Menschen immer nach
+// Nintendo und sechs Runden.
+//
+// seats: so viele spielen mit · between: Millisekunden, die am Beginn einer Runde zur Bedenkzeit dazukommen (Ergebnis ansehen, austeilen, Kombinationen auf der
+// Hand) · create(geber) · engine: die Regeln · bot(stand, gegner): was die KI für den tut, der am Zug ist · side(stand, p): der Stand, wie ihn Spieler p sieht, der bei
+// sich selbst immer Spieler 0 ist · masked(stand): ohne alles, was er noch nicht sehen darf, dort steht null
+import { play } from "../../js/capture.js";
+import { chooseGiveUp, chooseOn, choosePick as pickFor88, choosePlay as playFor88 } from "../../js/hachihachi-ai.js";
+import * as hachihachi from "../../js/hachihachi-engine.js";
+import { NINTENDO } from "../../js/hachihachi-values.js";
+import { chooseKoi, choosePick, choosePlay, view } from "../../js/koikoi-ai.js";
+import * as koikoi from "../../js/koikoi-engine.js";
+
+const ROUNDS = 6;
+// Reihum gedreht, sodass p vorn steht; und die Nummer, die Spieler q dabei bekommt
+export const turned = (list, p) => list.map((_, i) => list[(i + p) % list.length]);
+export const seatFor = (q, p, n) => (q === null || q === undefined ? q : (q - p + n) % n);
+const asMove = ({ card, target }) => (target === null ? [card] : [card, target]);
+const hidden = (cards) => cards.map(() => null);
+
+export const GAMES = {
+  koikoi: {
+    seats: 2,
+    between: 3e4,
+    create: (dealer) => koikoi.newMatch(koikoi.NINTENDO, ROUNDS, dealer),
+    engine: { ...koikoi, play },
+    async bot(s, level) {
+      const seen = view(s, s.turn);
+      return s.phase === "play" ? asMove(await choosePlay(seen, level)) : s.phase === "pick" ? choosePick(seen, level) : chooseKoi(seen, level);
+    },
+    side(s, p) {
+      if (!p) return s;
+      const seat = (q) => seatFor(q, p, 2);
+      return { ...s, ...Object.fromEntries(["hands", "taken", "scores", "koi", "best"].map((key) => [key, turned(s[key], p)])), turn: seat(s.turn), dealer: seat(s.dealer),
+        result: s.result && { ...s.result, winner: seat(s.result.winner) } };
+    },
+    masked: (s) => ({ ...s, hands: s.hands.map((hand, q) => (q ? hidden(hand) : hand)), deck: hidden(s.deck) }),
+  },
+  hachihachi: {
+    seats: 3,
+    between: 4e4,
+    create: (dealer) => hachihachi.newMatch(NINTENDO, ROUNDS, dealer),
+    engine: hachihachi,
+    async bot(s, level) {
+      const who = s.turn;
+      if (s.phase === "play") return await chooseGiveUp(s, who, level) ? "half" : asMove(await playFor88(s, who, level));
+      return s.phase === "pick" ? pickFor88(s, who, level) : chooseOn(s, who, level);
+    },
+    side(s, p) {
+      if (!p) return s;
+      const seat = (q) => seatFor(q, p, 3), { result: r } = s;
+      return { ...s, ...Object.fromEntries(["hands", "taken", "scores", "goneOn", "handYaku"].map((key) => [key, turned(s[key], p)])), turn: seat(s.turn), dealer: seat(s.dealer), firstOn: seat(s.firstOn),
+        fed: Object.fromEntries(Object.entries(s.fed).map(([card, { by, helps }]) => [card, { by: seat(by), helps: helps.map((h) => ({ ...h, who: seat(h.who) })) }])),
+        result: r && { ...r, winner: seat(r.winner), points: turned(r.points, p), delta: turned(r.delta, p), items: r.items.map((x) => ({ ...x, from: seat(x.from), to: seat(x.to) })) } };
+    },
+    // Kombinationen auf der Hand zeigt jeder vor der Runde her, die Karten darin kennen also alle
+    masked: (s) => ({ ...s, hands: s.hands.map((hand, q) => (q ? hand.map((c) => (s.handYaku[q].some((y) => y.cards.includes(c)) ? c : null)) : hand)), deck: hidden(s.deck) }),
+  },
+};

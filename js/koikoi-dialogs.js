@@ -7,9 +7,9 @@ import { t } from "./i18n.js";
 import { FIGURES } from "./opponents.js";
 import { worthFor, yakuOf } from "./koikoi-engine.js";
 
-// Menschen (s.human: { name, avatar }) und Figuren heißen bei ihrem Namen, die Stärken einfach „Gegner“
-const isNamed = (s) => !!s.human || FIGURES.includes(s.foes[0]);
-export const nameOf = (s) => s.human?.name ?? (isNamed(s) ? t(`level.${s.foes[0]}`) : t("opponent"));
+// Menschen (s.people: [{ name, avatar }]) und Figuren heißen bei ihrem Namen, die Stärken einfach „Gegner“
+const isNamed = (s) => !!s.people || FIGURES.includes(s.foes[0]);
+export const nameOf = (s) => s.people?.[0].name ?? (isNamed(s) ? t(`level.${s.foes[0]}`) : t("opponent"));
 // Ganzer Satz als [schlüssel, …werte]: named mit dem Namen, sonst plain
 export const phrase = (s, plain, named) => (isNamed(s) ? [named, nameOf(s)] : [plain]);
 const name = (id) => yakuName("koikoi", id);

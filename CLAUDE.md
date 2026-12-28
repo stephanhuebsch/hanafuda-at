@@ -125,9 +125,10 @@ selben Commit angepasst.
   mit dem Stand am Gerät, offline wie online. **Neues Feld im Spielstand:** Zählt oder sammelt es, in `js/merge.js` eintragen, sonst gewinnt bei gleichzeitigen Änderungen
   ein Gerät; soll es jedes Gerät für sich haben, in `OWN` in `js/store.js`. Kommt ein Stand von anderswo, meldet `store.js` das Ereignis `elsewhere`. Münzen rechnet das Gerät
   aus, Schummeln ist also möglich. Der Server traut dem Spielstand darum nicht: Was gegen Menschen zählt (Bilanz, Spielstärke), steht nur bei ihm
-- **Gegen Menschen** (Gegner „Mensch“, nur mit Konto): `server/konten/partien.mjs` bringt zwei zusammen, führt die Regeln aus und verrät niemandem Karten, die er nicht sehen darf.
+- **Gegen Menschen** (Gegner „Mensch“, nur mit Konto): `server/konten/partien.mjs` bringt Spieler zusammen, zwei für Koi-Koi, drei für Hachi-Hachi (nach kurzem Warten auch zwei und eine
+  Figur), führt die Regeln aus und verrät niemandem Karten, die er nicht sehen darf.
   `js/duel.js` hält die Verbindung, `js/hidden.js` legt für jede unbekannte Karte irgendeine andere hin und tauscht sie unbemerkt, sobald man sie erfährt; am Tisch (`js/game-table.js`) heißt
-  das `link`. `js/duel-dialogs.js`: suchen, verlassen, zurückkommen · `js/emotes.js`: fertige Sprüche, bewusst kein freier Text · `js/watch.js`: zuschauen, immer eine Runde
+  das `link`. Was der Server über ein Spiel wissen muss, steht in `server/konten/spiele.mjs`; ein neues Spiel braucht dort einen Eintrag und in `ENGINES` in `js/duel.js`. `js/duel-dialogs.js`: suchen, verlassen, zurückkommen · `js/emotes.js`: fertige Sprüche, bewusst kein freier Text · `js/watch.js`: zuschauen, immer eine Runde
   hinterher · `js/game-duel.js`: was dabei am Tisch anders ist. Wer weg ist, für den spielt ein Bot; die Regeln dazu stehen oben in `partien.mjs`. Der Server benutzt die Regeln und
   Bots aus `js/` (`capture`, `deck`, `*-engine`, `*-ai`, `ai`, `opponents`): **Ändern sich diese Dateien, muss auch der Dienst neu auf den Server**, und in ihnen darf nichts stehen, was es nur
   im Browser gibt. Ändert sich, was hin und her geht, `V` in `partien.mjs` und `js/duel.js` erhöhen: Ältere Apps werden dann gebeten, sich zu aktualisieren

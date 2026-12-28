@@ -684,15 +684,21 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
         busy = !mine;
         if (selected !== null) spot = placeFor(selected); // schon während des Zugs der anderen gewählt
         refreshTurn(game.turn(who, s));
-        if (!mine && await game.before?.(s, tools)) continue;
+        if (!mine && !link && await game.before?.(s, tools)) continue;
         if (mine) {
           lesson?.think(s);
           return focusHand();
         }
-        const { card, target } = await settle(750, link ? reported() : game.ai.play(s, who, levelOf(who)));
+        const wish = await settle(750, link ? reported() : game.ai.play(s, who, levelOf(who)));
         if (over()) return;
         link?.take();
-        await playCard(card, target);
+        if (wish === "half") {
+          note(s, wish);
+          game.rules.giveUp(s);
+          keep();
+          continue;
+        }
+        await playCard(wish.card, wish.target);
       } else if (s.phase === "draw") await drawCard();
       else if (s.phase === "pick") {
         busy = !mine;
@@ -708,9 +714,9 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       } else if (s.phase === "roundEnd") {
         busy = true;
         if (link && !s.result.instant) {
-          const hand = leftOf(s, await link.hand());
+          const hands = await link.hands();
           if (over()) return;
-          toHold(s, 1, hand).forEach((pair) => swap(pair));
+          for (const who of others) toHold(s, who, leftOf(s, hands[who])).forEach((pair) => swap(pair));
         }
         shown.turn = null;
         shown.open = true; // zum Schluss decken alle auf
@@ -742,6 +748,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     }
   }
 
+  let ending = false; // gerade gefragt, ob die Runde vorzeitig zu Ende sein soll
   // Tafeln zeigen die Kombinationen; ein Spiel kann der eigenen zeitweise eine andere Aufgabe geben
   async function tapPlate(who) {
     const acting = who === ME && canPlay();
@@ -750,10 +757,15 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       return;
     }
     if (acting) busy = true; // sonst ginge noch ein Zug, während der Lehrmeister überlegt
+    if (acting) link?.step().then(() => { if (ending) dropAsk(); }); // Zeit um, ein Bot hat gezogen
+    ending = acting;
     const changed = await game.plate(s, who, shown.taken, acting, lesson);
+    ending = false;
     if (gone) return;
     if (acting) busy = false;
-    if (!changed) return acting ? refresh() : undefined;
+    if (!changed) return !acting ? undefined : link?.given() ? run() : refresh();
+    if (link?.given()) return link.rebuild(); // im selben Augenblick wie der Bot
+    link?.did("half");
     select(null);
     keep();
     run();

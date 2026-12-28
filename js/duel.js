@@ -1,14 +1,16 @@
-// Partie gegen einen Menschen: die Verbindung zum Server (server/konten/partien.mjs). Der führt die Regeln und meldet über einen offenen Kanal
+// Partie gegen Menschen, einen bei Koi-Koi, zwei bei Hachi-Hachi: die Verbindung zum Server (server/konten/partien.mjs). Der führt die Regeln und meldet über einen offenen Kanal
 // jede Entscheidung, auch die eigene. Der Tisch (game-table.js) ist wie immer hinter den Regeln her und holt sich hier, was als Nächstes geschah:
 //   first: Stand, mit dem er beginnt · fresh: Die Partie fängt gerade erst an, lots: was dabei gezogen wird
 //   given(): Entscheidung at ist schon da · step(): wartet auf sie · take(): Der Tisch führt sie aus · did(move): Der Mensch hat sie getroffen
-//   drawn(): Karte, die danach vom Stapel kam · hand(): womit der Gegner in die Runde ging, sobald sie vorbei ist · next(): die nächste Runde oder null
-// Wen der Server nicht verrät, für den liegt irgendeine andere Karte da, s. hidden.js. Passt etwas nicht zusammen oder ist der Tisch weit
+//   drawn(): Karte, die danach vom Stapel kam · hands(): womit alle in die Runde gingen, sobald sie vorbei ist · next(): die nächste Runde oder null
+// people: wer mitspielt, je Gegner { name, avatar } oder null für einen Bot. Welche Karte der Server nicht verrät, für die liegt irgendeine andere da, s. hidden.js. Passt etwas nicht zusammen oder ist der Tisch weit
 // zurück, etwa nach einer Pause im Hintergrund, holt rebuild() den ganzen Stand neu.
 import { request, isSignedIn } from "./account.js";
 import { play } from "./capture.js";
+import * as hachihachi from "./hachihachi-engine.js";
+import { NINTENDO } from "./hachihachi-values.js";
 import { fillIn, follow } from "./hidden.js";
-import * as engine from "./koikoi-engine.js";
+import * as koikoi from "./koikoi-engine.js";
 import { note } from "./log.js";
 import { HUMAN } from "./opponents.js";
 
@@ -16,13 +18,13 @@ const V = 1; // wie in server/konten/partien.mjs
 const QUIET = 40000, STALE = 20000; // Millisekunden: Der Server meldet sich alle 15 Sekunden. Hört man so lange nichts, ist der Kanal tot; STALE gilt beim Zurückkommen
 const BEHIND = 4; // so viele Entscheidungen zurück wird nicht mehr nachgespielt
 const HURRY = 10000; // so kurz vor dem Ende der Bedenkzeit steht es dabei
-const rules = { play, draw: engine.draw, pick: engine.pick, decide: engine.decide };
+const ENGINES = { koikoi: [{ ...koikoi, play }, koikoi.NINTENDO], hachihachi: [hachihachi, NINTENDO] };
 const alike = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 let source = null, heard = 0, tries = 0, again = 0;
 let current = null; // das laufende Duell
-let asking = null; // { avatar, done, fail }: Jemand sucht einen Gegner oder, ohne avatar, die laufende Partie
+let asking = null; // { game, avatar, onQueue, done, fail }: Jemand sucht Gegner oder, ohne avatar, die laufende Partie
 
 /* ---------- Der Kanal ---------- */
 const wanted = () => !!asking || (!!current && !current.over);
@@ -56,7 +58,7 @@ async function retry() {
 function failed(reason) {
   const { fail } = asking || {};
   asking = null;
-  if (fail) { hangUp(); fail(new Error(reason)); } else current?.end({ outcome: "none", reason: "void", foe: current.foe, scores: [0, 0], record: null });
+  if (fail) { hangUp(); fail(new Error(reason)); } else current?.end(current.nothing());
 }
 setInterval(() => { if (source && Date.now() - heard > QUIET) connect(); }, 5000);
 addEventListener("online", () => { if (wanted()) connect(); });
@@ -75,11 +77,12 @@ async function hear(e) {
     current = createDuel(e);
     return answer(current);
   }
+  if (e.type === "queue") return asking?.onQueue?.(e.there);
   if (e.type !== "none") { if (e.match === current?.id) current.hear(e); return; }
   if (current && !current.over) return current.finished();
   if (!asking) return;
   if (!asking.avatar) return answer(null);
-  try { await request("POST", "play/seek", { avatar: asking.avatar, v: V }); } catch (x) { if (x.status && x.message !== "noStream") failed(x.message); else retry(); }
+  try { await request("POST", "play/seek", { game: asking.game, avatar: asking.avatar, v: V }); } catch (x) { if (x.status && x.message !== "noStream") failed(x.message); else retry(); }
 }
 function answer(duel) {
   asking?.done(duel);
@@ -93,7 +96,8 @@ function answer(duel) {
 function createDuel(view) {
   const on = {};
   let starts, steps, sent, waiting, k, clock, timer = 0, offline = false, calling = 0;
-  const begin = (round) => Object.assign(fillIn(starts.get(round)), { rules: { ...engine.NINTENDO }, rounds: view.rounds, foes: [HUMAN], human: view.foe });
+  const [rules, set] = ENGINES[view.game], people = view.foes.map((foe) => (foe.bot ? null : foe)), foes = view.foes.map((foe) => foe.bot || HUMAN);
+  const begin = (round) => Object.assign(fillIn(starts.get(round)), { rules: { ...set }, rounds: view.rounds, foes, people });
   const stepAt = (n) => (steps.has(n) ? Promise.resolve(steps.get(n)) : new Promise((done) => waiting.set(n, [...(waiting.get(n) || []), done])));
   const setClock = ({ who, ms }) => {
     clearTimeout(timer);
@@ -101,7 +105,10 @@ function createDuel(view) {
     if (clock && !who) timer = setTimeout(() => on.change?.(), Math.max(0, ms - HURRY));
   };
   const d = {
-    id: view.id, foe: view.foe, versus: view.versus, on, over: null, lost: false, away: [false, false], known: 0, at: 0,
+    id: view.id, game: view.game, people, foes, versus: view.versus, on, over: null, lost: false, away: [], quit: [], known: 0, at: 0,
+    names: (which) => people.filter((x, i) => x && which(i + 1)).map((x) => x.name),
+    // Wenn der Server von der Partie nichts mehr weiß
+    nothing: () => ({ id: d.id, game: d.game, outcome: "none", reason: "void", foes: view.foes, scores: [0, ...foes.map(() => 0)], away: [], quit: [], record: null }),
 
     // Der ganze Stand der Runde, gleich zu Beginn oder nach rebuild()
     load(now) {
@@ -113,7 +120,7 @@ function createDuel(view) {
       k = now.fresh ? 0 : now.deals.at(-1).k;
       const s = begin(k);
       for (const step of now.steps) follow(rules, s, step);
-      Object.assign(d, { first: s, fresh: now.fresh, lots: now.lots, away: now.away, known: now.base + now.steps.length, lost: false });
+      Object.assign(d, { first: s, fresh: now.fresh, lots: now.lots, away: now.away, quit: now.quit, known: now.base + now.steps.length, lost: false });
       d.at = d.known;
       setClock(now.clock);
       if (renewed) on.renew?.();
@@ -121,7 +128,7 @@ function createDuel(view) {
     hear(e) {
       if (e.type === "emote") return on.emote?.(e.who, e.id);
       if (e.type === "over") return d.end(e, e.reason !== "played" || d.behind());
-      if (e.type === "status") d.away = e.away;
+      if (e.type === "status") Object.assign(d, { away: e.away, quit: e.quit });
       if (e.clock) setClock(e.clock);
       if (e.type === "step") {
         if (e.n < d.known || d.lost) return;
@@ -154,7 +161,7 @@ function createDuel(view) {
       send(n, move);
     },
     drawn: async () => (await stepAt(d.at - 1)).drawn,
-    hand: async () => (await stepAt(d.at - 1)).full.hands[1],
+    hands: async () => (await stepAt(d.at - 1)).full.hands,
     next: () => (starts.has(k + 1) ? begin(++k) : null),
 
     // Bis wann der am Zug ist, solange der Tisch zeigt, was der Server meint; sonst null
@@ -163,9 +170,10 @@ function createDuel(view) {
     notice() {
       if (offline) return ["duel.offline"];
       if (d.away[0]) return ["duel.youAway"];
-      if (d.away[1]) return ["duel.foeAway", d.foe.name];
       const until = d.due(0);
-      return until && until - performance.now() < HURRY + 500 ? ["duel.hurry"] : null;
+      if (until && until - performance.now() < HURRY + 500) return ["duel.hurry"];
+      const away = d.names((who) => d.away[who] && !d.quit[who]);
+      return away.length ? ["duel.foeAway", away] : null;
     },
     setOffline(now) {
       if (offline === now) return;
@@ -189,7 +197,7 @@ function createDuel(view) {
     async finished() {
       try {
         const { results } = await request("GET", "play"), mine = results.find((r) => r.id === d.id);
-        if (!d.over) d.end(mine || { outcome: "none", reason: "void", foe: d.foe, scores: [0, 0], record: null });
+        if (!d.over) d.end(mine || d.nothing());
       } catch { retry(); }
     },
     // now: Der Tisch spielt nicht mehr bis dorthin
@@ -221,10 +229,11 @@ function createDuel(view) {
 
 /* ---------- Für die App ---------- */
 export const currentDuel = () => current;
-// Sucht jemanden. Löst mit dem Duell auf, mit null nach stopSeeking(), oder wirft einen Fehler wie in account.js
-export function seek(avatar) {
+// Sucht jemanden für ein Spiel. Löst mit dem Duell auf, mit null nach stopSeeking(), oder wirft einen Fehler wie in account.js. onQueue(n): So viele warten
+// jetzt, man selbst mitgezählt
+export function seek(game, avatar, onQueue) {
   letGo();
-  return new Promise((done, fail) => { asking = { avatar, done, fail }; connect(); });
+  return new Promise((done, fail) => { asking = { game, avatar, onQueue, done, fail }; connect(); });
 }
 export function stopSeeking() {
   if (!asking) return;
@@ -247,4 +256,4 @@ export function letGo() {
 export const look = () => (isSignedIn() ? request("GET", "play") : Promise.resolve({ match: null, results: [] }));
 // Zählt dieses Gerät das Ergebnis? Nur eines soll es tun
 export const claim = async (match) => (await request("POST", "play/claim", { match })).first;
-export const foes = async () => (await request("GET", "play/foes")).foes;
+export const foes = async (game) => (await request("GET", `play/foes?game=${game}`)).foes;

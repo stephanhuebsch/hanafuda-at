@@ -27,7 +27,7 @@ export default {
     pick: (s, who, level) => choosePick(view(s, who), level),
   },
   name: (who, s) => (who === ME ? t("you") : nameOf(s)),
-  portrait: (who, s) => (who === ME ? null : s.human ? `avatar:${s.human.avatar}` : s.foes[0]),
+  portrait: (who, s) => (who === ME ? null : s.people ? `avatar:${s.people[0].avatar}` : s.foes[0]),
   turn: (who, s) => (who === ME ? ["yourTurn"] : phrase(s, "theirTurn", "turnOf")),
   starts: (who, s) => (who === ME ? ["youStart"] : phrase(s, "theyStart", "startsNow")),
   round: (s) => (s.lesson ? t("lesson") : t("roundOf", s.round, s.rounds)) + (s.base > 1 ? ` · ${t("factorShort", s.base)}` : ""),

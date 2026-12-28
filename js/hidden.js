@@ -30,6 +30,8 @@ export function toHold(s, who, cards) {
 
 // Holt eine Entscheidung nach, ohne Anzeige. step kommt vom Server, s. stepFor() in server/konten/partien.mjs
 export function follow(rules, s, { move, drawn }) {
+  if (s.phase === "hands") rules.begin(s);
+  if (move === "half") return rules.giveUp(s);
   if (s.phase === "decide") return rules.decide(s, move);
   if (s.phase === "pick") return rules.pick(s, move);
   const [card, target = null] = move;

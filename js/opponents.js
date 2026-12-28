@@ -36,8 +36,9 @@ export const HUMAN = "mensch";
 export const LEVELS = ["leicht", "mittel", "stark"];
 export const BOTS = OPPONENTS.map((o) => o.id).filter((id) => id !== HUMAN);
 export const FIGURES = BOTS.filter((id) => !LEVELS.includes(id));
-// Wer in einem Spiel zur Wahl steht. Menschen gibt es nur bei Koi-Koi; damit das Raster voll bleibt, fehlt dort die Wildgans
-export const rosterOf = (game) => (game === "koikoi" ? [...LEVELS, HUMAN, ...FIGURES.filter((id) => id !== "wildgans")] : BOTS);
+// Wer in einem Spiel zur Wahl steht. Damit das Raster mit „mensch“ voll bleibt, fehlt je eine Figur: bei Koi-Koi die Wildgans, bei Hachi-Hachi der Buschsänger
+const ABSENT = { koikoi: "wildgans", hachihachi: "buschsaenger" };
+export const rosterOf = (game) => [...LEVELS, HUMAN, ...FIGURES.filter((id) => id !== ABSENT[game])];
 export const opponentOf = (id) => OPPONENTS.find((o) => o.id === id);
 // Münzen: gegen mehrere der Schnitt
 export const factorOf = (foes) => foes.reduce((n, id) => n + opponentOf(id).factor, 0) / foes.length;

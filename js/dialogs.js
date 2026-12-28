@@ -25,7 +25,7 @@ export const mini = (c, state = "") => {
 // Frage mit Knöpfen, liefert den value des gedrückten. Ohne modal bleibt der Tisch dahinter benutzbar, und
 // „Tisch ansehen“ schiebt die Frage beiseite. Mit modal schließt sie auch ein Klick daneben oder Escape, das liefert null
 // note: ein kleineres Fenster am Rand, das der erste Knopf oder ein Druck irgendwo daneben schließt
-let dismiss = null, beside = new AbortController();
+let dismiss = null, drop = null, beside = new AbortController();
 export function ask({ title, body, buttons, modal = false, note = false, sound = modal ? "auf" : null }) { // im Spiel klingt sonst schon der Anlass
   const dialog = $("gameDialog");
   dialog.classList.remove("peek");
@@ -38,6 +38,7 @@ export function ask({ title, body, buttons, modal = false, note = false, sound =
   $("peekBtn").textContent = t("showTable");
   return new Promise((answer) => {
     const close = (value) => { beside.abort(); closeSheet(dialog); answer(value); };
+    drop = () => close(undefined);
     dismiss = modal ? () => close(null) : note ? () => close(buttons[0].value) : null;
     if (note) document.addEventListener("pointerdown", (e) => { if (!dialog.contains(e.target)) dismiss?.(); }, { capture: true, signal: beside.signal });
     $("gameButtons").replaceChildren(...buttons.map(({ label, note, value, className = "", key }) => {
@@ -53,8 +54,8 @@ export function ask({ title, body, buttons, modal = false, note = false, sound =
   });
 }
 
-// Schließt die offene Frage ohne Antwort: Jemand anderer hat schon entschieden
-export const dropAsk = () => { if ($("gameDialog").open) { beside.abort(); closeSheet($("gameDialog")); } };
+// Schließt die offene Frage, sie liefert undefined: Jemand anderer hat schon entschieden, oder die Zeit ist um
+export const dropAsk = () => { if ($("gameDialog").open) drop?.(); };
 
 export const row = (name, value, className = "") => el("div", className, el("dt", "", name), el("dd", "", value));
 
