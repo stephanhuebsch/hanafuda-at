@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 250;
+const VERSION = 251;
 const VENDOR = 7;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -21,7 +21,7 @@ const APP_FILES = [
   "./",
   ...[
     "style.css",
-    "js/app.js", "js/accessory.js", "js/account.js", "js/account-page.js", "js/ai.js", "js/alive.js", "js/achievements.js", "js/archive.js", "js/back.js", "js/backdrop.js", "js/backup.js", "js/capture.js", "js/cards.js", "js/carry.js", "js/clouds.js", "js/deck-bar.js", "js/deck.js", "js/designs.js", "js/dialogs.js", "js/doors.js", "js/foil.js", "js/foil-glsl.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/garden.js", "js/hachihachi-rules.js", "js/hachihachi-teacher.js", "js/home-hand.js", "js/keys.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/matches.js", "js/merge.js", "js/motion.js", "js/music.js", "js/notice.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/koikoi-teacher.js", "js/koto.js", "js/layout.js", "js/lights.js", "js/log.js", "js/online.js", "js/opponent-picker.js", "js/opponents.js", "js/playground.js", "js/portrait.js", "js/prints.js", "js/quiz.js", "js/record.js", "js/replay.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/shop.js", "js/sound.js", "js/stats.js", "js/store.js", "js/sway.js", "js/table.js", "js/teacher.js", "js/trays.js", "js/viewer.js", "js/zones.js",
+    "js/app.js", "js/accessory.js", "js/account.js", "js/account-page.js", "js/ai.js", "js/alive.js", "js/achievements.js", "js/archive.js", "js/back.js", "js/backdrop.js", "js/backup.js", "js/capture.js", "js/cards.js", "js/carry.js", "js/clouds.js", "js/deck-bar.js", "js/deck.js", "js/duel.js", "js/duel-dialogs.js", "js/emotes.js", "js/game-duel.js", "js/hidden.js", "js/watch.js", "js/designs.js", "js/dialogs.js", "js/doors.js", "js/foil.js", "js/foil-glsl.js", "js/game-hachihachi.js", "js/game-table.js", "js/hachihachi-ai.js", "js/hachihachi-dialogs.js", "js/hachihachi-engine.js", "js/hachihachi-layout.js", "js/game-koikoi.js", "js/game-rules.js", "js/games.js", "js/garden.js", "js/hachihachi-rules.js", "js/hachihachi-teacher.js", "js/home-hand.js", "js/keys.js", "js/i18n.js", "js/lang/de.js", "js/lang/en.js", "js/lang/ja.js", "js/matches.js", "js/merge.js", "js/motion.js", "js/music.js", "js/notice.js", "js/koikoi-ai.js", "js/koikoi-dialogs.js", "js/koikoi-engine.js", "js/koikoi-layout.js", "js/koikoi-rules.js", "js/koikoi-teacher.js", "js/koto.js", "js/layout.js", "js/lights.js", "js/log.js", "js/online.js", "js/opponent-picker.js", "js/opponents.js", "js/playground.js", "js/portrait.js", "js/prints.js", "js/quiz.js", "js/record.js", "js/replay.js", "js/rules.js", "js/settings.js", "js/sheet.js", "js/shop.js", "js/sound.js", "js/stats.js", "js/store.js", "js/sway.js", "js/table.js", "js/teacher.js", "js/trays.js", "js/viewer.js", "js/zones.js",
     "backgrounds/monate.json", "backgrounds/hokusai.json", "backgrounds/neonwand.json", "icons/gras/manifest.json", "icons/gras/192.png",
     ...APP_ICONS.map((id) => `icons/${id}/klein.svg`),
   ].map((f) => `${f}?v=${VERSION}`),
@@ -32,7 +32,7 @@ const APP_FILES = [
   ...["spielmatte", "tatami", "tatami-beige", "wellen", "hanfblatt", "koiteich", "mondnacht", "kirschzweig", "bambus", "fuji", "herbstlaub", "marmor-weiss", "marmor-schwarz", "steingarten", "goldrisse", "laternen", "kiefer", "vorhang", "iris", "susuki", "weide", "monate", "hokusai", "neonwand", "duell", ...Array.from({ length: 12 }, (_, i) => `jahreslauf-${i + 1}`)].flatMap((id) => [`backgrounds/klein/${id}.webp`, `backgrounds/klein/nacht/${id}.webp`]),
   ...["schwarz", "hell", "rot", "bambus", "pflaume", "nuss", "sushi", "ramen", "suess", "sake", "maneki", "daruma", "faecher", "kraniche", "temari"].flatMap((id) => [`backgrounds/tablett/${id}-links.svg`, `backgrounds/tablett/${id}-rechts.svg`]),
   ...["gras", "hang", "karte", "grossmond", "susuki", "siegel", "bluetenmond", "wildgaense", "pinsel", "lack"].map((id) => `backgrounds/huellen/${id}.svg`),
-  ...["leicht", "mittel", "stark", "wildschwein", "reh", "buschsaenger", "kranich", "dichter", "schwalbe", "wildgans", "kuckuck", "phoenix"].flatMap((id) => [`backgrounds/gegner/${id}-gross.webp`, `backgrounds/gegner/${id}-klein.webp`]), // wie OPPONENTS in js/opponents.js
+  ...["leicht", "mittel", "stark", "mensch", "wildschwein", "reh", "buschsaenger", "kranich", "dichter", "schwalbe", "wildgans", "kuckuck", "phoenix"].flatMap((id) => [`backgrounds/gegner/${id}-gross.webp`, `backgrounds/gegner/${id}-klein.webp`]), // wie OPPONENTS in js/opponents.js
   ...APP_ICONS.map((id) => `icons/${id}/hell.svg`),
   "backgrounds/plaetze.svg", "lettering/mond.svg",
   "icons/own/acht.svg", "icons/own/export.svg", "icons/own/halb.svg", "icons/own/hantel.svg", "icons/own/haus.svg", "icons/own/heben.svg", "icons/own/hut.svg", "icons/own/import.svg", "icons/own/karten.svg", "icons/own/lauf.svg", "icons/own/lupe.svg", "icons/own/nochmal.svg", "icons/own/nudeln.svg", "icons/own/plus.svg", "icons/own/rahmen.svg", "icons/own/riss.svg", "icons/own/rechen.svg", "icons/own/ruck.svg", "icons/own/sanduhr.svg", "icons/own/schale.svg", "icons/own/schirm.svg", "icons/own/stern.svg", "icons/own/stift.svg", "icons/own/tablett.svg", "icons/own/tasche.svg", "icons/own/tausch.svg", "icons/own/umdrehen.svg", "icons/own/welle.svg", "icons/own/wuerfel.svg",
@@ -57,7 +57,7 @@ const deckFiles = (id) => (DECKS[id] ? CARDS.flatMap((c) => [`vendor/cards-${id}
 const ICONS = [
   "arrow-left", "arrow-right", "bird", "book-open-text", "calendar-check", "calendar-days", "chart-column", "check", "circle-user-round",
   "chevron-right", "circle-question-mark", "coins", "crown", "eye", "feather", "fish", "flame", "flower", "gallery-horizontal", "history", "images", "info",
-  "languages", "layers", "layout-grid", "list-checks", "medal", "megaphone", "moon",
+  "languages", "layers", "layout-grid", "list-checks", "medal", "megaphone", "message-circle", "moon",
   "palette", "paw-print", "ribbon", "rotate-ccw", "scroll-text", "settings", "shield", "skip-back", "skip-forward", "sliders-horizontal",
   "sparkles", "star", "sun", "trophy", "volume-2", "wind", "x",
 ];

@@ -23,13 +23,13 @@ export function setupMatches(onOpen) {
   };
 
   function row(record) {
-    const { game, foes, at, scores, rounds, fav } = record, result = resultOf(record);
-    const names = foes.map((id) => t(`level.${id}`)).reduce((a, b) => t("pair", a, b));
+    const { game, foes, human, at, scores, rounds, fav } = record, result = resultOf(record);
+    const names = human ? human.name : foes.map((id) => t(`level.${id}`)).reduce((a, b) => t("pair", a, b));
     const when = new Intl.DateTimeFormat(currentLanguage().id, { dateStyle: "medium", timeStyle: "short" }).format(at);
     const open = element("button", { type: "button", className: "match" },
-      element("span", { className: "match-faces", ariaHidden: "true" }, ...foes.map((id) => portrait(id))),
+      element("span", { className: "match-faces", ariaHidden: "true" }, ...(human ? [`avatar:${human.avatar}`] : foes).map((id) => portrait(id))),
       element("span", { className: "match-text" },
-        element("strong", {}, `${t(["matches.lost", "matches.tied", "matches.won"][result + 1])} · ${GAMES.find((g) => g.id === game).name}`),
+        element("strong", {}, `${t(result === null ? "matches.void" : ["matches.lost", "matches.tied", "matches.won"][result + 1])} · ${GAMES.find((g) => g.id === game).name}`),
         element("span", {}, t("matches.against", names, foes.length === 1)),
         element("span", {}, `${when} · ${t("matches.rounds", rounds)}${isReviewed(record) ? ` · ${t("matches.mistakes", mistakesIn(record))}` : ""}`)),
       element("span", { className: `match-score${result > 0 ? " won" : ""}` }, scores.map((n) => String(n).replace("-", "−")).join(" : ")));

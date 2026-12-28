@@ -6,8 +6,8 @@ import * as store from "./store.js";
 
 export const ROUNDS = [3, 6, 12];
 
-// key: so heißen die Einstellungen in store.js, gespeichert als { rounds, rules, custom, foes }; custom merkt sich die
-// letzten eigenen Regeln, foes sind die zuletzt gewählten Gegner · opponents: wie viele mitspielen ·
+// key: so heißen die Einstellungen in store.js, gespeichert als { rounds, rules, custom, foes, human }; custom merkt sich die
+// letzten eigenen Regeln, foes sind die zuletzt gewählten Gegner, human: zuletzt war es ein Mensch · opponents: wie viele mitspielen ·
 // presets: { id, rules }, das erste gilt von Anfang an · switches: ids der Schalter, Texte unter
 // „rule.<id>.…“ · choices: Regeln mit zwei Möglichkeiten statt Schalter, { id, options: [[wert, textschlüssel], …] }
 export function gameRules(key, { presets, switches, choices, opponents }) {
@@ -27,11 +27,13 @@ export function gameRules(key, { presets, switches, choices, opponents }) {
     rules: () => ({ ...base, ...saved().rules }),
     rounds: () => (ROUNDS.includes(saved().rounds) ? saved().rounds : 3),
     foes: () => foesIn(saved(), opponents) || Array(opponents).fill("leicht"),
+    human: () => !!saved().human,
     preset: () => presets.find((p) => same(p.rules, game.rules())) || custom,
     custom: () => saved().custom || null,
     isCustom: (rules) => !presets.some((p) => same(p.rules, { ...base, ...rules })), // Regeln einer Partie, nicht die eingestellten
     setRounds: (rounds) => write({ rounds }),
-    setFoes: (foes) => write({ foes }),
+    setFoes: (foes) => write({ foes, human: false }),
+    setHuman: () => write({ human: true }),
     setRules: (rules) => write({ rules, custom: presets.some((p) => same(p.rules, rules)) ? game.custom() : rules }),
   };
   return game;

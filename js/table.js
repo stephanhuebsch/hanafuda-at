@@ -93,6 +93,12 @@ export class CardSprite {
     this.size.to = size;
   }
 
+  // Tauscht mit einer anderen verdeckten Karte den Platz, mitten in jeder Bewegung: Man sieht nichts davon, s. swap() in game-table.js
+  trade(other) {
+    for (const key of ["x", "y", "angle", "lift", "flip", "tiltX", "tiltY", "size", "springs", "z", "home", "flying"]) [this[key], other[key]] = [other[key], this[key]];
+    for (const sp of [this, other]) { sp.painted = false; sp.paint(); }
+  }
+
   placeAt({ x, y, angle = 0, size = 1 }) {
     this.painted = false;
     this.x.jump(x);

@@ -3,13 +3,16 @@
 // und am Handy schließt ein Wisch vom großen Bild nach unten die Wahl. Hinein und wieder hinaus geht es durch Shoji-Türen (js/doors.js).
 // Bei mehreren Gegnern gibt es Plätze: Wen man antippt, der kommt auf den markierten; ein anderer Platz ist erst markiert, wenn man
 // ihn selbst antippt, unten oder als großes Bild. Am Handy ist nur der markierte groß zu sehen.
+// Ist es ein Mensch, sucht gleich hier ein Fenster nach einem (js/duel-dialogs.js); erst wenn er da ist, geht die Wahl zu Ende.
+import { isSignedIn } from "./account.js";
 import { left } from "./back.js";
 import { icon } from "./designs.js";
 import { el } from "./dialogs.js";
+import { findFoe } from "./duel-dialogs.js";
 import { behind, doorsReady, doorsRunning, enter, leave, prepareDoors, skipDoors } from "./doors.js";
 import { t } from "./i18n.js";
 import { isPhone } from "./layout.js";
-import { FIGURES, LEVELS, factorOf, opponentOf } from "./opponents.js";
+import { FIGURES, HUMAN, factorOf, opponentOf, rosterOf } from "./opponents.js";
 import { loadPortraits, portrait } from "./portrait.js";
 import { closeSheet, openSheet, setupSheet, swipeDown } from "./sheet.js";
 import { play } from "./sound.js";
@@ -17,10 +20,11 @@ import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
 const ARTICLE = /^(Der|Die|Das|The) /; // auf den Kacheln ist es eng
-const ALL = [...LEVELS, ...FIGURES];
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let answer = null; // wartet auf die Wahl
 let onKey = null; // Tasten für die offene Wahl
+let redraw = null; // Konto gewechselt, während sie offen ist
+let signIn = null; // öffnet die Seite zum Anmelden
 
 const button = (className, onClick, ...content) => {
   const b = el("button", className, ...content);
@@ -30,13 +34,26 @@ const button = (className, onClick, ...content) => {
 };
 const nameOf = (id) => t(`level.${id}`);
 
-// last: die zuletzt gewählten. Liefert die ids der gewählten, null: nichts davon
+// last: die zuletzt gewählten. Liefert die ids der gewählten, "watch": zuschauen, null: nichts davon. Bei [HUMAN] ist das Duell schon da, s.
+// currentDuel() in js/duel.js
 export function pickOpponents(game, last) {
+  const ALL = rosterOf(game);
+  last = last.map((id) => (ALL.includes(id) ? id : ALL[0]));
   const dialog = $("opponentDialog"), stats = store.gameStats(game), wins = (id) => stats[`won.${id}`] || 0;
   const several = last.length > 1, seats = [...last];
   let marked = 0; // der Platz, auf den der nächste kommt
   let peek = null; // auf wen die Maus gerade zeigt
-  const start = () => { dialog.classList.add("starting"); answer?.(seats); answer = null; closeSheet(dialog); };
+  const finish = (choice) => { dialog.classList.add("starting"); answer?.(choice); answer = null; closeSheet(dialog); };
+  let searching = false;
+  async function start() {
+    if (seats[0] !== HUMAN) return finish(seats);
+    if (!isSignedIn()) return signIn();
+    if (searching) return;
+    searching = true;
+    const found = await findFoe();
+    searching = false;
+    if (found && answer) finish(found === "bot" ? ["mittel"] : [HUMAN]);
+  }
 
   // ---------- Die großen Bilder, je Platz eins ----------
   const heroes = seats.map((_, i) => {
@@ -45,12 +62,14 @@ export function pickOpponents(game, last) {
     return hero;
   });
   function fill(hero, id) {
-    if (hero.dataset.id === id) return; // auch beim Wechsel des Platzes: Was schon dasteht, bewegt sich nicht noch einmal
+    const key = id === HUMAN && !isSignedIn() ? "out" : id;
+    if (hero.dataset.key === key) return; // auch beim Wechsel des Platzes: Was schon dasteht, bewegt sich nicht noch einmal
     const first = !hero.dataset.id, o = opponentOf(id), won = wins(id);
     hero.dataset.id = id;
+    hero.dataset.key = key;
     const art = el("div", "art", portrait(id, true));
     art.style.backgroundColor = o.face[4];
-    const words = el("div", "", el("strong", "", nameOf(id)), el("p", "", t(`level.${id}.note`)),
+    const words = el("div", "", el("strong", "", nameOf(id)), el("p", "", t(id === HUMAN && !isSignedIn() ? "level.mensch.out" : `level.${id}.note`)),
       el("p", "state", el("span", "", ...(won ? [icon("check")] : []), t("opponentWins", won, stats[`played.${id}`] || 0)),
         ...(several ? [el("span", "", t("opponentCoins", o.factor))] : [])));
     hero.replaceChildren(art, el("div", "words", words)); // der dunkle Verlauf dahinter bewegt sich beim Wechsel nicht mit
@@ -91,7 +110,7 @@ export function pickOpponents(game, last) {
   // Nach dem Ziehen kann noch ein Klick auf die erste Kachel kommen
   grid.addEventListener("click", (e) => { if (slid && e.detail) e.stopPropagation(); }, true);
   const places = several ? seats.map((_, i) => button("seat", () => mark(i))) : [];
-  const go = button("btn primary", start);
+  const go = button("btn primary", start), watch = button("btn watch", () => finish("watch"), icon("eye"), el("span", "", t("watch.go")));
 
   function mark(i) {
     marked = i;
@@ -127,7 +146,9 @@ export function pickOpponents(game, last) {
       b.querySelector(".place")?.remove();
       if (several && at.length) b.querySelector(".pic").append(el("span", "place", at.join("+")));
     }
-    go.replaceChildren(el("span", "", several ? t("startMatch") : t("playAgainst", nameOf(seats[0]), FIGURES.includes(seats[0])), el("small", "", t(several ? "opponentCoins" : "winCoins", factorOf(seats)))));
+    const human = seats[0] === HUMAN;
+    watch.hidden = !human;
+    go.replaceChildren(el("span", "", several ? t("startMatch") : human ? t(isSignedIn() ? "duel.seek" : "account.login") : t("playAgainst", nameOf(seats[0]), FIGURES.includes(seats[0])), el("small", "", t(several ? "opponentCoins" : "winCoins", factorOf(seats)))));
   }
   // Pfeiltasten gehen durch die Kacheln; bei einem Gegner wählen sie gleich, und Enter beginnt
   onKey = (e) => {
@@ -152,8 +173,9 @@ export function pickOpponents(game, last) {
   dialog.classList.toggle("several", several);
   $("opponentHeroes").replaceChildren(...heroes);
   $("opponents").replaceChildren(grid);
-  $("opponentGo").replaceChildren(...places, go);
+  $("opponentGo").replaceChildren(...places, watch, go);
   render();
+  redraw = render;
   return new Promise((resolve) => {
     answer = resolve;
     const doors = doorsReady(), focus = () => go.focus({ preventScroll: true });
@@ -174,7 +196,9 @@ function arrive(heroes, tiles) {
   }
 }
 
-export function setupOpponentPicker() {
+export function setupOpponentPicker(onSignIn) {
+  signIn = onSignIn;
+  addEventListener("account", () => { if ($("opponentDialog").open) redraw?.(); });
   prepareDoors();
   loadPortraits();
   const dialog = $("opponentDialog");

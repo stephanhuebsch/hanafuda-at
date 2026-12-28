@@ -27,7 +27,7 @@ export default {
     pick: (s, who, level) => choosePick(view(s, who), level),
   },
   name: (who, s) => (who === ME ? t("you") : nameOf(s)),
-  portrait: (who, s) => (who === ME ? null : s.foes[0]),
+  portrait: (who, s) => (who === ME ? null : s.human ? `avatar:${s.human.avatar}` : s.foes[0]),
   turn: (who, s) => (who === ME ? ["yourTurn"] : phrase(s, "theirTurn", "turnOf")),
   starts: (who, s) => (who === ME ? ["youStart"] : phrase(s, "theyStart", "startsNow")),
   round: (s) => (s.lesson ? t("lesson") : t("roundOf", s.round, s.rounds)) + (s.base > 1 ? ` · ${t("factorShort", s.base)}` : ""),
@@ -36,12 +36,12 @@ export default {
   ask: askKoi,
   call,
   phases: {
-    async decide(s, { pause, settle, keep, shout, refreshTurn, levelOf, sound, gone, consult }) {
+    async decide(s, { pause, settle, keep, shout, refreshTurn, levelOf, sound, gone, consult, theirs }) {
       const mine = s.turn === ME;
       refreshTurn(mine ? null : phrase(s, "theirTurn", "turnOf"));
       sound("kombination");
       await pause(250);
-      const koi = mine ? await consult(() => askKoi(s)) : await settle(700, chooseKoi(view(s, s.turn), levelOf(s.turn)));
+      const koi = mine ? await consult(() => askKoi(s)) : await settle(700, theirs ? theirs() : chooseKoi(view(s, s.turn), levelOf(s.turn)));
       if (gone()) return;
       note(s, koi);
       decide(s, koi);

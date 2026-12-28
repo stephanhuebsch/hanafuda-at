@@ -4,7 +4,7 @@ import { DECK, storyId } from "./cards.js";
 import { icon } from "./designs.js";
 import { localize, t } from "./i18n.js";
 import { notify } from "./notice.js";
-import { FIGURES, OPPONENTS } from "./opponents.js";
+import { BOTS, FIGURES, HUMAN, rosterOf } from "./opponents.js";
 import { portrait } from "./portrait.js";
 import { openSheet, setupSheet, stickyHeads } from "./sheet.js";
 import * as store from "./store.js";
@@ -23,7 +23,7 @@ const koikoi = (id) => () => Number(marks("koikoi").includes(id));
 const hachihachi = (id) => () => Number(marks("hachihachi").includes(id));
 const beaten = (ids) => ids.filter((id) => marks("beaten").includes(id)).length; // in irgendeinem Spiel besiegt
 // Je Spiel ein Abschnitt mit allen Gegnern, jeder mit seinem Profilbild (foe) statt eines Symbols
-const versus = (game) => ({ id: `${game}-gegner`, list: OPPONENTS.map(({ id: foe }) => ({ id: `${game}-${foe}`, foe, game, goal: 1, count: () => Number(marks(`beaten-${game}`).includes(foe)) })) });
+const versus = (game) => ({ id: `${game}-gegner`, list: BOTS.concat(HUMAN).filter((foe) => rosterOf(game).includes(foe) || marks(`beaten-${game}`).includes(foe)).map((foe) => ({ id: `${game}-${foe}`, foe, game, goal: 1, count: () => Number(marks(`beaten-${game}`).includes(foe)) })) });
 // Gekauft, wie store.spend() es vermerkt: „art:id“. Zurückgesetztes zählt nicht mehr, auch wenn man es noch hat
 const bought = (kind) => marks("bought").filter((item) => item.startsWith(`${kind}:`)).length;
 const KINDS = ["design", "sleeve", "background", "accessory", "avatar", "icon"]; // wie offer() in js/designs.js
@@ -56,7 +56,7 @@ export const SECTIONS = [
     once("g-zehn", "trophy"),
     once("g-voegel", "bird"),
     { id: "g-figuren", icon: "medal", goal: FIGURES.length, count: () => beaten(FIGURES) },
-    { id: "g-alle", icon: "crown", goal: OPPONENTS.length, count: () => beaten(OPPONENTS.map((o) => o.id)) },
+    { id: "g-alle", icon: "crown", goal: BOTS.length, count: () => beaten(BOTS) },
   ] },
   { id: "karten", list: [
     { id: "saison", icon: "flower", goal: 1, count: () => marks("season").length },
@@ -174,7 +174,7 @@ export const SECTIONS = [
 for (const s of SECTIONS) {
   localize(s, "achievements");
   for (const a of s.list) {
-    if (!a.foe) { localize(a, "achievement", ["name", "text"]); continue; }
+    if (!a.foe || a.foe === HUMAN) { localize(a, "achievement", ["name", "text"]); continue; }
     const say = (key) => ({ enumerable: true, get: () => t(key, t(`level.${a.foe}`), FIGURES.includes(a.foe), t(`game.${a.game}`)) });
     Object.defineProperties(a, { name: say("winOver"), text: say("winOverText") });
   }

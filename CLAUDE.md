@@ -124,7 +124,13 @@ selben Commit angepasst.
   ab. `js/account.js` (wann und wie), `js/merge.js` (zwei Stände zusammenführen), `js/account-page.js` (Anzeige), `server/konten/konten.mjs` (Gegenstelle). Gespielt wird immer
   mit dem Stand am Gerät, offline wie online. **Neues Feld im Spielstand:** Zählt oder sammelt es, in `js/merge.js` eintragen, sonst gewinnt bei gleichzeitigen Änderungen
   ein Gerät; soll es jedes Gerät für sich haben, in `OWN` in `js/store.js`. Kommt ein Stand von anderswo, meldet `store.js` das Ereignis `elsewhere`. Münzen rechnet das Gerät
-  aus, Schummeln ist also möglich. Für einen Mehrspielermodus, in dem es um etwas geht, darf der Server dem Spielstand nicht trauen
+  aus, Schummeln ist also möglich. Der Server traut dem Spielstand darum nicht: Was gegen Menschen zählt (Bilanz, Spielstärke), steht nur bei ihm
+- **Gegen Menschen** (Gegner „Mensch“, nur mit Konto): `server/konten/partien.mjs` bringt zwei zusammen, führt die Regeln aus und verrät niemandem Karten, die er nicht sehen darf.
+  `js/duel.js` hält die Verbindung, `js/hidden.js` legt für jede unbekannte Karte irgendeine andere hin und tauscht sie unbemerkt, sobald man sie erfährt; am Tisch (`js/game-table.js`) heißt
+  das `link`. `js/duel-dialogs.js`: suchen, verlassen, zurückkommen · `js/emotes.js`: fertige Sprüche, bewusst kein freier Text · `js/watch.js`: zuschauen, immer eine Runde
+  hinterher · `js/game-duel.js`: was dabei am Tisch anders ist. Wer weg ist, für den spielt ein Bot; die Regeln dazu stehen oben in `partien.mjs`. Der Server benutzt die Regeln und
+  Bots aus `js/` (`capture`, `deck`, `*-engine`, `*-ai`, `ai`, `opponents`): **Ändern sich diese Dateien, muss auch der Dienst neu auf den Server**, und in ihnen darf nichts stehen, was es nur
+  im Browser gibt. Ändert sich, was hin und her geht, `V` in `partien.mjs` und `js/duel.js` erhöhen: Ältere Apps werden dann gebeten, sich zu aktualisieren
 - **Wie viele online sind** (`js/online.js`, oben links auf der Startseite): Jedes sichtbare Fenster meldet sich mit einer Zufallszahl beim Dienst für die Konten, nichts davon wird
   gespeichert. So bleiben, sonst stimmt die Datenschutzerklärung nicht. Wer eine Version vor 244 offen hat, zählt nicht mit
 - **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man noch kaufen kann; was man hat, verschwindet dort. Geöffnet auf der Startseite oder unter Einstellungen,

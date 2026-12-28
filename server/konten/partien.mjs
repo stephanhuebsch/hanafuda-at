@@ -128,11 +128,11 @@ export function openGames({ db, sql, together, now, refuse, pack, unpack }) {
       fresh, deals: (fresh ? m.rounds.map((_, i) => i) : [k]).map((i) => dealFor(m, i, p)), base: fresh ? 0 : base, steps: m.steps.slice(base).map((_, i) => stepFor(m, base + i, p)) };
   }
   const overFor = (m, p) => ({ type: "over", match: m.id, ...resultFor(m, p), versus: versusOf(m.players[p].id, m.players[1 - p].id) });
-  // outcome: won, lost, tied oder none (zählt nicht) · reason: played, resigned oder void · by: wer aufgab · record: fürs Archiv, wie recordOf() in js/record.js
+  // outcome: won, lost, tied oder none (zählt nicht) · reason: played, resigned oder void · by: wer aufgab · away: wer am Ende nicht da war · record: fürs Archiv, wie recordOf() in js/record.js
   function resultFor(m, p) {
-    const { outcomes, reason, by } = m.over, foe = personOf(m.players[1 - p]), scores = p ? swapped(m.s.scores) : m.s.scores;
+    const { outcomes, reason, by, away } = m.over, foe = personOf(m.players[1 - p]), scores = p ? swapped(m.s.scores) : m.s.scores;
     const played = m.rounds.filter((r) => r.done).map(({ start, moves }) => ({ start: side(start, p), moves }));
-    return { id: m.id, outcome: outcomes[p], reason, by: by === undefined ? undefined : by === p ? 0 : 1, foe, scores, record: !played.length ? null : {
+    return { id: m.id, outcome: outcomes[p], reason, by: by === undefined ? undefined : by === p ? 0 : 1, away: p ? swapped(away) : away, foe, scores, record: !played.length ? null : {
       v: 1, id: `${m.id}-${p}`, game: "koikoi", kind: "human", at: m.over.at, foes: ["mensch"], human: foe, outcome: outcomes[p], rules: { ...m.s.rules }, rounds: played.length, scores, fav: false,
       played, review: played.map(() => null) } };
   }
@@ -302,7 +302,7 @@ export function openGames({ db, sql, together, now, refuse, pack, unpack }) {
       if (m.away[p]) return "lost";
       return mine > 0 ? "won" : foeAway ? "none" : mine ? "lost" : "tied";
     });
-    m.over = { at: now(), reason, by, outcomes };
+    m.over = { at: now(), reason, by, away: [...m.away], outcomes };
   }
   function finish(m) {
     const { outcomes } = m.over, there = m.players.map(({ id }) => !!sql("SELECT 1 FROM accounts WHERE id = ?").get(id));

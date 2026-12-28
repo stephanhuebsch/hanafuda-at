@@ -10,14 +10,14 @@ export const REV = 2; // Fassung des Formats
 // koikoi, hachihachi: Regeln und Gegner je Spiel · matches: laufende Partie je Spiel ·
 // theme: hell, dunkel oder auto (wie das Gerät) · black: im Dunkeln alles ganz schwarz · worn: abgenutzte Karten ·
 // sway: In der Großansicht neigt sich die Karte mit dem Gerät ·
-// hints: passende Karten hervorheben, in allen Spielen ·
+// hints: passende Karten hervorheben, in allen Spielen · emotes: Sprüche des Gegners anzeigen, wenn es ein Mensch ist ·
 // language: null = nach dem Browser · rev: s. REV ·
 // coins: Münzen · owned: Gekauftes als „art:id“ · sleeve: Kartenhülle · accessory: Tabletts · avatar: eigenes Profilbild · testOpen: zum Testen alles offen (s. js/designs.js) · tester: angemeldet mit einem Konto, das das darf ·
 // decks: selbst zusammengestellte Decks, [{ id, name, cards: { karte: design } }] ·
 // finish: Veredelung je Karte, „gold“, „holo“ (die Milchstraße) oder „kintsugi“ (s. FINISHES in js/designs.js) ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { theme: "hell", black: false, worn: false, sway: false, hints: true, design: "mantia", sleeve: "keine", background: "mondnacht", icon: "gras", accessory: "keines", avatar: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, tester: false, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, lostTo: {}, language: null, rev: REV };
+const DEFAULTS = { theme: "hell", black: false, worn: false, sway: false, hints: true, emotes: true, design: "mantia", sleeve: "keine", background: "mondnacht", icon: "gras", accessory: "keines", avatar: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, tester: false, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, lostTo: {}, language: null, rev: REV };
 
 // Das bleibt auf jedem Gerät für sich, auch mit Konto: Das Handy soll nicht losspielen, weil am Computer die Musik an ist
 const OWN = ["sound", "music", "volume", "sway", "tester"];
@@ -49,6 +49,7 @@ const CHECKS = {
   worn: (v) => typeof v === "boolean",
   sway: (v) => typeof v === "boolean",
   hints: (v) => typeof v === "boolean",
+  emotes: (v) => typeof v === "boolean",
   tester: (v) => typeof v === "boolean",
 };
 const valid = (key, value) => !CHECKS[key] || CHECKS[key](value);

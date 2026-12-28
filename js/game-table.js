@@ -10,14 +10,18 @@
 //   ask(partie): fragt den Menschen in der Phase decide, true für weiter · askHalf?(partie): ob er mit der Hälfte aufhört
 //   call(wer, partie): [titel, text] des Ausrufs beim Weiterspielen
 //   outcome(partie): "won", "lost" oder null · showRound(partie) · countRound(partie): Statistik und Erfolge
+//   link?: Der Gegner ist ein Mensch, und was geschieht, sagt der Server (duel.js). Dann steht für jede Karte, die er nicht verrät, irgendeine andere da
 //
 // Die Regeln sind der Anzeige immer einen Schritt voraus; was gerade zu sehen ist, steht in shown. Nach jedem
 // Schritt wird gespeichert, darum geht eine unterbrochene Partie später genau dort weiter.
 import { firstDealer, matches } from "./capture.js";
 import { DECK, cardLabel, monthName, shuffled } from "./cards.js";
 import { currentAccessory, currentAvatar } from "./designs.js";
+import { dropAsk } from "./dialogs.js";
+import { createEmotes } from "./emotes.js";
 import { painted } from "./foil.js";
 import { t } from "./i18n.js";
+import { exchange, leftOf, toDraw, toHold, toPlay, trade } from "./hidden.js";
 import { STEPS, digit, toward } from "./keys.js";
 import { messy, nearest } from "./layout.js";
 import { foesIn, opponentOf } from "./opponents.js";
@@ -44,8 +48,9 @@ export function savedMatch(game) {
 // scene: eine Stellung aus einer gespielten Partie (js/replay.js). Dann läuft nichts von selbst: Was geschieht, sagen show(), act(), quiz(), take() und play()
 // lesson: der Lehrmeister (createLesson in teacher.js). Dann ist es ein Lernspiel: eine Runde, die nirgends gespeichert oder gezählt wird
 export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRound, lesson = null, scene = null }) {
-  let s = scene || (lesson ? null : savedMatch(game));
-  const resumed = !!s;
+  const link = game.link || null;
+  let s = link ? link.first : scene || (lesson ? null : savedMatch(game));
+  const resumed = !!s && !link?.fresh;
   s = s ? structuredClone(s) : game.create(!!lesson);
   if (lesson) {
     while (s.phase === "roundEnd") s = game.create(true); // mit Sofortpunkten gäbe es nichts zu lernen
@@ -105,7 +110,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   const plates = everyone.map((who) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "plate btn";
+    b.className = `plate btn plate-${who}`;
     for (const part of ["name", "score", "badge"]) b.append(Object.assign(document.createElement("span"), { className: `plate-${part}` }));
     b.addEventListener("click", () => tapPlate(who));
     root.append(b);
@@ -129,6 +134,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   }));
   const piles = new Map(); // Schlüssel → { x, y, n }: wo das Schild steht und wie viele Karten dort liegen, s. layout()
   let pointed = null, tapped = null; // worauf die Maus zeigt und was zuletzt angetippt wurde
+  const emotes = link && createEmotes(root, link);
   const log = document.createElement("p"); // Züge zum Vorlesen
   log.className = "unseen";
   log.setAttribute("role", "log");
@@ -366,13 +372,14 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       b.style.cssText = `transform: translate(${x}px, ${y}px); width: ${w}px; height: ${h}px`;
       const [name, score, badge] = b.querySelectorAll("[class^=plate-]");
       name.textContent = game.name(who, s);
-      const face = (who === ME ? currentAvatar().id : game.portrait(who, s)) || "";
+      const id = game.portrait(who, s), face = id || (who === ME ? currentAvatar().id : "");
       if (b.dataset.face !== face) {
         b.dataset.face = face;
         b.querySelector(".portrait")?.remove();
-        const picture = who === ME ? ownPortrait() : face && portrait(face);
+        const picture = faceOf(who);
         if (picture) b.prepend(picture);
       }
+      if (link) drawClock(b, shown.turn === who ? link.due(who) : null);
       score.textContent = String(shown.scores[who]).replace("-", "−");
       badge.textContent = shown.turn === null ? "" : game.badge(s, who, who === ME && canPlay());
       badge.hidden = !badge.textContent;
@@ -381,6 +388,18 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     });
     slot.setAttribute("aria-label", t("freePlace"));
     root.classList.toggle("small-plates", Math.min(...everyone.map((who) => L.plate(who).h)) < 52);
+    emotes?.place(L.plate, L.wide);
+  }
+  const faceOf = (who) => { const id = game.portrait(who, s); return id ? portrait(id) : who === ME ? ownPortrait() : null; };
+  // Die Bedenkzeit: ein Streifen an der Tafel, der in den letzten 45 Sekunden abläuft. until: wann sie um ist
+  function drawClock(plate, until) {
+    if (plate.dataset.until === String(until)) return;
+    plate.dataset.until = until;
+    plate.querySelector(".plate-clock")?.remove();
+    if (until === null) return;
+    const strip = Object.assign(document.createElement("span"), { className: "plate-clock" });
+    strip.style.animationDelay = `${Math.round(until - performance.now() - 45000)}ms`;
+    plate.append(strip);
   }
 
   // Je Zug geht eine Karte aus der Hand; ist sie noch nicht gespielt, zählt der Zug schon mit
@@ -391,6 +410,8 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     const task = () => (hints() ? (marked().length ? "takeMarked" : "putDown") : torn ? "twoMatch" : "takeOrPut");
     const now = canPlay() && selected !== null ? [task()] : message;
     if (shown.lots) return onStatus(now ? say(now) : "", say(shown.lots.note)); // die Runde ist noch gar nicht gegeben
+    const notice = link?.notice();
+    if (notice) return onStatus(now ? say(now) : "", say(notice));
     onStatus(now ? say(now) : "", game.round(s) + (shown.move ? ` · ${t("moveOf", shown.move, game.moves)}` : ""));
   }
 
@@ -477,6 +498,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     selected = hovered = spot = dragged = null;
     navigator.vibrate?.(10);
     onCard(DECK[c], thrown);
+    link?.did(target === null ? [c] : [c, target]);
     await playCard(c, target, cell);
     await said?.show();
     run();
@@ -487,6 +509,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     const said = lesson && await advice(shown.drawn, target);
     if (said === "again") return;
     busy = true;
+    link?.did(target);
     await takePicked(target);
     await said?.show();
     run();
@@ -526,7 +549,43 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       s.counted = s.round;
       game.countRound(s);
     }
-    store.setMatch(game.id, s);
+    if (!link) store.setMatch(game.id, s);
+  }
+
+  // Zwei verdeckte Karten tauschen ihre Plätze. inRules: auch im Stand der Partie
+  function swap([a, b], inRules = true) {
+    if (inRules) exchange(s, a, b);
+    shown.hands = shown.hands.map((hand) => trade(hand, a, b));
+    shown.deck = trade(shown.deck, a, b);
+    if (shown.lots) shown.lots.fan = trade(shown.lots.fan, a, b);
+    sprites[a].trade(sprites[b]);
+    layout();
+  }
+  // Was der Server als Nächstes meldet: der Zug des Gegners oder einer, den ein Bot für den Menschen gemacht hat, weil dessen Zeit um war
+  async function reported() {
+    const { move } = await link.step();
+    if (gone || !Array.isArray(move)) return move;
+    const [card, target = null] = move;
+    toPlay(s, s.turn, card).forEach((pair) => swap(pair));
+    return { card, target };
+  }
+  const theirs = async () => { const move = await reported(); if (!gone) link.take(); return move; };
+  // Fragt den Menschen, solange er Zeit hat
+  async function askInTime(question) {
+    if (link.given()) return theirs();
+    const [mine, move] = await Promise.race([question().then((answer) => [true, answer]), link.step().then((step) => [false, step.move])]);
+    if (gone) return move;
+    if (mine) link.did(move);
+    else { dropAsk(); link.take(); }
+    return move;
+  }
+  // Der Server meldet etwas, während der Mensch am Zug ist: Ein Bot hat für ihn entschieden
+  function poke() {
+    if (!link.given() || (!canPlay() && !choosing())) return; // sonst kommt run() von selbst dorthin
+    selected = hovered = spot = dragged = null;
+    torn = false;
+    busy = true;
+    run();
   }
 
   const without = (cards, c) => cards.filter((x) => x !== c);
@@ -578,6 +637,11 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   }
 
   async function drawCard() {
+    if (link) {
+      const c = await link.drawn();
+      if (gone) return;
+      toDraw(s, c).forEach((pair) => swap(pair));
+    }
     const who = s.turn, c = s.deck.at(-1), got = game.rules.draw(s);
     keep();
     shown.deck = without(shown.deck, c);
@@ -603,14 +667,15 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // Was ein Spiel für seine eigenen Phasen braucht. over(): Der Ablauf, zu dem es gehört, ist abgebrochen
   const toolsFor = (over) => ({ pause, settle, keep, shout, refreshTurn, levelOf, sound, redraw: refresh, gone: over,
     // Eine Entscheidung des Menschen: question() fragt ihn; im Lernspiel spricht der Lehrmeister mit
-    consult: (question) => (lesson ? lesson.decide(s, question) : question()) });
+    consult: (question) => (lesson ? lesson.decide(s, question) : link ? askInTime(question) : question()),
+    theirs: link && theirs }); // statt der KI entscheidet ein Mensch
 
   // Führt die Partie bis zu dem Punkt, an dem der Mensch gefragt ist
   async function run() {
     const id = ++runs, over = () => gone || id !== runs, tools = toolsFor(over);
     for (;;) {
       if (over()) return;
-      const who = s.turn, mine = who === ME;
+      const who = s.turn, mine = who === ME && !link?.given();
       if (s.phase !== "roundEnd") {
         shown.turn = who;
         shown.move = moveOf();
@@ -624,8 +689,9 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
           lesson?.think(s);
           return focusHand();
         }
-        const { card, target } = await settle(750, game.ai.play(s, who, levelOf(who)));
+        const { card, target } = await settle(750, link ? reported() : game.ai.play(s, who, levelOf(who)));
         if (over()) return;
+        link?.take();
         await playCard(card, target);
       } else if (s.phase === "draw") await drawCard();
       else if (s.phase === "pick") {
@@ -635,11 +701,17 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
           lesson?.think(s);
           return focusHand();
         }
-        const target = await settle(450, game.ai.pick(s, who, levelOf(who)));
+        const target = await settle(450, link ? reported() : game.ai.pick(s, who, levelOf(who)));
         if (over()) return;
+        link?.take();
         await takePicked(target);
       } else if (s.phase === "roundEnd") {
         busy = true;
+        if (link && !s.result.instant) {
+          const hand = leftOf(s, await link.hand());
+          if (over()) return;
+          toHold(s, 1, hand).forEach((pair) => swap(pair));
+        }
         shown.turn = null;
         shown.open = true; // zum Schluss decken alle auf
         shown.scores = [...s.scores];
@@ -650,7 +722,11 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
         await game.showRound(s);
         if (over()) return;
         if (scene) return onEnd(s);
-        game.rules.nextRound(s);
+        if (link) {
+          const next = link.next();
+          if (!next) return onEnd(s);
+          s = next;
+        } else game.rules.nextRound(s);
         if (s.phase === "matchEnd") {
           if (!lesson) store.setMatch(game.id, null);
           return onEnd(s);
@@ -763,7 +839,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     const box = document.createElement("div");
     box.className = `shout${small ? " small" : ""}`;
     box.append(Object.assign(document.createElement("strong"), { textContent: title }), Object.assign(document.createElement("span"), { textContent: text }));
-    const picture = small ? null : who === ME ? ownPortrait() : portrait(s.foes[who - 1]);
+    const picture = small ? null : faceOf(who);
     if (picture) box.prepend(picture);
     box.setAttribute("role", "status");
     root.append(box);
@@ -779,7 +855,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // Zu Beginn einer Partie zieht jeder eine verdeckte Karte, der Mensch zuerst; der früheste Monat gibt und beginnt, s. firstDealer().
   // Bei Gleichstand ziehen alle noch einmal. Gespeichert wird davon nichts: Wer mittendrin geht, hat noch keine Partie begonnen
   async function drawLots() {
-    for (;;) {
+    for (let turn = 0; ; turn++) {
       const fan = shown.deck.slice(-SPREAD), lots = shown.lots = { fan, cards: [], up: [], best: null, note: ["lotsRule"], take: null };
       shown.deck = shown.deck.slice(0, -SPREAD);
       fan.forEach((c) => { send(c); sprites[c].el.setAttribute("aria-label", t("faceDown")); }); // sonst verriete der Name die Karte
@@ -789,10 +865,14 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
         lots.take = done;
         layout();
         if (document.documentElement.dataset.keys !== undefined) sprites[fan[0]].el.focus();
+        if (link) pause(7000).then(() => lots.take?.(fan[SPREAD >> 1])); // der andere wartet
       });
       lots.take = null;
       for (const who of everyone) {
-        const c = who === ME ? mine : lots.fan[Math.floor(Math.random() * lots.fan.length)];
+        let c = who === ME ? mine : lots.fan[Math.floor(Math.random() * lots.fan.length)];
+        const real = link?.lots[turn][who] ?? c; // welche es war, weiß der Server
+        if (real !== c) swap([real, c], false);
+        c = real;
         lots.fan = without(lots.fan, c);
         lots.cards = [...lots.cards, c];
         send(c);
@@ -874,9 +954,12 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     Object.assign(shown, { deck: shuffled(DECK.map((_, c) => c)), hidden: Infinity });
     message = ["drawCard"];
     await enter();
-    s = game.create(false, await drawLots());
-    startLog(s);
-    keep();
+    const dealer = await drawLots();
+    if (!link) {
+      s = game.create(false, dealer);
+      startLog(s);
+      keep();
+    }
     await deal(true);
   }
 
@@ -991,6 +1074,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     onRound();
   }
   observer.observe(root);
+  if (link) Object.assign(link.on, { change() { drawPlates(); status(); }, step: poke, emote: emotes.say });
   if (!scene) (resumed ? Promise.resolve() : begin()).then(run);
 
   // ---------- Eine gespielte Partie ansehen ----------
@@ -1100,8 +1184,13 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     avatar: drawPlates, // eigenes Profilbild gewechselt
     redraw() { sprites.forEach((sp) => sp.redraw()); },
     rename() { sprites.forEach((sp) => sp.rename()); refresh(); }, // nach einem Sprachwechsel
+    stop() { halt(); if (link) dropAsk(); }, // vorbei, bevor zu Ende gespielt ist
     destroy() {
       gone = true;
+      if (link) {
+        Object.assign(link.on, { change: null, step: null, emote: null });
+        dropAsk();
+      }
       observer.disconnect();
       repaint.disconnect();
       timers.forEach(clearTimeout);

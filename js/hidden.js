@@ -1,4 +1,4 @@
-// Rechnen mit Karten, die dieses Gerät nicht kennt: Im Mehrspielermodus verrät der Server weder die Hand des Gegners noch den Stapel, dort steht null.
+// Rechnen mit Karten, die dieses Gerät nicht kennt: Gegen einen Menschen (js/duel.js) verrät der Server weder die Hand des Gegners noch den Stapel, dort steht null.
 // Damit Regeln und Tisch trotzdem wie immer arbeiten, liegt an ihrer Stelle irgendeine der unbekannten Karten. Stellt sich heraus, welche es wirklich
 // ist, tauschen die beiden ihre Plätze. Solange beide verdeckt sind, sieht das niemand.
 import { DECK, shuffled } from "./deck.js";

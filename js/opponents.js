@@ -9,6 +9,9 @@
 // je stärker, desto üppiger: Kirschblüte, Chrysantheme, Pfingstrose; die Figuren sind Tiere und Personen. Ändert sich hier etwas an
 // face oder up, zeichnet tools/profilbilder/ die Bilder neu
 //
+// „mensch“ steht für einen Gegner aus Fleisch und Blut, den der Server findet (js/duel.js); sein Bild ist die Brücke der Iris-Karte. games, slip
+// und fog braucht er trotzdem: Spielt man eine frühere Partie ab einer Stellung anders weiter, übernimmt die KI seine Karten.
+//
 // Eigene Art, ausgewertet in ai.js, koikoi-ai.js und hachihachi-ai.js:
 // on: spielt nach einer Kombination weiter („Koi-Koi“): "immer", "nie" oder "vorn" (immer, wenn er führt) ·
 // behind: was sich ändert, wenn er zurückliegt · wants, denies: was ihm Karten am Ende der Runde wert sind, zusätzlich zur
@@ -18,6 +21,7 @@ export const OPPONENTS = [
   { id: "leicht", face: ["03-kasu-1", 408, 600, 175, "#f9dbe4"], factor: 1, games: 0, slip: 1, fog: 12 },
   { id: "mittel", face: ["09-kasu-2", 568, 904, 270, "#e6e0c8"], factor: 2, games: 40, slip: .1, fog: 2 },
   { id: "stark", face: ["06-kasu-2", 472, 1032, 350, "#d5e3cf"], factor: 5, games: 400, slip: 0, fog: 0 },
+  { id: "mensch", face: ["05-tane", 470, 1190, 360, "#e3eef0"], factor: 3, games: 40, slip: .1, fog: 2 },
   { id: "wildschwein", face: ["07-tane", 312, 960, 260, "#ffd9b0"], factor: 1, ...FIGURE, on: "immer" },
   { id: "reh", face: ["10-tane", 300, 600, 215, "#f7d9c4"], factor: 2, ...FIGURE, on: "nie" },
   { id: "buschsaenger", face: ["02-tane", 310, 580, 210, "#f8d3dc"], factor: 2, ...FIGURE, on: "vorn" },
@@ -28,14 +32,18 @@ export const OPPONENTS = [
   { id: "kuckuck", face: ["04-tane", 300, 650, 230, "#dcd3ef"], factor: 3, ...FIGURE, denies: .05 },
   { id: "phoenix", face: ["12-hikari", 300, 440, 240, "#ffffff"], factor: 3, games: 40, slip: .15, fog: 2, behind: { games: 400, slip: 0 } },
 ];
+export const HUMAN = "mensch";
 export const LEVELS = ["leicht", "mittel", "stark"];
-export const FIGURES = OPPONENTS.map((o) => o.id).filter((id) => !LEVELS.includes(id));
+export const BOTS = OPPONENTS.map((o) => o.id).filter((id) => id !== HUMAN);
+export const FIGURES = BOTS.filter((id) => !LEVELS.includes(id));
+// Wer in einem Spiel zur Wahl steht. Menschen gibt es nur bei Koi-Koi; damit das Raster voll bleibt, fehlt dort die Wildgans
+export const rosterOf = (game) => (game === "koikoi" ? [...LEVELS, HUMAN, ...FIGURES.filter((id) => id !== "wildgans")] : BOTS);
 export const opponentOf = (id) => OPPONENTS.find((o) => o.id === id);
 // Münzen: gegen mehrere der Schnitt
 export const factorOf = (foes) => foes.reduce((n, id) => n + opponentOf(id).factor, 0) / foes.length;
 
-// Bis Version 152 stand statt foes nur level da, eine Stärke für alle. Liefert null, wenn etwas nicht stimmt
+// Gegner einer Partie gegen die KI. Bis Version 152 stand statt foes nur level da, eine Stärke für alle. Liefert null, wenn etwas nicht stimmt
 export function foesIn(saved, count) {
   const foes = saved?.foes || (saved?.level ? Array(count).fill(saved.level) : null);
-  return Array.isArray(foes) && foes.length === count && foes.every(opponentOf) ? foes : null;
+  return Array.isArray(foes) && foes.length === count && foes.every((id) => BOTS.includes(id)) ? foes : null;
 }

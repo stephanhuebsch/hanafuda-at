@@ -1,8 +1,10 @@
 // Statistik unter Einstellungen, Fortschritt. Gezählt wird in store.js: store.count("koikoi", "koi") erhöht einen Zähler.
+import { isSignedIn } from "./account.js";
 import { cardById, cardLabel } from "./cards.js";
 import { FINISHES, renderFace } from "./designs.js";
+import { foes } from "./duel.js";
 import { t } from "./i18n.js";
-import { OPPONENTS } from "./opponents.js";
+import { OPPONENTS, rosterOf } from "./opponents.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
 
@@ -27,10 +29,19 @@ const basics = (s) => [
 ];
 
 // Siege gegen jeden Gegner, von wie vielen Spielen
-const opponents = (s) => [
+const opponents = (game, s) => [
   element("h4", "", t("stat.opponents")),
-  list(OPPONENTS.map(({ id }) => [t(`level.${id}`), t("wonOf", s[`won.${id}`] || 0, s[`played.${id}`] || 0)])),
+  list(OPPONENTS.filter(({ id }) => rosterOf(game).includes(id) || s[`played.${id}`]).map(({ id }) => [t(`level.${id}`), t("wonOf", s[`won.${id}`] || 0, s[`played.${id}`] || 0)])),
 ];
+
+// Die Bilanz gegen jeden Menschen. Die kennt nur der Server, also kommt sie nach
+function humans() {
+  const box = element("div", "");
+  if (isSignedIn()) foes().then((all_) => {
+    if (all_.length) box.append(element("h4", "", t("stat.humans")), list(all_.map(({ name, won, lost, tied }) => [name, t("duel.score", won, lost, tied)])));
+  }, () => {}); // ohne Verbindung eben nicht
+  return box;
+}
 
 const yakuRows = (names, s) => list(names.map((n) => [n.textContent, s[`yaku.${n.dataset.t}`] || 0]));
 
@@ -47,7 +58,8 @@ function koikoi(s) {
       [t("stat.koiWon"), s.koiWon || 0],
       [t("stat.top"), s.top || 0],
     ]),
-    ...opponents(s),
+    ...opponents("koikoi", s),
+    humans(),
     element("h4", "", t("stat.yaku")),
     yakuRows(names, s),
   ];
@@ -67,7 +79,7 @@ function hachihachi(s) {
       [t("stat.goneOnWon"), s.goneOnWon || 0],
       [t("stat.top"), s.top || 0],
     ]),
-    ...opponents(s),
+    ...opponents("hachihachi", s),
     element("h4", "", t("stat.yakuHand")),
     yakuRows(names("hand"), s),
     element("h4", "", t("stat.yakuTaken")),

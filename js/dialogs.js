@@ -53,6 +53,9 @@ export function ask({ title, body, buttons, modal = false, note = false, sound =
   });
 }
 
+// Schließt die offene Frage ohne Antwort: Jemand anderer hat schon entschieden
+export const dropAsk = () => { if ($("gameDialog").open) { beside.abort(); closeSheet($("gameDialog")); } };
+
 export const row = (name, value, className = "") => el("div", className, el("dt", "", name), el("dd", "", value));
 
 // yaku: [{ id, points, extra, cards }]; mit extra steht da „1+1 Punkte“: der Grundwert und was zusätzliche Karten bringen

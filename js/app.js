@@ -1,5 +1,5 @@
 // Start, Ansichten und Service Worker.
-import { setupAccount } from "./account.js";
+import { request, setupAccount } from "./account.js";
 import { acknowledge, earned, setupAchievements, signOf } from "./achievements.js";
 import { forget, settled, setupBack } from "./back.js";
 import { DECK, cardById, cardLabel } from "./cards.js";
@@ -16,7 +16,7 @@ import { startHomeHand } from "./home-hand.js";
 import { applyLanguage, t } from "./i18n.js";
 import { renderOnline, setupOnline } from "./online.js";
 import { pickOpponents, setupOpponentPicker } from "./opponent-picker.js";
-import { FIGURES, factorOf } from "./opponents.js";
+import { FIGURES, HUMAN, factorOf, opponentOf } from "./opponents.js";
 import { speech } from "./portrait.js";
 import { setupRules } from "./rules.js";
 import * as archive from "./archive.js";
@@ -24,6 +24,10 @@ import { copyReport, note, startLog } from "./log.js";
 import { recordOf } from "./record.js";
 import { setupKeys } from "./keys.js";
 import { startReplay } from "./replay.js";
+import { claim, currentDuel, letGo, resume } from "./duel.js";
+import { askLeave, checkDuels, findFoe, setupDuelDialog, tellError, versusLine } from "./duel-dialogs.js";
+import { duelGame } from "./game-duel.js";
+import { startWatching } from "./watch.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet, setupSheet } from "./sheet.js";
 import { setupShop } from "./shop.js";
@@ -42,7 +46,7 @@ let game = null; // der Tisch
 let playing = null; // das Spiel daran
 let lesson = null; // im Lernspiel der Lehrmeister; dann wird nichts gezählt
 let homeHand = null;
-const look = (sprites, index, more) => openViewer(sprites.map((s) => s.card), { index, from: sprites, springy: true, ...more });
+const inspect = (sprites, index, more) => openViewer(sprites.map((s) => s.card), { index, from: sprites, springy: true, ...more });
 let routed; // die Adresse, die route() zuletzt gezeigt hat; "" ist die Startseite
 let reviewing = false; // am Tisch liegt eine gespielte Partie
 let lastMatch = null; // die gerade beendete im Archiv, solange ihr Ergebnis dasteht
@@ -60,6 +64,10 @@ function clock(on) {
 }
 
 function startGame(next = playing, learn = !!lesson) {
+  begin(next, learn, learn ? showLesson : showEnd);
+}
+// goOn: Es ist noch dieselbe Partie, nur der Tisch wird neu aufgebaut
+function begin(next, learn, onEnd, goOn = false) {
   game?.destroy();
   if (next !== playing || learn) clock(false);
   playing = next;
@@ -67,8 +75,10 @@ function startGame(next = playing, learn = !!lesson) {
   lesson = learn ? createLesson(playing.teach) : null;
   $("table").dataset.game = playing.id;
   clock(true);
-  earnedBefore = earned().map((a) => a.id);
-  refined = [];
+  if (!goOn) {
+    earnedBefore = earned().map((a) => a.id);
+    refined = [];
+  }
   game = startTable($("table"), playing, {
     onStatus(text, round) {
       $("statusText").textContent = text;
@@ -82,7 +92,7 @@ function startGame(next = playing, learn = !!lesson) {
       if (finish) refined.push([card, finish]);
       if (card.month === new Date().getMonth()) store.mark("season", card.id);
     },
-    onEnd: learn ? showLesson : showEnd,
+    onEnd,
     onRoom: () => game && showTrays(game.boxes),
     onRound: renewTrays,
   });
@@ -97,6 +107,7 @@ function showLesson() {
   $("winText").textContent = lesson.tally.all ? t("lessonScore", lesson.tally.right, lesson.tally.all) : "";
   $("winUnlocks").replaceChildren();
   $("winSpeech").replaceChildren();
+  $("againBtn").hidden = false;
   $("realBtn").hidden = false;
   $("reviewBtn").hidden = true;
   openSheet($("winDialog"));
@@ -115,24 +126,38 @@ function showEnd(s) {
   rules.setFoes(s.foes); // „Noch einmal“ ist eine Revanche
   store.earn(coins);
   if (won) {
-    store.mark(playing.id, "sieg");
+    markStyle(playing.id);
     playing.markWin(s);
     if (s.rounds === ROUNDS.at(-1)) store.reach("lang");
-    if (currentDesign().own) store.reach("sieg-eigen");
-    store.mark("grounds", currentBackground().id);
-    if (currentBackground().zones) store.reach("duell");
-    if (![currentDesign(), currentSleeve(), currentBackground(), currentAccessory(), currentAvatar()].some((item) => item.free && !item.own)) store.reach("stil");
   }
   if (rules.isCustom(s.rules)) store.reach("hausregeln");
+  const news = newsFor(coins);
+  $("winTitle").textContent = t(won ? "won" : mine < best ? "lost" : "tied");
+  $("winText").textContent = playing.finalText(s);
+  $("winSpeech").replaceChildren(...lastWord(s, won, mine < best));
+  openEnd(news, coins, won ? "won" : mine < best ? "lost" : "tied");
+}
+// Erfolge für einen Sieg, die damit zu tun haben, womit und wo man spielt
+function markStyle(id) {
+  store.mark(id, "sieg");
+  if (currentDesign().own) store.reach("sieg-eigen");
+  store.mark("grounds", currentBackground().id);
+  if (currentBackground().zones) store.reach("duell");
+  if (![currentDesign(), currentSleeve(), currentBackground(), currentAccessory(), currentAvatar()].some((item) => item.free && !item.own)) store.reach("stil");
+}
+// Was die Partie gebracht hat: Münzen, Erfolge, veredelte Karten
+function newsFor(coins) {
   const fresh = [
     ...(coins ? [{ icon: "coins", label: t("earnedCoins", coins, store.get("coins")) }] : []),
     ...earned().filter((a) => !earnedBefore.includes(a.id)).map((a) => ({ sign: signOf(a), label: t("newAchievement", a.name) })),
     ...refined.map(([card, f]) => ({ icon: "sparkles", label: t(`refined.${f.id}`, cardLabel(card)) })),
   ];
   acknowledge(); // sie stehen gleich im Fenster
-  $("winTitle").textContent = t(won ? "won" : mine < best ? "lost" : "tied");
-  $("winText").textContent = playing.finalText(s);
-  $("winSpeech").replaceChildren(...lastWord(s, won, mine < best));
+  return fresh;
+}
+// result: won, lost oder tied
+function openEnd(fresh, coins, result) {
+  $("againBtn").hidden = false;
   $("winUnlocks").replaceChildren(...fresh.map((item) => {
     const p = document.createElement("p");
     p.className = "unlock";
@@ -140,9 +165,9 @@ function showEnd(s) {
     return p;
   }));
   openSheet($("winDialog"), { sound: null });
-  if (mine !== best) play(won ? "siegpartie" : "niederlagepartie");
-  const music = won ? 1500 : 2300; // Münzen und Erfolge klingen, wenn das Klavier ausklingt
-  if (coins) play("muenzen", { delay: mine === best ? 200 : music });
+  if (result !== "tied") play(result === "won" ? "siegpartie" : "niederlagepartie");
+  const music = result === "won" ? 1500 : 2300; // Münzen und Erfolge klingen, wenn das Klavier ausklingt
+  if (coins) play("muenzen", { delay: result === "tied" ? 200 : music });
   if (fresh.length > (coins ? 1 : 0)) play("erfolg", { delay: music + 700 });
 }
 
@@ -156,18 +181,86 @@ function lastWord(s, won, lost) {
   return [speech(id, lines[store.gameStats(playing.id)[`played.${id}`] % lines.length])];
 }
 
+/* ---------- Gegen Menschen ---------- */
+// Der Tisch für ein Duell; auch noch einmal, wenn der Stand vom Server neu geholt wurde
+function startDuel(duel, goOn = false) {
+  Object.assign(duel.on, { renew: () => startDuel(duel, true), over: () => { game?.stop(); showDuelEnd(duel); } });
+  begin(duelGame(duel), false, (s) => showDuelEnd(duel, s), goOn);
+}
+// Wer die Seite neu lädt, ist gleich wieder am Tisch
+async function enterDuel() {
+  const here = routed;
+  let duel = currentDuel();
+  if (!duel) {
+    $("statusText").textContent = t("duel.connecting");
+    duel = await resume().catch(() => null);
+  }
+  if (routed !== here) return;
+  if (!duel) return goHome(true);
+  startDuel(duel);
+}
+// Zählt das Ergebnis, s. resultFor() in server/konten/partien.mjs; liefert die Münzen. Aufgeben bringt keine, und was ein Bot für einen gewonnen hat, auch nicht
+function countDuel({ outcome, reason, by, away, scores, record }) {
+  const won = outcome === "won", coins = away[0] || (reason === "resigned" && !by) ? 0 : Math.max(0, scores[0]) * (won ? opponentOf(HUMAN).factor : 1);
+  if (outcome !== "none") store.recordGame("koikoi", won, [HUMAN], outcome === "lost");
+  if (won) store.mark("koikoi", "sieg");
+  store.earn(coins);
+  if (record) archive.add(record);
+  return coins;
+}
+// s: der Stand am Ende, wenn der Tisch bis dorthin kam
+async function showDuelEnd(duel, s = null) {
+  if (duel.shown) return;
+  duel.shown = true;
+  clock(false);
+  const result = await duel.result, { outcome, reason, by, scores, foe, away, record, versus } = result;
+  if (currentDuel() !== duel) return;
+  const first = reason !== "void" && await claim(result.id).catch(() => false); // sonst zählt es beim nächsten Start
+  if (currentDuel() !== duel) return;
+  const coins = first ? countDuel(result) : 0;
+  if (first && outcome === "won") {
+    markStyle("koikoi");
+    if (s) playing.markWin(s);
+  }
+  lastMatch = first && record ? Promise.resolve(record.id) : null;
+  $("realBtn").hidden = true;
+  $("reviewBtn").hidden = !lastMatch;
+  const why = reason === "void" ? "duel.void" : reason === "resigned" ? (by ? "duel.foeResigned" : "duel.youResigned") : away[0] ? "duel.youLeft" : away[1] ? (outcome === "won" ? "duel.foeLeft" : "duel.noCount") : null;
+  $("winTitle").textContent = t(outcome === "none" ? "duel.noneTitle" : outcome);
+  $("winText").textContent = [...(reason === "void" ? [] : [t("finalScore", ...scores)]), ...(why ? [t(why, foe.name)] : [])].join(" ");
+  $("winSpeech").replaceChildren(...(versus && outcome !== "none" ? [versusLine(foe, versus)] : []));
+  openEnd(newsFor(coins), coins, outcome === "none" ? "tied" : outcome);
+}
+async function leaveDuel() {
+  const duel = currentDuel();
+  if (!duel || duel.over) return goHome(true);
+  if (!await askLeave(duel.foe) || duel.over) return;
+  try { await duel.resign(); } catch { await tellError("account.offline"); }
+}
+// Auf der Startseite: Läuft noch eine Partie, oder ist inzwischen eine zu Ende?
+async function lookForDuels() {
+  if (await checkDuels(countDuel, (match) => request("POST", "play/leave", { match })) !== true || location.hash) return;
+  await settled();
+  history.pushState({ fromHome: true }, "", DUEL);
+  route();
+}
+
 // Ansichten hängen an der Adresse (hash in games.js), damit die Zurück-Taste am Handy funktioniert
-const REPLAY = "#partie/";
-const place = () => (GAMES.some((g) => g.hash === location.hash) || location.hash.startsWith(REPLAY) ? location.hash : "");
+const REPLAY = "#partie/", DUEL = "#duell", WATCH = "#zuschauen";
+const place = () => (GAMES.some((g) => g.hash === location.hash) || [DUEL, WATCH].includes(location.hash) || location.hash.startsWith(REPLAY) ? location.hash : "");
 function route() {
-  const next = GAMES.find((g) => g.hash === location.hash), past = place().startsWith(REPLAY), table = !!next || past;
+  const next = GAMES.find((g) => g.hash === location.hash), past = place().startsWith(REPLAY), duel = place() === DUEL, watch = place() === WATCH;
+  const table = !!next || past || duel || watch, from = routed;
   routed = place();
+  if (from === DUEL && !duel) letGo();
   note("Ansicht:", routed || "Startseite");
-  reviewing = past;
+  reviewing = past || watch;
   forget(); // was offen war, steht im Verlauf einen Eintrag davor: Zurück führt wieder dorthin, etwa in die Liste der früheren Spiele
   document.querySelectorAll("dialog[open]").forEach((d) => (d.id === "viewer" ? d.close() : closeSheet(d)));
   document.documentElement.dataset.view = table ? "game" : "home";
-  document.documentElement.toggleAttribute("data-review", past);
+  document.documentElement.toggleAttribute("data-review", past || watch);
+  document.documentElement.toggleAttribute("data-watch", watch);
+  document.documentElement.toggleAttribute("data-duel", duel);
   $("home").hidden = table;
   $("table").hidden = $("backBtn").hidden = !table;
   $("statusText").textContent = $("statusRound").textContent = "";
@@ -175,14 +268,42 @@ function route() {
   homeHand = null;
   if (next) startGame(PLAY[next.id], !!history.state?.lesson);
   else if (past) showMatch(location.hash.slice(REPLAY.length));
+  else if (duel || watch) {
+    game?.destroy();
+    game = lesson = null;
+    if (duel) enterDuel();
+    else showOthers();
+  }
   else {
     clock(false);
     game?.destroy();
     game = null;
     musicFor("menue");
-    homeHand = startHomeHand($("homeHand"), DECK.filter((c) => c.type === "hikari"), look);
+    if (from === DUEL) setTimeout(lookForDuels, 900); // vielleicht nur mit „Zurück“ vom Tisch gegangen
+    homeHand = startHomeHand($("homeHand"), DECK.filter((c) => c.type === "hikari"), inspect);
     showTrays(() => [document.querySelector(".logo"), document.querySelector(".menu")].map((e) => e.getBoundingClientRect()).concat(homeHand.boxes()));
   }
+}
+
+// Zwei anderen zusehen
+function showOthers() {
+  clock(false);
+  musicFor("menue");
+  $("table").dataset.game = "koikoi";
+  $("table").replaceChildren();
+  game = startWatching($("table"), {
+    onStatus(text, round) {
+      $("statusText").textContent = text;
+      $("statusRound").textContent = round;
+    },
+    onRoom: () => game && showTrays(game.boxes),
+    async onPlay() {
+      GAMES.find((g) => g.id === "koikoi").rules.setHuman(); // steht dann schon zur Wahl
+      await goHome();
+      $("koikoiBtn").click();
+    },
+  });
+  showTrays(game.boxes);
 }
 
 // Eine gespielte Partie aus dem Archiv
@@ -215,10 +336,14 @@ const openMatch = (id) => {
   route();
 };
 
-async function goHome() {
+// left: Ein Duell ist zu Ende oder verlassen, sonst fragt es nach
+async function goHome(left = false) {
+  if (routed === DUEL && left !== true && !currentDuel()?.over) return leaveDuel();
   await settled();
-  if (history.state?.fromHome) history.back();
-  else {
+  if (history.state?.fromHome) {
+    history.back();
+    await new Promise((done) => addEventListener("popstate", () => setTimeout(done), { once: true }));
+  } else {
     history.replaceState(null, "", location.pathname + location.search);
     route();
   }
@@ -298,19 +423,22 @@ setupAchievements();
 setupRules();
 setupViewer(redrawCards);
 setupGameDialogs();
-setupOpponentPicker();
+setupOpponentPicker(() => settings.show("konto"));
+setupDuelDialog();
 setupTrays();
 setupGarden();
 setupClouds();
-// Liegt noch eine Partie da: weiterspielen oder neu? Und wenn neu: gegen wen? Liefert "resume", "new", "abort" oder null.
+// Liegt noch eine Partie da: weiterspielen oder neu? Und wenn neu: gegen wen? Liefert "resume", "new", "abort", "human", "watch" oder null.
 // Die alte Partie bleibt liegen, bis der Gegner gewählt ist
 async function askMatch(id) {
   const { rules } = GAMES.find((g) => g.id === id);
   const match = savedMatch(PLAY[id]);
   const answer = match ? await PLAY[id].askResume(match) : "new";
   if (answer === "new") {
-    const back = musicFor("wahl"), foes = await pickOpponents(id, rules.foes());
+    const back = musicFor("wahl"), foes = await pickOpponents(id, id === "koikoi" && rules.human() ? [HUMAN] : rules.foes());
     if (!foes) { back(); return null; }
+    if (foes === "watch") return foes;
+    if (foes[0] === HUMAN) { rules.setHuman(); return "human"; } // die alte Partie bleibt liegen
     rules.setFoes(foes);
   }
   if (answer === "new" || answer === "abort") store.setMatch(id, null);
@@ -321,7 +449,7 @@ for (const { id, hash } of GAMES) {
     const answer = await askMatch(id);
     if (answer === null || answer === "abort") return;
     await settled();
-    history.pushState({ fromHome: true }, "", hash);
+    history.pushState({ fromHome: true }, "", { human: DUEL, watch: WATCH }[answer] || hash);
     route();
   });
   // Am Ende der Spielregeln, die sich nur von der Startseite aus öffnen lassen
@@ -337,19 +465,31 @@ $("realBtn").addEventListener("click", async () => {
   if (answer === null) return openSheet($("winDialog"));
   if (answer === "abort") return goHome();
   await settled();
-  history.replaceState({ ...history.state, lesson: false }, "");
+  history.replaceState({ ...history.state, lesson: false }, "", { human: DUEL, watch: WATCH }[answer] || location.hash);
   route();
 });
 $("backBtn").addEventListener("click", goHome);
-$("homeBtn").addEventListener("click", goHome);
+$("homeBtn").addEventListener("click", () => goHome(true));
 $("reviewBtn").addEventListener("click", async () => {
   const id = await lastMatch;
   await settled();
   history.replaceState({ ...history.state, lesson: false }, "", REPLAY + id);
   route();
 });
-$("againBtn").addEventListener("click", () => { closeSheet($("winDialog")); startGame(); });
-$("winDialog").addEventListener("cancel", (e) => { e.preventDefault(); goHome(); });
+$("againBtn").addEventListener("click", async () => {
+  if (routed !== DUEL) { closeSheet($("winDialog")); return startGame(); }
+  await closeSheet($("winDialog"));
+  const found = await findFoe();
+  if (routed !== DUEL) return;
+  if (!found) return goHome(true);
+  if (found !== "bot") return startDuel(found);
+  GAMES.find((g) => g.id === "koikoi").rules.setFoes(["mittel"]);
+  store.setMatch("koikoi", null);
+  await settled();
+  history.replaceState(history.state, "", GAMES.find((g) => g.id === "koikoi").hash);
+  route();
+});
+$("winDialog").addEventListener("cancel", (e) => { e.preventDefault(); goHome(true); });
 document.addEventListener("visibilitychange", () => clock(!!game && !$("winDialog").open));
 route();
 setupBack(() => { if (place() !== routed) route(); });
@@ -357,6 +497,7 @@ reopenViewer();
 offerLog();
 setupAccount();
 setupOnline();
+if (!routed) setTimeout(lookForDuels, 700);
 
 // Ist die App beim letzten Mal abgestürzt, bietet sie das Protokoll davon an, s. log.js
 async function offerLog() {
