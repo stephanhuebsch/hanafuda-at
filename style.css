@@ -242,8 +242,18 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .home-hand { position: absolute; z-index: 2; inset: 0; padding-bottom: var(--safe-b); pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .home-hand .card { pointer-events: auto; }
 /* Wie viele online sind: auf jedem Hintergrund lesbar, in einer Ecke, in der nie eine Karte liegt */
-.online { position: absolute; z-index: 1; top: 8px; left: calc(var(--safe-l) + 10px); display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 11px; border-radius: 16px; background: rgb(0 0 0 / .4); color: #fff; font: 500 .78rem/1 var(--sans); font-variant-numeric: tabular-nums; pointer-events: none; }
-.online::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7fd18c; }
+.online { position: absolute; z-index: 1; top: 8px; left: calc(var(--safe-l) + 10px); border-radius: 16px; background: rgb(0 0 0 / .4); color: #fff; font: 500 .78rem/1 var(--sans); font-variant-numeric: tabular-nums; }
+.online button { position: relative; display: flex; align-items: center; gap: 7px; min-height: 32px; padding: 0 11px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.online button::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #7fd18c; }
+.online button::after { content: ""; position: absolute; inset: -8px -6px -6px -10px; } /* größer zu treffen, als es aussieht */
+/* Klappt nach unten auf, wie viele davon ein Konto haben */
+#onlineMore { display: grid; grid-template: 0fr / 0fr; transition: grid-template-rows .2s ease-out, grid-template-columns .2s ease-out; }
+#onlineMore > div { min-width: 0; min-height: 0; overflow: hidden; }
+#onlineMore p { margin: 0; padding: 0 14px 0 25px; line-height: 1.7; white-space: nowrap; opacity: .85; }
+#onlineMore p:last-child { padding-bottom: 8px; }
+.online button[aria-expanded="true"] + #onlineMore { grid-template: 1fr / 1fr; }
+.online:has([aria-expanded="true"]) { background: rgb(0 0 0 / .62); }
+@media (prefers-reduced-motion: reduce) { #onlineMore { transition: none; } }
 /* Am Desktop rücken Schriftzug und Knöpfe ein Stück hinauf, weg von den Karten */
 @media (min-width: 600px) and (min-height: 561px) { .home { padding-bottom: calc(var(--safe-b) + min(11vh, 100px)); } }
 @media (min-width: 600px) and (min-height: 561px) and (max-height: 720px) { .home h1 { font-size: 27vh; } }

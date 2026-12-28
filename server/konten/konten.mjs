@@ -149,10 +149,14 @@ export function openAccounts({ folder, now = Date.now }) {
   }
 
   // Wer fragt? Verlängert die Anmeldung, einmal am Tag
-  function whoIs(req) {
+  function sessionOf(req) {
     const token = new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]{43})(?:;|$)`).exec(req.headers.cookie || "")?.[1];
     const session = token && sql("SELECT token, account, seen FROM sessions WHERE token = ?").get(fingerprint(token));
-    if (!session || session.seen < today() - SESSION) refuse(401, "signedOut", { cookie: token && cookie("", 0) });
+    return { token, session: session?.seen >= today() - SESSION ? session : null };
+  }
+  function whoIs(req) {
+    const { token, session } = sessionOf(req);
+    if (!session) refuse(401, "signedOut", { cookie: token && cookie("", 0) });
     let renew;
     if (session.seen !== today()) {
       sql("UPDATE sessions SET seen = ? WHERE token = ?").run(today(), session.token);
@@ -267,18 +271,19 @@ export function openAccounts({ folder, now = Date.now }) {
     });
   }
 
-  // Wie viele die App gerade offen haben (js/online.js), auch ohne Konto. Die Kennung würfelt jedes Fenster neu; sie steht nur im Arbeitsspeicher.
-  // Von einem Anschluss zählen höchstens 30, damit niemand die Zahl beliebig aufbläst
-  const present = new Map(); // kennung → { until, ip }
-  function online(id, ip) {
+  // Wie viele die App gerade offen haben (js/online.js), mit und ohne Konto. Die Kennung würfelt jedes Fenster neu; sie steht nur im Arbeitsspeicher.
+  // Ein Konto zählt einmal, auch mit mehreren Geräten. Von einem Anschluss zählen höchstens 30 Fenster, damit niemand die Zahl beliebig aufbläst
+  const present = new Map(); // kennung → { until, ip, account }
+  function online(id, ip, account) {
     if (!/^[0-9a-f]{24}$/.test(id || "")) refuse(400, "broken");
     let near = 0;
     for (const [key, p] of present) {
       if (p.until <= now()) present.delete(key);
       else if (p.ip === ip && key !== id) near++;
     }
-    if (near < 30) present.set(id, { until: now() + PRESENT, ip });
-    return { online: Math.max(1, present.size) };
+    if (near < 30) present.set(id, { until: now() + PRESENT, ip, account });
+    const all = [...present.values()], accounts = new Set(all.map((p) => p.account).filter(Boolean)).size;
+    return { online: Math.max(1, all.filter((p) => !p.account).length + accounts), accounts };
   }
 
   async function body(req, most) {
@@ -303,7 +308,7 @@ export function openAccounts({ folder, now = Date.now }) {
     "POST /api/login": [LIMITS.small, async (req, ip, get) => login(await get(), ip)],
     "POST /api/logout": [LIMITS.small, signed(logout)],
     "POST /api/password": [LIMITS.small, signed(newPassword)],
-    "GET /api/online": [0, (req, ip, get, query) => online(query.get("id"), ip)],
+    "GET /api/online": [0, (req, ip, get, query) => online(query.get("id"), ip, sessionOf(req).session?.account)],
     "DELETE /api/online": [0, (req, ip, get, query) => { // nur vom selben Anschluss
       if (present.get(query.get("id"))?.ip === ip) present.delete(query.get("id"));
       return {};

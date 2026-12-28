@@ -132,7 +132,7 @@ selben Commit angepasst.
   Bots aus `js/` (`capture`, `deck`, `*-engine`, `*-ai`, `ai`, `opponents`): **Ändern sich diese Dateien, muss auch der Dienst neu auf den Server**, und in ihnen darf nichts stehen, was es nur
   im Browser gibt. Ändert sich, was hin und her geht, `V` in `partien.mjs` und `js/duel.js` erhöhen: Ältere Apps werden dann gebeten, sich zu aktualisieren
 - **Wie viele online sind** (`js/online.js`, oben links auf der Startseite): Jedes sichtbare Fenster meldet sich mit einer Zufallszahl beim Dienst für die Konten, nichts davon wird
-  gespeichert. So bleiben, sonst stimmt die Datenschutzerklärung nicht. Wer eine Version vor 244 offen hat, zählt nicht mit
+  gespeichert. Aufgeklappt zeigt es, wie viele ein Konto haben und wie viele Gäste sind, nie wer. So bleiben, sonst stimmt die Datenschutzerklärung nicht. Wer eine Version vor 244 offen hat, zählt nicht mit
 - **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man noch kaufen kann; was man hat, verschwindet dort. Geöffnet auf der Startseite oder unter Einstellungen,
   Design, damit er auch mitten im Spiel erreichbar ist. Unter Design selbst stehen die
   echten Einstellungen (Erscheinungsbild, abgenutzte Karten) und je Abschnitt eine Reihe mit allem, was man schon hat, dazu die eigenen Decks (`renderOwned()`). Ein neuer

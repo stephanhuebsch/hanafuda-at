@@ -173,6 +173,16 @@ test("Wie viele online sind", async () => {
   await device("10.8.8.8").ask("DELETE", `online?id=${id(10)}`);
   assert.equal(await see(2), 30);
   clock += 2e5;
+  // Mit Konto, einmal an zwei Geräten; wer sich abmeldet, ist wieder Gast
+  const a = await signUp("Reiher"), b = device(), look = async (d, n) => { const { online, accounts } = await d.ask("GET", `online?id=${id(n)}`); return [online, accounts]; };
+  assert.deepEqual(await look(a, 100), [1, 1]);
+  assert.deepEqual(await look(b, 101), [2, 1]);
+  await b.ask("POST", "login", { name: "Reiher", password: PASSWORD });
+  assert.deepEqual(await look(b, 101), [1, 1]);
+  assert.deepEqual(await look(device(), 102), [2, 1]);
+  await b.ask("POST", "logout", {});
+  assert.deepEqual(await look(b, 101), [3, 1]);
+  clock += 2e5;
 });
 
 test("Konto zum Testen", async () => {

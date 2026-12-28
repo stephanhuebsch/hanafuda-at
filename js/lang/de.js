@@ -506,6 +506,8 @@ export default {
   backupFailed: "Das hat nicht geklappt. Dein Spielstand ist unverändert.",
   // Konto. account.<fehler>: s. ask() in js/account.js
   online: (n) => `${n} online`,
+  onlineAccounts: (n) => `${n} mit Konto`,
+  onlineGuests: (n) => (n === 1 ? "1 Gast" : `${n} Gäste`),
   "account.login": "Anmelden",
   "account.create": "Konto anlegen",
   "account.short": "Auf allen Geräten weiterspielen",
