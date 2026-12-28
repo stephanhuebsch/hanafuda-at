@@ -11,7 +11,7 @@
 // was die neue Version nicht mehr braucht, fliegt beim Update raus. Bilder ebenso, erkannt an ihrer Prüfsumme (sw-pictures.js).
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
 importScripts("sw-pictures.js"); // PICTURES: Datei → Prüfsumme
-const VERSION = 267;
+const VERSION = 268;
 const VENDOR = 7;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -31,7 +31,7 @@ const APP_FILES = [
 // Bilder, ohne ?v=. Sie behalten wie vendor/ ihren Speicher über Updates hinweg; ihre Prüfsummen in sw-pictures.js sagen, welche sich geändert haben.
 // Nach jeder Änderung an diesen Listen oder an einem Bild: node tools/bilderliste/bilderliste.mjs
 const PICTURE_FILES = [
-  "backgrounds/kartenruecken.webp", "backgrounds/kartenschatten.webp",
+  "backgrounds/kartenruecken.webp", "backgrounds/kartenschatten.webp", "backgrounds/risskante.webp",
   ...["spielmatte", "tatami", "tatami-beige", "wellen", "hanfblatt", "koiteich", "mondnacht", "kirschzweig", "bambus", "fuji", "herbstlaub", "marmor-weiss", "marmor-schwarz", "steingarten", "goldrisse", "laternen", "kiefer", "vorhang", "iris", "susuki", "weide", "monate", "hokusai", "neonwand", "duell", ...Array.from({ length: 12 }, (_, i) => `jahreslauf-${i + 1}`)].flatMap((id) => [`backgrounds/klein/${id}.webp`, `backgrounds/klein/nacht/${id}.webp`]),
   ...["schwarz", "hell", "rot", "bambus", "pflaume", "nuss", "sushi", "ramen", "suess", "sake", "maneki", "daruma", "faecher", "kraniche", "temari"].flatMap((id) => [`backgrounds/tablett/${id}-links.svg`, `backgrounds/tablett/${id}-rechts.svg`]),
   ...["gras", "hang", "karte", "grossmond", "susuki", "siegel", "bluetenmond", "wildgaense", "pinsel", "lack"].map((id) => `backgrounds/huellen/${id}.svg`),

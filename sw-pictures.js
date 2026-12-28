@@ -2,6 +2,7 @@
 const PICTURES = {
   "backgrounds/kartenruecken.webp": "9620cc29",
   "backgrounds/kartenschatten.webp": "e8c79524",
+  "backgrounds/risskante.webp": "cf4275d4",
   "backgrounds/klein/spielmatte.webp": "c8a0bba2",
   "backgrounds/klein/nacht/spielmatte.webp": "b367dcd3",
   "backgrounds/klein/tatami.webp": "e3b21a3e",

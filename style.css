@@ -759,6 +759,12 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 #opponentDialog .icon-btn { position: absolute; z-index: 5; right: calc(10px + var(--safe-r)); top: calc(10px + var(--safe-t)); border-radius: 50%; background: rgb(23 18 15 / .6); color: var(--light); }
 #opponentDialog .portrait { box-shadow: none; filter: none; }
 #opponentHeroes { position: relative; min-height: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* Wischt man sie nach unten (.pulled, s. swipeDown() in js/sheet.js), endet das Bild oben nicht mit einer Linie, sondern als gerissenes Papier, das einen
+   Schatten auf die Türen dahinter wirft. In Ruhe ist davon nichts da. Die Kante zeichnet tools/risskante/, die Oberkante der Arena liegt darin bei 30 px */
+.arena::before, .arena::after { position: absolute; z-index: 4; inset: -30px 0 auto; height: 44px; background: url("backgrounds/risskante.webp") 50% 0 / 640px 44px repeat-x; pointer-events: none; }
+.arena::after { z-index: -1; inset: -64px 0 auto; height: 64px; background: linear-gradient(transparent, rgb(30 15 5 / .1) 40%, rgb(30 15 5 / .42) 85%); }
+.arena.pulled::before, .arena.pulled::after { content: ""; }
+[data-theme="dark"] .arena::before { filter: brightness(.6) sepia(.75); } /* warm wie das Papier der Türen bei Nacht */
 /* Die Shoji-Türen davor, s. js/doors.js: immer über den ganzen Bildschirm, unter der roten Leiste */
 .doors { position: fixed; z-index: 3; inset: var(--y) 0 0; display: flex; overflow: hidden; }
 .doors.below { z-index: -1; }

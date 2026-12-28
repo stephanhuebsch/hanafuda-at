@@ -68,8 +68,9 @@ export async function closeSheet(dialog) {
 }
 
 // Füllt das Blatt den Bildschirm, lässt es sich an grip nach unten wegwischen: moving folgt dem Finger, und was dahinter liegt, kommt zum
-// Vorschein. Weit genug oder schnell genug, dann schließt es, sonst federt es zurück. backdrop() stellt beim ersten Zug etwas dahinter, oder null:
-// { drop(): federt zurück, open(): Das Blatt ist weg; schließt den Dialog }, s. behind() in js/doors.js
+// Vorschein; solange es nicht an seinem Platz ist, trägt es .pulled. Weit genug oder schnell genug, dann schließt es, sonst federt es zurück.
+// backdrop() stellt beim ersten Zug etwas dahinter, oder null: { drop(): federt zurück, open(): Das Blatt ist weg; schließt den Dialog }, s. behind()
+// in js/doors.js
 export function swipeDown(dialog, grip, moving, backdrop) {
   let from = null; // { id, y, last, at, speed }
   const settle = (to, ms) => {
@@ -89,20 +90,22 @@ export function swipeDown(dialog, grip, moving, backdrop) {
     if (ms > 0) from.speed = from.speed * .4 + (e.clientY - from.last) / ms * .6; // Pixel je Millisekunde
     Object.assign(from, { last: e.clientY, at: e.timeStamp });
     moving.style.translate = `0 ${Math.max(0, e.clientY - from.y)}px`;
+    moving.classList.toggle("pulled", e.clientY > from.y);
   });
   const end = async (e) => {
     if (e.pointerId !== from?.id) return;
     const { back } = from, way = from.last - from.y, speed = e.timeStamp - from.at > 90 ? 0 : from.speed; // zuletzt stillgehalten: kein Schwung
     from = null;
-    if (way <= 0) { moving.style.translate = ""; back?.drop(); return; }
+    if (way <= 0) { moving.style.translate = ""; moving.classList.remove("pulled"); back?.drop(); return; }
     const away = e.type === "pointerup" && dialog.open && speed > -.2 && (way > Math.min(130, innerHeight * .25) || (way > 24 && speed > .5));
     if (away && !back) play("zu");
-    const slide = settle(away ? "0 100%" : "0 0", away ? 220 : 260);
+    const slide = settle(away ? "0 calc(100% + 64px)" : "0 0", away ? 220 : 260);
     await slide.finished.catch(() => {});
     if (!away) back?.drop();
     else if (back) await back.open();
     if (away && dialog.open) dialog.close();
     slide.cancel();
+    if (!from) moving.classList.remove("pulled");
   };
   for (const type of ["pointerup", "pointercancel"]) grip.addEventListener(type, end);
 }

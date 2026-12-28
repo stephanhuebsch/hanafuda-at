@@ -75,6 +75,27 @@ class Start(Browser):
         until(page, "() => !!document.querySelector('.tray svg')")
         shot(page, "zubehoer")
 
+    def test_gegnerwahl_wegwischen(self):
+        """Der Finger zieht die Gegnerwahl nach unten: Sie endet oben als gerissenes Papier, federt zurück oder schließt, und danach ist die Kante wieder weg"""
+        page = self.world.device("Wischen", **PHONE)
+        finger = page.context.new_cdp_session(page)
+        def touch(kind, *y): finger.send("Input.dispatchTouchEvent", dict(type=kind, touchPoints=[dict(x=180, y=v) for v in y]))
+        edge = "() => getComputedStyle(document.querySelector('.arena'), '::before').content !== 'none'"
+        for far in (60, 400):
+            if not is_open(page, "#opponentDialog"):
+                page.click("#koikoiBtn")
+                page.wait_for_selector("#opponentDialog[open]:not(.behind)")
+                until(page, "() => !document.querySelector('.doors')")
+            self.assertFalse(page.evaluate(edge))
+            touch("touchStart", 120)
+            for part in (.3, .6, 1): touch("touchMove", 120 + far * part)
+            until(page, edge)
+            shot(page, f"wegwischen-{far}")
+            page.wait_for_timeout(120) # kein Schwung
+            touch("touchEnd")
+            until(page, "(open) => document.querySelector('#opponentDialog').open === open && !document.querySelector('.doors') && !document.querySelector('.arena.pulled')", far < 100)
+            self.assertFalse(page.evaluate(edge))
+
     def test_gegen_bots(self):
         """Beide Spiele: Gegner wählen, ein paar Züge, neu laden, die Partie liegt noch da"""
         for game, address in (("koikoi", "#koi-koi"), ("hachihachi", "#hachi-hachi")):
