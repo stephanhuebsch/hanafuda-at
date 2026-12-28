@@ -182,11 +182,13 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Origami besteht aus Papierlagen mit Knicken (`papier.py`): Licht, Schatten und die helle Rückseite an umgeschlagenen Ecken ergeben sich daraus von selbst
   Manga (`manga.py`) kennt nur Tusche und Papier: Grau ist immer Raster. Die Schleifen unterscheiden sich darum durch Muster (rot gerastert, blau schwarz mit Glanz,
   mit Gedicht beschriftet). Lautmalerei steht nur auf wenigen Karten und nur, wo sie nichts vom Motiv verdeckt
-  Stickerei, Buntglas, Porzellan und Tusche haben keine Vorlage in den klassischen Karten, alles daran ist eigen (Apache 2.0). Die Formen der Pflanzen, Tiere und Schleifen stehen in `natur.py`, Hilfen fürs Rechnen in `werkstoff.py`;
+  Stickerei, Buntglas, Porzellan, Tusche und Panorama haben keine Vorlage in den klassischen Karten, alles daran ist eigen (Apache 2.0). Die Formen der Pflanzen, Tiere und Schleifen stehen in `natur.py`, Hilfen fürs Rechnen in `werkstoff.py`;
   das Bild jeder Karte und wie es gemacht ist (jeder Faden einzeln gezogen, jede Scheibe in Blei gefasst) stehen im Skript selbst. Zur Probe nur einzelne Karten oder Monate: `python tools/kartendesigns/stickerei.py ORDNER 01 05-tane`
   Porzellan kennt nur Kobaltblau, Eisenrot, Gold und das Weiß des Scherbens, alles andere ist verdünnt
   Tusche kommt mit wenigen Strichen aus Schwarz, Zinnober und etwas Indigo aus. Der Kranich dort ist nur eine Linie, durch ihn scheint die Sonne: So will es Stephan, nie wieder weiß ausmalen. Alle anderen
   Figuren sind genauso gemacht (`pinsel()` in `tusche.py`): freie, offene Züge, das Papier ist der Körper. Geschlossene Umrisse mit Grau darin sehen nach Comic aus, nicht nach Tusche
+  Panorama: Die vier Karten eines Monats ergeben in der Reihenfolge der Sammlung (`REIHE`) eine durchgehende Landschaft; Zufall darf darum nie vom Ausschnitt einer Karte abhängen. Alles ist Papier in vielen Lagen
+  mit Schatten (`blatt()`, `lage()`), nie Umrisse oder bunte Verläufe, sonst sieht es nach Clipart aus. Ändert sich etwas, alle vier Karten des Monats nebeneinander ansehen
   `figuren.py` schneidet die Figuren aus den klassischen Karten aus, `ausgabe.py` schreibt die Dateien. Eine Figur braucht all ihre Linien, auch Umriss, Haare und Fühler:
   nach jeder Änderung neben das Original halten. Aus ihr entstehen Klar, Mon, Neon, Scherenschnitt und die Hintergründe „Zwölf Monate“, „Jahreslauf“ und „Neonwand“, alle dann neu erzeugen
   Ukiyo-e (`ukiyoe.py`, Werkzeug `drucke.py`) zeichnet nichts: Jede Karte ist ein Ausschnitt aus dem Scan eines gemeinfreien Farbholzschnitts, manche mit einer Figur aus einem

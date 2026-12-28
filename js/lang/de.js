@@ -52,6 +52,7 @@ export default {
   "design.buntglas.name": "Buntglas",
   "design.porzellan.name": "Porzellan",
   "design.tusche.name": "Tusche",
+  "design.panorama.name": "Panorama",
   "design.schrift.name": "Schrift",
   "design.gruen.name": "Blattgrün",
   "design.hwatu.name": "Hwatu",

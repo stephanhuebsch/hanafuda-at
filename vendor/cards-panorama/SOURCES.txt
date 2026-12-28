@@ -1,0 +1,5 @@
+Kartendesign „Panorama“: 48 WebP-Dateien (dazu klein/), je vier Karten ergeben eine Landschaft
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, ohne Vorlage
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/panorama.py

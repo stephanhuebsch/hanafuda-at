@@ -96,6 +96,7 @@ export const DESIGNS = [
   { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, painted: 2, inset: .04, light: "glass" },
   { id: "porzellan", group: "besonders", type: "webp", edge: "#1d2f7d", inset: .06 },
   { id: "tusche", group: "besonders", type: "webp", edge: "#e9e1cf", painted: 2 },
+  { id: "panorama", group: "besonders", type: "webp", edge: "#faf7f1", rim: .078, painted: 2 },
   { id: "schrift", group: "besonders", edge: "#000", glow: true },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
   { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", painted: true },
