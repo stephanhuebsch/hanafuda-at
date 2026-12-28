@@ -195,6 +195,9 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Ukiyo-e (`ukiyoe.py`, Werkzeug `drucke.py`) zeichnet nichts: Jede Karte ist ein Ausschnitt aus dem Scan eines gemeinfreien Farbholzschnitts, manche mit einer Figur aus einem
   zweiten. So bleibt es auch bei Änderungen: lieber ein anderes Blatt suchen als etwas dazumalen. Die Scans liegen nicht im Repo; welche es sind und wie man sie lädt, steht oben in der Datei.
   Die Museen sperren, wer viele Anfragen zugleich schickt: eins nach dem anderen laden
+- **Tatebanko** (`tools/tatebanko/`, Entwurf, noch nicht in der App): Karten, in die man beim Neigen hineinsieht wie in einen Guckkasten, bisher nur der Kranich in drei Fassungen.
+  `python tools/tatebanko/zeichnen.py ORDNER` zeichnet sie und schreibt eine Seite zum Ausprobieren. Jede Karte besteht aus 13 bis 18 Bögen Papier, jeder mit seinem Platz im Raum; `raum.js` verfolgt
+  dafür je Bildpunkt einen Blickstrahl. An Wänden endet jede Kulisse, sonst ragt sie beim Neigen hindurch
 
 ## Server und Veröffentlichen
 
