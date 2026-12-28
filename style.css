@@ -1430,6 +1430,11 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
   .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .viewer-turn, .quiz-count) { top: calc(var(--safe-t) + 4px); }
   .viewer-grid { --head: calc(var(--safe-t) + 70px); }
 }
+/* Das Raster beginnt genau unter der Leiste und blendet dort nicht aus: Die Karten verschwinden hinter ihrer ausgefransten Kante. isolate hält
+   alles darin unter ihr. Quer am Handy bleibt der weiche Rand, dort ist die Leiste nur ein Streifen, und die Knöpfe schweben darunter */
+@media (hover: none) and (pointer: coarse) and (min-height: 501px) {
+  .viewer-grid { top: var(--bar-h); padding-top: 28px; scroll-padding-top: 28px; isolation: isolate; -webkit-mask-image: none; mask-image: none; }
+}
 @media (hover: none) and (pointer: coarse) and (max-height: 500px) {
   :root { --y: var(--safe-t); }
   .viewer-bar { height: calc(var(--safe-t) + 14px); }
