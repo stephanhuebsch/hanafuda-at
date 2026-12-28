@@ -2,11 +2,12 @@
 # Richtet den Server (Debian 13) für hanafuda.at ein. Darf beliebig oft laufen, auch nach Änderungen am Caddyfile.
 #
 # Beim ersten Mal als root, vom Hauptordner des Repos aus:
-#     rsync -a -e "ssh -i ~/.ssh/world4you_rsa" server root@SERVER-IP:
+#     rsync -a -e "ssh -i ~/.ssh/world4you_rsa" server js root@SERVER-IP:
 #     ssh -i ~/.ssh/world4you_rsa root@SERVER-IP bash server/einrichten.sh
 # Hat der Server noch kein rsync: scp -r statt rsync -a -e "ssh …".
 # Danach als eigener Benutzer (Eintrag „hanafuda“ in ~/.ssh/config):
-#     rsync -a server hanafuda: && ssh hanafuda sudo bash server/einrichten.sh
+#     rsync -a --delete server js hanafuda: && ssh hanafuda sudo bash server/einrichten.sh
+# js gehört dazu: Der Dienst für die Konten leitet auch die Partien gegen Menschen, mit denselben Regeln und Bots wie die App.
 #
 # Vorher sollen hanafuda.at und www.hanafuda.at schon auf den Server zeigen (A, AAAA), sonst bekommt Caddy keine Zertifikate. War es
 # umgekehrt: DNS umstellen, warten, dann sudo systemctl restart caddy
@@ -24,7 +25,7 @@ NODE=24 # Fassung mit Langzeitpflege (bis April 2028)
 . /etc/os-release
 [ "$ID" = debian ] || { echo "Gedacht für Debian, hier läuft $PRETTY_NAME." >&2; exit 1; }
 cd "$(dirname "$0")"
-[ -f Caddyfile ] && [ -f konten/konten.mjs ] || { echo "Neben diesem Skript fehlt etwas, bitte den ganzen Ordner server übertragen." >&2; exit 1; }
+[ -f Caddyfile ] && [ -f konten/konten.mjs ] && [ -f ../js/capture.js ] || { echo "Neben diesem Skript fehlt etwas, bitte die Ordner server und js ganz übertragen." >&2; exit 1; }
 schritt() { printf '\n== %s\n' "$*"; }
 # schluessel <Adresse> <Fingerabdruck> <Datei>: holt den Schlüssel einer Paketquelle und nimmt ihn nur, wenn es der erwartete ist
 schluessel() {
@@ -116,9 +117,14 @@ printf 'Package: nodejs\nPin: origin deb.nodesource.com\nPin-Priority: 600\n' > 
 apt-get update -qq
 apt-get -y -qq install nodejs
 id hanafuda-konten >/dev/null 2>&1 || useradd --system --password '*' --shell /usr/sbin/nologin --home-dir /nonexistent --no-create-home hanafuda-konten
-install -D -m 644 konten/konten.mjs /usr/local/lib/hanafuda/konten.mjs
+# In denselben Ordnern wie im Repo, der Dienst holt sich die Regeln aus ../../js
+PROGRAMM=/usr/local/lib/hanafuda
+install -d -m 755 "$PROGRAMM/server"
+rsync -r --delete --chmod=D755,F644 --exclude=lang ../js "$PROGRAMM/"
+rsync -r --delete --chmod=D755,F644 --exclude='*.test.mjs' --exclude='*.service' konten "$PROGRAMM/server/"
+rm -f "$PROGRAMM/konten.mjs" # lag bis Version 246 hier
 install -m 644 konten/hanafuda-konten.service /etc/systemd/system/hanafuda-konten.service
-printf '#!/bin/sh\n# Konto zum Testen, bei dem alles freigeschaltet ist: sudo hanafuda-tester Admin\ncd / && exec runuser -u hanafuda-konten -- env STATE_DIRECTORY=/var/lib/hanafuda-konten /usr/bin/node /usr/local/lib/hanafuda/konten.mjs --tester "$1"\n' > /usr/local/sbin/hanafuda-tester
+printf '#!/bin/sh\n# Konto zum Testen, bei dem alles freigeschaltet ist: sudo hanafuda-tester Admin\ncd / && exec runuser -u hanafuda-konten -- env STATE_DIRECTORY=/var/lib/hanafuda-konten /usr/bin/node /usr/local/lib/hanafuda/server/konten/konten.mjs --tester "$1"\n' > /usr/local/sbin/hanafuda-tester
 chmod 755 /usr/local/sbin/hanafuda-tester
 systemctl daemon-reload
 systemctl enable -q hanafuda-konten

@@ -1,10 +1,10 @@
-# Die Konten (konten.mjs) als Dienst. einrichten.sh legt ihn an. Nachsehen: systemctl status hanafuda-konten, journalctl -u hanafuda-konten
+# Die Konten und die Partien gegen Menschen (konten.mjs) als Dienst. einrichten.sh legt ihn an. Nachsehen: systemctl status hanafuda-konten, journalctl -u hanafuda-konten
 [Unit]
-Description=Konten für hanafuda.at
+Description=Konten und Partien für hanafuda.at
 After=network.target
 
 [Service]
-ExecStart=/usr/bin/node /usr/local/lib/hanafuda/konten.mjs
+ExecStart=/usr/bin/node /usr/local/lib/hanafuda/server/konten/konten.mjs
 Environment=NODE_ENV=production PORT=8088
 Restart=always
 RestartSec=1

@@ -3,7 +3,6 @@
 
 hanafuda.at {
 	root * /srv/hanafuda
-	encode zstd gzip
 
 	header {
 		# Browser dürfen Dateien behalten, fragen aber jedes Mal nach, ob sie noch stimmen. Sonst mischen sich nach einem
@@ -16,11 +15,20 @@ hanafuda.at {
 		Content-Security-Policy "frame-ancestors 'none'"
 	}
 
-	# Die Konten, ein eigener Dienst auf diesem Rechner (konten/). Caddy nennt ihm die IP-Adresse des Besuchers, für die Bremse gegen Passwortraten
+	# Die Konten und die Partien gegen Menschen, ein eigener Dienst auf diesem Rechner (konten/). Caddy nennt ihm die IP-Adresse des Besuchers, für die
+	# Bremse gegen Passwortraten
+	handle /api/play/live {
+		# Diese Antwort hört nicht auf: Jeder Zug muss sofort hinaus, also nichts sammeln und nichts komprimieren
+		reverse_proxy 127.0.0.1:8088 {
+			flush_interval -1
+		}
+	}
 	handle /api/* {
+		encode zstd gzip
 		reverse_proxy 127.0.0.1:8088
 	}
 	handle {
+		encode zstd gzip
 		file_server
 	}
 }

@@ -172,8 +172,10 @@ Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einr
   **Jeder Push auf `main` geht damit von selbst online** (`.github/workflows/veroeffentlichen.yml`), Unfertiges gehört in einen anderen Branch. Änderungen in `server/`
   selbst kommen so nicht auf den Server, dafür `einrichten.sh` ausführen.
   Neue Dateien und Ordner im Hauptordner kommen mit; was nur zur Entwicklung gehört, dort in `WEG` eintragen
-- `konten/`: Dienst für die Konten (`hanafuda-konten`, Node.js, Datenbank in `/var/lib/hanafuda-konten`, dort auch die täglichen Sicherungen von 14 Tagen; sie liegen nur auf
-  diesem Server). Änderungen daran kommen nur mit `einrichten.sh` auf den Server, **und zwar vor dem Push**, wenn das Spiel sie braucht. Ältere Fassungen der App
+- `konten/`: Dienst für die Konten und die Partien gegen Menschen (`hanafuda-konten`, Node.js, Datenbank in `/var/lib/hanafuda-konten`, dort auch die täglichen Sicherungen von 14 Tagen; sie liegen nur auf
+  diesem Server). Er läuft in `/usr/local/lib/hanafuda` mit einer eigenen Kopie von `js/`. Änderungen daran oder an den Regeln und Bots kommen nur mit `einrichten.sh` auf den
+  Server, **und zwar vor dem Push**, wenn das Spiel sie braucht: `rsync -a --delete server js hanafuda: && ssh hanafuda sudo bash server/einrichten.sh`. Ein Neustart
+  unterbricht keine Partie, sie stehen in der Datenbank. Ältere Fassungen der App
   bleiben auf manchen Geräten noch lange in Gebrauch: Der Dienst muss sie weiter verstehen. Bekommt die Datenbank ein neues Feld, reicht `CREATE TABLE IF NOT EXISTS` nicht
 - `sudo hanafuda-tester Admin` am Server legt ein Konto an, bei dem im Shop alles freigeschaltet ist, oder gibt ihm ein neues Passwort
 - Caddy schickt für alles `Cache-Control: no-cache`, den Speicher verwaltet allein `sw.js`
@@ -182,7 +184,7 @@ Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einr
 
 Seite `impressum` in `index.html`, mit zwei Tipps erreichbar: Einstellungen, dort ganz unten (und unter „Über die App“). Weiter weg soll es nicht rücken, § 25 MedienG verlangt „ständig leicht und unmittelbar auffindbar“. Einen
 Knopf auf der Startseite will Stephan nicht. Speichert, überträgt oder protokolliert die App oder der Server
-künftig mehr (Mehrspielermodus, Statistik, fremde Anbieter), vorher den Text in allen drei Sprachen anpassen. `cards-minimal` und `cards-pop` und die knappe Offenlegung setzen
+künftig mehr (freier Text, Statistik, fremde Anbieter), vorher den Text in allen drei Sprachen anpassen. `cards-minimal` und `cards-pop` und die knappe Offenlegung setzen
 voraus, dass das Spiel kostenlos und ohne Werbung bleibt.
 
 ## Lizenz
