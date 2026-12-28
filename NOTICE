@@ -33,9 +33,10 @@ https://commons.wikimedia.org/wiki/Category:Hanafuda
                               neonwand, including those in nacht/
   regeln/                     the printable rules (PDF)
   seiten/tisch.jpg            a screenshot of the game
-  .github/screenshots/        screenshots of the game. designs.webp shows cards
-                              from many designs, each under its own licence,
-                              two of them for non-commercial use only
+  .github/screenshots/        pictures of the game and its cards.
+                              banner-sammeln.webp shows cards from many
+                              designs, each under its own licence, two of them
+                              for non-commercial use only
 
 Other:
   tools/kartendesigns/kanji/  KanjiVG, Copyright Ulrich Apel, CC BY-SA 3.0,

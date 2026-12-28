@@ -13,9 +13,14 @@
 Es gibt nichts zu kaufen, keine Premium-Version und keine Wartezeiten. Du brauchst weder ein Konto noch eine E-Mail-Adresse. Der gesamte
 Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut.
 
-## Das steckt drin
+## Spielen
 
-### Spielen
+![Neun Gegner von den Karten, darunter Wildschwein, Kranich, Dichter und Phönix](.github/screenshots/banner-spielen.webp)
+
+Hanafuda sind japanische Spielkarten mit Pflanzen und Tieren statt Zahlen: 48 Karten, vier für jeden Monat des Jahres. Du sammelst
+Kombinationen wie die fünf Lichter oder Eber, Hirsch und Schmetterlinge. Bei Koi-Koi kommt der schönste Moment gleich danach: Nimmst du deine
+Punkte, oder spielst du weiter und riskierst, dass dein Gegner schneller ist? Eine Partie gegen den Computer kannst du jederzeit verlassen und
+später fortsetzen.
 
 - **Zwei Klassiker:** Koi-Koi zu zweit und Hachi-Hachi zu dritt, mit einstellbaren Regeln
 - **Elf Gegner mit eigenem Charakter:** von leicht bis stark, dazu Figuren von den Karten wie Kranich, Dichter und Phönix, jede mit ihrer eigenen Spielweise
@@ -23,23 +28,39 @@ Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut.
 - **Zuschauen:** Sieh anderen bei ihren Partien zu, auch ohne Konto
 - **Sprüche statt Chat:** „Schöner Zug!“ und „Gut gespielt!“ mit einem Tipp, und jeder liest sie in seiner Sprache
 
-### Lernen
+## Lernen
+
+![Die Regelblätter zum Ausdrucken für Koi-Koi und Hachi-Hachi auf Deutsch, Englisch und Japanisch](.github/screenshots/banner-lernen.webp)
+
+Du hast noch nie Hanafuda gespielt? Dann fang mit dem Lernspiel an. Ein Lehrmeister erklärt dir jeden Schritt, und nach einer einzigen Runde
+weißt du, wie es geht. Am Tisch hebt die App danach die Karten hervor, die zusammenpassen, bis du das nicht mehr brauchst und es abschaltest.
+Und wer das Spiel schon kann, lässt seine Partien auswerten und sieht, welcher Zug den Sieg gekostet hat.
 
 - **Lernspiel:** Eine geführte Partie erklärt alles vom ersten Zug an
 - **Regeln zum Nachschlagen und Ausdrucken:** [Koi-Koi](https://hanafuda.at/de/koi-koi-regeln.html) und [Hachi-Hachi](https://hanafuda.at/de/hachi-hachi-regeln.html), jedes Spiel auf einer Seite A4, dazu ein [Glossar](https://hanafuda.at/de/hanafuda-glossar.html)
 - **Kartenkunde:** [alle 48 Karten und ihre Bedeutung](https://hanafuda.at/de/hanafuda-karten.html)
 - **Partien auswerten:** Jedes frühere Spiel lässt sich Zug für Zug ansehen. Der Lehrmeister zeigt, wo es besser gegangen wäre, und du kannst von jeder Stelle aus weiterspielen
 
-### Sammeln und gestalten
+## Sammeln und gestalten
 
-![Die Kranichkarte in vielen der Kartendesigns, darunter Ukiyo-e, Stickerei, Buntglas, Neon und Tusche](.github/screenshots/designs.webp)
+![Die Kranichkarte in vielen der Kartendesigns, darunter Ukiyo-e, Stickerei, Buntglas, Neon und Tusche](.github/screenshots/banner-sammeln.webp)
+
+Deine Punkte bringen dir Münzen, und mit ihnen richtest du dir im Shop deinen Tisch neu ein. Viele Kartendesigns sind eigens für diese App
+entstanden, etwa Stickerei, Buntglas und Tusche. Bei Ukiyo-e ist jede Karte ein Ausschnitt aus einem echten japanischen Farbholzschnitt. Und
+Karten, die du oft genug gespielt hast, kannst du veredeln: mit Goldrand, Milchstraße oder Kintsugi.
 
 - **35 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
 - **Hintergründe, Kartenhüllen, Profilbilder und Accessoires:** alles mit Münzen, die man beim Spielen verdient. Für echtes Geld gibt es nichts
 - **Kartensammlung:** alle 48 Karten groß ansehen, die Designs vergleichen und daraus ein eigenes Deck zusammenstellen
 - **Über 140 Erfolge** und eine ausführliche Statistik
 
-### Überall
+## Überall
+
+![Die App auf zwei Handys, einem Tablet und einem Laptop, auf Deutsch, Englisch und Japanisch](.github/screenshots/banner-ueberall.webp)
+
+Hanafuda läuft im Browser. Du öffnest die Seite und spielst los, am Handy im Zug genauso wie zu Hause am großen Bildschirm. Der Tisch passt
+sich an, hoch wie quer. Legst du die Seite auf den Startbildschirm, sieht sie aus wie jede andere App, und das Icon dafür suchst du dir selbst
+aus.
 
 - **Installierbar** auf Handy, Tablet und Computer, ohne App-Store
 - **Offline spielbar,** sobald die Seite einmal geladen ist
@@ -49,18 +70,35 @@ Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut.
 
 ## Deine Daten gehören dir
 
+![Viele verdeckte Karten, nur die Kranichkarte liegt offen](.github/screenshots/banner-daten.webp)
+
+Viele kostenlose Spiele leben davon, dass sie ihre Spieler beobachten. Dieses nicht. Es ist ein privates Projekt, das nichts verdient, und muss
+darum auch nichts über dich wissen. Selbst ein Konto fragt weder nach deinem echten Namen noch nach einer E-Mail-Adresse. Was genau gespeichert
+wird und wie lange, steht in der [Datenschutzerklärung](https://hanafuda.at/de/impressum.html).
+
 - Keine Werbung, keine Besucherstatistik, und die App lädt nichts von anderen Anbietern
 - Ohne Konto bleibt dein Spielstand auf deinem Gerät, und die Seite setzt kein einziges Cookie
 - Mit Konto speichert der Server nur, was für das Spielen nötig ist. Du kannst es jederzeit selbst löschen
 - Dein Spielstand lässt sich als Datei exportieren und wieder einlesen
 
-## Technik
+## Für Entwickler
 
-Reines HTML, CSS und JavaScript, ohne Framework, ohne Build-Schritt und ohne Abhängigkeiten. Der Server für Konten und Partien gegen Menschen
-ist ein kleines Node.js-Programm, ebenfalls ohne fremde Pakete, und liegt in [`server/`](server). Es benutzt dieselben Regeln wie die App,
-mischt selbst und verrät niemandem Karten, die er nicht sehen darf.
+![Hanafuda-Karten liegen auf dem Quelltext des Spiels](.github/screenshots/banner-entwickler.webp)
 
-## Lokal starten
+Reines HTML, CSS und JavaScript, ohne Framework, ohne Build-Schritt und ohne Abhängigkeiten. Was hier steht, läuft genau so im Browser. Beim
+Veröffentlichen fallen nur Kommentare und Einrückungen weg. Auch Hintergründe und Musik sind Programm: Der Browser zeichnet die Bilder und
+spielt die Stücke selbst, statt fertige Dateien zu laden.
+
+### Aufbau
+
+Jedes Spiel hat eine Datei, in der nur seine Regeln stehen. Auf ihr bauen Spieltisch, Computergegner und Lehrmeister auf, und auch der Server.
+Der ist ein kleines Node.js-Programm für Konten und Partien gegen Menschen, ebenfalls ohne fremde Pakete, und liegt in [`server/`](server). Er
+mischt selbst und verrät keinem Spieler Karten, die dieser nicht sehen darf. Was eine Datei tut, steht in ihrem Kopf, und wie alles zusammenhängt, in
+[`CLAUDE.md`](CLAUDE.md).
+
+### Lokal starten
+
+Es gibt nichts zu installieren und nichts zu bauen. Ein einfacher Webserver genügt:
 
 ```bash
 python3 -m http.server 8000
@@ -72,13 +110,16 @@ Dann `http://localhost:8000/` öffnen. Damit läuft alles bis auf Konten und Par
 node tools/lokal/lokal.mjs
 ```
 
-Alle Tests, die ohne Browser und die mit (dafür braucht es Playwright für Python):
+Die Tests spielen echte Partien im Browser, gegen den Computer und gegeneinander. So laufen alle (dafür braucht es Playwright für Python):
 
 ```bash
 python3 tests/alle.py
 ```
 
 ## Lizenz
+
+Kurz gesagt: Mit dem Programm darfst du fast alles machen, solange du dazusagst, woher es kommt. Für manche Bilder und Klänge gelten andere
+Regeln.
 
 Copyright 2026 Stephan Hübsch. Das Programm steht unter der [Apache-Lizenz 2.0](LICENSE): Du darfst es verwenden, ändern und
 weitergeben, auch kommerziell. Dabei musst du den Copyright-Vermerk, die Lizenz und die Datei [NOTICE](NOTICE) mit der Namensnennung

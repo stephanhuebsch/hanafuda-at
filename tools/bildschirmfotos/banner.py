@@ -1,52 +1,67 @@
-"""Macht das Banner mit den Kartendesigns für die README: .github/screenshots/designs.webp, für alle Sprachen dasselbe.
+"""Macht die Banner für die Kapitel der README: .github/screenshots/banner-<name>.webp, für alle Sprachen dieselben.
 
-    python tools/bildschirmfotos/banner.py
+    python tools/bildschirmfotos/banner.py                    alle
+    python tools/bildschirmfotos/banner.py sammeln daten      nur diese
 
-Zeigt den Kranich in vielen Designs, schräg in drei Reihen. Welche es sind, steht in ROWS: Die mittlere Reihe ist ganz zu sehen, dorthin gehören
-die schönsten. Die anderen sind angeschnitten, und die letzte Karte oben und unten liegt schon außerhalb. Die Karten zeichnet die App selbst. Braucht dasselbe wie bildschirmfotos.py.
+Was darauf zu sehen ist, steht in banner.js. Ein besonders schönes neues Kartendesign kommt dort bei „sammeln“ in die mittlere Reihe. Ändern sich die
+Startseite, der Tisch, die Kartensammlung oder die Regelblätter: „ueberall“ und „lernen“ neu machen. Braucht dasselbe wie bildschirmfotos.py, dazu
+pdftoppm (Poppler) und die Schriften Noto Sans Mono und Noto Sans CJK.
 """
-import io, pathlib, sys
+import base64, io, subprocess, sys
 from PIL import Image
-
-HERE = pathlib.Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(HERE))
+from bildschirmfotos import HERE, LOCALES, choose # findet auch tests/helfer.py
 from tests.helfer import *
 
-ROWS = [
-    ["hwatu", "holzschnitt", "edo", "lack", "porzellan", "gold", "bauhaus", "nachtblau", "mon"],
-    ["panorama", "ukiyoe", "mantia", "stickerei", "buntglas", "neon", "tusche", "minimal", "origami"],
-    ["schwarz", "rot", "manga", "scherenschnitt", "pixel", "pop", "hwatu-japan", "jahreszeiten", "schiefer"],
-]
-SIZE = dict(width=880, height=380) # so breit zeigt GitHub die README; gespeichert wird doppelt so fein
-CARD = "01-hikari"
+SIZE = dict(width=880, height=220) # so breit zeigt GitHub die README; gespeichert wird doppelt so fein
+WEAR = "async (id) => { const s = await import('./js/store.js'); s.setTester(true); s.set('testOpen', true); s.set('background', id); (await import('./js/designs.js')).applyBackground(); }"
+WORN = "async (id) => (await import('./js/backdrop.js')).picture()?.id === id"
 
-# Die Karten sind groß gezeichnet und dann verkleinert (scale), sonst wären sie schräg gestellt unscharf
-DRAW = """async ({ rows, card, width, height }) => {
-  const { DESIGNS, renderFace } = await import("./js/designs.js"), { DECK } = await import("./js/cards.js");
-  const crane = DECK.find((c) => c.id === card), w = 280, h = w * 1600 / 976, gap = 22;
-  const add = (into, css) => { const e = document.createElement("div"); e.style.cssText = "position: absolute; " + css; into.append(e); return e; };
-  const banner = add(document.body, `z-index: 99999; inset: 0 auto auto 0; width: ${width}px; height: ${height}px; overflow: hidden; background: radial-gradient(90% 120% at 50% 40%, #2b3150, #10121c)`);
-  const wall = add(banner, `left: ${width / 2 + 6}px; top: ${height / 2 + 4}px; transform: perspective(1300px) rotateX(20deg) rotateZ(-8deg) scale(.4)`);
-  rows.forEach((row, j) => row.forEach((id, i) => {
-    const x = (i - (row.length - 1) / 2 + (j === 1 ? 0 : .5)) * (w + gap), y = (j - 1) * (h + gap);
-    const place = add(wall, `--w: ${w}px; left: ${x - w / 2}px; top: ${y - h / 2}px; width: ${w}px; height: ${h}px; border-radius: ${w * .05}px; box-shadow: 0 12px 28px rgb(0 0 0 / .5)`);
-    const face = renderFace(crane, DESIGNS.find((d) => d.id === id));
-    face.style.boxShadow = "none";
-    for (const img of face.querySelectorAll("img")) img.src = img.src.replace("/klein/", "/");
-    place.append(face);
-  }));
-  add(banner, "inset: 0; background: radial-gradient(75% 105% at 50% 50%, transparent 62%, rgb(10 11 18 / .6))");
-  await Promise.all([...banner.querySelectorAll("img")].map((img) => img.decode()));
-}"""
+
+def sheets():
+    """Die Regelblätter als Bilder"""
+    names = ["koi-koi-de", "koi-koi-en", "koi-koi-ja", "hachi-hachi-de", "hachi-hachi-ja"]
+    return {name: subprocess.run(["pdftoppm", "-r", "110", "-singlefile", "-png", HERE / f"regeln/{name}.pdf"], capture_output=True, check=True).stdout for name in names}
+
+def screens(world):
+    """Die Bildschirme der vier Geräte"""
+    shots = {}
+    def device(name, background, **options):
+        page = world.device(name, locale=LOCALES[name[-2:]], **options)
+        page.add_style_tag(content="#online { visibility: hidden; }") # hier ist ja sonst niemand
+        page.evaluate(WEAR, background)
+        until(page, WORN, background)
+        return page
+    def shoot(page, wait=700):
+        page.wait_for_timeout(wait)
+        shots[page.name] = page.screenshot()
+        page.context.close()
+    shoot(device("handy-de", "fuji", **PHONE, device_scale_factor=2))
+    shoot(device("handy-ja", "susuki", **PHONE, device_scale_factor=2))
+    page = device("tablet-de", "mondnacht", viewport=dict(width=1180, height=820), device_scale_factor=1.5)
+    page.click("#collectionBtn")
+    shoot(page, 1500)
+    page = device("laptop-en", "mondnacht", hurry=4, viewport=dict(width=1280, height=800), device_scale_factor=1.5)
+    choose(page, "koikoi", "kranich")
+    page.locator("#opponentGo .btn.primary").click()
+    until(page, "() => location.hash === '#koi-koi' && document.querySelectorAll('#table .card').length === 48")
+    play((page,), 3)
+    until(page, "(turn) => turn.some((words) => document.querySelector('#statusText').textContent.startsWith(words))", TURN)
+    shoot(page, 1500)
+    return shots
+
 
 if __name__ == "__main__":
-    world = World()
+    world = World(pace=1)
     world.fresh()
     try:
         page = world.device("Banner", viewport=SIZE, device_scale_factor=2)
-        page.evaluate(DRAW, dict(rows=ROWS, card=CARD, **SIZE))
-        page.wait_for_timeout(500)
-        Image.open(io.BytesIO(page.screenshot())).convert("RGB").save(HERE / ".github/screenshots/designs.webp", quality=88, method=6)
+        names = sys.argv[1:] or page.evaluate("async () => (await import('./tools/bildschirmfotos/banner.js')).NAMES")
+        shots = {**(sheets() if "lernen" in names else {}), **(screens(world) if "ueberall" in names else {})}
+        shots = {name: "data:image/png;base64," + base64.b64encode(png).decode() for name, png in shots.items()}
+        for name in names:
+            page.evaluate("async ([name, w, h, shots]) => (await import('./tools/bildschirmfotos/banner.js')).draw(name, w, h, shots)", [name, SIZE["width"], SIZE["height"], shots])
+            page.wait_for_timeout(300)
+            Image.open(io.BytesIO(page.screenshot())).convert("RGB").save(HERE / f".github/screenshots/banner-{name}.webp", quality=88, method=6)
         assert not world.errors, world.errors
     finally:
         world.close()

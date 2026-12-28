@@ -13,9 +13,14 @@
 There is nothing to buy, no premium version and no waiting. You need neither an account nor an email address. All of the source code
 is right here, so you can see for yourself what the app does.
 
-## What you get
+## Play
 
-### Play
+![Nine opponents from the cards, among them the Boar, the Crane, the Poet and the Phoenix](.github/screenshots/banner-spielen.webp)
+
+Hanafuda are Japanese playing cards with plants and animals instead of numbers: 48 cards, four for each month of the year. You collect
+combinations such as the Five Brights or Boar, Deer and Butterflies. In Koi-Koi, the best moment comes right after that: Do you take your
+points, or do you play on for more and risk that your opponent gets there first? You can leave a match against the computer at any time and
+pick it up again later.
 
 - **Two classics:** Koi-Koi for two players and Hachi-Hachi for three, with adjustable rules
 - **Eleven opponents with a character of their own:** from easy to hard, plus figures from the cards such as the Crane, the Poet and the Phoenix, each with its own way of playing
@@ -23,23 +28,39 @@ is right here, so you can see for yourself what the app does.
 - **Watch:** Follow other people’s matches, even without an account
 - **Phrases instead of chat:** “Nice move!” and “Well played!” with one tap, and everyone reads them in their own language
 
-### Learn
+## Learn
+
+![The printable rule sheets for Koi-Koi and Hachi-Hachi in English, German and Japanese](.github/screenshots/banner-lernen.webp)
+
+Never played Hanafuda before? Start with the guided first game. A teacher explains every step, and after a single round you know how it works.
+At the table, the app then highlights the cards that match, until you no longer need it and switch that off. And if you already know the
+game, have your matches reviewed and find out which move cost you the win.
 
 - **Guided first game:** It explains everything from the first move on
 - **Rules to look up and print:** [Koi-Koi](https://hanafuda.at/en/koi-koi-rules.html) and [Hachi-Hachi](https://hanafuda.at/en/hachi-hachi-rules.html), each game on a single A4 page, plus a [glossary](https://hanafuda.at/en/hanafuda-glossary.html)
 - **About the cards:** [all 48 Hanafuda cards and their meanings](https://hanafuda.at/en/hanafuda-cards.html)
 - **Review your matches:** Go through any past match move by move. The teacher shows where you could have done better, and you can play on from any position
 
-### Collect and customise
+## Collect and customise
 
-![The crane card in many of the card designs, among them ukiyo-e, embroidery, stained glass, neon and ink painting](.github/screenshots/designs.webp)
+![The crane card in many of the card designs, among them ukiyo-e, embroidery, stained glass, neon and ink painting](.github/screenshots/banner-sammeln.webp)
+
+The points you score earn you coins, and in the shop you can spend them on a new look for your table. Many of the card designs were made just
+for this app, such as Embroidery, Stained Glass and Ink Painting. In the ukiyo-e deck, every card is a detail from a real Japanese woodblock
+print. And cards you have played often enough can be given a gold border, the Milky Way or kintsugi.
 
 - **35 card designs:** classic, ukiyo-e, origami, Bauhaus, manga, neon, pixel art and more
 - **Backgrounds, card sleeves, profile pictures and accessories:** all for coins you earn by playing. Nothing costs real money
 - **Card collection:** Look at all 48 cards up close, compare the designs and build your own deck from them
 - **More than 140 achievements** and detailed statistics
 
-### Everywhere
+## Everywhere
+
+![The app on two phones, a tablet and a laptop, in English, German and Japanese](.github/screenshots/banner-ueberall.webp)
+
+Hanafuda runs in the browser. You open the page and start playing, on your phone on the train as well as on the big screen at home. The table
+adapts to the screen, upright or sideways. Add the page to your home screen and it looks like any other app, with an icon you can choose
+yourself.
 
 - **Installable** on phone, tablet and computer, no app store needed
 - **Playable offline** once the page has loaded
@@ -49,18 +70,35 @@ is right here, so you can see for yourself what the app does.
 
 ## Your data is yours
 
+![Many cards lying face down, only the crane card is face up](.github/screenshots/banner-daten.webp)
+
+Many free games make their money by watching the people who play them. This one does not. It is a private project that earns nothing, so it has
+no need to know anything about you. Even an account asks for neither your real name nor an email address. What exactly is stored, and for how
+long, is explained in the [privacy notice](https://hanafuda.at/en/legal.html).
+
 - No ads, no visitor statistics, and the app loads nothing from other providers
 - Without an account, your progress stays on your device, and the site does not set a single cookie
 - With an account, the server stores only what the game needs. You can delete it yourself at any time
 - You can export your progress as a file and import it again
 
-## How it is built
+## For developers
 
-Plain HTML, CSS and JavaScript, with no framework, no build step and no dependencies. The server for accounts and for matches against
-people is a small Node.js program, also without any packages, and lives in [`server/`](server). It uses the same rules as the app,
-shuffles the cards itself and never tells anyone about cards they are not allowed to see. Comments in the code are in German.
+![Hanafuda cards lying on the source code of the game](.github/screenshots/banner-entwickler.webp)
 
-## Run it locally
+Plain HTML, CSS and JavaScript, with no framework, no build step and no dependencies. What you read here is what runs in the browser;
+publishing only strips the comments and the indentation. The backgrounds and the music are code, too: The browser draws the pictures and plays
+the pieces itself, instead of loading finished files.
+
+### How it is built
+
+Each game has one file that contains nothing but its rules. The table, the computer opponents and the teacher all build on it, and so does the
+server. That is a small Node.js program for accounts and for matches against people, also without any packages, and lives in
+[`server/`](server). It shuffles the cards itself and never tells anyone about cards they are not allowed to see. What a file does is explained
+at its top, and how everything fits together in [`CLAUDE.md`](CLAUDE.md), both in German.
+
+### Run it locally
+
+There is nothing to install and nothing to build. A simple web server is enough:
 
 ```bash
 python3 -m http.server 8000
@@ -72,13 +110,16 @@ Then open `http://localhost:8000/`. Everything works except accounts and matches
 node tools/lokal/lokal.mjs
 ```
 
-All tests, with and without a browser (this needs Playwright for Python):
+The tests play real matches in the browser, against the computer and against each other. This runs all of them (it needs Playwright for Python):
 
 ```bash
 python3 tests/alle.py
 ```
 
 ## License
+
+In short: You may do almost anything with the program, as long as you say where it comes from. Different rules apply to some of the pictures and
+sounds.
 
 Copyright 2026 Stephan Hübsch. The program is licensed under the [Apache License 2.0](LICENSE): You may use, change and share it, also
 commercially. When you do, include the copyright notice, the license and the [NOTICE](NOTICE) file with its attributions, and mark the
