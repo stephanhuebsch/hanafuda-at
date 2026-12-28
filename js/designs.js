@@ -65,6 +65,7 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // Farben, modern neu gezeichnete, besonders alles, was aus der Reihe fällt. Die Reihenfolge gilt auch für „in allen Designs“;
 // das erste Design ist die Vorgabe.
 // from: nimmt die Bilder eines anderen Decks · alive: Das Bild bewegt sich, s. js/alive.js; nur für die Karten von mantia
+// light: „thread“: Goldfäden funkeln, s. lit() in js/foil-glsl.js
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
 export const DESIGNS = [
   { id: "mantia", group: "klassisch", free: true, type: "svg", edge: "#000" },
@@ -91,6 +92,7 @@ export const DESIGNS = [
   { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c", glow: true },
   { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1" },
   { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true },
+  { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, painted: true, inset: .06, light: "thread" }, // zeichnet tools/kartendesigns/
   { id: "schrift", group: "besonders", edge: "#000", glow: true },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
   { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", painted: true },
@@ -344,11 +346,11 @@ export const playsOf = (card) => store.get("plays")[card.id] || 0;
 export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (testing() && store.get("testOpen")));
 export const finishOf = (card) => finishesOf(card).find((f) => f.id === store.get("finish")[card.id])?.id;
 function refine(face, card, design) {
-  const finish = finishOf(card) || (design.alive && "plain");
+  const finish = finishOf(card) || ((design.alive || design.light) && "plain");
   if (!finish || (finish === "plain" && !canFoil())) return;
   if (!canFoil()) return face.append(el("i", "rim")); // Browser ohne WebGL
   const file = (big) => design.type && cardFile(card, design, big);
-  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, edge: design.rim || .056, inset: design.inset, dark: design.dark, glow: design.glow, painted: design.painted }));
+  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, edge: design.rim || .056, inset: design.inset, dark: design.dark, glow: design.glow, painted: design.painted }));
 }
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
 export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id, DECK.map(finishOf)]);

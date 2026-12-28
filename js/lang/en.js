@@ -48,6 +48,7 @@ export default {
   quizFirstTry: (n) => `${n} of them on the first try`,
 
   "design.mantia.name": "Classic",
+  "design.stickerei.name": "Embroidery",
   "design.schrift.name": "Lettering",
   "design.gruen.name": "Leaf Green",
   "design.hwatu.name": "Hwatu",

@@ -5,7 +5,8 @@
 // wie BUDGET erlaubt; am längsten überholte zuerst. Bis eine Leinwand gemalt ist, sieht man darunter die schlichte Karte.
 //
 // Im animierten Design (js/alive.js) bewegt sich außerdem das Bild: in der Großansicht immer, auf dem Tisch reihum einige wenige
-// Karten für ein paar Sekunden, s. choose(). Unveredelt haben sie die Veredelung „plain“; ihre Leinwand ist leer, solange sie ruhen
+// Karten für ein paar Sekunden, s. choose(). Unveredelt haben sie die Veredelung „plain“; ihre Leinwand ist leer, solange sie ruhen.
+// Bei der Stickerei ist es das Funkeln der Goldfäden
 import { pose } from "./alive.js";
 import { note } from "./log.js";
 import { FRAGMENTS, VERTEX } from "./foil-glsl.js";
@@ -37,7 +38,7 @@ export function warmUp() {
 
 // Leinwand für eine Karte. look: { id, card, src, big, edge, inset, dark, glow, painted }. Gleiche id heißt gleiches Bild, das
 // teilen sich alle · card: ihre Karte · src, big: Bilddatei klein und groß; Schriftdecks haben keine, dann malt write() die
-// Schrift ab · alive: animiertes Design · die übrigen wie bei DESIGNS in js/designs.js, edge ist dort rim
+// Schrift ab · alive: animiertes Design · light: „thread“ für Goldfäden · die übrigen wie bei DESIGNS in js/designs.js, edge ist dort rim
 export function foil(finish, look) {
   const canvas = document.createElement("canvas");
   canvas.className = `foil foil-${finish}`;
@@ -93,7 +94,7 @@ document.addEventListener("visibilitychange", () => { if (living && !document.hi
 const sizes = new ResizeObserver((entries) => {
   for (const { target, contentRect: r } of entries) {
     const s = states.get(target), w = Math.min(Math.round(r.width * Math.min(devicePixelRatio, 3)), BIG);
-    if (s.look.alive && r.width) { movers.add(s); choosing ||= setTimeout(choose, 1500); }
+    if ((s.look.alive || s.look.light === "thread") && r.width) { movers.add(s); choosing ||= setTimeout(choose, 1500); }
     if (!r.width || w === s.w) continue;
     if (s.finish === "plain") { // liegt still: Das Kartenbild darunter genügt
       Object.assign(s, { w, h: Math.round(w * RATIO), drawn: REST });
@@ -116,7 +117,7 @@ let choosing = 0, tired = 0, pause = 0; // tired: So oft kam die Grafikkarte dab
 function choose() {
   for (const s of movers) if (!s.canvas.isConnected) movers.delete(s);
   choosing = movers.size ? setTimeout(choose, 500 + Math.random() * 1300) : 0;
-  if (document.hidden || calm.matches || performance.now() < pause || living?.look.alive || !context()) return;
+  if (document.hidden || calm.matches || performance.now() < pause || living?.look.alive || living?.look.light || !context()) return;
   const list = [...movers], busy = list.filter((s) => s.left > 0);
   if (busy.length >= AT_ONCE || !list.length) return; // leer: Die Karten sind inzwischen weg
   for (let tries = 0; tries < 8; tries++) {
@@ -168,7 +169,7 @@ function tick(now) {
     if (left <= 0) break;
     if (!s.canvas.isConnected || !s.w || s.failed) { waiting.delete(s); continue; }
     if (!ready(program(s.finish))) continue;
-    const alive = s.look.alive && (s === living || s.left > 0 || s.force > 0);
+    const alive = (s.look.alive || s.look.light) && (s === living || s.left > 0 || s.force > 0);
     if (s.finish === "plain" && !alive) { waiting.delete(s); continue; }
     if (alive && s !== living && s.at && now - s.at < PACE) { s.passed += dt; continue; }
     let look = null;
@@ -206,7 +207,9 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0) {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, look.art);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, infos.get(look.id) || null);
   }
-  const moves = s.force > 0 && look && pose(s.look.card, t, s.force * s.force * (3 - 2 * s.force) * (s.w <= SMALL ? 1.35 : 1)); // klein sähe man es sonst kaum
+  const force = look ? s.force * s.force * (3 - 2 * s.force) : 0;
+  const moves = force > 0 && s.look.alive && pose(s.look.card, t, force * (s.w <= SMALL ? 1.35 : 1)); // klein sähe man es sonst kaum
+  gl.uniform1f(at.thread, s.look.light === "thread" ? force : 0); gl.uniform1f(at.time, t % 3600);
   gl.uniform1i(at.zones, moves ? moves.count : 0); gl.uniform1f(at.flash, moves ? moves.flash : 0);
   if (moves) gl.uniform4fv(at["zone[0]"], moves.zones);
   gl.uniform1i(at.art, 0); gl.uniform1i(at.info, 1);
@@ -221,7 +224,7 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0) {
   g.globalCompositeOperation = "copy";
   g.drawImage(board, 0, 0, w, h, 0, 0, s.w, s.h);
   s.drawn = [...s.lean];
-  if (s.w <= SMALL && !moves) {
+  if (s.w <= SMALL && !force) {
     seeds.delete(key(s)); seeds.set(key(s), s.canvas);
     if (seeds.size > 100) seeds.delete(seeds.keys().next().value);
   }
@@ -307,7 +310,7 @@ async function write(face, w) {
 function prepare(look) {
   const paint = (w, readable) => {
     const canvas = Object.assign(document.createElement("canvas"), { width: w, height: Math.round(w * RATIO) }), g = canvas.getContext("2d", { willReadFrequently: readable });
-    g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, canvas.height); // durchsichtiges Papier im Deck „Gold“
+    if (look.light !== "thread") { g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, canvas.height); } // durchsichtiges Papier im Deck „Gold“; bei Goldfäden sagt die Deckkraft, wo sie sind
     g.imageSmoothingQuality = "high";
     g.drawImage(look.picture, 0, 0, w, canvas.height);
     return g;
@@ -474,7 +477,7 @@ function ready(prog) {
     if (!gl.isContextLost()) { prog.failed = true; console.error(gl.getProgramInfoLog(prog.p), ...gl.getAttachedShaders(prog.p).map((s) => gl.getShaderInfoLog(s))); }
     return false;
   }
-  prog.at = Object.fromEntries(["art", "info", "tilt", "site[0]", "seed", "edge", "dark", "glow", "painted", "px", "zone[0]", "zones", "flash"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
+  prog.at = Object.fromEntries(["art", "info", "tilt", "site[0]", "seed", "edge", "dark", "glow", "painted", "px", "zone[0]", "zones", "flash", "thread", "time"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
   return true;
 }
 function texture(fill) {

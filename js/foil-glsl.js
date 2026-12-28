@@ -1,5 +1,5 @@
 // Die Veredelungen als Shader (GLSL) für js/foil.js: Goldrand, Milchstraße, Kintsugi. Hier steht nur, wie sie aussehen.
-// Dazu live(): verbiegt das Kartenbild im animierten Design, mit und ohne Veredelung.
+// Dazu live(): verbiegt das Kartenbild im animierten Design, und lit(): Funkeln auf den Goldfäden von „Stickerei“. Alles drei geht mit und ohne Veredelung.
 //
 // Gerechnet wird in den Achsen der Karte, eine Kartenbreite ist 1. Lampe und Raum stehen still, die Karte dreht sich: Darum
 // wandern Glanz und Farben beim Neigen so wie bei einer echten Folie. Jede Veredelung ist eine Funktion design(); sie liefert
@@ -24,6 +24,8 @@ uniform float px;           // Größe eines Bildpunkts
 uniform vec4 zone[64];      // Bewegungen im animierten Design, je vier Vektoren, s. pose() in js/alive.js
 uniform int zones;          // wie viele
 uniform float flash;        // Blitz
+uniform float thread;       // Stickerei: wie stark die Goldfäden funkeln, 0 bis 1
+uniform float time;         // Sekunden
 const float TALL = 1.63867, PI = 3.14159265;
 vec2 src;                   // diese Stelle im Kartenbild, s. live()
 vec2 p; vec3 V, L, H;       // Stelle auf der Karte; Richtung zum Auge, zur Lampe, dazwischen
@@ -90,6 +92,34 @@ float bump(float l, float c, float w) { l = (l - c) / w; return exp(-l * l); }
 vec3 spectral(float l) { return vec3(bump(l, .615, .06) + .22 * bump(l, .42, .03), bump(l, .54, .052), bump(l, .455, .04)); }
 vec3 diffract(float u, float d) { u = abs(u) * d; vec3 c = vec3(0); for (int n = 1; n < 6; n++) c += spectral(u / float(n)) / (.75 + .25 * float(n)); return c; }
 
+// Stickerei: Jede Windung der Goldkordel ist ein kleiner Spiegel und zeigt woandershin. Beim Neigen blitzen darum immer andere auf, die
+// hellsten mit einem Stern. Wo Goldfaden liegt, sagt die Deckkraft des Bildes, s. SPUR in tools/kartendesigns/stickerei.py
+float golden(vec2 at, float lod) { return clamp((1. - textureLod(art, at, lod).a) * 32., 0., 1.); }
+float facet(vec2 h, float k) { return pow(max(dot(H, normalize(vec3((h - .5) * vec2(1.3, 1.5), 1.))), 0.), k); }
+vec3 threads(vec3 c, vec2 at) {
+  vec2 q = vec2(at.x, at.y * TALL); float g = golden(at, 0.); vec3 o = c;
+  if (g > 0.) {
+    float s = 0., bright = smoothstep(.12, .55, c.g);
+    for (int i = 0; i < 2; i++) {
+      vec2 u = q * (i == 0 ? 170. : 96.) + float(i) * .4 + .6 * vec2(noise(q * 60.), noise(q * 60. + 7.));
+      s += facet(hash2(floor(u) + seed), 420.) * smoothstep(.62, .12, length(fract(u) - .5));
+    }
+    vec3 n = normalize(vec3((vec2(noise(q * 4. + seed), noise(q * 4. + 23.)) - .5) * .7, 1.));
+    o = mix(c, c * (.66 + .62 * room(n)) + vec3(1., .90, .62) * min(s * 1.4, 1.6) * (.25 + .95 * bright), g);
+  }
+  vec2 cell = floor(q * 13.);
+  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
+    vec2 k = cell + vec2(x, y), h = hash2(k + 3.3 + seed), at0 = (k + .1 + .8 * h) / 13., d = abs(q - at0);
+    float on = golden(vec2(at0.x, at0.y / TALL), 1.); if (on < .35) continue;
+    float turn = facet(hash2(k + 9.1 + seed), 150.), wink = pow(.5 + .5 * sin(time * (.7 + 1.1 * h.x) + h.y * 44.), 22.), big = on * max(turn, wink * .85);
+    if (big < .02) continue;
+    float reach = 46. / (.35 + .65 * big), r = length(d);
+    o += vec3(1., .95, .80) * big * (exp(-r * r * 90000.) * 1.3 + exp(-d.x * reach * 1.6) * exp(-d.y * d.y * 420000.) + exp(-d.y * reach * 1.6) * exp(-d.x * d.x * 420000.) + .16 * exp(-r * 95.));
+  }
+  return mix(c, o, thread);
+}
+vec3 lit(vec3 c, vec2 at) { return thread > 0. ? threads(c, at) : c; }
+
 // Was das Kartenbild an dieser Stelle ist, erkennt es an der Farbe: Linie, dunkle Fläche, Farbe oder Papier
 vec3 pic; float ink, fill_, colour, paper;
 void classify(vec3 c) {
@@ -107,7 +137,7 @@ void main() {
   V = normalize(toCard(vec3(0, 0, 2.7)) - q); L = normalize(toCard(vec3(-.9, -1.7, 2.3)) - q); H = normalize(L + V);
   src = live(uv);
   vec4 c = design();
-  if (zones > 0) c = vec4(mix(picture(src), c.rgb, c.a), 1.);     // sonst sähe man durch den Goldrand das unbewegte Bild
+  if (zones > 0 || thread > 0.) c = vec4(mix(lit(picture(src), src), c.rgb, c.a), 1.); // sonst sähe man durch den Goldrand das unbewegte Bild
   c.rgb = clamp(c.rgb, 0., 1.); result = vec4(c.rgb * c.a, c.a);
 }`;
 // Ein Hauch Lack über der ganzen Karte
@@ -162,7 +192,7 @@ vec4 design() {
   border = mix(border, vec3(.80, .86, 1.) * (.35 + .75 * room(vec3(0, 0, 1))), smoothstep(.0030, .0012, abs(e - edge + .008)));
   if (frame >= 1.) return vec4(gloss(border), 1.);
 
-  pic = picture(src); classify(pic); vec4 k = texture(info, src); float sky = k.b;
+  pic = picture(src); classify(pic); pic = lit(pic, src); vec4 k = texture(info, src); float sky = k.b;
   vec2 far = p - par * .26, mid = p - par * .15;
   vec2 along = normalize(vec2(.55, -1.)), across = vec2(-along.y, along.x);
   float warp = fbm(far * 2.6 + seed), band = dot(far - vec2(.52, .74), across) + (warp - .5) * .42;
@@ -211,7 +241,7 @@ vec4 design() {
   gap = max(min(gap, -log(soft) / 95.), 0.);                      // an den Kreuzungen läuft das Gold zusammen
   vec2 r = site[id].zw - .5; float a = r.x * .030;
   vec2 q = me + mat2(cos(a), sin(a), -sin(a), cos(a)) * (p - me) + r.yx * .010;
-  vec2 there = live(vec2(q.x, q.y / TALL)); pic = picture(there); classify(pic);
+  vec2 there = live(vec2(q.x, q.y / TALL)); pic = picture(there); classify(pic); pic = lit(pic, there);
   // Splitterfolie: in jedem Stück kleine Facetten, alle anders geneigt
   vec2 g = w * 8.5, c = floor(g), cell = c; float near = 9., second = 9.;
   for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = c + vec2(x, y); float d = distance(g, o + .15 + .7 * hash2(o + seed)); if (d < near) { second = near; near = d; cell = o; } else second = min(second, d); }
@@ -231,7 +261,7 @@ vec4 design() {
   return vec4(mix(gold(m), gloss(col), smoothstep(1. - max(.08, soften), 1. + max(.10, soften), x)), 1.);
 }`;
 
-// ---- Ohne Veredelung: nur das bewegte Bild, s. js/alive.js
+// ---- Ohne Veredelung: nur das bewegte Bild, s. js/alive.js, oder das Funkeln der Stickerei
 const PLAIN = "vec4 design() { return vec4(0); }";
 
 export const FRAGMENTS = Object.fromEntries(Object.entries({ plain: PLAIN, gold: GOLD, holo: GALAXY, kintsugi: KINTSUGI }).map(([id, code]) => [id, COMMON + code + MAIN]));

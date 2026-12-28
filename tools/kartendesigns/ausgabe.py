@@ -49,7 +49,9 @@ def _streifen(ordner, namen, ziel):
 
 def _eine(auftrag):
     k, male, ordner, guete = auftrag
-    im = male(k).convert("RGB")
+    im = male(k)
+    if im.mode != "RGBA":  # nur „Stickerei“ braucht die Deckkraft
+        im = im.convert("RGB")
     im.save(ordner / f"{k}.webp", "WEBP", quality=guete, method=6)
     im.resize((400, 656), Image.LANCZOS).save(ordner / "klein" / f"{k}.webp", "WEBP", quality=guete, method=6)
 
