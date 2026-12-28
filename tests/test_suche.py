@@ -16,6 +16,24 @@ class Suche(Browser):
         meet(a, b)
         self.assertIn("Bertram", a.locator(".plate-name").all_inner_texts())
 
+    def test_wie_viele_suchen(self):
+        """Beim Suchen steht da, wie viele andere das auch tun, für dieses Spiel und für das andere"""
+        a, b, c = self.world.player("Karin"), self.world.player("Leo", locale="en-GB"), self.world.player("Mai", **{**SMALL, "locale": "ja-JP"})
+        says = lambda page, words: until(page, "(words) => document.querySelector('.seek-others')?.innerText === words", words)
+        seek(a, "hachihachi")
+        says(a, "Außer dir sucht gerade niemand.")
+        seek(b)
+        says(a, "Außer dir sucht gerade 1 Person eine Partie Koi-Koi.")
+        says(b, "1 other person is looking for a game of Hachi-Hachi.")
+        shot(a, "suchen-de")
+        shot(b, "suchen-en")
+        seek(c, "hachihachi")
+        says(a, "Außer dir suchen gerade 2 Personen: 1 für Koi-Koi, 1 für Hachi-Hachi.")
+        says(b, "2 other people are looking for a game of Hachi-Hachi.")
+        says(c, "今、ほかに2人が相手を探しています。こいこい1人、八八1人。")
+        shot(a, "suchen-de-2")
+        shot(c, "suchen-ja")
+
     def test_abbrechen_im_selben_augenblick(self):
         """Bricht jemand gerade ab, wenn sich jemand findet, sitzen beide am Tisch, statt dass einer unbemerkt verliert"""
         a, b = self.world.player("Chiyo", hurry=0), self.world.player("Dieter")

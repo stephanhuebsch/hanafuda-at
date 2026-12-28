@@ -79,7 +79,7 @@ async function hear(e) {
     current = createDuel(e);
     return answer(current);
   }
-  if (e.type === "queue") return asking?.onQueue?.(e.there);
+  if (e.type === "queue") return asking?.onQueue?.(e.there, e.others);
   if (e.type !== "none") { if (e.match === current?.id) current.hear(e); return; }
   if (current && !current.over) return current.finished();
   if (!asking) return;

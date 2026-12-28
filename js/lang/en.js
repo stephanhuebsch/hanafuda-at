@@ -814,7 +814,12 @@ export default {
   "duel.seekTitle": "Finding an opponent",
   "duel.seeking": "Looking for someone to play with you …",
   "duel.third": "Someone is already here. We’ll wait a moment for a third player …",
-  "duel.patience": "Nobody is free right now. We’ll keep looking, or you can play a bot in the meantime.",
+  "duel.patience": "Nobody has turned up yet. We’ll keep looking, or you can play a bot in the meantime.",
+  "duel.others": (games) => {
+    const n = games.reduce((sum, [, k]) => sum + k, 0);
+    if (!n) return "Nobody else is looking for a game right now.";
+    return `${n > 1 ? `${n} other people are` : "1 other person is"} looking${games.length > 1 ? `: ${games.map(([name, k]) => `${k} for ${name}`).join(", ")}` : ` for a game of ${games[0][0]}`}.`;
+  },
   "duel.bot": "Play against a bot",
   "notify.ask": "Notify me when someone is here",
   "notify.on": "You will get a notification as soon as someone is here.",
@@ -1173,7 +1178,7 @@ export default {
     privacyDevice: 'On your device',
     privacyDeviceText: "Your saved game, settings, past games, the troubleshooting log and the files for playing offline are stored in your browser. The app would not work without them (section 165(3) of the Austrian Telecommunications Act 2021). Without an account, none of it is transmitted, and if you delete this website’s data in your browser, everything is gone.",
     privacyPlay: "When you play against people",
-    privacyPlayText: "Your opponents see your username, your profile picture, your moves and the phrases you tap. Anyone watching sees the same, one round later and even without an account, including the cards. The server stores the match in progress until it is over, the result until one of your devices has collected it (60 days at most), how often you have won and lost against whom, an estimate of your playing strength for each game, whom you no longer want to be matched with, and, if you have misbehaved, that you may no longer play against people. The estimate is only used to find suitable opponents and is shown to no one; nobody learns whom you avoid either. All of this is deleted together with your account. Only in your opponents’ past games does your name remain. The legal basis is that you want to play with others (Art. 6(1)(b) GDPR).",
+    privacyPlayText: "Your opponents see your username, your profile picture, your moves and the phrases you tap. Anyone watching sees the same, one round later and even without an account, including the cards. The server stores the match in progress until it is over, the result until one of your devices has collected it (60 days at most), how often you have won and lost against whom, an estimate of your playing strength for each game, whom you no longer want to be matched with, and, if you have misbehaved, that you may no longer play against people. The estimate is only used to find suitable opponents and is shown to no one; nobody learns whom you avoid either. While you are looking for an opponent, others who are also looking see how many people are, but not who. All of this is deleted together with your account. Only in your opponents’ past games does your name remain. The legal basis is that you want to play with others (Art. 6(1)(b) GDPR).",
     privacyServer: 'When loading and playing',
     privacyServerText: 'Your browser sends the server your IP address and technical details, such as which file it needs; otherwise the server could not reply. Visits are not recorded. To show you on the home page how many people are online, the app checks in about once a minute with a random number that is new each time you open it; the server forgets it after a minute and a half. If you are signed in, it also sees your account, so that it can count guests and players with an account separately. It does not show anyone who those people are. Only in the case of errors and blocked access attempts may the IP address appear in a log, which is deleted after about one month. The legal basis is the legitimate interest in providing the website securely and reliably (Art. 6(1)(f) GDPR). The server is provided by World4You Internet Services GmbH, Linz, Austria, and is located in Germany with their subcontractor IONOS SE.',
     privacyMail: 'If you write to me',

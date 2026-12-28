@@ -324,6 +324,9 @@ test("Wer jemanden meidet, trifft ihn nicht mehr", async () => {
   accounts.tick();
   await new Promise((go) => setTimeout(go, 50));
   assert.deepEqual([a.view.id, b.view.id], first);
+  // Auch die Zahl der Suchenden verrät es nicht: Beide sehen niemanden
+  for (const p of [a, b]) assert.deepEqual(p.heard.at(-1), { type: "queue", there: 1, others: { koikoi: 0, hachihachi: 0 } });
+  assert.ok(![...a.heard, ...b.heard].some((e) => e.others?.koikoi));
   // Zu dritt auch nicht, und keiner der beiden hört, dass „schon jemand da ist“
   await seek(a, "hachihachi"); await seek(b, "hachihachi");
   const c = await player("Zitterpappel");
@@ -413,8 +416,13 @@ test("Hachi-Hachi zu dritt", async () => {
   await until(() => a.heard.at(-1).there === 2 && b.heard.at(-1).there === 2, "zwei sind da");
   const alone = await player("Robinie"); // Koi-Koi sucht für sich
   await alone.listen(); await seek(alone);
+  // Alle sehen, wie viele sonst noch suchen, auch für das andere Spiel; zu zweit fehlt nie ein dritter
+  const last = (p) => p.heard.at(-1), all = [a, b, alone];
+  await until(() => last(a).others.koikoi === 1, "noch jemand sucht");
+  assert.deepEqual(all.map((p) => [last(p).there, last(p).others]), [[2, { koikoi: 1, hachihachi: 1 }], [2, { koikoi: 1, hachihachi: 1 }], [1, { koikoi: 0, hachihachi: 2 }]]);
   await seek(c, "hachihachi");
   await until(() => people.every((p) => p.view), "Partie");
+  await until(() => last(alone).others?.hachihachi === 0, "niemand sucht mehr");
   assert.equal(alone.view, undefined);
   await alone.ask("DELETE", "play/seek");
   // Jeder sieht die anderen in der Reihenfolge, in der gespielt wird

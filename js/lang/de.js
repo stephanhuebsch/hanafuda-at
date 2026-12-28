@@ -815,7 +815,12 @@ export default {
   "duel.seekTitle": "Gegner suchen",
   "duel.seeking": "Wir suchen jemanden für dich …",
   "duel.third": "Jemand ist schon da. Wir warten noch kurz auf einen dritten Spieler …",
-  "duel.patience": "Gerade ist niemand frei. Wir suchen weiter, oder du spielst so lange gegen einen Bot.",
+  "duel.patience": "Noch hat sich niemand gefunden. Wir suchen weiter, oder du spielst so lange gegen einen Bot.",
+  "duel.others": (games) => { // je Spiel, das gerade jemand sucht: [name, wie viele]
+    const n = games.reduce((sum, [, k]) => sum + k, 0);
+    if (!n) return "Außer dir sucht gerade niemand.";
+    return `Außer dir ${n > 1 ? `suchen gerade ${n} Personen` : "sucht gerade 1 Person"}${games.length > 1 ? `: ${games.map(([name, k]) => `${k} für ${name}`).join(", ")}` : ` eine Partie ${games[0][0]}`}.`;
+  },
   "duel.bot": "Gegen einen Bot spielen",
   "notify.ask": "Benachrichtigen, wenn jemand da ist",
   "notify.on": "Du bekommst eine Benachrichtigung, sobald jemand da ist.",

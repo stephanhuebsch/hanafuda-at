@@ -1056,6 +1056,8 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 @keyframes seek { 0%, 70%, 100% { opacity: .25; transform: none; } 35% { opacity: 1; transform: translateY(-5px); } }
 @media (prefers-reduced-motion: reduce) { .seek-dots i { animation: none; } }
 .seek-clock { display: block; margin-top: .5rem; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.seek-others { margin-top: .5rem; }
+.seek-others:empty { display: none; }
 .seek-found { --p: 104px; display: grid; justify-items: center; margin: .8rem 0 1rem; }
 /* Quer am Handy ist das Ende einer Partie breit und flach */
 @media (max-height: 420px) {

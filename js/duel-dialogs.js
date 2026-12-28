@@ -3,6 +3,7 @@ import { allowed, askPermission, callBack, mayAsk } from "./attention.js";
 import { currentAvatar } from "./designs.js";
 import { el } from "./dialogs.js";
 import { avoid, claim, look, seek, stopSeeking } from "./duel.js";
+import { GAMES } from "./games.js";
 import { t } from "./i18n.js";
 import { HUMAN } from "./opponents.js";
 import { portrait } from "./portrait.js";
@@ -74,12 +75,14 @@ async function choose(options) { const value = await card(options); await close(
 
 // Liefert das Duell, "bot", wenn man nicht länger warten will, oder null
 export async function findFoe(game) {
-  const clock = el("strong", "seek-clock", "0:00"), text = el("p", "", t("duel.seeking")), notify = callMe(), since = Date.now();
+  const clock = el("strong", "seek-clock", "0:00"), text = el("p", "", t("duel.seeking")), others = el("p", "seek-others"), notify = callMe(), since = Date.now();
   const stop = { label: t("cancel"), value: null }, bot = { label: t("duel.bot"), value: "bot", className: "primary" };
   let offered = false, there = 1;
   const picture = el("div", "seek-faces", faceOf({ avatar: currentAvatar().id }), el("span", "seek-dots", el("i", ""), el("i", ""), el("i", "")), portrait(HUMAN), ...(game === "hachihachi" ? [portrait(HUMAN)] : []));
   const say = () => { text.textContent = t(there > 1 ? "duel.third" : offered ? "duel.patience" : "duel.seeking"); };
-  const show = (buttons, sound) => card({ title: t("duel.seekTitle"), body: [picture, text, clock, notify], buttons, sound });
+  const show = (buttons, sound) => card({ title: t("duel.seekTitle"), body: [picture, text, clock, others, notify], buttons, sound });
+  // Wie viele sonst noch suchen, für dieses Spiel oder ein anderes: count je Spiel
+  const tellOthers = (count = {}) => { others.textContent = t("duel.others", GAMES.filter(({ id }) => count[id]).map(({ id, name }) => [name, count[id]])); };
   let told;
   const said = new Promise((done) => { told = done; });
   show([stop]).then(told);
@@ -93,7 +96,7 @@ export async function findFoe(game) {
   }, 250);
   let found;
   try {
-    const search = seek(game, currentAvatar().id, (n) => { there = n; say(); });
+    const search = seek(game, currentAvatar().id, (n, count) => { there = n; say(); if (count) tellOthers(count); });
     found = await Promise.race([search, said.then((value) => ({ value }))]);
     if (found && "value" in found && await stopSeeking()) found = await search;
   } catch (e) {

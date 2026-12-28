@@ -68,7 +68,7 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
   const today = () => Math.floor(now() / 864e5);
   const games = new Map(); // id → laufende Partie
   const past = new Map(); // id → beendete, für Zuschauer und für Geräte, die gerade keine Verbindung haben
-  const queue = new Map(); // konto → { game, avatar, since }: sucht Gegner
+  const queue = new Map(); // konto → { game, avatar, since, told }: sucht Gegner; told: was er zuletzt über die anderen erfuhr
   const streams = new Map(); // konto → Menge offener Kanäle
 
   /* ---------- Kanäle ---------- */
@@ -171,6 +171,7 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
     if (m) { tell(account, viewFor(m, seat(m, account))); return {}; }
     queue.set(account, { game, avatar: typeof avatar === "string" && /^[\w-]{1,30}$/.test(avatar) ? avatar : "keines", since: now() });
     pair();
+    tellWaiting();
     return {};
   }
   // match: Im selben Augenblick hat sich doch noch jemand gefunden
@@ -192,13 +193,18 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
         begin(game, [a, ...mates]);
       }
     }
-    // Wer auf zwei wartet, soll wissen, dass schon einer da ist
+  }
+  // Wer sucht, sieht, wie viele andere das auch tun, je Spiel, aber nicht wer (others). Wer einander meidet, zählt füreinander nicht: Sonst sähe man jemanden
+  // suchen, den man nie trifft, und wüsste Bescheid. there: So viele sind für eine Partie zu dritt schon da, man selbst mitgezählt; zu zweit bleibt es bei 1,
+  // Apps vor Version 273 schrieben sonst, dass noch ein dritter fehlt
+  function tellWaiting() {
     for (const [account, q] of queue) {
-      if (GAMES[q.game].seats < 3) continue;
-      const there = [...queue].filter(([other, x]) => x.game === q.game && !apart(account, other)).length;
-      if ((q.there ?? 1) === there) continue;
-      q.there = there;
-      tell(account, { type: "queue", there });
+      const others = Object.fromEntries(Object.keys(GAMES).map((game) => [game, 0]));
+      for (const [other, x] of queue) if (other !== account && !apart(account, other)) others[x.game]++;
+      const now = JSON.stringify(others);
+      if (q.told === now) continue;
+      q.told = now;
+      tell(account, { type: "queue", there: GAMES[q.game].seats > 2 ? others[q.game] + 1 : 1, others });
     }
   }
 
@@ -350,6 +356,7 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
     for (const m of games.values()) try { check(m); } catch (e) { abandon(m, e); }
     for (const [id, m] of past) if (now() - m.over.at > SHOWN) past.delete(id);
     if (queue.size > 1) pair();
+    tellWaiting();
   }
 
   /* ---------- Ende ---------- */
