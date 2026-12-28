@@ -49,6 +49,7 @@ export default {
 
   "design.mantia.name": "Klassisch",
   "design.buehne.name": "Bühne",
+  "design.goldwolken.name": "Goldwolken",
   "design.stickerei.name": "Stickerei",
   "design.buntglas.name": "Buntglas",
   "design.porzellan.name": "Porzellan",

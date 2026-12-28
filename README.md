@@ -46,11 +46,11 @@ game, have your matches reviewed and find out which move cost you the win.
 ![The crane card in many of the card designs, among them ukiyo-e, embroidery, stained glass, neon and ink painting](.github/screenshots/banner-sammeln.webp)
 
 The points you score earn you coins, and in the shop you can spend them on a new look for your table. Many of the card designs were made just
-for this app, such as Embroidery, Stained Glass and Ink Painting. Behind every card of Paper Stage there is a real little room made of paper, as in the
+for this app, such as Embroidery, Stained Glass and Ink Painting. Behind every card of Paper Stage and Golden Clouds there is a real little room made of paper, as in the
 Japanese peep boxes called tatebanko: tilt the card in the large view and you look inside. In the ukiyo-e deck, every card is a detail from a real Japanese woodblock
 print. And cards you have played often enough can be given a gold border, the Milky Way or kintsugi.
 
-- **36 card designs:** classic, ukiyo-e, origami, Bauhaus, manga, neon, pixel art and more
+- **37 card designs:** classic, ukiyo-e, origami, Bauhaus, manga, neon, pixel art and more
 - **Backgrounds, card sleeves, profile pictures and accessories:** all for coins you earn by playing. Nothing costs real money
 - **Card collection:** Look at all 48 cards up close, compare the designs and build your own deck from them
 - **More than 140 achievements** and detailed statistics

@@ -20,10 +20,10 @@ NON-COMMERCIAL USE ONLY. Remove these folders for any commercial use:
 Card designs:
   vendor/cards-*/         see SOURCES.txt in each folder; mostly CC BY-SA 4.0,
                           some public domain, CC0 or MIT. Only cards-bauhaus,
-                          cards-buehne, cards-stickerei, cards-buntglas,
-                          cards-porzellan, cards-tusche and cards-panorama were
-                          made entirely for this app and are covered by the
-                          Apache License.
+                          cards-buehne, cards-goldwolken, cards-stickerei,
+                          cards-buntglas, cards-porzellan, cards-tusche and
+                          cards-panorama were made entirely for this app and
+                          are covered by the Apache License.
 
 Based on the cards by Louie Mantia, edited by すけじょ (Sukejo), CC BY-SA 4.0,
 https://commons.wikimedia.org/wiki/Category:Hanafuda

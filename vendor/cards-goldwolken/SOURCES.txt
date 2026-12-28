@@ -1,0 +1,6 @@
+Kartendesign „Goldwolken“: 48 WebP-Dateien (dazu klein/), hinter jeder Karte ein Raum aus Bögen Papier und Blattgold
+(raum/), gesehen von oben durch goldene Wolken wie auf japanischen Stellschirmen
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, ohne Vorlage
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/tatebanko/karten.py

@@ -47,6 +47,7 @@ export default {
 
   "design.mantia.name": "定番",
   "design.buehne.name": "舞台",
+  "design.goldwolken.name": "金雲",
   "design.stickerei.name": "刺繍",
   "design.buntglas.name": "ステンドグラス",
   "design.porzellan.name": "磁器",
