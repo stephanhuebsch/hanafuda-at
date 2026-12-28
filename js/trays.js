@@ -2,7 +2,6 @@
 // Reicht der Platz dafür nicht, stehen beide auf derselben Seite, leicht versetzt.
 // Sie gehören zum Hintergrund und weichen allem aus: Unter einer Karte darf nie ein Tablett liegen. Darum meldet jede
 // Ansicht ihre Kästen (s. boxes() in home-hand.js und koikoi-layout.js), und hier wird der beste freie Platz gesucht.
-import { isUsed, restore, setupAccessory, warm } from "./accessory.js";
 import { frame, onPicture } from "./backdrop.js";
 import { currentAccessory } from "./designs.js";
 import { stoneCircles } from "./garden.js";
@@ -29,6 +28,8 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const OUT = 350; // Millisekunden zum Hinausgleiten, wie in style.css unter .tray.away
 const moves = new WeakMap(); // Tablett → Wecker, der es auf der anderen Seite wieder hereinholt
 let last = null; // wo die Tabletts gerade stehen, s. plan()
+let kit = null, bringing = null; // js/accessory.js, was sich mit dem Zubehör tun lässt: erst, wenn es welches gibt
+const bring = () => (bringing ??= import("./accessory.js").then((module) => { module.setupAccessory(); kit = module; }));
 
 // Wie weit darf die Mitte eines Tabletts vom linken Rand hereinragen? Runde Hindernisse (Steine) haben ein r
 function limit(cy, r, square, things) {
@@ -164,24 +165,24 @@ export async function applyAccessory() {
   if (next.id === wanted) return;
   wanted = next.id;
   const urls = next.id === "keines" ? [] : [...$("trays").children].map((tray) => `backgrounds/tablett/${next.id}-${tray.dataset.side}.svg`);
-  await Promise.allSettled([leave(), ...urls.map((url) => Object.assign(new Image(), { src: url }).decode())]);
+  await Promise.allSettled([leave(), urls.length ? bring() : null, ...urls.map((url) => Object.assign(new Image(), { src: url }).decode())]);
   if (wanted !== next.id) return; // inzwischen anders gewählt
-  [...$("trays").children].forEach(restore);
+  if (kit) [...$("trays").children].forEach(kit.restore);
   urls.forEach((url, i) => { $("trays").children[i].firstElementChild.src = url; });
   pair = next;
   loaded = true;
   leaving = false;
   place();
-  setTimeout(() => (window.requestIdleCallback || setTimeout)(warm), 1500);
+  if (kit) setTimeout(() => (window.requestIdleCallback || setTimeout)(kit.warm), 1500);
 }
 
 // Neue Runde: Was ausgetrunken, aufgegessen oder verbrannt ist (s. js/accessory.js), wird abgeräumt und frisch gebracht
 export async function renewTrays() {
-  const used = [...$("trays").children].filter(isUsed), id = wanted;
+  const used = kit ? [...$("trays").children].filter(kit.isUsed) : [], id = wanted;
   if (!used.length || leaving) return;
   await leave(used);
   if (wanted !== id) return; // inzwischen ein anderes gewählt, das kommt von selbst
-  used.forEach(restore);
+  used.forEach(kit.restore);
   leaving = false;
   place();
 }
@@ -201,6 +202,5 @@ export function setupTrays() {
   new ResizeObserver(() => requestAnimationFrame(place)).observe($("trays"));
   new MutationObserver(place).observe(root, { attributeFilter: ["data-bg"] });
   onPicture(place);
-  setupAccessory();
   applyAccessory();
 }

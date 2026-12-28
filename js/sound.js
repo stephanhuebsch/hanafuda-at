@@ -145,7 +145,7 @@ function hover(e) {
   if (button && !still && !button.contains(e.relatedTarget)) play("ueber");
 }
 
-// Nur was an ist, wird überhaupt geladen
+// Nur was an ist, wird überhaupt geladen; beim Start erst nach allem, was man sieht (start.js)
 export function loadSounds() {
   prepare();
   syncMusic();
@@ -157,6 +157,4 @@ export function setupSound() {
   addEventListener("click", press, true);
   for (const type of ["pointerover", "pointermove"]) addEventListener(type, hover, { capture: true, passive: true });
   document.addEventListener("visibilitychange", () => { if (ctx) (document.hidden ? ctx.suspend() : ctx.resume()).catch(() => {}); });
-  if (document.readyState === "complete") loadSounds();
-  else addEventListener("load", loadSounds, { once: true }); // erst nach allem, was man sieht
 }

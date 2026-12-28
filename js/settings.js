@@ -291,7 +291,7 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
   if (loaded) {
     go(loaded);
     if (loaded === "fortschritt") renderBackup(t("backupLoaded"));
-    addEventListener("load", () => openSheet($("settingsDialog"), { sound: null }), { once: true }); // route() in app.js schließt vorher alle Dialoge
+    setTimeout(() => openSheet($("settingsDialog"), { sound: null })); // route() in app.js schließt vorher alle Dialoge
   }
   for (const [id, reset] of [["resetWins", store.resetWins], ["resetEarned", store.resetAchievements]]) {
     setupConfirm($(id), $(`${id}Confirm`), () => { reset(); shop.applyAll(); onReset(); renderProgress(); });

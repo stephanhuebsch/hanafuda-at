@@ -1,19 +1,16 @@
-// Start, Ansichten und Service Worker.
+// Ansichten, Partien und Service Worker. Zuvor hat start.js schon die Startseite gezeigt.
 import { isSignedIn, request, setupAccount, status as account } from "./account.js";
 import { acknowledge, earned, setupAchievements, signOf } from "./achievements.js";
 import { forget, settled, setupBack } from "./back.js";
 import { DECK, cardById, cardLabel } from "./cards.js";
-import { applyIcon, applyTheme, applyWorn, currentAccessory, currentAvatar, currentBackground, currentDesign, currentSleeve, FINISHES, finishOf, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
+import { currentAccessory, currentAvatar, currentBackground, currentDesign, currentSleeve, FINISHES, finishOf, icon, loadDesign, lookOfCards, playsOf } from "./designs.js";
 import hachihachi from "./game-hachihachi.js";
 import koikoi from "./game-koikoi.js";
 import { savedMatch, startTable } from "./game-table.js";
 import { ROUNDS } from "./game-rules.js";
 import { GAMES } from "./games.js";
-import { setupGarden } from "./garden.js";
-import { setupClouds } from "./clouds.js";
 import { setupGameDialogs } from "./dialogs.js";
-import { startHomeHand } from "./home-hand.js";
-import { applyLanguage, t } from "./i18n.js";
+import { t } from "./i18n.js";
 import { renderOnline, setupOnline } from "./online.js";
 import { pickOpponents, setupOpponentPicker } from "./opponent-picker.js";
 import { FIGURES, HUMAN, factorOf } from "./opponents.js";
@@ -30,11 +27,12 @@ import { duelGame } from "./game-duel.js";
 import { startWatching } from "./watch.js";
 import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet, setupSheet } from "./sheet.js";
+import { showHome, takeHome } from "./start.js";
 import { setupShop } from "./shop.js";
-import { applyVolume, musicFor, play, setupSound } from "./sound.js";
+import { applyVolume, musicFor, play } from "./sound.js";
 import { createLesson } from "./teacher.js";
 import { leftViewer, openViewer, setupViewer } from "./viewer.js";
-import { applyAccessory, renewTrays, setupTrays, showTrays } from "./trays.js";
+import { applyAccessory, renewTrays, showTrays } from "./trays.js";
 import * as store from "./store.js";
 
 // Die Version steht im ?v= dieser Datei: angezeigt wird also, was wirklich geladen wurde
@@ -46,7 +44,7 @@ let game = null; // der Tisch
 let playing = null; // das Spiel daran
 let lesson = null; // im Lernspiel der Lehrmeister; dann wird nichts gezählt
 let homeHand = null;
-const inspect = (sprites, index, more) => openViewer(sprites.map((s) => s.card), { index, from: sprites, springy: true, ...more });
+export const inspect = (sprites, index, more) => openViewer(sprites.map((s) => s.card), { index, from: sprites, springy: true, ...more });
 let routed; // die Adresse, die route() zuletzt gezeigt hat; "" ist die Startseite
 let reviewing = false; // am Tisch liegt eine gespielte Partie
 let lastMatch = null; // die gerade beendete im Archiv, solange ihr Ergebnis dasteht
@@ -282,8 +280,10 @@ function route() {
   $("home").hidden = table;
   $("table").hidden = $("backBtn").hidden = !table;
   $("statusText").textContent = $("statusRound").textContent = "";
+  const first = takeHome();
   homeHand?.destroy();
   homeHand = null;
+  if (table) first?.destroy();
   if (next) startGame(PLAY[next.id], !!history.state?.lesson);
   else if (past) showMatch(location.hash.slice(REPLAY.length));
   else if (duel || watch) {
@@ -298,8 +298,7 @@ function route() {
     game = null;
     musicFor("menue");
     if (from === DUEL) setTimeout(lookForDuels, 900); // vielleicht nur mit „Zurück“ vom Tisch gegangen
-    homeHand = startHomeHand($("homeHand"), DECK.filter((c) => c.type === "hikari"), inspect);
-    showTrays(() => [document.querySelector(".logo"), document.querySelector(".menu")].map((e) => e.getBoundingClientRect()).concat(homeHand.boxes()));
+    homeHand = first || showHome();
   }
 }
 
@@ -396,11 +395,6 @@ function redrawCards() {
   homeHand?.redraw(covering.length ? Promise.all(covering.map((sheet) => new Promise((done) => sheet.addEventListener("close", done, { once: true })))) : undefined);
 }
 
-setupSound();
-await applyLanguage();
-applyTheme();
-applyWorn();
-applyIcon();
 const shop = setupShop({
   onDesign: redrawCards,
   async onAccessory() {
@@ -443,9 +437,6 @@ setupViewer(redrawCards);
 setupGameDialogs();
 setupOpponentPicker(() => settings.show("konto"));
 setupDuelDialog();
-setupTrays();
-setupGarden();
-setupClouds();
 // Liegt noch eine Partie da: weiterspielen oder neu? Und wenn neu: gegen wen? Liefert "resume", "new", "abort", "human", "watch" oder null.
 // Die alte Partie bleibt liegen, bis der Gegner gewählt ist
 async function askMatch(id) {

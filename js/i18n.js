@@ -1,5 +1,5 @@
 // Sprachen. Neue Sprache: js/lang/en.js übersetzen, hier und in index.html (Import Map und das Skript danach) und sw.js eintragen.
-// Geladen wird nur die gewählte. applyLanguage() muss darum fertig sein, bevor irgendwo t() steht; beim Start wartet js/app.js darauf.
+// Geladen wird nur die gewählte. applyLanguage() muss darum fertig sein, bevor irgendwo t() steht; beim Start wartet js/start.js darauf.
 // Schrift und Umbruch für Japanisch: style.css, :lang(ja).
 // Namen von Kartendesigns, Hintergründen und Icons dürfen höchstens 120 px breit sein, sonst passen sie nicht in ihre Zeile.
 // Die deutschen Texte der Seite stehen in index.html; Elemente mit data-t="schlüssel" bekommen in anderen

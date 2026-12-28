@@ -8,7 +8,9 @@ selben Commit angepasst.
 
 ## Aufbau
 
-- **Start:** `index.html` (alle Dialoge, Spielregeln und Quellenangaben, auf Deutsch), `js/app.js` (Ansichten), `style.css`
+- **Start:** `index.html` (alle Dialoge, Spielregeln und Quellenangaben, auf Deutsch), `style.css`, `js/start.js` (zeigt die Startseite), `js/app.js` (Ansichten und alles Übrige).
+  `js/start.js` lädt `app.js` erst nach der Startseite. Was die Startseite braucht, darf darum weder `app.js` noch Spieltisch, Sammlung, Shop oder Einstellungen
+  importieren, sonst wartet beim ersten Besuch wieder jeder auf alles; `tests/projekt.test.mjs` prüft das und die Größe. `js/accessory.js` kommt nur, wenn Zubehör gewählt ist
 - **Spiele:** `js/games.js` (Liste), `js/game-table.js` (Spieltisch für alle), `js/capture.js` (gemeinsame Spielzüge),
   `js/ai.js` (KI), `js/teacher.js` (Lehrmeister), `js/game-rules.js`, `js/dialogs.js`, `js/layout.js`.
   Je Spiel kommen dazu: `game-<id>.js`, `<id>-engine.js` (nur Regeln, ohne Anzeige), `-rules.js`, `-layout.js`, `-ai.js`,
@@ -199,7 +201,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 - **Version:** `VERSION` in `sw.js` und alle `?v=` in `index.html` auf dieselbe neue Zahl setzen, sonst kommt nichts bei den
   Nutzern an. Die Zahl steht auch am Ende der Commit-Nachricht („; version 121“).
   Wird schon vor dem Push am Handy getestet (Server im Heimnetz), nach jeder Runde von Änderungen erhöhen: Safari mischt sonst alte und
-  neue Module, und fehlt einem davon ein Export, startet `js/app.js` gar nicht; die Startseite steht da, aber kein Knopf tut etwas
+  neue Module, und fehlt einem davon ein Export, startet `js/app.js` oder schon `js/start.js` nicht; die Startseite steht da, aber kein Knopf tut etwas
 - **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Klänge und
   Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
 - **`vendor/`:** Dateien dort ändern sich nie. Wird doch eine ausgetauscht: neuer Dateiname, oder `VENDOR` in `sw.js` hochzählen.
