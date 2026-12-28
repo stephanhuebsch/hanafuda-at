@@ -58,7 +58,7 @@ async function retry() {
 function failed(reason) {
   const { fail } = asking || {};
   asking = null;
-  if (fail) { hangUp(); fail(new Error(reason)); } else current?.end(current.nothing());
+  if (fail) { hangUp(); fail(new Error(reason)); } else current?.end(current.nothing(reason)); // signedOut: Die Partie läuft noch
 }
 setInterval(() => { if (source && Date.now() - heard > QUIET) connect(); }, 5000);
 addEventListener("online", () => { if (wanted()) connect(); });
@@ -107,8 +107,8 @@ function createDuel(view) {
   const d = {
     id: view.id, game: view.game, people, foes, versus: view.versus, on, over: null, lost: false, away: [], quit: [], known: 0, at: 0,
     names: (which) => people.filter((x, i) => x && which(i + 1)).map((x) => x.name),
-    // Wenn der Server von der Partie nichts mehr weiß
-    nothing: () => ({ id: d.id, game: d.game, outcome: "none", reason: "void", foes: view.foes, scores: [0, ...foes.map(() => 0)], away: [], quit: [], record: null }),
+    // Hier kommt kein Ergebnis mehr. reason: gone, der Server weiß von der Partie nichts mehr, oder signedOut
+    nothing: (reason = "gone") => ({ id: d.id, game: d.game, outcome: "none", reason, foes: view.foes, scores: [0, ...foes.map(() => 0)], away: [], quit: [], record: null }),
 
     // Der ganze Stand der Runde, gleich zu Beginn oder nach rebuild()
     load(now) {

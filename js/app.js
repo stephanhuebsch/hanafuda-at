@@ -1,5 +1,5 @@
 // Start, Ansichten und Service Worker.
-import { request, setupAccount, status as account } from "./account.js";
+import { isSignedIn, request, setupAccount, status as account } from "./account.js";
 import { acknowledge, earned, setupAchievements, signOf } from "./achievements.js";
 import { forget, settled, setupBack } from "./back.js";
 import { DECK, cardById, cardLabel } from "./cards.js";
@@ -227,7 +227,8 @@ async function showDuelEnd(duel, s = null) {
   clock(false);
   const result = await duel.result, { outcome, reason, scores, foes, quit, away, record, versus } = result;
   if (currentDuel() !== duel) return;
-  const first = reason !== "void" && await claim(result.id).catch(() => false); // sonst zählt es beim nächsten Start
+  const known = ["played", "resigned"].includes(reason); // sonst: void, alle waren weg, oder s. nothing() in js/duel.js
+  const first = known && await claim(result.id).catch(() => false); // sonst zählt es beim nächsten Start
   if (currentDuel() !== duel) return;
   const coins = first ? countDuel(result) : 0;
   if (first && outcome === "won" && !tooSoon(result)) {
@@ -238,13 +239,14 @@ async function showDuelEnd(duel, s = null) {
   $("realBtn").hidden = true;
   $("reviewBtn").hidden = !lastMatch;
   const names = (gone) => foes.filter((foe, i) => gone[i + 1]).map((foe) => foe.name), left = names(away.map((x, i) => x || quit[i]));
-  const why = reason === "void" ? ["duel.void"] : quit[0] ? ["duel.youResigned"] : reason === "resigned" ? ["duel.foeResigned", names(quit)] : away[0] ? ["duel.youLeft"]
+  const why = !known ? [`duel.${reason}`] : quit[0] ? ["duel.youResigned"] : reason === "resigned" ? ["duel.foeResigned", names(quit)] : away[0] ? ["duel.youLeft"]
     : outcome === "none" ? ["duel.noCount", left] : left.length ? ["duel.foeLeft", left] : null;
   const standing = { scores, foes: foes.map(({ bot }) => bot || HUMAN), people: foes.map((foe) => (foe.bot ? null : foe)) };
-  $("winTitle").textContent = t(outcome === "none" ? "duel.noneTitle" : outcome);
-  $("winText").textContent = [...(reason === "void" ? [] : [playing.finalText(standing)]), ...(why ? [t(...why)] : []), ...(tooSoon(result) ? [t("duel.tooSoon")] : [])].join(" ");
+  $("winTitle").textContent = t({ gone: "duel.goneTitle", signedOut: "duel.signedOutTitle" }[reason] || (outcome === "none" ? "duel.noneTitle" : outcome));
+  $("winText").textContent = [...(known ? [playing.finalText(standing)] : []), ...(why ? [t(...why)] : []), ...(tooSoon(result) ? [t("duel.tooSoon")] : [])].join(" ");
   $("winSpeech").replaceChildren(...(versus && outcome !== "none" ? versusLines(foes, versus) : []));
-  openEnd(newsFor(coins), coins, outcome === "none" ? "tied" : outcome, avoidLines(foes));
+  openEnd(newsFor(coins), coins, outcome === "none" ? "tied" : outcome, known ? avoidLines(foes) : []);
+  if (reason === "signedOut") $("againBtn").hidden = true;
 }
 async function leaveDuel() {
   const duel = currentDuel();
@@ -512,6 +514,10 @@ reopenViewer();
 offerLog();
 setupAccount();
 setupOnline();
+// Eben angemeldet: Sind die Einstellungen zu, geht es vielleicht gleich zurück in eine laufende Partie
+let wasIn = isSignedIn(), justIn = false;
+addEventListener("account", () => { const now = isSignedIn(); if (now !== wasIn) justIn = now; wasIn = now; });
+$("settingsDialog").addEventListener("close", () => { if (justIn && !routed) { justIn = false; setTimeout(lookForDuels, 300); } });
 const greet = () => { const { state, busy, at } = account(); if (state === "in" && !busy && at) store.reach("m-konto"); }; // erst wenn da ist, was das Konto schon weiß
 addEventListener("account", greet);
 greet();
