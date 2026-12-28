@@ -170,3 +170,25 @@ class Start(Browser):
         p.click("#shopBtn")
         p.wait_for_timeout(700)
         self.assertEqual(p.evaluate("[scrollY, document.documentElement.hasAttribute('data-resting')]"), [0, False])
+
+    def test_protokoll_nach_absturz(self):
+        """Nach einem Absturz bietet die App das Protokoll an; darin steht, was zuletzt geschah und wie sie wieder anfing"""
+        p = self.world.device(**PHONE)
+        self.assertFalse(is_open(p, "#crashDialog"))
+        p.click("#koikoiBtn")
+        p.wait_for_selector("#opponentDialog[open]:not(.behind)")
+        until(p, "() => !document.querySelector('.doors')")
+        for foe in ("reh", "phoenix", "stark"): p.click(f".tile[data-id={foe}]")
+        until(p, "() => localStorage.getItem('hanafuda-puls')")
+        # Was danach im Speicher steht: ein Lauf, der noch offen ist und dessen Fenster es nicht mehr gibt
+        left = p.evaluate("() => ['hanafuda-protokoll', 'hanafuda-puls'].map((key) => [key, localStorage.getItem(key)])")
+        p.close()
+        q = p.context.new_page()
+        q.name = "danach"
+        q.add_init_script("for (const [key, value] of %s) localStorage.setItem(key, value);" % json.dumps(left))
+        q.goto(self.world.url)
+        q.wait_for_selector("#crashDialog[open]", timeout=10000)
+        report = run(q, "return (await import('./js/log.js')).report()")
+        self.assertRegex(report, r"Gegner gewählt: stark, 3-mal\nletztes Lebenszeichen \+\d+")
+        self.assertRegex(report, r"Start: navigate \d+ s nach dem letzten Lebenszeichen")
+        self.assertNotIn("gewählt: reh", report)

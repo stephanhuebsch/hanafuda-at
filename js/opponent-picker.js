@@ -12,6 +12,7 @@ import { findFoe } from "./duel-dialogs.js";
 import { behind, doorsReady, doorsRunning, enter, leave, prepareDoors, skipDoors } from "./doors.js";
 import { t } from "./i18n.js";
 import { isPhone } from "./layout.js";
+import { noteAgain } from "./log.js";
 import { FIGURES, HUMAN, factorOf, opponentOf, rosterOf } from "./opponents.js";
 import { loadPortraits, portrait } from "./portrait.js";
 import { closeSheet, openSheet, setupSheet, swipeDown } from "./sheet.js";
@@ -128,6 +129,7 @@ export function pickOpponents(game, last, human = false) {
     if (FIGURES.includes(id) && other >= 0 && other !== marked) seats[other] = seats[marked];
     seats[marked] = id;
     peek = null;
+    noteAgain("Gegner gewählt", id);
     play("wahl");
     render();
   }

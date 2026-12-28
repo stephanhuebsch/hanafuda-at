@@ -1,7 +1,9 @@
 // Protokoll für die Fehlersuche: was die App zuletzt getan hat, die letzten LINES Einträge. Stürzt sie ab, etwa weil iOS ihr den Speicher nimmt,
 // lädt sie kommentarlos neu, und man steht auf der Startseite. Eine Fehlermeldung gibt es dann nicht. Darum steht jeder Eintrag sofort im
 // localStorage, und beim nächsten Start sieht man ihm an, ob der Lauf davor ordentlich zu Ende ging: Vor dem Schließen, Wechseln oder Neuladen
-// meldet der Browser, dass die Seite verschwindet, bei einem Absturz nicht. Dann bietet die App an, das Protokoll zu kopieren (crashDialog);
+// meldet der Browser, dass die Seite verschwindet, bei einem Absturz nicht. Leider auch nicht, wenn man die App am iPhone im App-Umschalter wegwischt. Beim
+// Auseinanderhalten hilft, wie der nächste Lauf begann (Start: …): „reload“, dann hat iOS sie nach einem Absturz selbst neu geladen, „navigate“, dann hat sie jemand
+// geöffnet. Ob das auf jedem Gerät stimmt, ist nicht sicher, darum steht es nur im Protokoll. Dann bietet die App an, das Protokoll zu kopieren (crashDialog);
 // jederzeit geht das unter Einstellungen, Über die App. Verschickt wird nichts, und es steht nichts Persönliches darin.
 //
 // Ohne import, damit jedes Modul hier etwas vermerken kann: note("…")
@@ -23,6 +25,16 @@ export function note(...parts) {
   save();
 }
 
+// Was sich oft hintereinander wiederholt, bekommt nur eine Zeile, mit dem letzten Stand und wie oft es war
+let series = null; // { what, times, line }
+export function noteAgain(what, detail) {
+  const goesOn = series?.what === what && run.lines.at(-1) === series.line;
+  if (goesOn) run.lines.pop();
+  const times = goesOn ? series.times + 1 : 1;
+  note(`${what}: ${detail}${times > 1 ? `, ${times}-mal` : ""}`);
+  series = { what, times, line: run.lines.at(-1) };
+}
+
 // Wie viel gerade auf der Seite liegt: ein Hinweis darauf, ob der Speicher knapp wird
 export function load() {
   const canvases = [...document.querySelectorAll("canvas")], pixels = canvases.reduce((sum, c) => sum + c.width * c.height, 0);
@@ -40,7 +52,9 @@ export async function startLog(about) {
   run.about = about;
   try { navigator.locks.request(lockOf(run.id), () => new Promise(() => {})).catch(() => {}); } catch { /* alte Browser */ }
   const before = read(RUN), other = !!before?.open && await alive(before.id), crashed = !!before?.open && !other;
-  if (crashed) write(CRASH, { ...before, beat: read(BEAT) });
+  const beat = read(BEAT);
+  if (crashed) write(CRASH, { ...before, beat });
+  note("Start:", performance.getEntriesByType("navigation")[0]?.type || "?", ...(beat ? [`${Math.round((run.at - beat) / 1000)} s nach dem letzten Lebenszeichen`] : []));
   saving = !other;
   save();
   return crashed;
@@ -88,5 +102,5 @@ setInterval(() => {
   beaten = now;
   if (document.hidden) return;
   if (saving) write(BEAT, Date.now());
-  if (late > 700 && late < 60000) note(`hing ${Math.round(late)} ms`); // länger: Das Gerät schlief
+  if (late > 700) note(late < 60000 ? `hing ${Math.round(late)} ms` : `schlief ${Math.round(late / 1000)} s`); // so lange hängt nichts: Das Gerät war gesperrt
 }, PULSE);
