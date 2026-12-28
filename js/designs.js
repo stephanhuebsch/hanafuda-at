@@ -92,8 +92,9 @@ export const DESIGNS = [
   { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c", glow: true },
   { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1" },
   { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true },
-  { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, painted: true, inset: .06, light: "thread" }, // dieses und das nächste zeichnet tools/kartendesigns/
+  { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, painted: true, inset: .06, light: "thread" }, // dieses und die nächsten zeichnet tools/kartendesigns/
   { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, painted: 2, inset: .04, light: "glass" },
+  { id: "porzellan", group: "besonders", type: "webp", edge: "#1d2f7d", inset: .06 },
   { id: "schrift", group: "besonders", edge: "#000", glow: true },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
   { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", painted: true },

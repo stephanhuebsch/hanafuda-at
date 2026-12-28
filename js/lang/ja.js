@@ -48,6 +48,7 @@ export default {
   "design.mantia.name": "定番",
   "design.stickerei.name": "刺繍",
   "design.buntglas.name": "ステンドグラス",
+  "design.porzellan.name": "磁器",
   "design.schrift.name": "文字札",
   "design.gruen.name": "若葉",
   "design.hwatu.name": "花闘",

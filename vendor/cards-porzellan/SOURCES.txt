@@ -1,0 +1,5 @@
+Kartendesign „Porzellan“: 48 WebP-Dateien (dazu klein/), Kobalt, Eisenrot und Gold auf weißem Porzellan
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, ohne Vorlage
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/porzellan.py

@@ -182,8 +182,9 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Origami besteht aus Papierlagen mit Knicken (`papier.py`): Licht, Schatten und die helle Rückseite an umgeschlagenen Ecken ergeben sich daraus von selbst
   Manga (`manga.py`) kennt nur Tusche und Papier: Grau ist immer Raster. Die Schleifen unterscheiden sich darum durch Muster (rot gerastert, blau schwarz mit Glanz,
   mit Gedicht beschriftet). Lautmalerei steht nur auf wenigen Karten und nur, wo sie nichts vom Motiv verdeckt
-  Stickerei und Buntglas haben keine Vorlage in den klassischen Karten, alles daran ist eigen (Apache 2.0). Die Formen der Pflanzen, Tiere und Schleifen stehen in `natur.py`, Hilfen fürs Rechnen in `werkstoff.py`;
+  Stickerei, Buntglas und Porzellan haben keine Vorlage in den klassischen Karten, alles daran ist eigen (Apache 2.0). Die Formen der Pflanzen, Tiere und Schleifen stehen in `natur.py`, Hilfen fürs Rechnen in `werkstoff.py`;
   das Bild jeder Karte und wie es gemacht ist (jeder Faden einzeln gezogen, jede Scheibe in Blei gefasst) stehen im Skript selbst. Zur Probe nur einzelne Karten oder Monate: `python tools/kartendesigns/stickerei.py ORDNER 01 05-tane`
+  Porzellan kennt nur Kobaltblau, Eisenrot, Gold und das Weiß des Scherbens, alles andere ist verdünnt
   `figuren.py` schneidet die Figuren aus den klassischen Karten aus, `ausgabe.py` schreibt die Dateien. Eine Figur braucht all ihre Linien, auch Umriss, Haare und Fühler:
   nach jeder Änderung neben das Original halten. Aus ihr entstehen Klar, Mon, Neon, Scherenschnitt und die Hintergründe „Zwölf Monate“, „Jahreslauf“ und „Neonwand“, alle dann neu erzeugen
   Ukiyo-e (`ukiyoe.py`, Werkzeug `drucke.py`) zeichnet nichts: Jede Karte ist ein Ausschnitt aus dem Scan eines gemeinfreien Farbholzschnitts, manche mit einer Figur aus einem

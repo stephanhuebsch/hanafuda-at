@@ -50,6 +50,7 @@ export default {
   "design.mantia.name": "Klassisch",
   "design.stickerei.name": "Stickerei",
   "design.buntglas.name": "Buntglas",
+  "design.porzellan.name": "Porzellan",
   "design.schrift.name": "Schrift",
   "design.gruen.name": "Blattgrün",
   "design.hwatu.name": "Hwatu",
