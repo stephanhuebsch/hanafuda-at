@@ -58,6 +58,16 @@ export const SECTIONS = [
     { id: "g-figuren", icon: "medal", goal: FIGURES.length, count: () => beaten(FIGURES) },
     { id: "g-alle", icon: "crown", goal: BOTS.length, count: () => beaten(BOTS) },
   ] },
+  // Gezählt in countDuel() in js/app.js, der Spruch in js/emotes.js, das Zuschauen in js/watch.js
+  { id: "menschen", list: [
+    once("m-konto", "circle-user-round"),
+    once("m-erste", "handshake"),
+    once("m-spruch", "message-circle"),
+    once("m-loge", "eye"),
+    once("m-revanche", "rotate-ccw"),
+    { id: "m-gesichter", icon: "users-round", goal: 5, count: () => marks("met").length },
+    { id: "m-siege10", icon: "crown", goal: 10, count: () => marks("duelsWon").length },
+  ] },
   { id: "karten", list: [
     { id: "saison", icon: "flower", goal: 1, count: () => marks("season").length },
     { id: "saison12", icon: "calendar-check", goal: 12, count: () => new Set(marks("season").map((id) => id.slice(0, 2))).size },

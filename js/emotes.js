@@ -43,6 +43,7 @@ export function createEmotes(root, link) {
         if (Date.now() - said < PAUSE) return play("gehtnicht");
         said = Date.now();
         link.say(id);
+        if (id === "gut") store.reach("m-spruch");
       });
       return b;
     }), muted);

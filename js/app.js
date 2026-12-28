@@ -1,5 +1,5 @@
 // Start, Ansichten und Service Worker.
-import { request, setupAccount } from "./account.js";
+import { request, setupAccount, status as account } from "./account.js";
 import { acknowledge, earned, setupAchievements, signOf } from "./achievements.js";
 import { forget, settled, setupBack } from "./back.js";
 import { DECK, cardById, cardLabel } from "./cards.js";
@@ -200,11 +200,16 @@ async function enterDuel() {
   startDuel(duel);
 }
 // Zählt das Ergebnis, s. resultFor() in server/konten/partien.mjs; liefert die Münzen. Aufgeben bringt keine, und was ein Bot für einen gewonnen hat, auch nicht
-function countDuel({ game: id, outcome, reason, quit, away, foes, scores, record }) {
+function countDuel({ id: match, game: id, outcome, reason, quit, away, foes, scores, record, versus }) {
   const won = outcome === "won", ids = foes.map(({ bot }) => bot || HUMAN);
   const coins = quit[0] || away[0] || !record ? 0 : Math.round(PLAY[id].coins({ scores, rules: record.rules }) * (won ? factorOf(ids) : 1));
   if (outcome !== "none") store.recordGame(id, won, reason === "resigned" ? [HUMAN] : ids, outcome === "lost"); // eine Figur, die nur mitspielte, ist dann nicht besiegt
   if (won) store.mark(id, "sieg");
+  const upTo = (n, list, value) => { if ((store.get("marks")[list] || []).length < n) store.mark(list, value); }; // mehr braucht kein Erfolg
+  if (outcome !== "none") foes.filter((foe) => !foe.bot).forEach((foe) => upTo(5, "met", foe.name));
+  if (reason === "played" && !away[0]) store.reach("m-erste");
+  if (won) upTo(10, "duelsWon", match);
+  if (won && versus?.some((v) => v?.lost)) store.reach("m-revanche");
   store.earn(coins);
   if (record) archive.add(record);
   return coins;
@@ -501,6 +506,9 @@ reopenViewer();
 offerLog();
 setupAccount();
 setupOnline();
+const greet = () => { const { state, busy, at } = account(); if (state === "in" && !busy && at) store.reach("m-konto"); }; // erst wenn da ist, was das Konto schon weiß
+addEventListener("account", greet);
+greet();
 if (!routed) setTimeout(lookForDuels, 700);
 
 // Ist die App beim letzten Mal abgestürzt, bietet sie das Protokoll davon an, s. log.js

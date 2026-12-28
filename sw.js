@@ -10,7 +10,7 @@
 // Dateien in vendor/ ändern sich nie und behalten über Updates hinweg ihren eigenen Speicher;
 // was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
-const VERSION = 254;
+const VERSION = 255;
 const VENDOR = 7;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -56,10 +56,10 @@ const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", holzschnitt: "w
 const deckFiles = (id) => (DECKS[id] ? CARDS.flatMap((c) => [`vendor/cards-${id}/${c}.${DECKS[id]}`, ...(DECKS[id] === "svg" ? [] : [`vendor/cards-${id}/klein/${c}.${DECKS[id]}`])]) : []);
 const ICONS = [
   "arrow-left", "arrow-right", "bird", "book-open-text", "calendar-check", "calendar-days", "chart-column", "check", "circle-user-round",
-  "chevron-right", "circle-question-mark", "coins", "crown", "eye", "feather", "fish", "flame", "flower", "gallery-horizontal", "history", "images", "info",
+  "chevron-right", "circle-question-mark", "coins", "crown", "eye", "feather", "fish", "flame", "flower", "gallery-horizontal", "handshake", "history", "images", "info",
   "languages", "layers", "layout-grid", "list-checks", "medal", "megaphone", "message-circle", "moon",
   "palette", "paw-print", "ribbon", "rotate-ccw", "scroll-text", "settings", "shield", "skip-back", "skip-forward", "sliders-horizontal",
-  "sparkles", "star", "sun", "trophy", "volume-2", "wind", "x",
+  "sparkles", "star", "sun", "trophy", "users-round", "volume-2", "wind", "x",
 ];
 // wie in js/sound.js
 const SOUNDS = [

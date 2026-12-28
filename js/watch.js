@@ -8,6 +8,7 @@ import { minus } from "./hachihachi-dialogs.js";
 import { t } from "./i18n.js";
 import { HUMAN } from "./opponents.js";
 import { decideBy } from "./record.js";
+import * as store from "./store.js";
 
 const LONGEST = 5000, SHORTEST = 500; // Millisekunden, die ein Zug auf sich warten lässt
 const RESULT = 6500, DEAL = 1600, ASK = 4000, LOOK = 8000;
@@ -115,6 +116,7 @@ export function startWatching(root, wanted, { onPlay, ...options }) {
     }
     if (over()) return;
     table.show(now, { open: true }); // mit den neuen Punkten
+    store.reach("m-loge");
     const { winner, draw: none, instant, yaku, total, delta } = now.result;
     const what = () => (instant ? t(`instant.${instant}`) : yaku.map((y) => yakuName(match.game, y.id)).join(", ") || t("cardPoints"));
     tell(() => (none || winner === null ? t("review.roundOver", null) : t("watch.round", names()[winner], total ?? delta[winner], what())));
