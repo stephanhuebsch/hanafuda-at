@@ -125,7 +125,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
 - **Raum hinter der Karte** (Kartendesigns „Bühne“, „Goldwolken“ und „Laterne“; `room: true` in `DESIGNS`): Nur in der Großansicht ist die Karte ein Fenster in einen Guckkasten nach Art der japanischen Tatebanko, in den man beim Neigen
   hineinsieht, auch unter jeder Veredelung. Überall sonst liegt dort das fertige Bild, das kostet am Tisch nichts. `js/room.js` lädt die Bögen einer Karte (`vendor/cards-<id>/raum/`, je Karte eine Datei, dazu eine je Monat und eine
   fürs Deck mit dem, was mehrere brauchen) und kommt erst, wenn eine solche Karte groß zu sehen ist; `js/room-glsl.js` verfolgt je Bildpunkt einen Blickstrahl und ist das Aussehen von Papier und Licht. Schatten rechnet sie nur
-  einmal beim Öffnen. Mit „Bewegung reduzieren“ bewegt sich nichts von selbst. Bei „Laterne“ steht das Licht selbst im Kasten (Art 3 in `js/room-glsl.js`): Sonne, Mond, Blitz oder ein Schein, und alles
+  einmal beim Öffnen. Mit „Bewegung reduzieren“ bewegt sich nichts von selbst. Schafft ein Gerät ihn nicht, etwa ohne Grafikkarte, bleibt es beim Bild (`flatten()` in `js/foil.js`); zum Ansehen in Playwright darum die Grafikkarte
+  einschalten (`--use-angle=gl-egl --ignore-gpu-blocklist --enable-gpu`). Bei „Laterne“ steht das Licht selbst im Kasten (Art 3 in `js/room-glsl.js`): Sonne, Mond, Blitz oder ein Schein, und alles
   spiegelt sich im Wasser. Ein neues Deck dieser Art gehört auch in `ROOMS` in `sw.js`, sonst fehlt der Raum offline
 - **Funkelnde Goldfäden** (Kartendesign „Stickerei“; `light: "thread"` in `DESIGNS`): Wo Goldfaden liegt, ist das Bild um einen Hauch durchsichtig (`SPUR` in `stickerei.py`), sonst sähe
   die App ihn nicht von gelber Seide unterschieden. `threads()` in `js/foil-glsl.js` lässt genau diese Stellen aufblitzen, in der Großansicht immer, am Tisch reihum bei wenigen Karten
@@ -275,7 +276,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 
 - **`python3 tests/alle.py`** führt alle Tests aus, ein paar Minuten lang (braucht Playwright für Python und Node ab 24); `tests/alle.py schnell` nur die ohne Browser, `tests/alle.py suche konto`
   nur diese Dateien. Vor jedem Push alle. Die schnellen laufen auch auf GitHub vor dem Veröffentlichen, und scheitert dort einer, geht nichts online.
-  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle.
+  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, die Räume hinter den Karten.
 - **Neuer Test:** Jeder bekommt einen eigenen Server mit leerer Datenbank (`tests/helfer.py`). Mit `until()` auf etwas warten, nie eine feste Zeit, außer eine Bewegung hat kein Ende, das man
   sehen kann. Wer einen Fehler behebt, schreibt zuerst den Test, der ihn zeigt.
 - Im Hauptordner `python3 -m http.server 8000` starten und `http://localhost:8000/` öffnen. Über `file://` läuft die App nicht.

@@ -32,7 +32,8 @@ const states = new WeakMap();
 const movers = new Set(); // Leinwände im animierten Design, die auf der Seite liegen
 const rooms = new Set(); // Leinwände, hinter denen ein Raum offen ist oder sich gerade öffnet: höchstens zwei
 const waiting = new Set(), seeds = new Map(), looks = new Map(), infos = new Map();
-let gl, board, frame = 0, living = null, view = [innerWidth, innerHeight], quality = 1, slow = 0;
+let gl, board, frame = 0, living = null, view = [innerWidth, innerHeight], quality = 1, slow = 0, smooth = 26; // smooth: so viele ms darf ein Bild dauern
+let stuck = 0, flat = false; // so oft hintereinander stand mit offenem Raum die Seite; ob das Gerät zu langsam für Räume ist
 
 export const canFoil = () => !!context();
 
@@ -174,10 +175,21 @@ function shut(s) {
   if (!rooms.size) { gl.deleteTexture(seenThrough?.tex || null); gl.deleteFramebuffer(seenThrough?.target || null); seenThrough = null; }
 }
 function roomOf(s, now) {
-  if (!s.look.room) return null;
+  if (!s.look.room || flat) return null;
   if (s === living && !s.room && now - s.since > STAY) open(s);
   return s.room?.ready ? s.room : null;
 }
+// Das Gerät schafft es nicht, etwa ohne Grafikkarte: Bis zum nächsten Start bleibt es überall beim fertigen Bild
+function flatten() {
+  flat = true;
+  note("Raum: zu langsam für dieses Gerät");
+  for (const s of [...rooms]) {
+    shut(s);
+    if (s.finish === "plain") s.canvas.width = s.canvas.height = 1;
+    else request(s);
+  }
+}
+
 // Für veredelte Karten: malt den Raum in ein Bild, das die Folie dann statt des Kartenbilds nimmt
 let seenThrough = null;
 function through(room, w, h, ...how) {
@@ -209,8 +221,13 @@ function tick(now) {
   if (living) {
     if (!document.hidden) { waiting.add(living); wake(); }
     // Kommt die Grafikkarte bei der großen Karte nicht mit, malt sie gröber
-    slow = living.look.room && !living.room?.ready ? 0 : now - then > 26 ? slow + 1 : Math.max(0, slow - .5); // solange ein Raum lädt, zählt es nicht
+    const took = now - then, inside = living.room?.ready;
+    slow = living.look.room && !inside ? 0 : took > smooth ? slow + 1 : Math.max(0, slow - .5); // solange ein Raum lädt, zählt es nicht
     if (slow > 14 && quality > .5) { quality *= .75; slow = 0; }
+    // Auch grob nicht schneller, aber gleichmäßig: Dann zeigt das Gerät nur 30 Bilder je Sekunde, etwa im Stromsparmodus. Also wieder fein
+    else if (slow > 14 && took < 40 && smooth < 40) { quality = 1; smooth = 40; slow = 0; }
+    stuck = inside && took > (quality > .5 ? 200 : 100) ? stuck + 1 : 0;
+    if (stuck > 2) flatten();
   }
   if (!living && now - then < 1000) for (const s of waiting) if (s.at) { tired = now - then > 70 ? tired + 1 : Math.max(0, tired - .2); break; }
   if (tired > 25) { tired = 0; pause = now + 60000; }
