@@ -9,7 +9,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 from ausgabe import *
-from figuren import BILDER, HIER, schleife
+from figuren import BILDER, HIER, gedicht
 from scherenschnitt import schnitt
 
 G = 1000  # Kantenlänge eines Wappens
@@ -143,12 +143,12 @@ def pflanze(monat):
                 p = [(500 + s * 20, 960), (500 + s * r * 1.02, 940 - i * 30), (500 + s * r * 1.28, 420 + i * 30), (500 + s * r * (.34 - i * .02), 70 + i * 120)]
                 k = halm(w.d, p, dick)
                 halm(w.d, p, 7, 0)
-        for s in (-1, 1):
-            for j in range(9):
-                t = j / 8
-                x, y = 500 + s * (150 - 145 * t), 270 + 34 * j
-                halm(w.d, [(500 + s * 8, 640 - j * 38), (500 + s * 40, 600 - j * 40), (500 + s * (70 - j * 3), 560 - j * 42), (500 + s * (96 - j * 6), 520 - j * 40)], 26)
-        w.d.rectangle((494, 230, 506, 960), fill=255)
+        w.d.rectangle((494, 190, 506, 960), fill=255)
+        halm(w.d, [(500, 250), (500, 210), (500, 170), (500, 110)], 20)
+        for q in range(8):  # die Rispe hängt nach beiden Seiten über
+            y, b = 205 + q * 46, 70 + 92 * math.sin((q + 1.2) / 9.2 * math.pi)
+            for v in (-1, 1):
+                halm(w.d, [(500 + v * 4, y), (500 + v * b * .42, y - 62), (500 + v * b * .95, y - 20), (500 + v * b, y + 96)], 20)
         return w.m
     if monat == 9:
         # sechzehnblättrige Chrysantheme
@@ -417,7 +417,7 @@ def male(k):
             return ausgespart(grund, flaeche([(p, W / 2, H / 2, 800 if monat not in (4, 7, 8, 11) else 780, 0)]))
         if nummer == 2:
             return ausgespart(grund, streu(p, 232 if monat != 1 else 250))
-        return ausgespart(grund, flaeche([(p, W / 2, y, 560, 0) for y in (330, 800, 1270)]))
+        return ausgespart(grund, flaeche([(p, W / 2 + dx, y, 470, 0) for dx, y in ((-150, 345), (150, 800), (-150, 1255))]))
     if art == "tane":
         grund = ausgespart(grund, streu(p, 170, 4, 500), kraft=.2)
         m = tier(motiv)
@@ -440,15 +440,9 @@ def male(k):
         d.rectangle((x0, y, x1, y + 9), fill=255)
     schrift = np.array(q) / 255
     if SCHLEIFEN[monat] == "gedicht":
-        s = np.array(schleife(k))
-        text = (s[..., 3] > 250) & (s[..., :3].max(2) < 28)
-        lab, n = nd.label(text)
-        rand = nd.distance_transform_edt(s[..., 3] > 128) < 22
-        aussen = np.unique(lab[rand & text])
-        text &= ~np.isin(lab, aussen[aussen > 0])
-        t = Image.fromarray((text * 255).astype(np.uint8))
+        t = Image.fromarray((gedicht(k) > .5).astype(np.uint8) * 255)
         t = t.crop(t.getbbox())
-        zier += [(t, W / 2, 520, round(860 * t.width / t.height), 0)]
+        zier += [(t, W / 2, 520, min(250, round(880 * t.width / t.height)), 0)]
     else:
         zier += [(p, W / 2, y, 300 if monat != 1 else 320, 0) for y in (260, 735)]
     return ausgespart(grund, np.maximum(flaeche(zier), schrift))
