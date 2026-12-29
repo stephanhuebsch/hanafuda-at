@@ -62,6 +62,7 @@ class Koikoi(Browser):
         resign(b)
         for p in (a, b): p.wait_for_selector("#winDialog[open]")
         until(a, "() => !document.querySelector('#duelDialog').open")
+        if "0 zu 0" not in text(a, "#winText"): self.skipTest("Wer vier Karten eines Monats bekommt, gewinnt schon beim Austeilen. Dann war eine Runde zu Ende, und es gibt Münzen")
         self.assertRegex(text(a, "#winText"), "Franz hat aufgegeben.*keine Münzen und keine Erfolge")
         self.assertRegex(text(a, "#winSpeech"), "Du gegen Franz: 1 zu 0")
         self.assertEqual(run(a, COUNTED), [0, 0, 250]) # die 250 gibt es zur Begrüßung

@@ -29,6 +29,13 @@ def lots(page):
     page.locator(".card.lot").first.click()
 def my_turn(page): until(page, "() => document.querySelector('#statusText').textContent === 'Du bist am Zug'", seconds=30)
 def cards(page): return page.locator("#table .card[aria-pressed]").count()
+def at_rest(page):
+    """Wartet, bis am Tisch keine Karte mehr fliegt. Vorher trifft ein Tipp nicht die Karte, die man meint"""
+    until(page, """async () => {
+      const places = () => [...document.querySelectorAll("#table .card")].map((c) => { const r = c.getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y)]; }).join(), before = places();
+      await new Promise((done) => setTimeout(done, 150));
+      return before === places();
+    }""")
 
 
 class Klicken(Browser):
@@ -235,23 +242,29 @@ class Klicken(Browser):
     def test_doppelt_auf_die_tischkarte(self):
         """Wer die passende Karte am Tisch doppelt antippt, spielt sie, und sie geht nicht auch noch groß auf. Später zeigt ein Tipp sie wieder groß"""
         page = self.world.device("Doppeltipper", **PHONE)
-        run(page, """const E = await import('./js/koikoi-engine.js'), C = await import('./js/capture.js'), once = (s) => C.matches(s.field, s.hands[0][0]).length === 1;
-          let s; do s = Object.assign(E.newMatch(E.NINTENDO, 3, 0), { foes: ['leicht'] }); while (s.phase !== 'play' || !once(s)); store.setMatch('koikoi', s);""")
+        # Die erste Karte passt zu genau einer; danach gibt es nichts zu wählen, und ohne die Schale, die man selbst hat, kann noch niemand gewinnen
+        card = run(page, """const E = await import('./js/koikoi-engine.js'), { matches } = await import('./js/capture.js'), { DECK, cardLabel } = await import('./js/cards.js'), cup = DECK.findIndex((c) => c.id === '09-tane');
+          const good = (s, c) => { const [take, ...more] = matches(s.field, c); return c !== cup && take !== undefined && !more.length && matches(s.field.filter((x) => x !== take), s.deck.at(-1)).length !== 2; };
+          let s, c; do { s = Object.assign(E.newMatch(E.NINTENDO, 3, 0), { foes: ['leicht'] }); c = s.hands[0].find((x) => good(s, x)); } while (s.phase !== 'play' || !s.hands[0].includes(cup) || c === undefined);
+          store.setMatch('koikoi', s); return cardLabel(DECK[c]);""")
         table(page)
         my_turn(page)
-        page.wait_for_timeout(400)
-        for x, y in page.evaluate(HAND):
-            page.touchscreen.tap(x, y)
-            page.wait_for_timeout(200)
-            if page.locator(".card.match").count(): break
-            page.keyboard.press("Escape")
-        r = page.locator(".card.match").first.bounding_box()
+        at_rest(page)
+        r = page.locator(f"#table .card[aria-pressed][aria-label='{card}']").first.bounding_box()
+        page.touchscreen.tap(r["x"] + 14, r["y"] + r["height"] * .4) # nur links ist sie nicht verdeckt
+        page.wait_for_selector(".card.match")
+        r = page.locator(".card.match").bounding_box()
         spot = (r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)
         page.touchscreen.tap(*spot)
         page.touchscreen.tap(*spot)
         page.wait_for_timeout(900)
         self.assertEqual([page.locator("#table .card[aria-pressed]").count(), is_open(page, "#viewer")], [7, False])
+        until(page, "() => document.querySelector('#statusRound').textContent.includes('Zug 2')", seconds=30) # erst dann ist auch der Gegner fertig
         my_turn(page)
-        r = page.locator("#table .card.placed").first.bounding_box()
-        page.touchscreen.tap(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)
+        at_rest(page)
+        # Eine Karte im Feld, die sind am größten. Auf einem Stoß gewonnener Karten zeigte der erste Tipp nur das Schild
+        page.touchscreen.tap(*page.evaluate("""() => {
+          const r = [...document.querySelectorAll("#table .card.placed")].map((c) => c.getBoundingClientRect()).sort((a, b) => b.width - a.width)[0];
+          return [r.x + r.width / 2, r.y + r.height / 2];
+        }"""))
         page.wait_for_selector("#viewer[open]")
