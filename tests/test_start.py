@@ -265,6 +265,43 @@ class Start(Browser):
         self.assertTrue(raised and all(raised)) # und jede davon trägt ein Bild
         self.assertEqual(page.locator(".near .big-card").evaluate("(b) => getComputedStyle(b).visibility"), "visible")
 
+    def test_erfolge_nach_und_nach(self):
+        """Beim Öffnen kommt gleich nur, was man zuerst sieht, der Rest je Bild ein Abschnitt. Alle auf einmal hielten schwache Geräte sichtbar an"""
+        page = self.world.device(**PHONE)
+        page.click("#achievementsBtn") # damit alles geladen ist
+        page.wait_for_selector("#achievementsDialog[open]")
+        page.evaluate("document.querySelector('#achievementsDialog').close()")
+        first, every = page.evaluate("""async () => {
+          const { ACHIEVEMENTS } = await import("./js/achievements.js");
+          document.querySelector("#achievementsBtn").click();
+          return [document.querySelectorAll(".achievement").length, ACHIEVEMENTS.map((a) => a.id)];
+        }""")
+        self.assertGreaterEqual(first, 12) # füllt den Bildschirm
+        self.assertLess(first, 40)
+        listed = "[...document.querySelectorAll('.achievement')].map((a) => a.dataset.id)"
+        until(page, f"(n) => {listed}.length >= n", len(every))
+        self.assertEqual(page.evaluate(listed), every) # jeder genau einmal und in derselben Reihenfolge
+        # Schließt man, bevor alles da ist, und öffnet wieder, steht trotzdem nichts doppelt da
+        page.evaluate("""async () => {
+          const button = document.querySelector("#achievementsBtn"), dialog = document.querySelector("#achievementsDialog");
+          dialog.close(); button.click(); await new Promise(requestAnimationFrame); dialog.close(); button.click();
+        }""")
+        until(page, f"(n) => {listed}.length >= n", len(every))
+        page.wait_for_timeout(300)
+        self.assertEqual(page.evaluate(listed), every)
+
+    def test_erfolg_aus_der_meldung(self):
+        """Tippt man auf die Einblendung, steht der Erfolg gleich da, auch wenn er weit unten in der Liste ist"""
+        page = self.world.device(**PHONE)
+        page.click("#achievementsBtn") # damit alles geladen ist
+        page.wait_for_selector("#achievementsDialog[open]")
+        page.evaluate("document.querySelector('#achievementsDialog').close()")
+        run(page, "store.mark('hachihachi', 'besonders')")
+        page.click(".notice")
+        at = page.locator("[data-id=hh-besonders]").bounding_box()
+        self.assertTrue(at and 60 < at["y"] < PHONE["viewport"]["height"] - 100, at)
+        self.assertEqual(page.evaluate("document.querySelectorAll('.achievement').length"), page.evaluate("async () => (await import('./js/achievements.js')).ACHIEVEMENTS.length"))
+
     def test_karten_vorher_eingelesen(self):
         """Auf der Startseite liest der Browser die Karten schon ein, damit Sammlung und Tisch ohne Ruck aufgehen"""
         page = self.world.device(**PHONE)

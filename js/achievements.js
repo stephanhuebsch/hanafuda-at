@@ -218,19 +218,31 @@ const atTable = () => document.documentElement.dataset.view === "game" && !docum
 
 const $ = (id) => document.getElementById(id);
 
-function render() {
-  $("achievements").replaceChildren(...SECTIONS.map((s) => {
-    const section = document.createElement("section");
-    const title = document.createElement("h3");
-    const list = document.createElement("ul");
-    title.append(s.name);
-    section.append(title, list);
-    const sum = document.createElement("span");
-    sum.textContent = t("countOf", s.list.filter((a) => a.count() >= a.goal).length, s.list.length);
-    title.append(" ", sum);
-    list.append(...items(s.list));
-    return section;
-  }));
+// Alle Erfolge zusammen sind gut 1700 Kästchen. Auf einmal hielten sie das Fenster beim Öffnen auf schwachen Geräten sichtbar an. Darum steht gleich nur der erste
+// Abschnitt da, der den Bildschirm schon füllt, und mit jedem Bild kommt einer dazu. whole: alles sofort
+let filling = 0; // zählt mit: Öffnet man neu, hört ein älterer Aufbau auf
+function render(whole = false) {
+  const me = ++filling, box = $("achievements"), rest = [...SECTIONS];
+  box.replaceChildren(...rest.splice(0, whole ? rest.length : 1).map(chapter));
+  const more = () => {
+    if (me !== filling || !$("achievementsDialog").open || !rest.length) return;
+    box.append(chapter(rest.shift()));
+    requestAnimationFrame(more);
+  };
+  requestAnimationFrame(more);
+}
+
+function chapter(s) {
+  const section = document.createElement("section");
+  const title = document.createElement("h3");
+  const list = document.createElement("ul");
+  title.append(s.name);
+  section.append(title, list);
+  const sum = document.createElement("span");
+  sum.textContent = t("countOf", s.list.filter((a) => a.count() >= a.goal).length, s.list.length);
+  title.append(" ", sum);
+  list.append(...items(s.list));
+  return section;
 }
 
 function items(list) {
@@ -266,7 +278,7 @@ function items(list) {
 // Öffnet die Erfolge an der Stelle von diesem und hebt ihn kurz hervor. Liegen schon Dialoge da, dann über ihnen
 function showAchievement(id) {
   const dialog = $("achievementsDialog");
-  render();
+  render(true); // er kann weit unten stehen
   if (!dialog.open) openSheet(dialog);
   const item = dialog.querySelector(`[data-id="${id}"]`);
   item.tabIndex = -1; // von hier aus geht es mit Tastatur und Vorlesen weiter
@@ -277,7 +289,7 @@ function showAchievement(id) {
 }
 
 export function setupAchievements() {
-  setupSheet($("achievementsDialog"), [$("achievementsBtn")], render);
+  setupSheet($("achievementsDialog"), [$("achievementsBtn")], () => render());
   stickyHeads($("achievementsDialog").querySelector(".sheet-body"), "h3");
   acknowledge();
   addEventListener("progress", () => { pending ||= setTimeout(announce, atTable() ? 1000 : 250); });

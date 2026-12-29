@@ -296,6 +296,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
   Fällt ein Kartendesign weg, in `GONE` dort eintragen, welches dafür gilt: Auswahl, Gekauftes, eigene Decks und geteilte Links stellen sich dann um, und wer beide gekauft hatte, bekommt Münzen zurück.
 - **Neuer Erfolg:** Eintrag in `SECTIONS` in `js/achievements.js`, Name und Text in allen Sprachen. Ist er mit einem Mal geschafft,
   reicht dort `once(id, symbol)` und an der richtigen Stelle im Spiel `store.reach(id)`; die Einblendung kommt von selbst.
+  Beim Öffnen baut sich die Liste Bild für Bild auf, ein Abschnitt nach dem anderen, sonst stockt es am Handy; wer sofort alle braucht, nimmt `render(true)`.
 - **Bewegung:** `prefers-reduced-motion` beachten, wie es `js/table.js` und `js/accessory.js` tun.
 - **Alles freischalten** lässt sich am Ende des Shops nur mit einem Konto zum Testen (Admin, `testing()` in `js/designs.js`), und nur, solange man angemeldet ist. Ohne
   Server geht es bis zum nächsten Neuladen in der Konsole: `(await import("./js/store.js")).setTester(true)`.
