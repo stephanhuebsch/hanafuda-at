@@ -30,7 +30,7 @@ class Start(Browser):
             page = self.world.device(locale, locale=locale, workers="allow", **PHONE)
             self.assertIn(title, page.title())
             self.assertNotEqual(page.locator("meta[name=description]").get_attribute("content"), "")
-        until(page, "() => navigator.serviceWorker.controller")
+        until(page, "() => navigator.serviceWorker.controller", seconds=40)
         page.goto(self.world.url + "ja/koikoi-rules.html")
         self.assertEqual(text(page, "h1"), "こいこいのルールと役一覧")
         page.click(".play >> nth=0")

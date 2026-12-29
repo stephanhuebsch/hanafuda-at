@@ -95,8 +95,8 @@ class Suche(Browser):
         until(b, "() => document.querySelector('#winAgain').innerText.startsWith('Warte auf Emi')")
         a.wait_for_timeout(300)
         self.assertEqual(text(a, "#winAgain"), "")
+        b.click("#otherBtn") # zuerst: Ist Emi fort, heißt der andere Knopf so, und diesen gibt es nicht mehr
         a.click("#againBtn")
-        b.click("#otherBtn")
         a.wait_for_timeout(2500)
         for p in (a, b): self.assertTrue(is_open(p, "#duelDialog"))
         for p in (a, b): p.locator("#duelActions button").last.click()
