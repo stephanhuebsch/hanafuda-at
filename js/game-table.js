@@ -490,7 +490,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   }
 
   async function human(c, target, cell = null, thrown = false) {
-    if (!canPlay()) return;
+    if (!canPlay() || !s.hands[ME].includes(c)) return;
     if (quiz) return answer(target === null ? [c] : [c, target], c, cell);
     const { cells } = shown;
     const said = lesson && await advice(c, target);
@@ -827,6 +827,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // Liefert, ob die Taste hier etwas bedeutet, s. js/keys.js. In einer gespielten Partie nur, wenn nach einem Zug gefragt ist: Sonst blättern die Pfeile
   function key(e) {
     if (scene && !canPlay() && !choosing()) return false;
+    if (table.active) return false; // die Maus hält gerade eine Karte
     if (digit(e)) numbered(digit(e));
     else if (STEPS[e.key]) arrow(STEPS[e.key]);
     else if (e.key === "Escape") {
@@ -979,6 +980,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
   // Alle Karten liegen im Stapel, die ausgeteilten zuoberst; dann reihum an alle Spieler und den Tisch
   async function deal(again) {
     busy = true;
+    table.letGo();
     mess = [];
     selected = hovered = spot = dragged = null; // in der vorigen Runde schon für den nächsten Zug gewählt
     torn = false;
@@ -1098,6 +1100,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     timers.clear();
     root.querySelectorAll(".shout").forEach((box) => box.remove());
     busy = true;
+    table.letGo();
     if (waiting) send(waiting.c);
     quiz = offered = waiting = plan = tapped = selected = hovered = dragged = spot = null;
     torn = false;

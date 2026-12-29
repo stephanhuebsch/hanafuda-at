@@ -49,3 +49,52 @@ class Klicken(Browser):
         state = run(page, STATE, "koikoi")
         self.assertTrue(state["valid"], state)
         self.assertEqual(state["hands"][0], 8)
+
+    def test_karte_halten_bis_zur_naechsten_runde(self):
+        """Hält man eine Karte fest, während die nächste Runde beginnt, fällt sie aus der Hand"""
+        page = self.world.device("Halter", **DESKTOP)
+        run(page, UNTIL_END, 1)
+        table(page)
+        page.wait_for_selector("#gameDialog[open]")
+        x, y = page.evaluate(HAND)[-1]
+        page.mouse.move(x, y)
+        page.mouse.down()
+        page.mouse.move(x + 20, y - 10, steps=3)
+        until(page, "() => !!document.querySelector('.card.held')")
+        page.locator("#gameButtons button").first.focus()
+        page.wait_for_timeout(500)
+        page.keyboard.press("Enter")
+        until(page, "() => !document.querySelector('.card.held')")
+        for i in range(30):
+            page.mouse.move(x - i * 8, y)
+            page.wait_for_timeout(60)
+        page.mouse.up()
+        until(page, "() => /Zug$/.test(document.querySelector('#statusText').textContent)", seconds=20)
+        state = run(page, STATE, "koikoi")
+        self.assertTrue(state["valid"], state)
+        # Der Tisch hört wieder auf die Maus
+        my_turn(page)
+        page.mouse.move(*page.evaluate(HAND)[0])
+        page.mouse.down()
+        page.mouse.move(600, 300, steps=4)
+        until(page, "() => !!document.querySelector('.card.held')")
+        page.mouse.up()
+
+    def test_maus_und_tastatur_zugleich(self):
+        """Solange die Maus eine Karte hält, spielt die Tastatur keine"""
+        page = self.world.device("Beides", **DESKTOP)
+        table(page)
+        lots(page)
+        my_turn(page)
+        page.wait_for_timeout(300)
+        x, y = page.evaluate(HAND)[0]
+        page.mouse.move(x, y)
+        page.mouse.down()
+        until(page, "() => !!document.querySelector('.card.held')")
+        for key in ("1", "1", "Enter", "2", "2", "Enter"): page.keyboard.press(key)
+        page.wait_for_timeout(300)
+        self.assertEqual([run(page, STATE, "koikoi")["hands"][0], cards(page)], [8, 8])
+        page.mouse.up()
+        for key in ("1", "1"): page.keyboard.press(key)
+        if page.evaluate("() => !!document.activeElement?.matches('.card.match, .slot')"): page.keyboard.press("Enter")
+        until(page, "() => document.querySelectorAll('#table .card[aria-pressed]').length === 7")

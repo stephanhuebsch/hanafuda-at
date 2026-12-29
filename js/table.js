@@ -183,6 +183,7 @@ export class Table {
       const s = this.spriteOf(e.target);
       if (!s || (e.key !== "Enter" && e.key !== " ")) return;
       e.preventDefault();
+      if (this.active) return; // die Maus hält gerade eine
       if (this.on.canGrab(s)) this.on.onTap(s, true);
       else this.on.onLook?.(s, true);
     }, opt);
@@ -193,6 +194,14 @@ export class Table {
     clearTimeout(this.press?.timer);
     cancelAnimationFrame(this.frame);
     this.destroyed = true;
+  }
+
+  get active() { return !!(this.held || this.press); }
+
+  // Nimmt dem Zeiger die Karte wieder ab, als hätte er sie nie bewegt: Sie gehört ihm nicht mehr, etwa weil eine neue Runde beginnt
+  letGo() {
+    const pointer = this.held?.drag.pointer ?? this.press?.pointer;
+    if (pointer !== undefined) this.up({ pointerId: pointer }, true);
   }
 
   add(sprite) {
@@ -237,7 +246,12 @@ export class Table {
   }
 
   down(e) {
-    if (this.held || this.press || e.button !== 0) return;
+    if (e.button !== 0) return;
+    if (this.active) {
+      if (!e.isPrimary || e.pointerType !== this.kind) return; // ein zweiter Finger
+      this.letGo(); // Der erste ist längst weg, nur das Loslassen kam nie an: Sonst hörte der Tisch auf nichts mehr
+    }
+    this.kind = e.pointerType;
     const s = this.spriteAt(e);
     if (!s) return;
     if (!this.on.canGrab(s)) {
@@ -258,6 +272,7 @@ export class Table {
     const { s, pointer, mouse, startTime, startX, startY, x, y, timer } = this.press;
     clearTimeout(timer);
     this.press = null;
+    if (!this.on.canGrab(s)) return; // eben noch ja
     const box = this.root.getBoundingClientRect();
     s.drag = {
       pointer, left: box.left, top: box.top, startX, startY, startTime, moved,
@@ -308,12 +323,13 @@ export class Table {
     if (p?.pointer === e.pointerId) {
       clearTimeout(p.timer);
       this.press = null;
-      if (!cancelled) this.on.onTap(p.s, false);
+      if (!cancelled && this.on.canGrab(p.s)) this.on.onTap(p.s, false);
       return;
     }
     const s = this.held;
     if (!s || s.drag.pointer !== e.pointerId) return;
     const d = s.drag;
+    cancelled ||= !this.on.canGrab(s);
     this.held = null;
     s.drag = null;
     s.flying = true;
@@ -346,6 +362,7 @@ export class Table {
     const dt = Math.min(.05, Math.max(.001, (now - this.last) / 1000));
     this.last = now;
     this.width = this.sprites[0]?.el.offsetWidth || 1; // alle Karten eines Tisches sind gleich breit (--w); gelesen, bevor sich etwas bewegt
+    if (this.held && !this.on.canGrab(this.held)) this.letGo(); // inzwischen gespielt oder neu gegeben
     if (this.held) this.follow(this.held, dt);
     const steps = Math.ceil(dt / .004);
     for (const s of this.sprites) {
