@@ -4,6 +4,10 @@ sonst ein Schein über dem Wasser. Jeder Monat hat seine eigene Stimmung (LICHT)
 
 karte(monat, art) nennt die Teile von vorn nach hinten."""
 from bogen import *
+import haltungen
+
+stil(kirsche="gefuellt", kiku="spinne", rose="schale", ahorn="fein")
+fuss = lambda t: ((min(q.p[:, 0].min() for q in t) + max(q.p[:, 0].max() for q in t)) / 2, max(q.p[:, 1].max() for q in t))  # Mitte unten: der Punkt, auf dem ein Tier steht
 
 LOOK = "lantern"
 TIEFE, BREIT, UNTEN, STEIL = 1.20, .452, .768, .17
@@ -38,7 +42,7 @@ FARBEN = {
     "kiku0": ("#fff8ec", "#f0dcc4"), "kiku1": ("#fffaf0", "#f6e6d0"), "kiku2": ("#ffffff", "#fbf0e0"), "kiku3": ("#fff6d4", "#f8e2a0"), "ahorn": ("#ff6a3a", "#d43a2a"), "weide": ("#c0dc80", "#68a064"),
     "glocke": ("#c8acff", "#8c68d8"), "glocke2": ("#6c4cb8", "#48307c"),
     "auge": "#1a1528", "glanz": "#ffffff", "schnabel": ("#e8c05a", "#a87c3c"), "bein": ("#6a5648", "#463630"), "braue": "#fff6d8", "koerper": ("#b0c464", "#74944a"), "bauch": ("#fff8e0", "#f0deb0"), "schwinge": ("#a0b45c", "#648444"), "schwanz": ("#90a450", "#54743c"), "deck0": ("#b8c86c", "#84a450"), "deck1": ("#ccd880", "#9cb45c"), "hand": ("#5a688c", "#333e5c"), "arm": ("#7080a4", "#414e70"), "bug": ("#98a6c8", "#64749a"), "streif": "#4a5674",
-    "fell": ("#a8683f", "#683a24"), "fell2": ("#7c4a2e", "#482a1c"), "huf": "#2c1e24", "borste": ("#6c4634", "#3a2620"), "ruessel": ("#f0b49c", "#cc8874"), "nase": "#3a2224", "maul": "#3a2224", "hauer": ("#fffdf4", "#f0e4c8"), "ohr": ("#a86c44", "#744a2c"), "ohrinnen": ("#f6bca4", "#d8947c"), "strich": "#5c3826",
+    "fell": ("#a8683f", "#683a24"), "fell2": ("#7c4a2e", "#482a1c"), "huf": "#2c1e24", "borste": ("#6c4634", "#3a2620"), "ruessel": ("#f0b49c", "#cc8874"), "rachen": "#e0503c", "nase": "#3a2224", "maul": "#3a2224", "hauer": ("#fffdf4", "#f0e4c8"), "ohr": ("#a86c44", "#744a2c"), "ohrinnen": ("#f6bca4", "#d8947c"), "strich": "#5c3826",
     "latz": ("#fff4dc", "#f0dcb4"), "schnauze": ("#fbe8c4", "#e6c898"), "geweih": ("#eccca0", "#a88054"), "tupfen": "#fffaea", "wedelw": ("#ffffff", "#f4ead4"), "wedelr": ("#d4905c", "#a86c3c"),
     "frosch": ("#a8dc6c", "#5c9c4c"), "frosch2": ("#84b85c", "#4a8040"), "froschbauch": ("#fffadc", "#ececb4"), "froschfleck": "#4a7c38", "kehle": ("#ff6a48", "#cc3c30"),
     "schirm": ("#f04c3a", "#bc3028"), "schirm2": ("#fff2d8", "#f2dcb0"), "knauf": "#2c2430", "fuss": "#fffaf0", "geta": ("#a87450", "#70483a"), "hose": ("#8a7cd4", "#5448a0"), "falte": "#3c3470", "gewand": ("#5aa4c0", "#2f6c94"), "gewand2": ("#4488a8", "#24587c"), "guertel": ("#f4b850", "#d08c3a"), "kragen": ("#ffffff", "#f4eadc"), "saum": ("#f4b850", "#d08c3a"), "haut": ("#ffeed8", "#f8d8b8"), "haar": "#241e2c", "ohr2": "#f8d8b8", "hut": ("#443c50", "#201a28"), "hutband": "#5a5064", "braue2": "#241e2c", "lid": "#241e2c", "mund": "#d84840", "bart": "#241e2c", "stock": "#845a40",
@@ -872,7 +876,7 @@ def zweig23(s, m, v):
         bl = [(230, 950, 50), (330, 1000, 46), (245, 1165, 48), (350, 1120, 42), (460, 1190, 50), (570, 1200, 44), (670, 1150, 46), (780, 560, 50), (740, 660, 44), (800, 760, 46), (840, 880, 42), (440, 980, 40), (700, 560, 42), (760, 930, 42)]
         bluetenast(b, m, aeste, bl, [(180, 880, -100), (530, 1280, 100), (700, 480, -120), (840, 480, -60), (390, 1250, 120)], 33)
         wurzeln(b, g, 790, 74, "2", 13, 560, 930)
-        papier(b, setze(grasmuecke(), 505, 1022, 1.12, 0, False, um=(300, 420)), None, 2.6)
+        papier(b, setze(haltungen.grasmuecke("blick"), 470, 1022, 1.06, 0, True, um=(300, 420)), None, 2.6)
     fasern(b, 15, .7)
     s.dazu(b, dick=.006, wirft=.86, licht=.70)
 
@@ -945,9 +949,9 @@ def flieger(s, d, y0, wer):
     """Kuckuck und Schwalbe: hängen an einem Faden und schwingen ein wenig"""
     b = Bogen(d, W / 2 - wand(d), y0, W / 2 + wand(d), y0 + 980)
     if wer == "kuckuck":
-        papier(b, setze(kuckuck(), 490, 890, .84, 0, False, um=(420, 400)), {"koerper": ("#98a8cc", "#54648c"), "bauch": ("#fffaf0", "#eee4d4"), "auge": "#ffd850", "deck0": ("#a4b4d4", "#6c7ca4"), "deck1": ("#c0cce4", "#8c9cc0"), "schwanz": ("#66749c", "#3a4668")}, 2.6)
+        papier(b, setze(haltungen.kuckuck(), 480, 830, .66, 16), {"koerper": ("#98a8cc", "#54648c"), "bauch": ("#fffaf0", "#eee4d4"), "auge": "#ffd850", "deck0": ("#a4b4d4", "#6c7ca4"), "deck1": ("#c0cce4", "#8c9cc0"), "schwanz": ("#66749c", "#3a4668")}, 2.6)
     else:
-        papier(b, setze(schwalbe(), 462, 850, .84, 0, False, um=(440, 380)), {"hand": ("#4a5cac", "#26326c"), "arm": ("#566cc0", "#2f3f82"), "deck0": ("#6c84d4", "#4458a8"), "deck1": ("#8ca4ec", "#5a74c4"), "bug": ("#6c88d8", "#3c529c"), "schwanz": ("#3c4c98", "#222c60"), "koerper": ("#4a5cac", "#26326c"), "bauch": ("#fffaf2", "#f4e6cc"), "schnabel": ("#5a5060", "#2c2430")}, 2.6)
+        papier(b, setze(schwalbe(), 470, 830, .80, 74, False, um=(440, 380)), {"hand": ("#4a5cac", "#26326c"), "arm": ("#566cc0", "#2f3f82"), "deck0": ("#6c84d4", "#4458a8"), "deck1": ("#8ca4ec", "#5a74c4"), "bug": ("#6c88d8", "#3c529c"), "schwanz": ("#3c4c98", "#222c60"), "koerper": ("#4a5cac", "#26326c"), "bauch": ("#fffaf2", "#f4e6cc"), "schnabel": ("#5a5060", "#2c2430")}, 2.6)
     fasern(b, 18, .6)
     s.dazu(b, dick=.005, wirft=.8, licht=.88, gelenk=([0, 0, -d], (0, 1, 0), 6, .8, 0))
 
@@ -985,18 +989,19 @@ def iris5(s, v):
 
 @teil
 def bruecke5(s):
-    """Yatsuhashi: drei Bohlen auf Pfählen, die im Zickzack nach hinten führen"""
+    """Yatsuhashi: drei Bohlen knapp über dem Wasser, die im Zickzack nach hinten führen; ihre Pfähle ragen heraus"""
     c = ("#c8a07c", "#8a6450", "#5a4244")
-    for i, (d, x0, x1, hoch) in enumerate(((.36, 90, 430, 150), (.44, 350, 700, 166), (.52, 620, 900, 182))):
+    for i, (d, x0, x1, hoch) in enumerate(((.34, 90, 470, 56), (.45, 390, 740, 62), (.56, 660, 900, 68))):
         g = boden(d)
-        b = Bogen(d, max(x0 - 20, W / 2 - wand(d)), g - hoch - 80, min(x1 + 20, W / 2 + wand(d)), g + 6)
-        for x in np.linspace(x0 + 40, x1 - 40, 3):
-            b.fl([(x - 11, g - hoch), (x + 11, g - hoch), (x + 10, g + 6), (x - 10, g + 6)], [c[1], c[2]], ri=0, linie="#33262e", b=1.6)
+        b = Bogen(d, max(x0 - 20, W / 2 - wand(d)), g - hoch - 170, min(x1 + 20, W / 2 + wand(d)), g + 6)
         for j in range(2):
             y = g - hoch - 34 + j * 26
             b.fl([(x0, y), (x1, y), (x1, y + 25), (x0, y + 25)], list(c[j:j + 2]), linie="#33262e", b=2)
             for k in range(3):
                 b.lin([(x0 + 12 + 40 * k, y + 7 + k * 5), (x1 - 50 + 14 * k, y + 7 + k * 5)], 1.2, "#5a4244", .6, False)
+        for x in (x0 + 46, x1 - 46):
+            b.fl([(x - 12, g - hoch - 116), (x + 12, g - hoch - 116), (x + 12, g + 6), (x - 12, g + 6)], [c[0], c[1], c[2]], ri=0, linie="#33262e", b=1.8)
+            b.fl(kreis(x, g - hoch - 116, 12.5, 24, .4), "#e4c49c", linie="#33262e", b=1.6)
         fasern(b, 20 + i, .8)
         s.dazu(b, dick=.016, wirft=.86, licht=.40)
 
@@ -1088,9 +1093,12 @@ def tier(s, wer):
     t = {"eber": "7", "hirsch": "10"}[wer]
     ufer(b, g + 8, 60, 916, 56, LICHT[t][4], 9, 1.4)
     if wer == "eber":
-        papier(b, setze(eber(), 470, g - 34, .80, 0, False, um=(470, 664)), None, 2.6)
+        e, f = haltungen.eber("ruht"), haltungen.frischling()
+        papier(b, setze(e, 460, g - 30, .76, 0, False, um=fuss(e)), None, 2.6)
+        for x, y, k in ((400, g - 10, .25), (600, g - 2, .27)):  # die Frischlinge davor
+            papier(b, setze(f, x, y, k, 0, x < 500, um=fuss(f)), {"streifhell": "#ffdca0"}, 1.8)
     else:
-        papier(b, setze(hirsch(), 440, g - 34, .92, 0, False, um=(440, 1030)), None, 2.6)
+        papier(b, setze(haltungen.hirsch("aest"), 548, g - 34, .74, 0, False, um=(440, 1030)), None, 2.6)
     fasern(b, 24, .6)
     s.dazu(b, dick=.007, wirft=.88, licht=.62)
 
@@ -1117,9 +1125,9 @@ def schilf8(s, v):
 @teil
 def gaense8(s):
     """Drei Wildgänse ziehen über den See"""
-    for i, (x, y, d, k) in enumerate(((330, 880, .42, .62), (610, 640, .50, .54), (330, 460, .58, .46))):
-        b = Bogen(d, W / 2 - wand(d), y - 330, W / 2 + wand(d), y + 330, 1.5)
-        papier(b, setze(gans(i % 2), x, y, k, 0, True, um=(490, 740) if False else (440, 380)), {"hand": ("#7c6c74", "#4a4050"), "arm": ("#988890", "#5c5060"), "deck0": ("#c0b0a8", "#94848c"), "deck1": ("#dccec0", "#b0a0a0"), "bug": ("#f0e4d4", "#ccbcb4"), "koerper": ("#c4b0a0", "#907c80"), "bauch": ("#fff4e4", "#e4d4c4"), "schwanz": ("#7c6c74", "#4a4050"), "hals": ("#a08c84", "#6c5c64"), "kopf": ("#907c78", "#5c4e58"), "schnabel": ("#ffb84c", "#e0863c")}, 2.2)
+    for i, (x, y, d, k) in enumerate(((330, 880, .42, .62), (610, 640, .50, .54), (290, 430, .58, .40))):
+        b = Bogen(d, W / 2 - wand(d), y - 460, W / 2 + wand(d), y + 400, 1.5)
+        papier(b, setze(gans(i % 2), x, y, k, 0, True, um=(440, 380)), {"hand": ("#7c6c74", "#4a4050"), "arm": ("#988890", "#5c5060"), "deck0": ("#c0b0a8", "#94848c"), "deck1": ("#dccec0", "#b0a0a0"), "bug": ("#f0e4d4", "#ccbcb4"), "koerper": ("#c4b0a0", "#907c80"), "bauch": ("#fff4e4", "#e4d4c4"), "schwanz": ("#7c6c74", "#4a4050"), "hals": ("#a08c84", "#6c5c64"), "kopf": ("#907c78", "#5c4e58"), "schnabel": ("#ffb84c", "#e0863c")}, 2.2)
         fasern(b, 26 + i, .6)
         s.dazu(b, dick=.005, wirft=.8, licht=.70, gelenk=([(x - W / 2) * weit(d) / W, 0, -d], (0, 1, 0), 5, .7, i * 1.3))
 
@@ -1242,7 +1250,7 @@ def dichter11(s):
     g = boden(d)
     b = tafel(d)
     ufer(b, g + 8, 280, 930, 48, LICHT["11"][4], 4, 1.3)
-    papier(b, setze(dichter(), 556, g - 30, .84, 0, False, um=(330, 1026)), None, 2.6)
+    papier(b, setze(haltungen.dichter("steht", 14), 540, g - 30, .84, 0, False, um=(330, 1026)), None, 2.6)
     fasern(b, 31, .5)
     s.dazu(b, dick=.007, wirft=.88, licht=.72)
 
@@ -1257,7 +1265,8 @@ def frosch11(s):
     b.fl(f, ["#8cacb0", "#547880", "#34525c"], linie="#24404a", b=2)
     for p in (((190, g - 96), (210, g - 50), (190, g)), ((300, g - 88), (290, g - 40), (330, g)), ((210, g - 50), (250, g - 36), (290, g - 40))):
         b.zug(p, [4, 3, 1.4], "#24404a", .7)
-    papier(b, setze(frosch(), 200, g - 196, .60, 0, False, um=(200, 220)), None, 2.4)
+    f = haltungen.frosch()
+    papier(b, setze(f, 236, g - 84, .62, 0, False, um=fuss(f)), None, 2.4)
     fasern(b, 32, .5)
     s.dazu(b, dick=.007, wirft=.88, licht=.76)
 
@@ -1293,21 +1302,22 @@ def wolken11(s, i):
 
 @teil
 def trommeln11(s):
-    """Der Kranz aus Trommeln, mit dem der Donnergott den Donner macht"""
+    """Fünf Trommeln am Bogen, mit denen der Donnergott den Donner macht: Sie hängen unter den Wolken, der Blitz fährt zwischen ihnen hinunter"""
     d = .50
     b = Bogen(d, W / 2 - wand(d), 480, W / 2 + wand(d), 1290)
-    x, y, q = 488, 860, 268
-    b.lin(kreis(x, y, q, 160), 28, "#741a20", 1, zu=True)
-    b.lin(kreis(x, y, q, 160), 21, "#f0523c", 1, zu=True)
-    for i in range(8):
-        w = math.radians(-90 + i * 45)
+    x, y, q = 488, 850, 292
+    ring = [(x + q * math.cos(a), y + q * math.sin(a)) for a in np.radians(np.linspace(-32, 212, 120))]
+    b.lin(ring, 28, "#741a20", 1, False)
+    b.lin(ring, 21, "#f0523c", 1, False)
+    for i in range(5):
+        w = math.radians(-22 + i * 56)
         m = np.array([x + q * math.cos(w), y + q * math.sin(w)])
         b.fl(kreis(*m, 74, 60), ["#ff6048", "#b42c2c"], linie="#5c1218", b=2.4)
         for j in range(16):
             a = j * math.tau / 16
             b.fl(kreis(m[0] + 66 * math.cos(a), m[1] + 66 * math.sin(a), 4, 12), "#ffe094")
         b.fl(kreis(*m, 57, 50), ["#fffaf0", "#f4e4cc"], linie="#a86c4c", b=2)
-        for t in tomoe(*m, 46, 3, 20 + i * 45):
+        for t in tomoe(*m, 46, 3, 20 + i * 56):
             b.fl(t.p, "#241428")
     fasern(b, 34, .5)
     s.dazu(b, dick=.012, wirft=.9, licht=.66)
@@ -1340,7 +1350,7 @@ def kiri12(s, v, t):
 def phoenix12(s):
     d = .46
     b = Bogen(d, W / 2 - wand(d), 100, W / 2 + wand(d), 1330)
-    papier(b, setze(phoenix(), 462, 760, .71, 0, False, um=(480, 430)), None, 2.4)
+    papier(b, setze(haltungen.phoenix("faellt"), 500, 690, .70, 0, True, um=(480, 430)), None, 2.4)
     fasern(b, 39, .5)
     s.dazu(b, dick=.007, wirft=.86, licht=.74)
 
