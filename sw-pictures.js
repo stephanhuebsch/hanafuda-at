@@ -170,7 +170,6 @@ const PICTURES = {
   "icons/own/nudeln.svg": "0d0a5f06",
   "icons/own/plus.svg": "52a47846",
   "icons/own/rahmen.svg": "4f4f47ab",
-  "icons/own/riss.svg": "b71624b7",
   "icons/own/rechen.svg": "47a21223",
   "icons/own/ruck.svg": "5b93a46a",
   "icons/own/sanduhr.svg": "95ff0e25",

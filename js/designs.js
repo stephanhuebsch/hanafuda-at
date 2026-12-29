@@ -55,11 +55,6 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // free: von Anfang an dabei, alles andere kostet Münzen: price oder, ohne Angabe, so viel wie in PRICES
 // Mit type: Bilder aus vendor/cards-<id>/ (Quellen dort in SOURCES.txt), edge ist die Farbe von Rand und Rückseite.
 // Ohne type: nur Schriftzeichen, Aussehen in style.css unter .design-schrift.
-// rim: Breite eines Goldrands in Kartenbreiten, wenn nicht .056. Poker braucht den Platz für die Zeichen in den Ecken, bei
-// 8-Bit sind es zwei von 40 Pixeln wie beim Rand darunter.
-// inset: So weit innen beginnt das Bild, wenn der Rahmen breiter ist als rim · glow: Dunkle Schrift und Linien leuchten vor der
-// Milchstraße, sonst wären sie dort nicht zu sehen; nicht für Decks mit Umrissen · painted: Gemälde ohne Umrisse und freien Hintergrund,
-// 2: heller Druck, der auch vor der Milchstraße gut zu sehen bleibt
 // dark: hat selbst dunkles Papier und wird im dunklen Erscheinungsbild nicht gedämpft.
 // group: Abschnitt im Shop (data-group in index.html). Klassisch sind die überlieferten Motive, auch in anderen
 // Farben, modern neu gezeichnete, besonders alles, was aus der Reihe fällt. Die Reihenfolge gilt auch für „in allen Designs“;
@@ -67,7 +62,7 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // from: nimmt die Bilder eines anderen Decks · alive: Das Bild bewegt sich, s. js/alive.js; nur für die Karten von mantia
 // light: „glass“: In der Großansicht wandert Licht hinter den Scheiben · „thread“: Goldfäden funkeln, s. lit() in js/foil-glsl.js
 // room: Hinter der Karte liegt ein Raum, in den man in der Großansicht beim Neigen hineinsieht, s. js/room.js; die Dateien dazu in raum/
-//   Darin steht, was außer dem Rahmen vor dem Fenster hängt, in Kartenbreiten: left ein Vorhang, top ein Gitter oder Volant, gold: Der Rahmen sind goldene Wolken.
+//   Darin steht, was vor dem Fenster ist, in Kartenbreiten: rim der Rahmen, left ein Vorhang, top ein Gitter oder Volant, gold: Der Rahmen sind goldene Wolken.
 //   Dahinter fällt auf den kleinen Bildern, was zur Veredelung „Jahreszeit“ gehört
 // by: Urheber und Lizenz, wenn sie verlangt, genannt zu werden; steht auf dem Bild eines geteilten Decks, s. js/deck-share.js
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
@@ -77,38 +72,38 @@ export const DESIGNS = [
   { id: "rot", group: "klassisch", type: "svg", edge: "#992d17", by: MANTIA },
   { id: "gruen", group: "klassisch", type: "svg", edge: "#992d17", by: "Louie Mantia, CC BY-SA 4.0" },
   { id: "jahreszeiten", group: "klassisch", type: "svg", edge: "#000", by: "Louie Mantia, dotty-dev, CC BY-SA 4.0" },
-  { id: "holzschnitt", group: "klassisch", type: "webp", edge: "#1d1b22", glow: true },
-  { id: "ukiyoe", group: "klassisch", type: "webp", edge: "#8f3527", painted: 2 }, // aus alten Farbholzschnitten, tools/kartendesigns/ukiyoe.py
-  { id: "edo", group: "klassisch", type: "webp", edge: "#3a2e28", painted: true },
-  { id: "showa", group: "klassisch", type: "webp", edge: "#11181b", inset: .08 },
-  { id: "hwatu", group: "klassisch", type: "svg", edge: "#ef1d1e", inset: .1, by: "Spenĉjo, CC BY-SA 4.0" },
+  { id: "holzschnitt", group: "klassisch", type: "webp", edge: "#1d1b22" },
+  { id: "ukiyoe", group: "klassisch", type: "webp", edge: "#8f3527" }, // aus alten Farbholzschnitten, tools/kartendesigns/ukiyoe.py
+  { id: "edo", group: "klassisch", type: "webp", edge: "#3a2e28" },
+  { id: "showa", group: "klassisch", type: "webp", edge: "#11181b" },
+  { id: "hwatu", group: "klassisch", type: "svg", edge: "#ef1d1e", by: "Spenĉjo, CC BY-SA 4.0" },
   { id: "hwatu-japan", group: "klassisch", type: "svg", edge: "#fc1c25", by: "Mliu92, CC BY-SA 4.0" },
-  { id: "hwatu-schlicht", group: "klassisch", type: "webp", edge: "#d40000", inset: .09, by: "Pk0001, CC BY-SA 4.0" },
+  { id: "hwatu-schlicht", group: "klassisch", type: "webp", edge: "#d40000", by: "Pk0001, CC BY-SA 4.0" },
   { id: "lack", group: "klassisch", type: "webp", edge: "#f80201", dark: true, by: "devrei, MIT" },
   { id: "schwarz", group: "klassisch", type: "svg", edge: "#000000", dark: true, by: MANTIA }, // erzeugt tools/dunkel/dunkel.py
   { id: "gold", group: "klassisch", type: "webp", edge: "#c69a3e", price: 25 * PER_WIN, by: MANTIA }, // erzeugt tools/gold/gold.py; das Papier ist durchsichtig, darunter liegt die Folie aus style.css
-  { id: "minimal", group: "modern", type: "webp", edge: "#ee4540", glow: true, by: "Jay Lee, Sungmin Kim, CC BY-NC-SA 4.0" },
+  { id: "minimal", group: "modern", type: "webp", edge: "#ee4540", by: "Jay Lee, Sungmin Kim, CC BY-NC-SA 4.0" },
   { id: "pop", group: "modern", type: "webp", edge: "#f2efe8", by: "rang, CC BY-NC 4.0" },
   { id: "klar", group: "modern", type: "webp", edge: "#1f6b5a", by: MANTIA }, // dieses und die nächsten zeichnet tools/kartendesigns/
-  { id: "scherenschnitt", group: "modern", type: "webp", edge: "#a8352a", inset: .1, glow: true, by: MANTIA },
+  { id: "scherenschnitt", group: "modern", type: "webp", edge: "#a8352a", by: MANTIA },
   { id: "origami", group: "modern", type: "webp", edge: "#2b2530", by: MANTIA },
-  { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c", glow: true },
+  { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c" },
   { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1", by: MANTIA },
   { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true, by: MANTIA },
-  { id: "buehne", group: "besonders", type: "webp", edge: "#241a17", rim: .042, dark: true, painted: 2, room: { left: .215, top: .20 } }, // dieses und die nächsten zeichnet tools/tatebanko/
-  { id: "goldwolken", group: "besonders", type: "webp", edge: "#8a5a20", rim: .042, painted: 2, room: { gold: true } },
-  { id: "laterne", group: "besonders", type: "webp", edge: "#33231b", rim: .042, dark: true, painted: 2, room: { top: .185 } },
-  { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, painted: true, inset: .06, light: "thread" }, // dieses und die nächsten zeichnet tools/kartendesigns/
-  { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, painted: 2, inset: .04, light: "glass" },
-  { id: "porzellan", group: "besonders", type: "webp", edge: "#1d2f7d", inset: .06 },
-  { id: "tusche", group: "besonders", type: "webp", edge: "#e9e1cf", painted: 2 },
-  { id: "panorama", group: "besonders", type: "webp", edge: "#faf7f1", rim: .078, painted: 2 },
-  { id: "schrift", group: "besonders", edge: "#000", glow: true },
+  { id: "buehne", group: "besonders", type: "webp", edge: "#241a17", dark: true, room: { rim: .042, left: .215, top: .20 } }, // dieses und die nächsten zeichnet tools/tatebanko/
+  { id: "goldwolken", group: "besonders", type: "webp", edge: "#8a5a20", room: { rim: .042, gold: true } },
+  { id: "laterne", group: "besonders", type: "webp", edge: "#33231b", dark: true, room: { rim: .042, top: .185 } },
+  { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, light: "thread" }, // dieses und die nächsten zeichnet tools/kartendesigns/
+  { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, light: "glass" },
+  { id: "porzellan", group: "besonders", type: "webp", edge: "#1d2f7d" },
+  { id: "tusche", group: "besonders", type: "webp", edge: "#e9e1cf" },
+  { id: "panorama", group: "besonders", type: "webp", edge: "#faf7f1" },
+  { id: "schrift", group: "besonders", edge: "#000" },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
-  { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", painted: true, by: "Louie Mantia, すけじょ, Gameposo, Marnanel, Mukai, CC BY-SA 4.0" },
+  { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", by: "Louie Mantia, すけじょ, Gameposo, Marnanel, Mukai, CC BY-SA 4.0" },
   { id: "neon", group: "besonders", type: "webp", edge: "#1b1f33", dark: true, by: "Louie Mantia, すけじょ, Ulrich Apel (KanjiVG), CC BY-SA 4.0" },
-  { id: "poker", group: "besonders", type: "svg", edge: "#ffffff", rim: .036, glow: true }, // erzeugt tools/poker/poker.py
-  { id: "pixel", group: "besonders", type: "webp", edge: "#1c1428", rim: .05, painted: 2 }, // erzeugt tools/pixel/pixel.py
+  { id: "poker", group: "besonders", type: "svg", edge: "#ffffff" }, // erzeugt tools/poker/poker.py
+  { id: "pixel", group: "besonders", type: "webp", edge: "#1c1428" }, // erzeugt tools/pixel/pixel.py
 ].map(offer("design"));
 
 // Kartenhüllen: hinten bedruckt, vorn durchsichtig, s. inSleeve() und renderBack(). Bilder in backgrounds/huellen/<id>.svg, gezeichnet
@@ -352,11 +347,10 @@ export const designPreview = (design) => design.type && deckFile(design, "lichte
 // Dasselbe mit den neun Tane-Karten, für das Kauffenster
 export const designTane = (design) => deckFile(design, "tane.webp");
 
-// Veredelung: Wer eine Karte so oft von der Hand gespielt hat (from), darf ihr diese geben, der Reihe nach; holo ist die Milchstraße. Sie gilt für
+// Veredelung: Wer eine Karte so oft von der Hand gespielt hat (from), darf ihr diese geben, der Reihe nach. Sie gilt für
 // die Karte in jedem Design. Gemalt wird sie in js/foil.js. from nie erhöhen: Sonst verlöre jemand, was er schon hat
 export const FINISHES = [
-  { id: "perlglanz", from: 100 }, { id: "gold", from: 100 }, { id: "goldstaub", from: 200 }, { id: "eissplitter", from: 500 }, { id: "holo", from: 500 },
-  { id: "goldlack", from: 1000 }, { id: "kintsugi", from: 1000 }, { id: "jahreszeit", from: 2000 },
+  { id: "perlglanz", from: 100 }, { id: "goldstaub", from: 200 }, { id: "eissplitter", from: 500 }, { id: "goldlack", from: 1000 }, { id: "jahreszeit", from: 2000 },
 ];
 export const playsOf = (card) => store.get("plays")[card.id] || 0;
 export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (testing() && store.get("testOpen")));
@@ -366,7 +360,7 @@ function refine(face, card, design, big) {
   if (!finish || (finish === "plain" && !canFoil())) return;
   if (!canFoil()) return face.append(el("i", "rim")); // Browser ohne WebGL
   const file = (big) => design.type && cardFile(card, design, big);
-  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, room: big && design.room && deckFile(design, "raum/"), boxed: design.room, edge: design.rim || .056, inset: design.inset, dark: design.dark, glow: design.glow, painted: design.painted }));
+  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, room: big && design.room && deckFile(design, "raum/"), boxed: design.room }));
 }
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
 export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id, DECK.map(finishOf)]);

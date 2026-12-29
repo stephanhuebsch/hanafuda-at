@@ -14,7 +14,7 @@ export const REV = 2; // Fassung des Formats
 // language: null = nach dem Browser · rev: s. REV ·
 // coins: Münzen · owned: Gekauftes als „art:id“ · sleeve: Kartenhülle · accessory: Tabletts · avatar: eigenes Profilbild · testOpen: zum Testen alles offen (s. js/designs.js) · tester: angemeldet mit einem Konto, das das darf ·
 // decks: selbst zusammengestellte Decks, [{ id, name, cards: { karte: design } }] ·
-// finish: Veredelung je Karte, ihre id aus FINISHES in js/designs.js; „holo“ ist die Milchstraße ·
+// finish: Veredelung je Karte, ihre id aus FINISHES in js/designs.js ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
 const DEFAULTS = { theme: "hell", black: false, worn: false, sway: true, hints: true, emotes: true, design: "mantia", sleeve: "keine", background: "mondnacht", icon: "gras", accessory: "keines", avatar: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, tester: false, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, lostTo: {}, language: null, rev: REV };
@@ -68,6 +68,14 @@ function withoutGone(saved) {
   if (before.length > saved.owned.length) saved.coins = (saved.coins || 0) + (before.length - saved.owned.length) * PAID;
 }
 
+// Bis Version 319 gab es Goldrand, Milchstraße und Kintsugi. Wer eine davon hat, bekommt die, die es jetzt für gleich viele gespielte Karten gibt, und ihren Erfolg
+const OLD_FINISHES = { gold: "perlglanz", holo: "eissplitter", kintsugi: "goldlack" };
+function withoutOldFinishes(saved) {
+  const now = (id) => (Object.hasOwn(OLD_FINISHES, id) ? OLD_FINISHES[id] : id);
+  if (saved.finish) saved.finish = Object.fromEntries(Object.entries(saved.finish).map(([card, id]) => [card, now(id)]));
+  if (saved.marks?.done) saved.marks = { ...saved.marks, done: [...new Set([...saved.marks.done, ...saved.marks.done.map(now)])] };
+}
+
 // Bis Version 152 wurde nicht vermerkt, wer schon besiegt ist: Es steht in der Statistik. resetAchievements() lässt eine leere Liste
 // stehen, damit es danach nicht noch einmal zählt. beaten: in irgendeinem Spiel, beaten-<spiel>: in diesem
 function creditBeaten(saved) {
@@ -117,6 +125,7 @@ function read(saved) {
   creditOld(saved);
   creditBeaten(saved);
   creditFinished(saved);
+  withoutOldFinishes(saved);
   return { ...DEFAULTS, ...saved, rev: REV };
 }
 
@@ -263,7 +272,6 @@ export function setFinish(card, finish) {
   const { [card]: _, ...rest } = state.finish;
   state.finish = finish ? { ...rest, [card]: finish } : rest;
   if (finish) { reach(finish); mark("finished", card); }
-  if (finish === "holo" || finish === "kintsugi") reach("gold"); // früher lag der Goldrand auf dem Weg dorthin
   save();
 }
 

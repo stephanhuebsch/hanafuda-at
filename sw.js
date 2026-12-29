@@ -11,7 +11,7 @@
 // was die neue Version nicht mehr braucht, fliegt beim Update raus. Bilder ebenso, erkannt an ihrer Prüfsumme (sw-pictures.js).
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
 importScripts("sw-pictures.js"); // PICTURES: Datei → Prüfsumme
-const VERSION = 319;
+const VERSION = 320;
 const VENDOR = 27;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -38,7 +38,7 @@ const PICTURE_FILES = [
   ...["leicht", "mittel", "stark", "mensch", "wildschwein", "reh", "buschsaenger", "kranich", "dichter", "schwalbe", "wildgans", "kuckuck", "phoenix"].flatMap((id) => [`backgrounds/gegner/${id}-gross.webp`, `backgrounds/gegner/${id}-klein.webp`]), // wie OPPONENTS in js/opponents.js
   ...APP_ICONS.map((id) => `icons/${id}/hell.svg`),
   "backgrounds/plaetze.svg", "lettering/mond.svg",
-  "icons/own/acht.svg", "icons/own/export.svg", "icons/own/halb.svg", "icons/own/hantel.svg", "icons/own/haus.svg", "icons/own/heben.svg", "icons/own/hut.svg", "icons/own/import.svg", "icons/own/karten.svg", "icons/own/lauf.svg", "icons/own/lupe.svg", "icons/own/nochmal.svg", "icons/own/nudeln.svg", "icons/own/plus.svg", "icons/own/rahmen.svg", "icons/own/riss.svg", "icons/own/rechen.svg", "icons/own/ruck.svg", "icons/own/sanduhr.svg", "icons/own/schale.svg", "icons/own/schirm.svg", "icons/own/stern.svg", "icons/own/stift.svg", "icons/own/tablett.svg", "icons/own/tasche.svg", "icons/own/tausch.svg", "icons/own/umdrehen.svg", "icons/own/welle.svg", "icons/own/wuerfel.svg",
+  "icons/own/acht.svg", "icons/own/export.svg", "icons/own/halb.svg", "icons/own/hantel.svg", "icons/own/haus.svg", "icons/own/heben.svg", "icons/own/hut.svg", "icons/own/import.svg", "icons/own/karten.svg", "icons/own/lauf.svg", "icons/own/lupe.svg", "icons/own/nochmal.svg", "icons/own/nudeln.svg", "icons/own/plus.svg", "icons/own/rahmen.svg", "icons/own/rechen.svg", "icons/own/ruck.svg", "icons/own/sanduhr.svg", "icons/own/schale.svg", "icons/own/schirm.svg", "icons/own/stern.svg", "icons/own/stift.svg", "icons/own/tablett.svg", "icons/own/tasche.svg", "icons/own/tausch.svg", "icons/own/umdrehen.svg", "icons/own/welle.svg", "icons/own/wuerfel.svg",
   "stamps/leiste.svg", "stamps/leiste-nacht.svg", "stamps/tafel.svg", "stamps/tafel-schmal.svg", "stamps/schild.svg",
   ...["breit-1", "breit-2", "breit-3", "breit-4", "schmal-1", "schmal-2", "schmal-3", "schmal-4", "schmal-5", "schmal-6", "schmal-7", "schmal-8"]
     .flatMap((f) => [`stamps/${f}.svg`, `stamps/${f}-rahmen.svg`]),

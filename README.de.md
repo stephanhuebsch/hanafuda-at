@@ -51,8 +51,8 @@ Und wer das Spiel schon kann, lässt seine Partien auswerten und sieht, welcher 
 Deine Punkte bringen dir Münzen, und mit ihnen richtest du dir im Shop deinen Tisch neu ein. Viele Kartendesigns sind eigens für diese App
 entstanden, etwa Stickerei, Buntglas und Tusche. Bei Bühne, Goldwolken und Laterne steht hinter jeder Karte ein kleiner Raum aus Papier,
 wie in den japanischen Guckkästen namens Tatebanko: Neigst du die Karte in der Großansicht, siehst du hinein. Bei Ukiyo-e ist jede Karte
-ein Ausschnitt aus einem echten japanischen Farbholzschnitt. Und Karten, die du oft genug gespielt hast, kannst du auf acht Arten veredeln,
-darunter Goldstaub, Eissplitter, Milchstraße und Kintsugi. Die seltenste holt die Jahreszeit auf die Karte: Im März fallen Kirschblüten, im
+ein Ausschnitt aus einem echten japanischen Farbholzschnitt. Und Karten, die du oft genug gespielt hast, kannst du auf fünf Arten veredeln:
+mit Perlglanz, Goldstaub, Eissplittern oder Goldlack, und die seltenste holt die Jahreszeit auf die Karte: Im März fallen Kirschblüten, im
 Oktober Ahornblätter.
 
 - **36 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr

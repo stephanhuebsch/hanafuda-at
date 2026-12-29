@@ -28,16 +28,16 @@ LOOK = "() => { const c = document.querySelector('.near canvas.foil'), px = c.ge
 
 class Veredelung(Browser):
     def test_alle(self):
-        """Jede Veredelung wird gemalt, auf einem gezeichneten Design wie auf einem aus Schrift. Goldrand und Goldstaub lassen das meiste frei"""
+        """Jede Veredelung wird gemalt, auf einem gezeichneten Design wie auf einem aus Schrift. Goldstaub lässt das meiste frei"""
         page = self.world.device("Tisch", **DESKTOP)
         for design in ("mantia", "schrift"):
             for finish, full in page.evaluate(PAINT, design).items():
                 with self.subTest(design=design, finish=finish):
-                    if finish in ("gold", "goldstaub"): self.assertTrue(.05 < full < .7, full)
+                    if finish == "goldstaub": self.assertTrue(.05 < full < .7, full)
                     else: self.assertGreater(full, .95)
 
     def test_waehlen(self):
-        """Mit 500 gespielten Karten stehen fünf zur Wahl, die Pfeile führen der Reihe nach hin, und darunter steht, wie viel zur nächsten fehlt"""
+        """Hat man die Karte 500-mal gespielt, stehen drei zur Wahl, die Pfeile führen der Reihe nach hin, und darunter steht, wie viel zur nächsten fehlt"""
         page = self.world.device("Sammlung", reduced_motion="reduce", **SMALL) # klein und ruhig, sonst ist der Browser ohne Grafikkarte nur mit Malen beschäftigt
         run(page, "const { DECK } = await import('./js/cards.js'); store.set('plays', { [DECK[0].id]: 500 })")
         page.click("#collectionBtn")
@@ -45,15 +45,34 @@ class Veredelung(Browser):
         page.locator(".mini").first.click()
         name = "#viewerFinish strong"
         self.assertEqual(text(page, name), "Schlicht")
-        for finish in ("Perlglanz", "Goldrand", "Goldstaub", "Eissplitter", "Milchstraße"):
+        for finish in ("Perlglanz", "Goldstaub", "Eissplitter"):
             page.click("#viewerFinish .more")
             self.assertEqual(text(page, name), finish)
         self.assertEqual(text(page, "#viewerFinish small"), "Goldlack: noch 500-mal spielen")
         self.assertEqual(page.locator("#viewerFinish .more").count(), 0)
         until(page, "() => document.querySelectorAll('.near .foil').length === 1") # überblendet
-        shot(page, "milchstrasse")
+        shot(page, "eissplitter")
         done = run(page, "return store.get('marks').done")
-        for finish in ("perlglanz", "gold", "goldstaub", "eissplitter", "holo"): self.assertIn(finish, done)
+        for finish in ("perlglanz", "goldstaub", "eissplitter"): self.assertIn(finish, done)
+
+    def test_alte_staende(self):
+        """Wer Goldrand, Milchstraße oder Kintsugi hatte, hat jetzt die Veredelung mit derselben Schwelle und ihren Erfolg, und wird damit nicht begrüßt wie mit etwas Neuem"""
+        page = self.world.device("Alt", **SMALL)
+        page.evaluate("""async () => {
+          const { DECK } = await import("./js/cards.js"), [a, b, c] = DECK.map((card) => card.id), old = JSON.parse(localStorage.getItem("hanafuda") || "{}");
+          localStorage.setItem("hanafuda", JSON.stringify({ ...old, rev: 2, plays: { [a]: 100, [b]: 500, [c]: 1000 }, finish: { [a]: "gold", [b]: "holo", [c]: "kintsugi" }, marks: { done: ["gold", "holo", "kintsugi"], finished: [a, b, c] } }));
+        }""")
+        page.reload()
+        ready(page)
+        have = page.evaluate("""async () => {
+          await import("./js/app.js");
+          const { DECK } = await import("./js/cards.js"), { finishOf } = await import("./js/designs.js"), { earned } = await import("./js/achievements.js");
+          return [DECK.slice(0, 3).map(finishOf), earned().map((e) => e.id)];
+        }""")
+        self.assertEqual(have[0], ["perlglanz", "eissplitter", "goldlack"])
+        for finish in have[0]: self.assertIn(finish, have[1])
+        page.wait_for_timeout(600)
+        self.assertEqual(page.locator(".notice:not([hidden])").count(), 0)
 
     def test_jahreszeit(self):
         """Die Blüten fallen in der Großansicht, mit „Bewegung reduzieren“ stehen sie still"""
