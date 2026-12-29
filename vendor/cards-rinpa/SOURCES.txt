@@ -1,0 +1,5 @@
+Kartendesign „Rinpa“: 48 WebP-Dateien (dazu klein/), je vier Karten ergeben ein Bild auf Blattgold
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, in der Art der Rinpa-Schule (Tawaraya Sōtatsu, Ogata Kōrin, Kamisaka Sekka)
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/rinpa.py

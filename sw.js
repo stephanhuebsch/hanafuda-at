@@ -11,7 +11,7 @@
 // was die neue Version nicht mehr braucht, fliegt beim Update raus. Bilder ebenso, erkannt an ihrer Prüfsumme (sw-pictures.js).
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
 importScripts("sw-pictures.js"); // PICTURES: Datei → Prüfsumme
-const VERSION = 354;
+const VERSION = 355;
 const VENDOR = 28;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
@@ -59,7 +59,7 @@ const CARDS = [
 ];
 // Weitere Kartendesigns: vorab nur die Vorschau und die Quellen. Die Karten lädt die App erst, wenn man das Design
 // wählt; dann bleiben sie im Speicher
-const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", holzschnitt: "webp", ukiyoe: "webp", rot: "svg", "hwatu-japan": "svg", showa: "webp", "hwatu-schlicht": "webp", edo: "webp", minimal: "webp", lack: "webp", pop: "webp", klar: "webp", mon: "webp", scherenschnitt: "webp", origami: "webp", neon: "webp", bauhaus: "svg", manga: "webp", strich: "webp", plakat: "webp", stickerei: "webp", buntglas: "webp", porzellan: "webp", tusche: "webp", panorama: "webp", nebel: "webp", buehne: "webp", goldwolken: "webp", laterne: "webp", poker: "svg", gold: "webp", schwarz: "svg", pixel: "webp" };
+const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", holzschnitt: "webp", ukiyoe: "webp", rot: "svg", "hwatu-japan": "svg", showa: "webp", "hwatu-schlicht": "webp", edo: "webp", minimal: "webp", lack: "webp", pop: "webp", klar: "webp", mon: "webp", scherenschnitt: "webp", origami: "webp", neon: "webp", bauhaus: "svg", manga: "webp", strich: "webp", plakat: "webp", stickerei: "webp", buntglas: "webp", porzellan: "webp", tusche: "webp", panorama: "webp", nebel: "webp", rinpa: "webp", buehne: "webp", goldwolken: "webp", laterne: "webp", poker: "svg", gold: "webp", schwarz: "svg", pixel: "webp" };
 // Bild-Decks dazu in klein/ mit 400 px Breite für Tisch und Raster, s. imageFace() in js/designs.js
 const ROOMS = ["buehne", "goldwolken", "laterne"]; // dazu die Räume hinter den Karten, s. js/room.js
 const roomFiles = (id) => (ROOMS.includes(id) ? ["deck", ...new Set(CARDS.map((c) => c.slice(0, 2))), ...CARDS].map((f) => `vendor/cards-${id}/raum/${f}.bin`) : []);

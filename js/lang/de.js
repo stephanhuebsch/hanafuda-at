@@ -57,6 +57,7 @@ export default {
   "design.tusche.name": "Tusche",
   "design.panorama.name": "Panorama",
   "design.nebel.name": "Nebel",
+  "design.rinpa.name": "Rinpa",
   "design.schrift.name": "Schrift",
   "design.gruen.name": "Blattgrün",
   "design.hwatu.name": "Hwatu",

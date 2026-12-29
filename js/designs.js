@@ -101,6 +101,7 @@ export const DESIGNS = [
   { id: "tusche", group: "besonders", type: "webp", edge: "#e9e1cf" },
   { id: "panorama", group: "besonders", type: "webp", edge: "#faf7f1" },
   { id: "nebel", group: "besonders", type: "webp", edge: "#8fa8a5" }, // dieses und das nächste zeichnet tools/kartendesigns/ mit linien.py
+  { id: "rinpa", group: "besonders", type: "webp", edge: "#a8792c" },
   { id: "schrift", group: "besonders", edge: "#000" },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
   { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", by: "Louie Mantia, すけじょ, Gameposo, Marnanel, Mukai, CC BY-SA 4.0" },

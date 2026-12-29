@@ -55,6 +55,7 @@ export default {
   "design.tusche.name": "水墨画",
   "design.panorama.name": "パノラマ",
   "design.nebel.name": "霧",
+  "design.rinpa.name": "琳派",
   "design.schrift.name": "文字札",
   "design.gruen.name": "若葉",
   "design.hwatu.name": "花闘",

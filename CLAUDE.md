@@ -249,6 +249,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Ein Strich: eine Linie, überall gleich dick, die jeden Monat links und rechts auf derselben Höhe betritt und verlässt (`BO`); Farbe gibt es nur als Kreis und als Streifen, dazu je Monat ein eigenes Papier
   Plakat: je Monat eine einzige Pflanze, so groß, dass keine Karte sie ganz zeigt, flache Farben ohne Umriss, eigene Grundfarbe; Tiere aus Eiformen und Sicheln
   Nebel: Tiefe entsteht nur daraus, wie deckend und wie weich eine Form aufgetragen ist (`ebene()`), nach unten verschwindet alles im Papier. Keine Umrisse, viel Leere
+  Rinpa: flache Farben auf Blattgold, im August auf Silber; in jedem Monat läuft ein Ding durch alle vier Karten (Ast, Bach, Hügel, Steg). Kein Umriss, kein Verlauf, kein Schatten
   `figuren.py` schneidet die Figuren aus den klassischen Karten aus, `ausgabe.py` schreibt die Dateien. Eine Figur braucht all ihre Linien, auch Umriss, Haare und Fühler:
   nach jeder Änderung neben das Original halten. Aus ihr entstehen Klar, Mon, Neon, Scherenschnitt und die Hintergründe „Zwölf Monate“, „Jahreslauf“ und „Neonwand“, alle dann neu erzeugen
   Ukiyo-e (`ukiyoe.py`, Werkzeug `drucke.py`) zeichnet nichts: Jede Karte ist ein Ausschnitt aus dem Scan eines gemeinfreien Farbholzschnitts, manche mit einer Figur aus einem
