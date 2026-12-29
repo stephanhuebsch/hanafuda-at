@@ -1,4 +1,4 @@
-# Drei dunkle Kartendesigns aus den Karten von Louie Mantia (vendor/cards-mantia, CC BY-SA 4.0): python tools/dunkel/dunkel.py
+# Das dunkle Kartendesign „Tiefschwarz“ aus den Karten von Louie Mantia (vendor/cards-mantia, CC BY-SA 4.0): python tools/dunkel/dunkel.py
 #
 # In der Vorlage ist das Papier weiß, Laub und Äste sind dunkelgrau (#333333), alle Linien schwarz. Hier wird das Papier
 # dunkel, das Laub heller als das Papier, und die Linien gibt es zweimal:
@@ -6,7 +6,7 @@
 #  - dunkel, wo sie auf einer farbigen Fläche liegen (Zeichnung in Blüten und Blättern, Schrift auf den Bändern).
 # Dazwischen hat jede Fläche einen Saum in der Farbe des Papiers, der die hellen Linien an ihrem Rand verdeckt.
 # Was in der Vorlage nur durchscheinendes Papier ist und trotzdem hell sein muss (Mond, Kranich, Gesicht …), steht als
-# Pfad in hell.json. Alles landet in vendor/cards-<id>.
+# Pfad in hell.json. Alles landet in vendor/cards-schwarz.
 import json, os, re, sys
 import xml.etree.ElementTree as ET
 
@@ -25,17 +25,6 @@ RED, YELLOW, VIOLET, ORANGE, PINK, WATER, ROPE, GREEN = "#d81e1e", "#ffeb5c", "#
 LEAF = "#333333"
 
 DECKS = {
-    # Tusche auf Schiefer: alles in Grautönen, dazu die Farben des Originals, leicht gedämpft
-    "schiefer": {
-        "edge": "#0f1012", "rim": "#4b4e55", "paper": "#26282c", "leaf": "#72767f", "line": "#a4a8b0", "ink": "#17181b", "light": "#e4e1da", "storm": "#4a4d55",
-        "map": {RED: "#d23a31", YELLOW: "#ecce5a", VIOLET: "#8273c0", ORANGE: "#e58a2b", PINK: "#ea90b0", WATER: "#7cc6d0", ROPE: "#dba65c", GREEN: "#5cb079"},
-    },
-    # Mondnacht: blaues Papier, jeder Monat mit Laub in eigener Farbe
-    "nachtblau": {
-        "edge": "#0b1020", "rim": "#b08f4e", "paper": "#18213c", "leaf": "#3f8069", "line": "#93a9cf", "ink": "#0c1226", "light": "#f3ead0", "storm": "#33427a",
-        "leaves": {1: "#2f7d6b", 2: "#7a6076", 3: "#80646a", 4: "#4f8a72", 5: "#3f8f78", 6: "#46855f", 7: "#5b8f63", 8: "#4d5f96", 9: "#4b8468", 10: "#3d7f86", 11: "#5d8a55", 12: "#4a8a6c"},
-        "map": {RED: "#dd4438", YELLOW: "#f4cf62", VIOLET: "#9b86e0", ORANGE: "#ee9440", PINK: "#f3a0bd", WATER: "#74c4e4", ROPE: "#e6b264", GREEN: "#62c08a"},
-    },
     # Reines Schwarz: Laub nur als feine helle Zeichnung, wie aus schwarzem Karton gekratzt, dazu leuchtende Farben
     "schwarz": {
         "edge": "#000", "rim": "#b92d20", "width": 14, "paper": "#000", "leaf": "#1d1d1f", "line": "#b9b4aa", "ink": "#000", "light": "#efe9dc", "storm": "#000", "scratch": True,
@@ -96,7 +85,7 @@ def card(name, k):
     month = int(name[:2])
     items = parts(name)
     storm = name == "11-kasu" # Gewitter: Der Grund ist rot, das Dunkelgrau eine Wolke
-    leaf = k["storm"] if storm else k.get("leaves", {}).get(month, k["leaf"])
+    leaf = k["storm"] if storm else k["leaf"]
     scratch = "scratch" in k
     defs = [f'<clipPath id="p"><path d="{FIELD}"/></clipPath>', '<g id="l">' + "".join(f'<path d="{d}"/>' for c, d in items if c == "#000000") + "</g>"]
     below, solid, small = [], [], [] # Laub unter hellen Linien, Flächen mit dunklen Linien, Kleines ohne Linien

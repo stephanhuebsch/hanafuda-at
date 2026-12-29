@@ -75,3 +75,22 @@ class Deck(Browser):
         self.assertEqual(text(page, "#duelBody strong"), "Mein Deck 1")
         answer(page, 0)
         page.wait_for_selector("#viewer[open] #deckShare")
+
+    def test_weggefallene_designs(self):
+        """Schiefer und Nachtblau gibt es nicht mehr: Überall gilt dafür Tiefschwarz, und niemand verliert Münzen"""
+        page = self.world.device("Alter Stand", **DESKTOP)
+        def after(**state):
+            """Lädt die App mit diesem Spielstand"""
+            page.evaluate("(state) => localStorage.setItem('hanafuda', JSON.stringify({ rev: 2, ...state }))", state)
+            page.reload(); ready(page)
+            return run(page, "return [store.get('design'), store.get('owned'), store.get('coins')]")
+        self.assertEqual(after(design="schiefer", owned=["design:schiefer"], coins=30), ["schwarz", ["design:schwarz"], 30])
+        self.assertEqual(after(design="nachtblau", owned=["design:nachtblau", "design:gold", "design:schwarz", "design:schiefer"], coins=30), ["schwarz", ["design:schwarz", "design:gold"], 430])
+        page.reload(); ready(page) # und nur einmal
+        self.assertEqual(run(page, "return store.get('coins')"), 430)
+        after(owned=["design:nachtblau"], decks=[dict(id="eigen-1", name="Nacht", cards={"01-hikari": "nachtblau", "01-tanzaku": "schiefer", "01-kasu-1": "mantia"})])
+        self.assertEqual(run(page, "return store.get('decks')[0].cards"), {"01-hikari": "schwarz", "01-tanzaku": "schwarz", "01-kasu-1": "mantia"})
+        # Geteilte Links gelten weiter
+        page.goto("about:blank"); page.goto(f"{self.world.url}#deck/Nacht/schiefer.nachtblau.mantia/" + "012" * 16)
+        page.wait_for_selector("#duelDialog[open] .deck-spread")
+        self.assertEqual(page.locator("#duelDialog .deck-spread img").evaluate_all("(all) => all.slice(0, 3).map((i) => i.src.split('/').at(-2))"), ["cards-schwarz", "cards-schwarz", "cards-mantia"])

@@ -79,8 +79,6 @@ export default {
   "design.manga.name": "Manga",
   "design.poker.name": "Poker",
   "design.gold.name": "Gold",
-  "design.schiefer.name": "Slate",
-  "design.nachtblau.name": "Midnight blue",
   "design.schwarz.name": "Pitch black",
   "design.schrift-schwarz.name": "Blackboard",
   "design.pixel.name": "8-bit",

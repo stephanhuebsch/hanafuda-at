@@ -54,7 +54,7 @@ wie in den japanischen Guckkästen namens Tatebanko: Neigst du die Karte in der 
 ein Ausschnitt aus einem echten japanischen Farbholzschnitt. Und Karten, die du oft genug gespielt hast, kannst du veredeln: mit Goldrand,
 Milchstraße oder Kintsugi.
 
-- **38 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
+- **36 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
 - **Hintergründe, Kartenhüllen, Profilbilder und Accessoires:** alles mit Münzen, die man beim Spielen verdient. Für echtes Geld gibt es nichts
 - **Kartensammlung:** alle 48 Karten groß ansehen, die Designs vergleichen und daraus ein eigenes Deck zusammenstellen, das du als Link oder als Bild teilen kannst. Am Handy und Tablet neigt sich die Karte mit dem Gerät
 - **Zum Anfassen:** Trink den Matcha aus, iss das Ramen auf, harke den Kies im Steingarten oder wirf auf der Spielwiese alle 48 Karten durcheinander

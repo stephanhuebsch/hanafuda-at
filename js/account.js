@@ -101,7 +101,7 @@ function take(i, rev, state) {
   if (!i.base) { i.choose = true; return; } // noch nie abgeglichen, und das Konto hat inzwischen einen Stand
   i.newer = state.rev;
   if (state.rev > store.REV) return; // mit einem neueren Format kommt diese App nicht zurecht: erst aktualisieren
-  const theirs = store.upgrade(state), merged = merge(i.base || {}, store.shared(), theirs);
+  const theirs = store.upgrade(state), merged = merge(store.upgrade(i.base), store.shared(), theirs); // auch base auf der heutigen Fassung, sonst zählten Münzen, die upgrade() gutschreibt, je Gerät einmal
   Object.assign(i, { rev, base: theirs });
   if (!same(merged, store.shared())) store.adopt(merged);
 }

@@ -1,7 +1,7 @@
 // Eigenes Deck teilen, als Link oder als Bild. Im Link steckt das ganze Deck: #deck/<name>/<designs, mit Punkten dazwischen>/<je Karte ein Zeichen aus SIGNS, in der Reihenfolge von DECK>.
 // Was hinter # steht, schickt der Browser nie an den Server; er erfährt also nichts davon. Wer den Link öffnet, sieht das Deck und kann es übernehmen, auch wenn er noch nicht alle
 // Designs darin hat: Diese Plätze bleiben leer, bis er sie freischaltet.
-// Links liegen in fremden Nachrichten und sollen immer gelten: Weder ihr Aufbau noch SIGNS, die Reihenfolge von DECK oder die id eines Designs dürfen sich ändern.
+// Links liegen in fremden Nachrichten und sollen immer gelten: Weder ihr Aufbau noch SIGNS, die Reihenfolge von DECK oder die id eines Designs dürfen sich ändern. Was für ein weggefallenes Design gilt, sagt designNow() in js/store.js.
 import { DECK } from "./cards.js";
 import { DESIGNS, isOpen, newDeck, renderFace, saveDeck } from "./designs.js";
 import { el } from "./dialogs.js";
@@ -22,7 +22,7 @@ const linkTo = ({ name, cards }) => {
 };
 // { name, cards } oder null, wenn etwas nicht stimmt. Der Name kommt von anderen: Er wird nur als Text gezeigt, ohne unsichtbare Zeichen, die Zeilen umdrehen oder leer aussehen
 function deckIn(hash) {
-  const [, name, ids = "", signs = ""] = /^#deck\/([^/]*)\/([\w.-]+)\/([0-9A-Za-z]+)$/.exec(hash) || [], designs = ids.split(".").map((id) => DESIGNS.find((d) => d.id === id));
+  const [, name, ids = "", signs = ""] = /^#deck\/([^/]*)\/([\w.-]+)\/([0-9A-Za-z]+)$/.exec(hash) || [], designs = ids.split(".").map((id) => DESIGNS.find((d) => d.id === store.designNow(id)));
   const cards = DECK.map((c, i) => [c.id, designs[SIGNS.indexOf(signs[i])]?.id]);
   if (signs.length !== DECK.length || cards.some(([, id]) => !id)) return null;
   let plain = "";

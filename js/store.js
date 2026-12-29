@@ -54,15 +54,18 @@ const CHECKS = {
 };
 const valid = (key, value) => !CHECKS[key] || CHECKS[key](value);
 
-// Bis Version 119 gab es das Design „Nachtgarten“ mit denselben Bildern wie „Lack“: Wer es hatte, hat jetzt Lack; wer beide
-// gekauft hatte, bekommt den Preis zurück. Die Siege damit (marks.designs) bleiben, sonst ginge ein Erfolg verloren
-function withoutNightGarden(saved) {
-  const now = (id) => (id === "nachtgarten" ? "lack" : id);
-  if (saved.design) saved.design = now(saved.design);
-  if (saved.decks) saved.decks = saved.decks.map((d) => ({ ...d, cards: Object.fromEntries(Object.entries(d.cards).map(([card, id]) => [card, now(id)])) }));
-  if (!saved.owned?.includes("design:nachtgarten")) return;
-  if (saved.owned.includes("design:lack")) saved.coins = (saved.coins || 0) + 200;
-  saved.owned = [...new Set(saved.owned.map((item) => (item === "design:nachtgarten" ? "design:lack" : item)))];
+// Kartendesigns, die es nicht mehr gibt, und welches dafür gilt, auch in geteilten Decks (js/deck-share.js). „Nachtgarten“ hatte bis Version 119 dieselben
+// Bilder wie „Lack“, „Schiefer“ und „Nachtblau“ waren bis Version 294 weitere dunkle Fassungen neben „Tiefschwarz“. Wer das andere schon hatte, bekommt den
+// Preis zurück. Käufe und Siege in marks bleiben, sonst ginge ein Erfolg verloren
+const GONE = { nachtgarten: "lack", schiefer: "schwarz", nachtblau: "schwarz" }, PAID = 200;
+export const designNow = (id) => (Object.hasOwn(GONE, id) ? GONE[id] : id);
+function withoutGone(saved) {
+  if (saved.design) saved.design = designNow(saved.design);
+  if (saved.decks) saved.decks = saved.decks.map((d) => ({ ...d, cards: Object.fromEntries(Object.entries(d.cards).map(([card, id]) => [card, designNow(id)])) }));
+  if (!saved.owned) return;
+  const before = [...new Set(saved.owned)], kept = Object.fromEntries(Object.entries(GONE).map(([id, now]) => [`design:${id}`, `design:${now}`]));
+  saved.owned = [...new Set(before.map((item) => kept[item] ?? item))];
+  if (before.length > saved.owned.length) saved.coins = (saved.coins || 0) + (before.length - saved.owned.length) * PAID;
 }
 
 // Bis Version 152 wurde nicht vermerkt, wer schon besiegt ist: Es steht in der Statistik. resetAchievements() lässt eine leere Liste
@@ -110,7 +113,7 @@ function read(saved) {
   // Bis Version 57 ließen sich die Klänge zum Testen auswählen
   delete saved.soundChoice;
   delete saved.soundPicker;
-  withoutNightGarden(saved);
+  withoutGone(saved);
   creditOld(saved);
   creditBeaten(saved);
   creditFinished(saved);

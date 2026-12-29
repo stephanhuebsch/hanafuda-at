@@ -84,7 +84,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Welle um; während der Drehung liegt die alte Vorderseite als `.away` auf der Rückseite, und Wellen dürfen sich überholen. Beim Vergleichen eines Motivs in allen Designs
   steht auf dem Schild statt der Veredelung „Damit spielen“. Dialogblätter mit der Klasse `from-below` fahren von unten herein
 - **Eigenes Deck teilen** (`js/deck-share.js`, Knopf im Schild über einem vollständigen Deck): als Bild oder als Link `#deck/<name>/<designs>/<48 Zeichen>`, in dem das ganze Deck steckt; der Server erfährt davon nichts. Solche Links liegen in fremden
-  Nachrichten und sollen immer gelten: ids der Designs, ihre Reihenfolge im Link und die von `DECK` nie ändern; fällt ein Design weg, dort wie in `load()` auf ein anderes umstellen. Unter dem Bild steht, von wem die Karten sind (`by` in `DESIGNS`)
+  Nachrichten und sollen immer gelten: ids der Designs, ihre Reihenfolge im Link und die von `DECK` nie ändern; fällt ein Design weg, gilt für sie, was in `GONE` in `js/store.js` steht. Unter dem Bild steht, von wem die Karten sind (`by` in `DESIGNS`)
 - **Neigen mit dem Gerät** (Schalter unter Design, `sway` im Spielstand, seit Version 290 anfangs an; ältere Spielstände behalten, was sie haben): `js/sway.js` liest den Bewegungssensor, nur für die Großansicht in
   `js/viewer.js`; der Spieltisch bleibt davon unberührt. iOS fragt um Erlaubnis und nur nach einem Tipp, und zwar erst eine halbe Sekunde danach, sonst
   zoomt es beim Doppeltippen die Seite; wer ablehnt, bei dem schaltet sich der Schalter aus, und die App fragt nicht wieder. Ist die Großansicht trotzdem gezoomt, setzt `unzoom()` in `js/viewer.js` sie zurück; den Schalter gibt es nur an Geräten mit
@@ -195,7 +195,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   braucht, mit `note()` vermerken, nie etwas Persönliches. Schickt jemand ein Protokoll: Die Zeiten sind Sekunden seit dem Start, `hing` heißt, dass die Seite so lange stand, `schlief`, dass das Gerät gesperrt war.
   Ein „Absturz“ kann auch heißen, dass jemand die App im App-Umschalter weggewischt hat, denn das meldet iOS nicht: Steht im Lauf danach „Start: navigate“, war es eher das, bei „reload“ hat iOS sie neu geladen
 - **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen, die gerissene Papierkante der Gegnerwahl, die Profilbilder der Gegner, die Vorlagen für „Zwölf Monate“, „Große Welle“ und „Neonwand“ und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
-  Gold, Poker und 8-bit haben je ein Skript in `tools/gold/`, `tools/poker/` und `tools/pixel/`, die dunklen (Schiefer, Nachtblau, Tiefschwarz) ein gemeinsames in `tools/dunkel/`.
+  Gold, Poker und 8-bit haben je ein Skript in `tools/gold/`, `tools/poker/` und `tools/pixel/`, Tiefschwarz seines in `tools/dunkel/`.
   Klar, Scherenschnitt, Origami, Mon, Bauhaus, Neon und Manga zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
   als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle gleich aus.
   Origami besteht aus Papierlagen mit Knicken (`papier.py`): Licht, Schatten und die helle Rückseite an umgeschlagenen Ecken ergeben sich daraus von selbst
@@ -282,7 +282,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 - **Dunkle Kartendesigns** bekommen `dark: true` und müssen auch bei „Reines Schwarz“ spielbar sein: Jede Karte braucht vorn und
   hinten einen Rand oder eine Linie, an der man sie auf schwarzem Tisch, im Fächer und im Stapel erkennt.
 - **Spielstand:** Er muss Updates überstehen. Neue Felder in `DEFAULTS` und wenn nötig in `CHECKS` in `js/store.js` eintragen.
-  Fällt ein Kartendesign weg, stellt `load()` dort Auswahl, Gekauftes und eigene Decks auf ein anderes um.
+  Fällt ein Kartendesign weg, in `GONE` dort eintragen, welches dafür gilt: Auswahl, Gekauftes, eigene Decks und geteilte Links stellen sich dann um, und wer beide gekauft hatte, bekommt Münzen zurück.
 - **Neuer Erfolg:** Eintrag in `SECTIONS` in `js/achievements.js`, Name und Text in allen Sprachen. Ist er mit einem Mal geschafft,
   reicht dort `once(id, symbol)` und an der richtigen Stelle im Spiel `store.reach(id)`; die Einblendung kommt von selbst.
 - **Bewegung:** `prefers-reduced-motion` beachten, wie es `js/table.js` und `js/accessory.js` tun.

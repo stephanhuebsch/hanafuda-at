@@ -56,6 +56,28 @@ class Konto(Browser):
         c.wait_for_selector("#accountIn:not([hidden])")
         coins_are(a, 5000)
 
+    def test_gutschrift_nur_einmal(self):
+        """Ein Kartendesign fällt weg, und zwei Geräte mit demselben Konto aktualisieren sich: Die Münzen dafür gibt es trotzdem nur einmal"""
+        a, b = self.world.device("Handy", **PHONE), self.world.device("Rechner", **DESKTOP)
+        account(a); sign(a, 1, "Yanagi")
+        a.wait_for_selector("#accountIn:not([hidden])")
+        account(b); sign(b, 0, "Yanagi")
+        b.wait_for_selector("#accountIn:not([hidden])")
+        old = dict(rev=2, coins=100, owned=["design:schiefer", "design:nachtblau"])
+        for page, won in ((a, 0), (b, 10)): # der Stand vor dem Update, auch der gemeinsame; am Rechner kamen danach noch zehn Münzen dazu
+            page.context.set_offline(True)
+            page.evaluate("""([old, won]) => { const info = JSON.parse(localStorage.getItem("hanafuda-konto")), change = (s, more) => Object.assign(s, old, { coins: old.coins + more }); change(info.base, 0);
+              localStorage.setItem("hanafuda-konto", JSON.stringify(info)); localStorage.setItem("hanafuda", JSON.stringify(change(JSON.parse(localStorage.getItem("hanafuda")), won))); }""", [old, won])
+        def update(page, n):
+            page.context.set_offline(False)
+            page.reload(); ready(page)
+            coins_are(page, n)
+            until(page, "async () => { const { coins } = JSON.parse(localStorage.getItem('hanafuda-konto')).base; return coins === (await import('./js/store.js')).get('coins'); }") # abgeglichen
+        update(a, 300)
+        update(b, 310)
+        update(a, 310)
+        self.assertEqual(run(a, "return store.get('owned')"), ["design:schwarz"])
+
     def test_name_und_passwort(self):
         """Was nicht geht, wird erklärt, und es entsteht kein Konto"""
         page = self.world.device("Neu", **SMALL)

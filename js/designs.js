@@ -83,9 +83,7 @@ export const DESIGNS = [
   { id: "hwatu-japan", group: "klassisch", type: "svg", edge: "#fc1c25", by: "Mliu92, CC BY-SA 4.0" },
   { id: "hwatu-schlicht", group: "klassisch", type: "webp", edge: "#d40000", inset: .09, by: "Pk0001, CC BY-SA 4.0" },
   { id: "lack", group: "klassisch", type: "webp", edge: "#f80201", dark: true, by: "devrei, MIT" },
-  { id: "schiefer", group: "klassisch", type: "svg", edge: "#0f1012", dark: true, by: MANTIA }, // diese drei erzeugt tools/dunkel/dunkel.py
-  { id: "nachtblau", group: "klassisch", type: "svg", edge: "#0b1020", dark: true, by: MANTIA },
-  { id: "schwarz", group: "klassisch", type: "svg", edge: "#000000", dark: true, by: MANTIA },
+  { id: "schwarz", group: "klassisch", type: "svg", edge: "#000000", dark: true, by: MANTIA }, // erzeugt tools/dunkel/dunkel.py
   { id: "gold", group: "klassisch", type: "svg", edge: "#c69a3e", price: 25 * PER_WIN, by: MANTIA },
   { id: "minimal", group: "modern", type: "webp", edge: "#ee4540", glow: true, by: "Jay Lee, Sungmin Kim, CC BY-NC-SA 4.0" },
   { id: "pop", group: "modern", type: "webp", edge: "#f2efe8", by: "rang, CC BY-NC 4.0" },
