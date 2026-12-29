@@ -126,11 +126,13 @@ def male(k):
         v = passe(umgefaerbt(figur("vorhang"), "rosa", "#ffffff"), 1000)
         lege(im, v.crop((0, 0, v.width, v.height - 90)).resize((1000, 1150)), 488, 1026)
     elif motiv == "kuckuck":
-        setze(pflanze(4), 800, 1010, 210, dreh=-4)
+        setze(pflanze(4), 800, 1150, 220, dreh=-4)
         setze(figur("kuckuckmond"), 470, 640, 860)
     elif motiv == "bruecke":
         setze(pflanze(5), 470, 520, 780)
-        setze(figur("bruecke"), 500, 1080, 900)
+        b = aufkleber(passe(figur("bruecke"), 1060), papier)
+        lege(im, b, b.width / 2 - 44, 1060)  # links läuft sie aus der Karte, unten steht sie im Wasser
+        wasser(im, 1060 + b.height // 2 - 96)
     elif motiv == "falter":
         setze(pflanze(6), 640, 1120, 560)
         setze(figur("falter1"), 360, 420, 640)
@@ -139,11 +141,11 @@ def male(k):
         setze(pflanze(7), 730, 560, 420, dreh=-12, sp=True)
         setze(figur("eber"), 470, 940, 880)
     elif motiv == "mond":
-        h = passe(F("huegel"), W)
-        lege(im, passe(figur("mond"), 660), 488, 560)
+        h = passe(F("huegel"), W + 16)
+        lege(im, passe(figur("mond"), 540), 680, 400)  # die Acht dahinter muss zu lesen sein
         lege(im, h, 488, 1600 - h.height / 2)
     elif motiv == "gaense":
-        h = passe(F("huegel"), W)
+        h = passe(F("huegel"), W + 16)
         lege(im, h, 488, 1700 - h.height / 2)
         setze(figur("gans2"), 610, 270, 560)
         setze(figur("gans2"), 330, 560, 560)
@@ -153,7 +155,7 @@ def male(k):
         setze(figur("schale"), 560, 1000, 760)
     elif motiv == "hirsch":
         setze(pflanze(10), 700, 330, 470, dreh=10)
-        setze(figur("ahorn"), 850, 1330, 260, dreh=60)
+        setze(figur("ahorn"), 810, 1340, 250, dreh=60)
         setze(figur("hirsch"), 430, 850, hoch=1080)
     elif motiv == "dichter":
         setze(natur(figur("weide"), 11), 150, 470, 270)
@@ -188,6 +190,18 @@ def male(k):
             setze(pflanze(monat, i == 0), x, y, b, dreh=d, sp=bool(sp))
     fuss(im, k)
     return im
+
+
+def wasser(im, y0):
+    """Wasser vor der Brücke, bis an den unteren Rand"""
+    d = ImageDraw.Draw(im)
+    welle = lambda y, a, l, v: [(x, y + a * np.sin(x / l + v)) for x in range(-20, W + 21, 6)]
+    d.polygon(welle(y0, 15, 62, 0) + [(W + 20, H + 20), (-20, H + 20)], fill="#80e3ed")
+    d.line(welle(y0, 15, 62, 0), fill="#111", width=11, joint="curve")
+    for i in range(1, 6):
+        p = welle(y0 + i * 62, 11, 48 + i * 7, i * 1.7)
+        for a, e in (((0, 46), (62, 118), (134, 170)) if i % 2 else ((12, 84), (100, 158)))[:3]:
+            d.line(p[a:e], fill="#2b93b8", width=8, joint="curve")
 
 
 def gewitter():
