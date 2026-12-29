@@ -70,6 +70,8 @@ class Blatt:
         for i, (x, y) in enumerate(p):
             r = d * (1 - .72 * i / len(p))
             self.form("ellipse", (x - r, y - r, x + r, y + r))
+            if i:
+                self.form("line", [p[i - 1], (x, y)], width=round(2 * r * S))  # sonst wird ein langer Ast zur Perlenkette
         return p
 
 
@@ -215,8 +217,12 @@ def baum(b, monat, unten=1500, oben=250, art=1, kurz=0):
                 w = np.arctan2(p[q][1] - p[q - 3][1], p[q][0] - p[q - 3][0])
                 blatt(b, p[q], w - .5, 58, 9, False), blatt(b, p[q], w + .35, 50, 9, False)
     elif monat == 10:
-        b.zweig([(M, oben - 40), (M - 90, (oben + unten) / 2 - 100), (M, unten)], 14)
+        stamm = b.zweig([(M, unten), (M - 90, (oben + unten) / 2 - 100), (M, oben - 40)], 15)
         lagen = [(M - 10, oben + 190, 330, 36), (M - 230, oben + 400, 280, 70), (M - 90, oben + 640, 300, 10), (M - 270, oben + 850, 260, 40), (M - 60, oben + 1040, 330, 60)] if art == 1 else [(M - 215, oben + 140, 280, 20), (M - 40, oben + 380, 330, 50), (M - 265, oben + 610, 270, 0), (M - 60, oben + 860, 310, 30), (M - 250, oben + 1060, 290, 60)]
+        for x, y, g, d in lagen:
+            if x < M - 80:  # jedes Blatt hängt an einem Zweig
+                fuss = min(stamm, key=lambda p: abs(p[1] - y - 170))
+                b.zweig([fuss, ((fuss[0] + x) / 2, y + 110), (x, y)], 10)
         for x, y, g, d in lagen:
             b.setze("ahorn", x, y, g, dreh=d, linie=2, frei=14)
     elif monat == 11:
@@ -231,10 +237,10 @@ def baum(b, monat, unten=1500, oben=250, art=1, kurz=0):
         b.form("line", [(M, oben + 200), (M, unten)], width=14)
         for x, y, w, g in ([(M, unten - 400, 90, 420), (M, unten - 400, 168, 400)] if n != 2 else [(M, unten - 520, 118, 430), (M, unten - 300, 172, 380)]) + ([(M, unten - 640, 200, 260)] if n == 3 else []):
             blatt(b, (x, y), np.radians(w), g, g * .72)
-            for t in (.3, .5, .7):
+            for t in (.2, .37, .54, .71):
                 for s in (-1, 1):
                     q = (x + np.cos(np.radians(w)) * g * t, y + np.sin(np.radians(w)) * g * t)
-                    b.form("polygon", _strich(q, np.radians(w) + s * .75, g * .19 * (1.1 - t * .4), 8), an=False)
+                    b.form("polygon", _strich(q, np.radians(w) + s * .75, g * .27 * (1.1 - t * .5), 9), an=False)
         for x, y0, m in [(M, oben + 60, 8), (M - 200, oben + 330, 5)] + ([(M - 320, oben + 640, 3)] if n > 1 else []):
             p = b.zweig([(M, unten - 430), (x + (M - x) * .5, y0 + 420), (x, y0)], 9)
             for j in range(m):
@@ -283,7 +289,7 @@ def male(k):
         baum(b, 4, 1532, 110, 2)
         b.farbe = kreisrund(b.farbe, M, 1040, 265)
         b.setze("kuckuck", M - 205, 1060, 370, sp=True, linie=1, frei=26)
-        b.zweig([(M, 1532), (M - 130, 1430), (80, 1440)], 14)
+        b.form("rectangle", (60, 1462, M, 1532)), zacken(b, 1462)
     elif motiv == "bruecke":
         baum(b, 5, 1200, 150, 1)
         steg(b)
@@ -328,13 +334,13 @@ def male(k):
     elif motiv == "schwalbe":
         baum(b, 11, 1532, 170, 2)
         b.setze("schwalbe", M - 190, 1010, 370, sp=False, linie=1, frei=26)
-        b.zweig([(M, 1532), (M - 150, 1440), (80, 1450)], 14)
+        b.form("rectangle", (60, 1462, M, 1532)), zacken(b, 1462)
     elif motiv == "gewitter":
         gewitter(b)
     elif motiv == "phoenix":
-        b.farbe = kreisrund(b.farbe, M, 470, 230)
+        b.farbe = kreisrund(b.farbe, M, 430, 300)
         baum(b, 12, 1532, 700, 1)
-        b.setze("phoenix", M - 224, 296, 452, linie=1, frei=22)
+        b.setze("phoenix", M - 219, 262, 410, sp=True, linie=3, frei=24)  # Kopf zum Falz: So stehen sich beide vor der Sonne gegenüber
     rahmen(b, monat, art)
     return zusammen(b, grund, zweit, k)
 
@@ -474,9 +480,10 @@ def zusammen(b, grund, zweit, k):
                 d.polygon(q([(W / 2 + sx * 104, y + 44), (W / 2 + sx * 66, y + 70), (W / 2 + sx * 104, y + 96)]), fill=0)
         band = np.array(s.resize((W, H), Image.LANCZOS)) / 255
         rand = np.clip(nd.gaussian_filter((nd.binary_fill_holes(band > .5)).astype(float), 1), 0, 1)
-        weit = np.clip(28 - nd.distance_transform_edt(rand < .5), 0, 1)
-        schnittbild = schnittbild * (1 - weit * (np.mgrid[:H, :W][0] > 74))
+        # Der Schnitt läuft unter dem Band durch, sonst schwebten daneben lose Reste. Dazwischen ein heller Streifen, damit es sich abhebt
+        unter = np.clip(12.5 - nd.distance_transform_edt(rand < .5), 0, 1)
         bild = lage(bild, np.array(SCHWARZ, float) + faser(7)[..., None] * .5, schnittbild, .5)
+        bild = lage(bild, papier(grund, 9), unter, .45)
         bild = lage(bild, papier("#c5291f" if SCHLEIFEN[monat] != "blau" else "#3c4f97", 5), band, .5)
     else:
         bild = lage(bild, np.array(SCHWARZ, float) + faser(7)[..., None] * .5, schnittbild, .5)
