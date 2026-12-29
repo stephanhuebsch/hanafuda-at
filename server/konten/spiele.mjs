@@ -1,17 +1,23 @@
-// Was partien.mjs über jedes Spiel wissen muss. Die Regeln und die Bots sind dieselben wie in der App (js/), gespielt wird gegen Menschen immer nach
-// Nintendo und sechs Runden.
+// Was partien.mjs über jedes Spiel wissen muss. Die Regeln und die Bots sind dieselben wie in der App (js/). Gegen Unbekannte wird immer nach Nintendo und sechs
+// Runden gespielt, mit Freunden (einladungen.mjs) nach deren eigenen Regeln.
 //
 // seats: so viele spielen mit · between: Millisekunden, die am Beginn einer Runde zur Bedenkzeit dazukommen (Ergebnis ansehen, austeilen, Kombinationen auf der
-// Hand) · create(geber) · engine: die Regeln · bot(stand, gegner): was die KI für den tut, der am Zug ist · side(stand, p): der Stand, wie ihn Spieler p sieht, der bei
+// Hand) · create(geber, regeln, runden) · rulesIn(regeln): eigene Regeln, die von außen kommen; was darin fehlt oder nicht stimmt, ist wie bei Nintendo · engine: die Regeln · bot(stand, gegner): was die KI für den tut, der am Zug ist · side(stand, p): der Stand, wie ihn Spieler p sieht, der bei
 // sich selbst immer Spieler 0 ist · masked(stand): ohne alles, was er noch nicht sehen darf, dort steht null
 import { matches, play } from "../../js/capture.js";
 import { chooseGiveUp, chooseOn, choosePick as pickFor88, choosePlay as playFor88 } from "../../js/hachihachi-ai.js";
 import * as hachihachi from "../../js/hachihachi-engine.js";
-import { NINTENDO } from "../../js/hachihachi-values.js";
+import { NINTENDO, VALUES } from "../../js/hachihachi-values.js";
 import { chooseKoi, choosePick, choosePlay, view } from "../../js/koikoi-ai.js";
 import * as koikoi from "../../js/koikoi-engine.js";
 
-const ROUNDS = 6;
+export const ROUNDS = [3, 6, 12]; // wie in js/game-rules.js
+const USUAL = 6;
+// choices: Regeln, die nicht nur an oder aus sind
+const adopt = (base, choices = {}) => (rules) => Object.fromEntries(Object.entries(base).map(([id, value]) => {
+  const wish = rules?.[id];
+  return [id, (choices[id] ? choices[id].includes(wish) : typeof wish === "boolean") ? wish : value];
+}));
 // Reihum gedreht, sodass p vorn steht; und die Nummer, die Spieler q dabei bekommt
 export const turned = (list, p) => list.map((_, i) => list[(i + p) % list.length]);
 export const seatFor = (q, p, n) => (q === null || q === undefined ? q : (q - p + n) % n);
@@ -30,7 +36,8 @@ export const GAMES = {
   koikoi: {
     seats: 2,
     between: 3e4,
-    create: (dealer) => koikoi.newMatch(koikoi.NINTENDO, ROUNDS, dealer),
+    create: (dealer, rules = koikoi.NINTENDO, rounds = USUAL) => koikoi.newMatch(rules, rounds, dealer),
+    rulesIn: adopt(koikoi.NINTENDO),
     engine: { ...koikoi, play },
     async bot(s, level) {
       const seen = view(s, s.turn);
@@ -47,7 +54,8 @@ export const GAMES = {
   hachihachi: {
     seats: 3,
     between: 4e4,
-    create: (dealer) => hachihachi.newMatch(NINTENDO, ROUNDS, dealer),
+    create: (dealer, rules = NINTENDO, rounds = USUAL) => hachihachi.newMatch(rules, rounds, dealer),
+    rulesIn: adopt(NINTENDO, { values: Object.keys(VALUES) }),
     engine: hachihachi,
     async bot(s, level) {
       const who = s.turn;

@@ -14,8 +14,8 @@ const PATIENCE = 30; // Sekunden, nach denen es einen Bot zur Wahl gibt
 const MEET = 2600; // Millisekunden, die der Gegner vor der Partie zu sehen ist
 
 const $ = (id) => document.getElementById(id);
-const faceOf = ({ avatar, bot }) => portrait(bot || `avatar:${avatar}`);
-const listed = (names) => names.reduce((a, b) => t("duel.and", a, b));
+export const faceOf = ({ avatar, bot }) => portrait(bot || `avatar:${avatar}`);
+export const listed = (names) => names.reduce((a, b) => t("duel.and", a, b));
 export const namesOf = (foes) => listed(foes.map(({ name, bot }) => name || t(`level.${bot}`)));
 const met = (v) => !!v && v.won + v.lost + v.tied > 0;
 // Die Bilanz gegen jeden Menschen, mit dem es schon eine gibt
@@ -43,7 +43,7 @@ export const avoidLines = (foes) => foes.filter(({ bot }) => !bot).map(({ name }
 
 // buttons: [{ label, value, className }]; Escape und „Zurück“ zählen wie der letzte
 let answer = null, leaving = false; // leaving: Gerade steht die Frage, ob man aufgeben will
-function card({ title, body, buttons, sound = "auf" }) {
+export function card({ title, body, buttons, sound = "auf" }) {
   const dialog = $("duelDialog");
   $("duelTitle").textContent = title;
   $("duelBody").replaceChildren(...body);
@@ -56,10 +56,11 @@ function card({ title, body, buttons, sound = "auf" }) {
   $("duelActions").hidden = !buttons.length;
   if (!dialog.open || sound) openSheet(dialog, { sound });
   $("duelActions").firstChild?.focus({ preventScroll: true });
+  dialog.scrollTop = 0; // beim Öffnen rückt der Browser den ersten Knopf ins Bild
   return new Promise((done) => { answer = done; });
 }
 // Unter der Uhr: Man darf inzwischen woanders hin
-function callMe() {
+export function callMe() {
   const line = el("p", "quiet-line"), told = () => { line.textContent = t(allowed() ? "notify.on" : "notify.off"); };
   if (allowed()) told();
   else if (mayAsk()) {
@@ -70,8 +71,8 @@ function callMe() {
   } else line.hidden = true;
   return line;
 }
-const close = () => { answer = null; return closeSheet($("duelDialog")); };
-async function choose(options) { const value = await card(options); await close(); return value; }
+export const close = () => { answer = null; return closeSheet($("duelDialog")); };
+export async function choose(options) { const value = await card(options); await close(); return value; }
 
 // Liefert das Duell, "bot", wenn man nicht länger warten will, oder null
 export async function findFoe(game) {
@@ -107,16 +108,18 @@ export async function findFoe(game) {
   clearInterval(timer);
   if (!found || "value" in found) { await close(); return found?.value ?? null; }
   // Da ist jemand. Läuft die Partie schon länger, etwa von einem anderen Gerät aus, geht es gleich weiter
-  if (found.fresh) {
-    navigator.vibrate?.(30);
-    play("erfolg");
-    callBack(t("duel.found", namesOf(found.nothing().foes)), { notify: true });
-    const all = found.nothing().foes, before = versusLines(all, found.versus), people = all.filter(({ bot }) => !bot).length;
-    card({ title: namesOf(all), body: [el("div", "seek-found", ...all.map(faceOf)), ...(before.length ? before : [el("p", "", t("duel.firstTime", people))])], buttons: [], sound: null });
-    await new Promise((done) => setTimeout(done, MEET));
-  }
+  if (found.fresh) await introduce(found);
   await close();
   return found;
+}
+// Stellt vor der Partie kurz die Gegner vor
+export async function introduce(duel) {
+  navigator.vibrate?.(30);
+  play("erfolg");
+  const all = duel.nothing().foes, before = versusLines(all, duel.versus), people = all.filter(({ bot }) => !bot).length;
+  callBack(t("duel.found", namesOf(all)), { notify: true });
+  card({ title: namesOf(all), body: [el("div", "seek-found", ...all.map(faceOf)), ...(before.length ? before : [el("p", "", duel.friends ? t("friends.begins") : t("duel.firstTime", people))])], buttons: [], sound: null });
+  await new Promise((done) => setTimeout(done, MEET));
 }
 
 // true: aufgeben. Geht die Partie inzwischen zu Ende, erledigt sich die Frage
@@ -124,13 +127,13 @@ export function askLeave(duel) {
   const others = duel.names((who) => !duel.quit[who]);
   duel.result.then(() => { if (leaving) answer?.(false); });
   leaving = true;
-  return choose({ title: t("duel.leaveTitle"), body: [el("p", "", others.length === 1 ? t("duel.leaveText", others[0]) : t("duel.leaveTextMore"))],
+  return choose({ title: t("duel.leaveTitle"), body: [el("p", "", others.length === 1 ? t("duel.leaveText", others[0], duel.friends) : t("duel.leaveTextMore", duel.friends))],
   buttons: [{ label: t("duel.resign"), value: true, className: "red" }, { label: t("duel.stay"), value: false, className: "primary" }] }).finally(() => { leaving = false; });
 }
 export const tellError = (key) => choose({ title: t("duel.failed"), body: [el("p", "", t(key))], buttons: [{ label: t("close"), value: null, className: "primary" }] });
 
 // Auf der Startseite: Läuft noch eine Partie, oder ging eine zu Ende, während man weg war? count(ergebnis) zählt sie und liefert die Münzen.
-// Liefert true, wenn der Mensch in die laufende zurück will. waits: Dort sitzt jemand und wartet, also auch fragen, wenn etwas anderes offen ist oder man schon spielt
+// Liefert true, wenn der Mensch in die laufende zurück will, oder den Code seiner Einladung, wenn dort jemand auf ihn wartet. waits: Dort sitzt jemand und wartet, also auch fragen, wenn etwas anderes offen ist oder man schon spielt
 export async function checkDuels(count, resign, waits = false) {
   const busy = () => (waits ? $("duelDialog").open : !!document.querySelector("dialog[open]") || !!location.hash);
   let found;
@@ -143,8 +146,11 @@ export async function checkDuels(count, resign, waits = false) {
   if (news.length) await choose({ title: t("duel.meanwhile"), body: news.flatMap(([result, coins]) => [
     el("p", "versus", faceOf(result.foes[0]), el("span", "", t(`duel.late.${result.outcome}`, namesOf(result.foes)), ...(coins ? [" ", t("duel.lateCoins", coins)] : [])))]),
     buttons: [{ label: t("close"), value: null, className: "primary" }] });
-  const { match } = found;
-  if (!match || busy()) return false;
+  const { match, room } = found;
+  if (busy()) return false;
+  if (!match && room) return choose({ title: t("friends.waitingTitle"), body: [...room.people.map((x) => el("p", "versus", faceOf(x), el("span", "", x.name))), el("p", "", t("friends.waitingText", room.people.map((x) => x.name)))],
+    buttons: [{ label: t("friends.toTable"), value: room.code, className: "primary" }, { label: t("duel.later"), value: false }] });
+  if (!match) return false;
   const back = await choose({ title: t(waits ? "duel.waits" : "duel.running"), body: [el("p", "versus", faceOf(match.foes[0]), el("span", "", waits ? t("duel.waitsText", namesOf(match.foes)) : t("duel.runningText", namesOf(match.foes), match.round, match.rounds, match.scores)))],
     buttons: [{ label: t(waits ? "duel.join" : "duel.back"), value: true, className: "primary" }, { label: t("duel.resign"), value: "resign", className: "red" }, { label: t("duel.later"), value: false }] });
   if (back === "resign") { try { await resign(match.id); } catch { await tellError("account.offline"); } return false; }

@@ -29,8 +29,8 @@ after(() => { accounts.hangUp(); server.close(); server.closeAllConnections(); a
 const until = async (ok, what = "") => { for (let i = 0; i < 1000; i++) { if (ok()) return; for (const p of everyone) if (p.broken) throw p.broken; await new Promise((go) => setTimeout(go, 5)); } throw new Error(`kam nicht: ${what}`); };
 
 const everyone = [], GAMES = { koikoi: { rules: { ...koikoi, play }, set: koikoi.NINTENDO }, hachihachi: { rules: hachihachi, set: NINTENDO } };
-// Ein Spieler: Anfragen, der offene Kanal und der Stand, wie ihn die App führt
-async function player(name) {
+// Ein Besucher: Anfragen, der offene Kanal und der Stand, wie ihn die App führt
+function visitor(name) {
   const address = `10.1.0.${++ip}`, self = { name, heard: [], cookie: "" };
   const head = () => ({ "Content-Type": "application/json", "X-Forwarded-For": address, Cookie: self.cookie });
   self.ask = async (method, path, value) => {
@@ -62,9 +62,11 @@ async function player(name) {
     if (e.type === "step") self.step(e);
     if (e.type === "over") self.over = e;
     if (e.type === "status") Object.assign(self, { away: e.away, quit: e.quit });
+    if (e.type === "room") self.room = e;
+    if (e.type === "again") self.again = e;
   };
   self.deal = ({ k, start: s }) => {
-    self.s = Object.assign(fillIn(s), { rules: GAMES[self.view.game].set, rounds: 6 });
+    self.s = Object.assign(fillIn(s), { rules: self.view.rules, rounds: self.view.rounds });
     assert.equal(s.round, k + 1);
     const shown = (s.handYaku || []).flat().flatMap((y) => y.cards); // Kombinationen auf der Hand liegen offen
     if (s.phase !== "roundEnd") assert.deepEqual([...s.hands.slice(1).flat(), ...s.deck].filter((c) => c !== null && !shown.includes(c)), [], "verdeckte Karten verraten");
@@ -89,6 +91,11 @@ async function player(name) {
   };
   self.move = (move = self.wish(), n = self.n) => self.ask("POST", "play/move", { match: self.view.id, n, move });
   everyone.push(self);
+  return self;
+}
+// … und einer mit Konto
+async function player(name) {
+  const self = visitor(name);
   assert.equal((await self.ask("POST", "account", { name, password: "drei rote Schleifen" })).status, 200);
   return self;
 }
@@ -490,4 +497,186 @@ test("Hachi-Hachi: Zwei spielen weiter, wenn der dritte aufgibt", async () => {
   assert.equal(a.over.outcome, a.over.scores[0] > Math.max(theirs, other) ? "won" : other > a.over.scores[0] ? "lost" : "none");
   assert.deepEqual(a.over.versus[sat], { won: Number(a.over.scores[0] > theirs), lost: 0, tied: 0 });
   assert.equal(row("SELECT count(*) AS n FROM games").n, 0);
+});
+
+/* ---------- Einladungen und Revanche ---------- */
+const pause = () => new Promise((go) => setTimeout(go, 50));
+const HOUSE = { ...koikoi.NINTENDO, rain: true, instant: false, once: true };
+// Lädt ein und wartet; liefert den Code
+async function invite(host, value = {}) {
+  const { code, status } = await host.ask("POST", "play/room", { game: "koikoi", rules: HOUSE, rounds: 3, avatar: "mond", ...value });
+  assert.equal(status, 200);
+  await host.listen(`?friends=1&room=${code}`);
+  return code;
+}
+async function accept(p, code, name = p.name) {
+  const answer = await p.ask("POST", "play/room/join", { code, name, avatar: "reh" });
+  assert.equal(answer.status, 200, JSON.stringify(answer));
+  await p.listen(`?friends=1&room=${code}`);
+}
+
+test("Einladung: mit eigenen Regeln gegen einen Gast ohne Konto", async () => {
+  const a = await player("Gastgeber"), b = visitor("Fred"), code = await invite(a);
+  assert.match(code, /^[2-9A-HJKMNP-Z]{6}$/);
+  assert.deepEqual([a.room.host, a.room.people], [true, [{ name: "Gastgeber", avatar: "mond", there: true, me: true }]]);
+  // Was der andere sieht, bevor er annimmt; der Code geht auch klein geschrieben
+  const seen = await b.ask("GET", `play/room?code=${code.toLowerCase()}`);
+  assert.deepEqual([seen.host.name, seen.rules, seen.rounds, seen.mine, seen.full], ["Gastgeber", HOUSE, 3, false, false]);
+  for (const path of ["play", "play/foes"]) assert.equal((await b.ask("GET", path)).status, 401); // noch ist er niemand
+  assert.equal((await b.ask("POST", "play/room", { game: "koikoi" })).status, 401); // einladen nur mit Konto
+  for (const [name, error] of [["x".repeat(21), "guestBad"], ["<b>", "guestBad"], ["Hitler", "nameNo"], ["Admin", "nameNo"]]) assert.equal((await b.ask("POST", "play/room/join", { code, name })).error, error, name);
+  await accept(b, code, "  Fred  Feuer ");
+  await until(() => a.view && b.view, "Partie");
+  assert.deepEqual([a.view.friends, a.view.rules, a.view.rounds], [true, HOUSE, 3]);
+  assert.deepEqual([a.view.foes, b.view.foes], [[{ name: "Fred Feuer", avatar: "reh", guest: true }], [{ name: "Gastgeber", avatar: "mond" }]]);
+  assert.deepEqual([a.view.versus, b.view.versus], [[null], [null]]);
+  assert.equal(row("SELECT count(*) AS n FROM rooms").n, 0); // verbraucht
+  assert.equal((await b.ask("GET", `play/room?code=${code}`)).error, "roomGone");
+  assert.ok(a.view.clock.ms > 1e5); // unter Freunden ist mehr Zeit
+  // Niemand schaut zu, und eine ältere App, die eigene Regeln nicht kennt, erfährt davon nichts
+  assert.notEqual((await (await fetch(`${base}watch?not=`)).json()).match?.id, a.view.id);
+  assert.equal((await fetch(`${base}watch/round?id=${a.view.id}&k=0`)).status, 404);
+  assert.equal((await a.ask("GET", "play")).match, null);
+  assert.equal((await a.ask("GET", "play?friends=1")).match.id, a.view.id);
+  await playOn(a, b, 4);
+  // Neustart: Der Gast ist noch derselbe
+  accounts.hangUp(); accounts.close(); start();
+  await a.listen(`?friends=1&match=${a.view.id}&after=${a.n}`); await b.listen("?friends=1");
+  assert.deepEqual(b.s.field, a.s.field);
+  await playOn(a, b);
+  assert.equal(a.over.friends, true);
+  assert.deepEqual(a.over.record.rules, HOUSE);
+  assert.equal(positions(GAMES.koikoi, a.over.record).length, 3);
+  assert.deepEqual(positions(GAMES.koikoi, b.over.record).at(-1).at(-1).s.scores, b.over.scores);
+  // Keine Spielstärke, keine Bilanz; jeder zählt sein Ergebnis einmal
+  assert.equal(row("SELECT count(*) AS n FROM players JOIN accounts ON id = account WHERE name = ?", "Gastgeber").n, 0);
+  assert.deepEqual((await a.ask("GET", "play/foes")).foes, []);
+  for (const p of [a, b]) {
+    assert.deepEqual((await p.ask("GET", "play?friends=1")).results.map((r) => r.id), [a.view.id]);
+    for (const first of [true, false]) assert.equal((await p.ask("POST", "play/claim", { match: a.view.id })).first, first);
+    assert.deepEqual((await p.ask("GET", "play?friends=1")).results, []);
+  }
+  for (const [method, path] of [["GET", "play/foes"], ["GET", "state?rev=0"], ["GET", "matches"], ["DELETE", "account"]]) assert.equal((await b.ask(method, path, method === "GET" ? undefined : {})).status, 401, path); // ein Gast darf nur spielen
+  assert.equal((await b.ask("POST", "play/seek", { game: "koikoi", v: 1 })).status, 401);
+});
+
+test("Einladung: weg, zurück, zurückgezogen, abgelaufen, voll", async () => {
+  const a = await player("Wirt"), b = visitor("Gast"), c = visitor("Dritter"), code = await invite(a, { rules: { sake: "ja", unsinn: true, rain: true }, rounds: 99 });
+  assert.deepEqual([a.room.rules, a.room.rounds], [{ ...koikoi.NINTENDO, rain: true }, 3]); // Unsinn zählt nicht
+  // Der Einladende verschickt gerade den Link: Erst wenn er zurück ist, geht es los
+  a.stop.abort();
+  await pause();
+  await accept(b, code, "");
+  await pause();
+  assert.equal(b.view, undefined);
+  assert.deepEqual(b.room.people.map((x) => [x.name, x.there, x.me]), [["Wirt", false, false], ["Gast", true, true]]);
+  assert.equal((await c.ask("POST", "play/room/join", { code })).error, "roomFull");
+  assert.deepEqual((await a.ask("GET", "play?friends=1")).room, { code, game: "koikoi", people: [{ name: "Gast", avatar: "reh" }] }); // die App sagt ihm, dass jemand wartet
+  accounts.hangUp(); accounts.close(); start(); // auch ein Neustart ändert daran nichts
+  await b.listen(`?friends=1&room=${code}`);
+  await a.listen(`?friends=1&room=${code}`);
+  await until(() => a.view && b.view, "Partie");
+  await b.ask("POST", "play/leave", { match: a.view.id });
+  await until(() => a.over && b.over, "Ende");
+  // Eine neue zieht die alte zurück; ein Gast kann auch wieder aufstehen
+  const old = await invite(a), next = await invite(a);
+  assert.equal((await b.ask("GET", `play/room?code=${old}`)).error, "roomGone");
+  a.stop.abort();
+  await pause();
+  await accept(b, next);
+  await b.ask("DELETE", `play/room?code=${next}`);
+  assert.deepEqual((await c.ask("GET", `play/room?code=${next}`)).others, []);
+  await accept(c, next);
+  await a.ask("DELETE", `play/room?code=${next}`);
+  await until(() => c.room.gone, "zurückgezogen");
+  // Nach einem Tag gilt sie nicht mehr
+  const last = await invite(a);
+  clock += 864e5;
+  assert.equal((await c.ask("GET", `play/room?code=${last}`)).error, "roomGone");
+  accounts.tick();
+  await until(() => a.room.gone && a.room.code === last, "abgelaufen");
+  assert.equal(row("SELECT count(*) AS n FROM rooms").n, 0);
+  // Codes durchprobieren
+  const thief = visitor("Dieb");
+  for (let i = 0; i < 40; i++) assert.equal((await thief.ask("GET", `play/room?code=AAAAA${i % 8 + 2}`)).status, 404);
+  assert.equal((await thief.ask("GET", `play/room?code=${last}`)).status, 429);
+});
+
+test("Einladung zu Hachi-Hachi: zu dritt, oder zu zweit mit einer Figur", async () => {
+  const a = await player("Hausherrin"), b = await player("Freundin"), c = visitor("Freund"), rules = { ...NINTENDO, values: "kan", handBonus: true };
+  let code = await invite(a, { game: "hachihachi", rules });
+  await accept(b, code);
+  await until(() => a.room.people.length === 2 && a.room.people[1].there, "eine ist da");
+  assert.equal((await b.ask("POST", "play/room/start", { code })).status, 409); // nur wer einlädt
+  await accept(c, code);
+  await until(() => [a, b, c].every((p) => p.view), "Partie");
+  assert.deepEqual(a.view.rules, rules);
+  await playAll([a, b, c], 6);
+  sameTable([a, b, c]);
+  for (const p of [a, b]) await p.ask("POST", "play/leave", { match: a.view.id });
+  await until(() => c.over && a.over, "Ende");
+  // Die Bilanz gilt auch unter Freunden, wenn beide ein Konto haben
+  assert.equal((await b.ask("GET", "play/foes?game=hachihachi")).foes.length, 0); // sie hat nach a aufgegeben, also zählt es zwischen den beiden nicht
+  assert.equal((await a.ask("GET", "play/foes?game=hachihachi")).foes[0].name, "Freundin");
+  for (const p of [a, b, c]) p.view = undefined;
+  code = await invite(a, { game: "hachihachi" });
+  assert.equal((await a.ask("POST", "play/room/start", { code })).status, 409);
+  await accept(b, code);
+  await until(() => a.room.people[1]?.there, "eine ist da");
+  assert.equal((await a.ask("POST", "play/room/start", { code })).status, 200);
+  await until(() => a.view && b.view, "Partie");
+  assert.equal(a.view.foes.filter((f) => f.bot).length, 1);
+  await a.ask("POST", "play/leave", {});
+});
+
+test("Revanche: dieselben Leute, dieselben Regeln", async () => {
+  const a = await player("Rosa"), b = visitor("Bernd"), code = await invite(a);
+  await accept(b, code);
+  await until(() => a.view && b.view, "Partie");
+  const first = a.view.id;
+  await playOn(a, b);
+  await until(() => a.again && b.again, "beide sind noch da");
+  assert.deepEqual([a.again.there, a.again.wants], [[true, true], [false, false]]);
+  await a.ask("POST", "play/again", { match: first });
+  await until(() => b.again.wants[1], "b hört davon");
+  await a.ask("POST", "play/again", { match: first, on: false }); // doch nicht
+  await until(() => !b.again.wants[1], "zurückgenommen");
+  await b.ask("POST", "play/again", { match: first });
+  assert.equal(a.view.id, first);
+  await a.ask("POST", "play/again", { match: first });
+  await until(() => a.view.id !== first && a.view.id === b.view.id, "Revanche");
+  assert.deepEqual([a.view.rules, a.view.rounds, a.view.friends], [HOUSE, 3, true]);
+  // Einer geht: Der andere erfährt es
+  const second = a.view.id;
+  await b.ask("POST", "play/leave", { match: second });
+  await until(() => a.over && a.again.match === second && a.again.there[1], "Ende");
+  await a.ask("POST", "play/again", { match: second });
+  b.stop.abort();
+  await until(() => !a.again.there[1], "b ist gegangen");
+  assert.equal((await a.ask("POST", "play/again", { match: "weg" })).status, 404);
+});
+
+test("Revanche gegen Unbekannte; wer den anderen meidet, wird nicht gefragt, und der erfährt nichts", async () => {
+  const [a, b] = await pairUp("Tulpe", "Veilchen"), first = a.view.id;
+  await b.ask("POST", "play/leave", { match: first });
+  await until(() => a.again?.there[1] && b.again?.there[1], "Ende");
+  await a.ask("POST", "play/again", { match: first });
+  await b.ask("POST", "play/again", { match: first });
+  await until(() => a.view.id !== first && b.view.id === a.view.id, "Revanche");
+  assert.deepEqual([a.view.friends, a.view.rounds], [false, 6]);
+  const second = a.view.id;
+  await a.ask("POST", "play/leave", { match: second });
+  await until(() => a.again.match === second && b.again.match === second, "Ende");
+  await b.ask("POST", "play/avoid", { name: "Tulpe", on: true });
+  await a.ask("POST", "play/again", { match: second });
+  await pause();
+  assert.deepEqual([b.again.wants, a.again.wants, a.again.there], [[false, false], [true, false], [true, true]]);
+  await b.ask("POST", "play/again", { match: second });
+  await pause();
+  assert.equal(a.view.id, second);
+  assert.deepEqual(a.again.wants, [true, false]);
+  // Wer weitersucht, ist nicht mehr da
+  await b.listen();
+  b.stop.abort();
+  accounts.tick();
 });

@@ -5,8 +5,10 @@
 //   drawn(): Karte, die danach vom Stapel kam · hands(): womit alle in die Runde gingen, sobald sie vorbei ist · next(): die nächste Runde oder null
 // people: wer mitspielt, je Gegner { name, avatar } oder null für einen Bot. Welche Karte der Server nicht verrät, für die liegt irgendeine andere da, s. hidden.js. Passt etwas nicht zusammen oder ist der Tisch weit
 // zurück, etwa nach einer Pause im Hintergrund, holt rebuild() den ganzen Stand neu.
+//
+// Freunde (friends) kommen über eine Einladung (js/friends.js) an den Tisch, nach eigenen Regeln, auch ohne Konto: Dann ist man Gast, und der Server erkennt einen an einem Cookie.
 import { request, isSignedIn } from "./account.js";
-import { callBack } from "./attention.js";
+import { allowed, callBack } from "./attention.js";
 import { play } from "./capture.js";
 import * as hachihachi from "./hachihachi-engine.js";
 import { NINTENDO } from "./hachihachi-values.js";
@@ -19,6 +21,7 @@ import { HUMAN } from "./opponents.js";
 const V = 1; // wie in server/konten/partien.mjs
 const QUIET = 40000, STALE = 20000; // Millisekunden: Der Server meldet sich alle 15 Sekunden. Hört man so lange nichts, ist der Kanal tot; STALE gilt beim Zurückkommen
 const BEHIND = 4; // so viele Entscheidungen zurück wird nicht mehr nachgespielt
+const GUEST = "hanafuda-gast", GUEST_DAYS = 2; // im localStorage: { name, at }, wer ohne Konto mitgespielt hat; so lange gilt auch sein Cookie
 const HURRY = 10000; // so kurz vor dem Ende der Bedenkzeit steht es dabei
 const ENGINES = { koikoi: [{ ...koikoi, play }, koikoi.NINTENDO], hachihachi: [hachihachi, NINTENDO] };
 const alike = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -26,7 +29,7 @@ const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
 let source = null, heard = 0, tries = 0, again = 0;
 let current = null; // das laufende Duell
-let asking = null; // { game, avatar, onQueue, done, fail }: Jemand sucht Gegner oder, ohne avatar, die laufende Partie
+let asking = null; // { game, avatar, onQueue, done, fail }: Jemand sucht Gegner oder, ohne avatar, die laufende Partie · { room, onRoom, done, fail }: Er sitzt in einer Einladung und wartet
 
 /* ---------- Der Kanal ---------- */
 const wanted = () => !!asking || (!!current && !current.over);
@@ -34,7 +37,8 @@ function connect() {
   source?.close();
   clearTimeout(again);
   heard = Date.now();
-  const mine = source = new EventSource(`api/play/live${current && !current.lost ? `?match=${current.id}&after=${current.known}` : ""}`);
+  const query = new URLSearchParams({ friends: 1, ...(current && !current.lost && { match: current.id, after: current.known }), ...(asking?.room && { room: asking.room }) });
+  const mine = source = new EventSource(`api/play/live?${query}`);
   mine.onmessage = (e) => {
     if (mine !== source) return;
     heard = Date.now();
@@ -65,6 +69,8 @@ function failed(reason) {
 setInterval(() => { if (source && Date.now() - heard > QUIET) connect(); }, 5000);
 addEventListener("online", () => { if (wanted()) connect(); });
 document.addEventListener("visibilitychange", () => {
+  // Handys halten verdeckte Apps an. Dann soll niemand glauben, man säße da und sähe zu, wie die Partie beginnt; außer man lässt sich benachrichtigen
+  if (document.hidden && asking?.room && matchMedia("(pointer: coarse)").matches && !allowed()) return hangUp();
   if (document.hidden || !wanted()) return;
   if (!source || Date.now() - heard > STALE) connect();
   else if (current?.behind()) current.rebuild();
@@ -79,10 +85,16 @@ async function hear(e) {
     current = createDuel(e);
     return answer(current);
   }
+  if (e.type === "room") {
+    if (asking?.room !== e.code) return;
+    if (e.gone) failed("roomGone"); else asking.onRoom(e);
+    return;
+  }
   if (e.type === "queue") return asking?.onQueue?.(e.there, e.others);
   if (e.type !== "none") { if (e.match === current?.id) current.hear(e); return; }
   if (current && !current.over) return current.finished();
   if (!asking) return;
+  if (asking.room) return failed("roomGone");
   if (!asking.avatar) return answer(null);
   try { await request("POST", "play/seek", { game: asking.game, avatar: asking.avatar, v: V }); } catch (x) { if (x.status && x.message !== "noStream") failed(x.message); else retry(); }
 }
@@ -99,7 +111,7 @@ function createDuel(view) {
   const on = {};
   let starts, steps, sent, waiting, k, clock, timer = 0, offline = false, calling = 0;
   const [rules, set] = ENGINES[view.game], people = view.foes.map((foe) => (foe.bot ? null : foe)), foes = view.foes.map((foe) => foe.bot || HUMAN);
-  const begin = (round) => Object.assign(fillIn(starts.get(round)), { rules: { ...set }, rounds: view.rounds, foes, people });
+  const begin = (round) => Object.assign(fillIn(starts.get(round)), { rules: { ...set, ...view.rules }, rounds: view.rounds, foes, people });
   const stepAt = (n) => (steps.has(n) ? Promise.resolve(steps.get(n)) : new Promise((done) => waiting.set(n, [...(waiting.get(n) || []), done])));
   const setClock = ({ who, ms }) => {
     clearTimeout(timer);
@@ -107,7 +119,7 @@ function createDuel(view) {
     if (clock && !who) timer = setTimeout(() => on.change?.(), Math.max(0, ms - HURRY));
   };
   const d = {
-    id: view.id, game: view.game, people, foes, versus: view.versus, on, over: null, lost: false, away: [], quit: [], known: 0, at: 0,
+    id: view.id, game: view.game, friends: !!view.friends, people, foes, versus: view.versus, on, over: null, lost: false, away: [], quit: [], known: 0, at: 0,
     names: (which) => people.filter((x, i) => x && which(i + 1)).map((x) => x.name),
     // Hier kommt kein Ergebnis mehr. reason: gone, der Server weiß von der Partie nichts mehr, oder signedOut
     nothing: (reason = "gone") => ({ id: d.id, game: d.game, outcome: "none", reason, foes: view.foes, scores: [0, ...foes.map(() => 0)], away: [], quit: [], record: null }),
@@ -179,7 +191,7 @@ function createDuel(view) {
       return away.length ? ["duel.foeAway", away] : null;
     },
     setOffline(now) {
-      if (offline === now) return;
+      if (offline === now || d.over) return;
       offline = now;
       on.change?.();
     },
@@ -199,7 +211,7 @@ function createDuel(view) {
     // Der Server kennt die Partie nicht mehr: Vielleicht liegt das Ergebnis noch da
     async finished() {
       try {
-        const { results } = await request("GET", "play"), mine = results.find((r) => r.id === d.id);
+        const { results } = await look(), mine = results.find((r) => r.id === d.id);
         if (!d.over) d.end(mine || d.nothing());
       } catch { retry(); }
     },
@@ -267,8 +279,29 @@ export function letGo() {
   hangUp();
   current = null;
 }
-// { match: läuft gerade eine, results: beendete, die noch kein Gerät gezählt hat }
-export const look = () => (isSignedIn() ? request("GET", "play") : Promise.resolve({ match: null, results: [] }));
+
+/* ---------- Mit Freunden, s. js/friends.js ---------- */
+const guest = () => { try { return JSON.parse(localStorage.getItem(GUEST)); } catch { return null; } };
+const isGuest = () => !isSignedIn() && Date.now() - (guest()?.at || 0) < GUEST_DAYS * 864e5;
+export const guestName = () => guest()?.name || ""; // wie man sich zuletzt genannt hat
+// Liefert den Code für den Link
+export const invite = async (game, rules, rounds, avatar) => (await request("POST", "play/room", { game, rules, rounds, avatar })).code;
+export const peek = (code) => request("GET", `play/room?code=${encodeURIComponent(code)}`);
+// name: ohne Konto, wie man am Tisch heißen will
+export async function accept(code, avatar, name) {
+  await request("POST", "play/room/join", { code, avatar, name });
+  if (!isSignedIn()) try { localStorage.setItem(GUEST, JSON.stringify({ name, at: Date.now() })); } catch { /* voll oder gesperrt: Dann fragt nach einem Neustart niemand, ob man zurück will */ }
+}
+export const startRoom = (code) => request("POST", "play/room/start", { code });
+// Wer eingeladen hat, zieht zurück, ein anderer steht nur auf
+export const withdraw = (code) => request("DELETE", `play/room?code=${encodeURIComponent(code)}`).catch(() => {});
+// Wartet am Tisch. onRoom(e) bei jeder Änderung, s. show() in einladungen.mjs; löst mit dem Duell auf, mit null nach letGo()
+export function enterRoom(code, onRoom) {
+  letGo();
+  return new Promise((done, fail) => { asking = { room: code, onRoom, done, fail }; connect(); });
+}
+// { match: läuft gerade eine, results: beendete, die noch kein Gerät gezählt hat, room: In der eigenen Einladung wartet jemand }
+export const look = () => (isSignedIn() || isGuest() ? request("GET", "play?friends=1") : Promise.resolve({ match: null, results: [] }));
 // Zählt dieses Gerät das Ergebnis? Nur eines soll es tun
 export const claim = async (match) => (await request("POST", "play/claim", { match })).first;
 // { foes: die Bilanz gegen jeden, avoided: die Namen derer, die man nicht mehr treffen will }

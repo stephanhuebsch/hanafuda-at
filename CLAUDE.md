@@ -162,6 +162,10 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   hinterher · `js/game-duel.js`: was dabei am Tisch anders ist. Wer weg ist, für den spielt ein Bot; die Regeln dazu stehen oben in `partien.mjs`. Der Server benutzt die Regeln und
   Bots aus `js/` (`capture`, `deck`, `*-engine`, `*-ai`, `ai`, `opponents`): **Ändern sich diese Dateien, muss auch der Dienst neu auf den Server**, und in ihnen darf nichts stehen, was es nur
   im Browser gibt. Wen man nicht mehr treffen will (`avoid`, am Ende der Partie und in der Statistik), steht nur beim Server; der andere erfährt es nie, auch nicht über Umwege wie „jemand ist schon da“. Ändert sich, was hin und her geht, `V` in `partien.mjs` und `js/duel.js` erhöhen: Ältere Apps werden dann gebeten, sich zu aktualisieren
+- **Mit Freunden** (`js/friends.js`, `server/konten/einladungen.mjs`): Wer ein Konto hat, lädt per Link oder Code ein, mit den Regeln und Runden, die er eingestellt hat. Die anderen brauchen keines: Als Gast erkennt sie der
+  Server an einem Cookie (`GUEST` in `konten.mjs`), ihre id beginnt mit `~`, und außer in der Partie selbst steht nichts von ihnen in der Datenbank. Die Adresse `#freund/<code>` ist für alle dieselbe und übersteht ein Neuladen. Solche Partien (`friends`)
+  ändern keine Spielstärke, niemand kann zuschauen, die Bedenkzeit ist länger, und ein Sieg bringt nicht mehr Münzen als gegen „Leicht“: Sonst sammelte man sie mit einem zweiten Fenster. Eine neue Regelvariante gilt dort von selbst, solange sie in
+  `presets` und `switches` oder `choices` steht. Apps vor Version 292 kennen fremde Regeln nicht, ihnen verschweigt der Server diese Partien
 - **Wie viele online sind** (`js/online.js`, oben links auf der Startseite): Jedes sichtbare Fenster meldet sich mit einer Zufallszahl beim Dienst für die Konten, nichts davon wird
   gespeichert. Aufgeklappt zeigt es, wie viele ein Konto haben und wie viele Gäste sind, nie wer. So bleiben, sonst stimmt die Datenschutzerklärung nicht. Wer eine Version vor 244 offen hat, zählt nicht mit
 - **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man noch kaufen kann; was man hat, verschwindet dort. Geöffnet auf der Startseite oder unter Einstellungen,
@@ -286,7 +290,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 
 - **`python3 tests/alle.py`** führt alle Tests aus, ein paar Minuten lang (braucht Playwright für Python und Node ab 24); `tests/alle.py schnell` nur die ohne Browser, `tests/alle.py suche konto`
   nur diese Dateien. Vor jedem Push alle. Die schnellen laufen auch auf GitHub vor dem Veröffentlichen, und scheitert dort einer, geht nichts online.
-  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, die Räume hinter den Karten.
+  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, die Räume hinter den Karten.
 - **Neuer Test:** Jeder bekommt einen eigenen Server mit leerer Datenbank (`tests/helfer.py`). Mit `until()` auf etwas warten, nie eine feste Zeit, außer eine Bewegung hat kein Ende, das man
   sehen kann. Wer einen Fehler behebt, schreibt zuerst den Test, der ihn zeigt.
 - Im Hauptordner `python3 -m http.server 8000` starten und `http://localhost:8000/` öffnen. Über `file://` läuft die App nicht.

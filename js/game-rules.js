@@ -28,7 +28,8 @@ export function gameRules(key, { presets, switches, choices, opponents }) {
     rounds: () => (ROUNDS.includes(saved().rounds) ? saved().rounds : 3),
     foes: () => foesIn(saved(), opponents) || Array(opponents).fill("leicht"),
     human: () => !!saved().human,
-    preset: () => presets.find((p) => same(p.rules, game.rules())) || custom,
+    presetOf: (rules) => presets.find((p) => same(p.rules, rules)) || custom,
+    preset: () => game.presetOf(game.rules()),
     custom: () => saved().custom || null,
     isCustom: (rules) => !presets.some((p) => same(p.rules, { ...base, ...rules })), // Regeln einer Partie, nicht die eingestellten
     setRounds: (rounds) => write({ rounds }),

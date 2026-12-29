@@ -25,6 +25,7 @@ später fortsetzen.
 - **Zwei Klassiker:** Koi-Koi zu zweit und Hachi-Hachi zu dritt, mit einstellbaren Regeln
 - **Elf Gegner mit eigenem Charakter:** von leicht bis stark, dazu Figuren von den Karten wie Kranich, Dichter und Phönix, jede mit ihrer eigenen Spielweise
 - **Gegen Menschen:** Ein Klick, und die App sucht jemanden, der ungefähr gleich stark ist. Wer kurz weg ist, wird von einem Bot vertreten
+- **Mit Freunden:** Verschick einen Link und spielt nach euren eigenen Hausregeln. Wer ihn öffnet, braucht kein Konto, nur einen Namen für den Tisch
 - **Zuschauen:** Sieh anderen bei ihren Partien zu, auch ohne Konto
 - **Sprüche statt Chat:** „Schöner Zug!“ und „Gut gespielt!“ mit einem Tipp, und jeder liest sie in seiner Sprache
 
@@ -82,7 +83,7 @@ darum auch nichts über dich wissen. Selbst ein Konto fragt weder nach deinem ec
 wird und wie lange, steht in der [Datenschutzerklärung](https://hanafuda.at/de/impressum.html).
 
 - Keine Werbung, keine Besucherstatistik, und die App lädt nichts von anderen Anbietern
-- Ohne Konto bleibt dein Spielstand auf deinem Gerät, und die Seite setzt kein einziges Cookie
+- Ohne Konto bleibt dein Spielstand auf deinem Gerät, und die Seite setzt kein Cookie, außer du nimmst die Einladung eines Freundes an: Dann muss der Server dich während der Partie wiedererkennen
 - Mit Konto speichert der Server nur, was für das Spielen nötig ist. Du kannst es jederzeit selbst löschen
 - Dein Spielstand lässt sich als Datei exportieren und wieder einlesen
 

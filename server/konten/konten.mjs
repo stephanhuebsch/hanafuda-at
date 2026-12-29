@@ -1,5 +1,5 @@
 // Konten für hanafuda.at: Benutzername und Passwort, sonst nichts. Dazu gehören der Spielstand und die früheren Spiele, damit sie auf
-// allen Geräten gleich sind. Den Mehrspielermodus leitet partien.mjs. Läuft als eigener Dienst (hanafuda-konten.service, s. einrichten.sh) hinter Caddy, das /api/ hierher schickt.
+// allen Geräten gleich sind. Den Mehrspielermodus leitet partien.mjs, Einladungen für Freunde einladungen.mjs; die dürfen auch ohne Konto mitspielen, als Gast. Läuft als eigener Dienst (hanafuda-konten.service, s. einrichten.sh) hinter Caddy, das /api/ hierher schickt.
 // Braucht nur Node ab 24, keine Pakete. Die Gegenstelle im Browser ist js/account.js.
 //
 // Was die Datei speichert, steht in der Datenschutzerklärung (index.html, Seite „impressum“). Ändert sich hier etwas daran (Fristen,
@@ -35,7 +35,8 @@ const LIMITS = {
   page: 1e6, // Bytes Partien je Antwort, danach fragt das Gerät weiter
 };
 const PRESENT = 9e4; // Millisekunden, die jemand nach der letzten Meldung als online gilt
-const COOKIE = "__Host-hanafuda";
+const COOKIE = "__Host-hanafuda", GUEST = "__Host-hanafuda-gast"; // GUEST: wer ohne Konto eine Einladung angenommen hat, gilt GUEST_DAYS Tage
+const GUEST_DAYS = 2;
 // Bei jedem Hash stehen seine Werte dabei: Sie lassen sich erhöhen, ohne dass alte Passwörter ungültig werden
 const COST = { N: 65536, r: 8, p: 2 };
 const COMMON = new Set(("12345678 123456789 1234567890 0123456789 987654321 87654321 11111111 00000000 12341234 11223344 password password1 password123 passwort passwort1 "
@@ -58,6 +59,13 @@ function checkName(name, own = false) {
   const length = [...name].length;
   if (length < 3 || length > 20 || !NAME.test(name)) refuse(400, "nameBad");
   if (!own && (RESERVED.has(keyOf(name)) || improper(name))) refuseFor(400, "nameBad", "nameNo");
+}
+// Ein Gast nennt sich nur für seine Partie so, darum darf es auch kurz sein und Leerzeichen haben
+function guestName(wanted) {
+  const name = tidy(wanted).replace(/\s+/g, " ") || "Gast";
+  if ([...name].length > 20 || !name.split(" ").every((word) => NAME.test(word))) refuse(400, "guestBad");
+  if (RESERVED.has(keyOf(name)) || improper(name)) refuse(400, "nameNo");
+  return name;
 }
 function checkPassword(password, name) {
   if (typeof password !== "string" || [...password].length < 8) refuse(400, "passwordShort");
@@ -151,7 +159,7 @@ export function openAccounts({ folder, now = Date.now, cost = COST }) {
 
   const games = openGames({ db, sql, together, now, refuse, refuseFor, pack, unpack });
 
-  const cookie = (value, days) => `${COOKIE}=${value}; Path=/; Max-Age=${days * 86400}; Secure; HttpOnly; SameSite=Strict`;
+  const cookie = (value, days, name = COOKIE) => `${name}=${value}; Path=/; Max-Age=${days * 86400}; Secure; HttpOnly; SameSite=Strict`;
   function signIn(account) {
     const token = randomBytes(32).toString("base64url");
     sql("INSERT INTO sessions (token, account, seen) VALUES (?, ?, ?)").run(fingerprint(token), account, today());
@@ -159,9 +167,10 @@ export function openAccounts({ folder, now = Date.now, cost = COST }) {
     return cookie(token, SESSION);
   }
 
+  const tokenIn = (req, name) => new RegExp(`(?:^|;\\s*)${name}=([\\w-]{43})(?:;|$)`).exec(req.headers.cookie || "")?.[1];
   // Wer fragt? Verlängert die Anmeldung, einmal am Tag
   function sessionOf(req) {
-    const token = new RegExp(`(?:^|;\\s*)${COOKIE}=([\\w-]{43})(?:;|$)`).exec(req.headers.cookie || "")?.[1];
+    const token = tokenIn(req, COOKIE);
     const session = token && sql("SELECT token, account, seen FROM sessions WHERE token = ?").get(fingerprint(token));
     return { token, session: session?.seen >= today() - SESSION ? session : null };
   }
@@ -175,6 +184,30 @@ export function openAccounts({ folder, now = Date.now, cost = COST }) {
       renew = cookie(token, SESSION);
     }
     return { id: session.account, token: session.token, cookie: renew };
+  }
+
+  // Wer spielt? Ein Gast ist, wer sein Cookie hat: Seine id ergibt sich daraus, gespeichert ist er nirgends. Hat sich jemand inzwischen angemeldet, während seine
+  // Partie als Gast noch läuft, gilt erst noch die
+  const guestOf = (token) => ({ id: `~${fingerprint(token).toString("base64url")}`, token: fingerprint(token) });
+  function playerOf(req) {
+    const token = tokenIn(req, GUEST), guest = token && guestOf(token);
+    if (guest && (games.playing(guest.id) || (!sessionOf(req).session && games.knows(guest.id)))) return guest;
+    return whoIs(req);
+  }
+  const visitor = (req) => { try { return playerOf(req).id; } catch { return ""; } }; // darf auch niemand sein
+  // Eine Einladung annehmen, mit dem Konto oder als Gast
+  function accept(req, value) {
+    if (sessionOf(req).session) { const who = whoIs(req); return { cookie: who.cookie, ...games.rooms.join({ id: who.id }, value) }; }
+    const token = tokenIn(req, GUEST) || randomBytes(32).toString("base64url");
+    return { ...games.rooms.join({ id: guestOf(token).id, name: guestName(value.name) }, value), cookie: cookie(token, GUEST_DAYS, GUEST) };
+  }
+  // Gegen das Durchprobieren von Codes
+  function byCode(ip, work) {
+    if (limit.full(`code ${ip}`, 40)) refuse(429, "tooMany");
+    try { return work(); } catch (e) {
+      if (e.message === "roomGone") limit.add(`code ${ip}`, 6e5);
+      throw e;
+    }
   }
 
   async function create({ name: wanted, password }, ip) {
@@ -313,7 +346,9 @@ export function openAccounts({ folder, now = Date.now, cost = COST }) {
   }
 
   // Weg und Methode → [Bytes, die ankommen dürfen, was geschieht]; signed: nur angemeldet
-  const signed = (work) => async (req, ip, get, query) => { const who = whoIs(req), result = await work(who, await get(), query); return { cookie: who.cookie, ...result }; };
+  // player: auch als Gast
+  const asked = (find) => (work) => async (req, ip, get, query) => { const who = find(req), result = await work(who, await get(), query); return { cookie: who.cookie, ...result }; };
+  const signed = asked(whoIs), player = asked(playerOf);
   const ROUTES = {
     "POST /api/account": [LIMITS.small, async (req, ip, get) => create(await get(), ip)],
     "DELETE /api/account": [LIMITS.small, signed(remove)],
@@ -329,15 +364,21 @@ export function openAccounts({ folder, now = Date.now, cost = COST }) {
     "PUT /api/state": [LIMITS.state, signed(putState)],
     "GET /api/matches": [0, signed((who, _, query) => getMatches(who, query))],
     "POST /api/matches": [LIMITS.matches, signed(postMatches)],
-    "GET /api/play": [0, signed((who) => games.look(who))],
-    "GET /api/play/live": [0, (req, ip, get, query, res) => { games.live(res, whoIs(req), query); return null; }], // antwortet selbst und bleibt offen
-    "POST /api/play/seek": [LIMITS.small, signed(games.seek)],
-    "DELETE /api/play/seek": [0, signed(games.unseek)],
-    "POST /api/play/move": [LIMITS.small, signed(games.move)],
-    "POST /api/play/emote": [LIMITS.small, signed(games.emote)],
-    "POST /api/play/leave": [LIMITS.small, signed(games.leave)],
-    "POST /api/play/here": [LIMITS.small, signed(games.here)],
-    "POST /api/play/claim": [LIMITS.small, signed(games.claim)],
+    "GET /api/play": [0, player((who, _, query) => games.look(who, query))],
+    "GET /api/play/live": [0, (req, ip, get, query, res) => { games.live(res, playerOf(req), query); return null; }], // antwortet selbst und bleibt offen
+    "POST /api/play/seek": [LIMITS.small, player(games.seek)],
+    "DELETE /api/play/seek": [0, player(games.unseek)],
+    "POST /api/play/move": [LIMITS.small, player(games.move)],
+    "POST /api/play/emote": [LIMITS.small, player(games.emote)],
+    "POST /api/play/leave": [LIMITS.small, player(games.leave)],
+    "POST /api/play/here": [LIMITS.small, player(games.here)],
+    "POST /api/play/claim": [LIMITS.small, player(games.claim)],
+    "POST /api/play/again": [LIMITS.small, player(games.again)],
+    "POST /api/play/room": [LIMITS.small, signed(games.rooms.create)],
+    "GET /api/play/room": [0, (req, ip, get, query) => byCode(ip, () => games.rooms.peek(visitor(req), query.get("code")))],
+    "DELETE /api/play/room": [0, player((who, _, query) => games.rooms.leave(who, query.get("code")))],
+    "POST /api/play/room/join": [LIMITS.small, async (req, ip, get) => { const value = await get(); return byCode(ip, () => accept(req, value)); }],
+    "POST /api/play/room/start": [LIMITS.small, player(games.rooms.start)],
     "GET /api/play/foes": [0, signed((who, _, query) => games.foes(who, query))],
     "POST /api/play/avoid": [LIMITS.small, signed(games.avoid)],
     "GET /api/watch": [0, (req, ip, get, query) => games.watch(query)],

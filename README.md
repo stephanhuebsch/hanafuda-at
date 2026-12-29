@@ -25,6 +25,7 @@ pick it up again later.
 - **Two classics:** Koi-Koi for two players and Hachi-Hachi for three, with adjustable rules
 - **Eleven opponents with a character of their own:** from easy to hard, plus figures from the cards such as the Crane, the Poet and the Phoenix, each with its own way of playing
 - **Against people:** One click, and the app looks for someone of about your strength. If you step away for a moment, a bot plays for you
+- **With friends:** Send a link and play by your own house rules. Your friend needs no account and picks a name at the table
 - **Watch:** Follow other people’s matches, even without an account
 - **Phrases instead of chat:** “Nice move!” and “Well played!” with one tap, and everyone reads them in their own language
 
@@ -82,7 +83,7 @@ no need to know anything about you. Even an account asks for neither your real n
 long, is explained in the [privacy notice](https://hanafuda.at/en/legal.html).
 
 - No ads, no visitor statistics, and the app loads nothing from other providers
-- Without an account, your progress stays on your device, and the site does not set a single cookie
+- Without an account, your progress stays on your device, and the site sets no cookie, except when you accept a friend’s invitation: then the server needs to recognise you during the match
 - With an account, the server stores only what the game needs. You can delete it yourself at any time
 - You can export your progress as a file and import it again
 

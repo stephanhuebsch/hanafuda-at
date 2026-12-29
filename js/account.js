@@ -262,7 +262,7 @@ export const useAccount = ({ rev, state }) => alone(async () => {
 });
 
 const expire = (e) => {
-  if (e.status === 401 && info()) keep({ ...info(), off: "expired" });
+  if (e.status === 401 && isSignedIn()) keep({ ...info(), off: "expired" });
   throw e;
 };
 // Für alles, was am Konto hängt, aber nichts mit dem Spielstand zu tun hat (js/duel.js)

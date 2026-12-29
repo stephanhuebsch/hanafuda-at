@@ -9,6 +9,7 @@ import { left } from "./back.js";
 import { icon } from "./designs.js";
 import { el } from "./dialogs.js";
 import { findFoe } from "./duel-dialogs.js";
+import { inviteFriend } from "./friends.js";
 import { behind, doorsReady, doorsRunning, enter, leave, prepareDoors, skipDoors } from "./doors.js";
 import { t } from "./i18n.js";
 import { isPhone } from "./layout.js";
@@ -25,7 +26,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let answer = null; // wartet auf die Wahl
 let onKey = null; // Tasten für die offene Wahl
 let redraw = null; // Konto gewechselt, während sie offen ist
-let signIn = null; // öffnet die Seite zum Anmelden
+let showPage = null; // öffnet eine Seite der Einstellungen
 
 const button = (className, onClick, ...content) => {
   const b = el("button", className, ...content);
@@ -35,7 +36,7 @@ const button = (className, onClick, ...content) => {
 };
 const nameOf = (id) => t(`level.${id}`);
 
-// last: die zuletzt gewählten Bots · human: Zuletzt waren es Menschen. Liefert die ids der gewählten, "watch": zuschauen, null: nichts davon. Bei HUMAN ist das Duell schon da, s.
+// last: die zuletzt gewählten Bots · human: Zuletzt waren es Menschen. Liefert die ids der gewählten, "watch": zuschauen, { room: code }: Freunde sind eingeladen, s. js/friends.js, null: nichts davon. Bei HUMAN ist das Duell schon da, s.
 // currentDuel() in js/duel.js
 export function pickOpponents(game, last, human = false) {
   last = last.map((id) => (ROSTER.includes(id) ? id : ROSTER[0]));
@@ -48,12 +49,16 @@ export function pickOpponents(game, last, human = false) {
   let searching = false;
   async function start() {
     if (seats[0] !== HUMAN) return finish(seats);
-    if (!isSignedIn()) return signIn();
+    if (!isSignedIn()) return showPage("konto");
     if (searching) return;
     searching = true;
     const found = await findFoe(game);
     searching = false;
     if (found && answer) finish(last.map(() => (found === "bot" ? "mittel" : HUMAN)));
+  }
+  async function meetFriends() {
+    const code = await inviteFriend(game, (id) => showPage(`spiel-${id}`));
+    if (code === "signIn") showPage("konto"); else if (code && answer) finish({ room: code });
   }
 
   // ---------- Die großen Bilder, je Platz eins ----------
@@ -111,7 +116,8 @@ export function pickOpponents(game, last, human = false) {
   // Nach dem Ziehen kann noch ein Klick auf die erste Kachel kommen
   grid.addEventListener("click", (e) => { if (slid && e.detail) e.stopPropagation(); }, true);
   const places = several ? seats.map((_, i) => button("seat", () => mark(i))) : [];
-  const go = button("btn primary", start), watch = button("btn watch", () => finish("watch"), icon("eye"), el("span", "", t("watch.go")));
+  const go = button("btn primary", start), watch = button("btn watch", () => finish("watch"), icon("eye"), el("span", "", t("watch.go"))), friends = button("btn friends", meetFriends, el("span", "", t("friends.go")));
+  watch.setAttribute("aria-label", t("watch.go")); // am Handy steht dort nur das Auge
 
   function mark(i) {
     marked = i;
@@ -150,7 +156,7 @@ export function pickOpponents(game, last, human = false) {
       if (several && at.length && !seats.includes(HUMAN)) b.querySelector(".pic").append(el("span", "place", at.join("+")));
     }
     const people = seats[0] === HUMAN;
-    watch.hidden = !people;
+    watch.hidden = friends.hidden = !people;
     for (const b of places) b.hidden = people;
     go.replaceChildren(el("span", "", people ? t(isSignedIn() ? "duel.seek" : "account.login") : several ? t("startMatch") : t("playAgainst", nameOf(seats[0]), FIGURES.includes(seats[0])), el("small", "", t(several || people ? "opponentCoins" : "winCoins", factorOf(seats)))));
   }
@@ -177,7 +183,7 @@ export function pickOpponents(game, last, human = false) {
   dialog.classList.toggle("several", several);
   $("opponentHeroes").replaceChildren(...heroes);
   $("opponents").replaceChildren(grid);
-  $("opponentGo").replaceChildren(...places, watch, go);
+  $("opponentGo").replaceChildren(...places, watch, friends, go);
   render();
   redraw = render;
   return new Promise((resolve) => {
@@ -200,8 +206,9 @@ function arrive(heroes, tiles) {
   }
 }
 
-export function setupOpponentPicker(onSignIn) {
-  signIn = onSignIn;
+// onPage(id): öffnet diese Seite der Einstellungen
+export function setupOpponentPicker(onPage) {
+  showPage = onPage;
   addEventListener("account", () => { if ($("opponentDialog").open) redraw?.(); });
   prepareDoors();
   loadPortraits();

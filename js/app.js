@@ -23,6 +23,7 @@ import { setupKeys } from "./keys.js";
 import { startReplay } from "./replay.js";
 import { claim, currentDuel, letGo, resume } from "./duel.js";
 import { askLeave, avoidLines, checkDuels, findFoe, setupDuelDialog, tellError, versusLines } from "./duel-dialogs.js";
+import { openRoom } from "./friends.js";
 import { duelGame } from "./game-duel.js";
 import { startWatching } from "./watch.js";
 import { setupSettings } from "./settings.js";
@@ -204,17 +205,19 @@ async function enterDuel() {
 // Gibt jemand noch in der ersten Runde auf, ist nichts gespielt: Ein solcher Sieg steht nur in der Bilanz beim Server und bringt weder Münzen noch Erfolge.
 // Sonst ließe sich beides mit einem Freund sammeln, der zehnmal gleich aufgibt
 const tooSoon = ({ outcome, record }) => outcome === "won" && !record;
-// Zählt das Ergebnis, s. resultFor() in server/konten/partien.mjs; liefert die Münzen. Aufgeben bringt keine, und was ein Bot für einen gewonnen hat, auch nicht
+// Zählt das Ergebnis, s. resultFor() in server/konten/partien.mjs; liefert die Münzen. Aufgeben bringt keine, und was ein Bot für einen gewonnen hat, auch nicht. Unter Freunden bringt
+// ein Sieg nicht mehr als einer gegen „Leicht“, und ein Gast zählt nicht als neues Gesicht: Beides ließe sich sonst mit einem zweiten Fenster sammeln
 function countDuel(result) {
   if (tooSoon(result)) return 0;
-  const { id: match, game: id, outcome, reason, quit, away, foes, scores, record, versus } = result, won = outcome === "won", ids = foes.map(({ bot }) => bot || HUMAN);
-  const coins = quit[0] || away[0] || !record ? 0 : Math.round(PLAY[id].coins({ scores, rules: record.rules }) * (won ? factorOf(ids) : 1));
+  const { id: match, game: id, outcome, reason, quit, away, foes, scores, record, versus, friends } = result, won = outcome === "won", ids = foes.map(({ bot }) => bot || HUMAN);
+  const coins = quit[0] || away[0] || !record ? 0 : Math.round(PLAY[id].coins({ scores, rules: record.rules }) * (won && !friends ? factorOf(ids) : 1));
   if (outcome !== "none") store.recordGame(id, won, reason === "resigned" ? [HUMAN] : ids, outcome === "lost"); // eine Figur, die nur mitspielte, ist dann nicht besiegt
   if (won) store.mark(id, "sieg");
   const upTo = (n, list, value) => { if ((store.get("marks")[list] || []).length < n) store.mark(list, value); }; // mehr braucht kein Erfolg
-  if (outcome !== "none") foes.filter((foe) => !foe.bot).forEach((foe) => upTo(5, "met", foe.name));
+  if (outcome !== "none") foes.filter((foe) => !foe.bot && !foe.guest).forEach((foe) => upTo(5, "met", foe.name));
   if (reason === "played" && !away[0]) store.reach("m-erste");
-  if (won) upTo(10, "duelsWon", match);
+  if (won && !foes.some((foe) => foe.guest)) upTo(10, "duelsWon", match);
+  if (reason === "played" && GAMES.find((g) => g.id === id).rules.isCustom(record.rules)) store.reach("hausregeln");
   if (won && versus?.some((v) => v?.lost)) store.reach("m-revanche");
   store.earn(coins);
   if (record) archive.add(record);
@@ -245,8 +248,8 @@ async function showDuelEnd(duel, s = null) {
   $("winTitle").textContent = t({ gone: "duel.goneTitle", signedOut: "duel.signedOutTitle" }[reason] || (outcome === "none" ? "duel.noneTitle" : outcome));
   $("winText").textContent = [...(known ? [playing.finalText(standing)] : []), ...(why ? [t(...why)] : []), ...(tooSoon(result) ? [t("duel.tooSoon")] : [])].join(" ");
   $("winSpeech").replaceChildren(...(versus && outcome !== "none" ? versusLines(foes, versus) : []));
-  openEnd(newsFor(coins), coins, outcome === "none" ? "tied" : outcome, known ? avoidLines(foes) : []);
-  if (reason === "signedOut") $("againBtn").hidden = true;
+  openEnd(newsFor(coins), coins, outcome === "none" ? "tied" : outcome, known && !duel.friends ? avoidLines(foes) : []);
+  if (reason === "signedOut" || duel.friends) $("againBtn").hidden = true; // Freunde lädt man neu ein
 }
 async function leaveDuel() {
   const duel = currentDuel();
@@ -257,20 +260,30 @@ async function leaveDuel() {
 // Auf der Startseite: Läuft noch eine Partie, oder ist inzwischen eine zu Ende?
 async function lookForDuels(waits = false) {
   const here = location.hash;
-  if (await checkDuels(countDuel, (match) => request("POST", "play/leave", { match }), waits) !== true || location.hash !== here) return;
+  const back = await checkDuels(countDuel, (match) => request("POST", "play/leave", { match }), waits);
+  if (!back || location.hash !== here) return;
   await settled();
-  history.pushState({ fromHome: true }, "", DUEL);
+  history.pushState({ fromHome: true }, "", back === true ? DUEL : ROOM + back);
+  route();
+}
+// Eine Einladung unter Freunden, s. js/friends.js: Sie liegt über der Startseite, und sobald alle da sind, geht es an den Tisch
+async function showRoom(code) {
+  const here = routed, duel = await openRoom(code);
+  if (routed !== here) return;
+  if (!duel) return goHome(true);
+  await settled();
+  history.replaceState(history.state, "", DUEL);
   route();
 }
 
 // Ansichten hängen an der Adresse (hash in games.js), damit die Zurück-Taste am Handy funktioniert
-const REPLAY = "#partie/", DUEL = "#duell", WATCH = "#zuschauen";
-const place = () => (GAMES.some((g) => g.hash === location.hash) || [DUEL, WATCH].includes(location.hash) || location.hash.startsWith(REPLAY) ? location.hash : "");
+const REPLAY = "#partie/", DUEL = "#duell", WATCH = "#zuschauen", ROOM = "#freund/";
+const place = () => (GAMES.some((g) => g.hash === location.hash) || [DUEL, WATCH].includes(location.hash) || [REPLAY, ROOM].some((x) => location.hash.startsWith(x)) ? location.hash : "");
 function route() {
   const next = GAMES.find((g) => g.hash === location.hash), past = place().startsWith(REPLAY), duel = place() === DUEL, watch = place() === WATCH;
   const table = !!next || past || duel || watch, from = routed;
   routed = place();
-  if (from === DUEL && !duel) letGo();
+  if ((from === DUEL || from?.startsWith(ROOM)) && !duel) letGo();
   note("Ansicht:", routed || "Startseite");
   reviewing = past || watch;
   forget(); // was offen war, steht im Verlauf einen Eintrag davor: Zurück führt wieder dorthin, etwa in die Liste der früheren Spiele
@@ -301,6 +314,7 @@ function route() {
     musicFor("menue");
     if (from === DUEL) setTimeout(lookForDuels, 900); // vielleicht nur mit „Zurück“ vom Tisch gegangen
     homeHand = first || showHome();
+    if (routed.startsWith(ROOM)) showRoom(routed.slice(ROOM.length));
   }
 }
 
@@ -438,9 +452,9 @@ setupAchievements();
 setupRules();
 setupViewer(redrawCards);
 setupGameDialogs();
-setupOpponentPicker(() => settings.show("konto"));
+setupOpponentPicker(settings.show);
 setupDuelDialog();
-// Liegt noch eine Partie da: weiterspielen oder neu? Und wenn neu: gegen wen? Liefert "resume", "new", "abort", "human", "watch" oder null.
+// Liegt noch eine Partie da: weiterspielen oder neu? Und wenn neu: gegen wen? Liefert "resume", "new", "abort", "human", "watch", die Adresse einer Einladung oder null.
 // Die alte Partie bleibt liegen, bis der Gegner gewählt ist
 async function askMatch(id) {
   const { rules } = GAMES.find((g) => g.id === id);
@@ -450,18 +464,20 @@ async function askMatch(id) {
     const back = musicFor("wahl"), foes = await pickOpponents(id, rules.foes(), rules.human());
     if (!foes) { if (!routed) back(); return null; } // oder es ging inzwischen in ein Duell
     if (foes === "watch") return foes;
+    if (foes.room) return ROOM + foes.room;
     if (foes[0] === HUMAN) { rules.setHuman(); return "human"; } // die alte Partie bleibt liegen
     rules.setFoes(foes);
   }
   if (answer === "new" || answer === "abort") store.setMatch(id, null);
   return answer;
 }
+const viewOf = (answer) => ({ human: DUEL, watch: WATCH })[answer] || (answer.startsWith(ROOM) ? answer : "");
 for (const { id, hash } of GAMES) {
   $(`${id}Btn`).addEventListener("click", async () => {
     const answer = await askMatch(id);
     if (answer === null || answer === "abort") return;
     await settled();
-    history.pushState({ fromHome: true, game: id }, "", { human: DUEL, watch: WATCH }[answer] || hash);
+    history.pushState({ fromHome: true, game: id }, "", viewOf(answer) || hash);
     route();
   });
   // Am Ende der Spielregeln, die sich nur von der Startseite aus öffnen lassen
@@ -477,7 +493,7 @@ $("realBtn").addEventListener("click", async () => {
   if (answer === null) return openSheet($("winDialog"));
   if (answer === "abort") return goHome();
   await settled();
-  history.replaceState({ ...history.state, lesson: false, game: playing.id }, "", { human: DUEL, watch: WATCH }[answer] || location.hash);
+  history.replaceState({ ...history.state, lesson: false, game: playing.id }, "", viewOf(answer) || location.hash);
   route();
 });
 $("backBtn").addEventListener("click", goHome);
