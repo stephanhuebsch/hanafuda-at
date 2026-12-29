@@ -1115,7 +1115,7 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 .viewer-close { position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); right: calc(var(--safe-r) + 8px); }
 .viewer-track { position: relative; grid-row: 2; display: flex; }
 .slide { flex: none; display: grid; place-items: center; width: 100%; height: 100%; }
-.big-card { position: relative; width: var(--w); height: calc(var(--w) * 1.63867); border-radius: calc(var(--w) * .05); box-shadow: 0 calc(var(--w) * .06) calc(var(--w) * .12) calc(var(--w) * -.03) rgb(0 0 0 / .6); will-change: transform; }
+.big-card { position: relative; width: var(--w); height: calc(var(--w) * 1.63867); border-radius: calc(var(--w) * .05); --drop: 0 calc(var(--w) * .06) calc(var(--w) * .12) calc(var(--w) * -.03) rgb(0 0 0 / .6); box-shadow: var(--drop); will-change: transform; }
 /* Im Streifen tragen nur die Karten in Sichtweite ein Bild, s. paint() in js/viewer.js. Die anderen dürfen keine eigenen Grafikebenen haben: Bei 48 Karten
    mit je zweien in dieser Größe rechnete das Handy sonst bei jedem Bild fünfmal so viele Punkte mit, und das Blättern ruckelte */
 .big-card:empty { visibility: hidden; will-change: auto; }
@@ -1127,6 +1127,9 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 .big-card:has(.with-room)::after { opacity: calc(var(--shine, 0) * .4); } /* sonst läge Dunst vor dem Raum hinter der Karte */
 .viewer-cover { position: fixed; z-index: 1; pointer-events: none; }
 .viewer-fly { position: fixed; z-index: 1; top: 0; left: 0; pointer-events: none; } /* fliegt vom Cover-Flow zurück ins Raster, s. flyToGrid() */
+/* Ihre beiden Schatten, der große und der aus dem Raster: Sie blenden ineinander über, das kostet weniger als einen zu verändern */
+.viewer-fly { box-shadow: none; }
+.viewer-fly > .shade { position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--drop); will-change: opacity; }
 .mini.landing { z-index: 1; } /* scrollt man dabei, hängt sie an ihrem Platz */
 .mini.landing > .viewer-fly { position: absolute; }
 .viewer-info { position: relative; grid-row: 3; display: flex; justify-content: center; align-items: flex-start; padding: 4px calc(var(--safe-r) + 12px) 0 calc(var(--safe-l) + 12px); }

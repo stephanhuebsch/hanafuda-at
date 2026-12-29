@@ -353,6 +353,10 @@ class Start(Browser):
         """Sind die Karten umgedreht, fliegt auch die große mit dem Rücken nach oben zurück. Sie zeigte dabei ihre Vorderseite, spiegelverkehrt"""
         self.assertLess(self.landing(True)[1], .02)
 
+    def test_schatten_beim_landen(self):
+        """Der Schatten der fliegenden Karte geht in den über, den sie im Raster wirft, statt beim Landen umzuspringen"""
+        self.assertLess(self.landing(False)[0], 10)
+
     def test_pfeiltasten_im_quiz(self):
         """Das Raster liegt in den anderen Ansichten unsichtbar darunter. Die Pfeiltasten gehen trotzdem nur zu dem, was man sieht"""
         page = self.world.device()

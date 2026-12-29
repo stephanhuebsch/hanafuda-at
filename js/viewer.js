@@ -832,7 +832,7 @@ function flyInto(index, from, turned = 0, vy = 0) {
   el.append(renderFace(view.deck[index], undefined, true));
   addBack(el, view.outer ? renderBack(view.deck[index].design) : gridBack());
   $("viewer").append(el);
-  const w = el.offsetWidth, h = el.offsetHeight; // nicht die der großen Karte: Im Quiz ist sie kleiner als im Cover-Flow
+  const { width, height } = getComputedStyle(el), w = parseFloat(width), h = parseFloat(height); // nicht die der großen Karte: Im Quiz ist sie kleiner als im Cover-Flow. offsetWidth ist gerundet, damit landete sie knapp daneben
   leaf.style.opacity = 0;
   const x = new Spring(from.left + from.width / 2, 170, 17), y = new Spring(from.top + from.height / 2, 170, 17);
   const size = new Spring(from.width / w, 200, 21), flip = new Spring(turned, 160, 20), springs = [x, y, size, flip];
@@ -843,15 +843,30 @@ function flyInto(index, from, turned = 0, vy = 0) {
   const there = () => x.resting(.3) && y.resting(.3) && size.resting(.002) && flip.resting(.3);
   const turns = !!(turned || flip.to); // sonst reicht die einfachere Form
   el.classList.toggle("turning", turns); // ohne das sähe man die Vorderseite spiegelverkehrt durch
-  const pose = (left = 0, top = 0) => `translate(${(x.value - w / 2 - left).toFixed(1)}px, ${(y.value - h / 2 - top).toFixed(1)}px)${turns ? ` perspective(1200px) rotateY(${flip.value.toFixed(2)}deg)` : ""} scale(${size.value.toFixed(4)})`;
+  const pose = (left = 0, top = 0) => `translate(${(x.value - w / 2 - left).toFixed(2)}px, ${(y.value - h / 2 - top).toFixed(2)}px)${turns ? ` perspective(1200px) rotateY(${flip.value.toFixed(2)}deg)` : ""} scale(${size.value.toFixed(4)})`;
 
   let home = mini.getBoundingClientRect(); // ihr Platz im letzten Bild
   aim(home);
-  const path = [], marks = []; // Stelle für Stelle: wie sie aussieht, und wie es um die Federn steht
-  const mark = () => { path.push(pose()); marks.push(springs.map((s) => [s.value, s.velocity])); };
+  const path = [], marks = [], share = []; // Stelle für Stelle: wie sie aussieht, wie es um die Federn steht, und wie weit sie schon klein geworden ist, 0 bis 1
+  const mark = () => {
+    path.push(pose());
+    marks.push(springs.map((s) => [s.value, s.velocity]));
+    share.push(size.to < 1 ? Math.min(1, Math.max(0, (1 - size.value) / (1 - size.to))) : 1);
+  };
   mark();
   do { move(BEAT); mark(); } while (!there() && path.length < 240);
-  const run = el.animate({ transform: path }, { duration: (path.length - 1) * BEAT * 1000, fill: "forwards" });
+  for (const s of springs) s.jump(s.to); // auf den Punkt genau, sonst zuckte sie beim Tausch gegen die im Raster noch ein wenig
+  mark();
+  const timing = { duration: (path.length - 1) * BEAT * 1000, fill: "both" }, run = el.animate({ transform: path }, timing);
+  // Im Raster wirft sie einen anderen Schatten als groß. Im Flug geht der eine in den anderen über, sonst spränge er beim Landen. Der kleine ist
+  // hier so viel größer, wie die Karte noch schrumpft
+  const [large, small] = [0, 1].map(() => el.insertBefore(document.createElement("div"), el.firstChild));
+  large.className = small.className = "shade";
+  const face = leaf.querySelector(".face:not([data-worn] *)"); // ihr feiner Rand; bei abgenutzten Karten schneidet ihn die Maske weg
+  const own = [leaf, face].map((e) => (e ? getComputedStyle(e).boxShadow : "none")).filter((css) => css !== "none");
+  small.style.boxShadow = own.join().replace(/(-?[\d.]+)px/g, (_, n) => `${n / size.to}px`) || "none";
+  large.animate({ opacity: share.map((v) => 1 - v) }, timing);
+  small.animate({ opacity: share }, timing);
   const fly = view.fly = { el, leaf };
   run.finished.then(() => { if (view?.fly === fly) land(); }, () => {}); // abgebrochen: s. unten
 

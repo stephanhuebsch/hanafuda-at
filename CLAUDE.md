@@ -78,7 +78,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Eigene Grafikebenen (`will-change`) haben im Streifen nur Karten, die gerade ein Bild tragen (`.big-card:empty` in `style.css`); bei allen 48 ruckelt das Blättern am Handy
   Links und rechts blendet der Streifen nur am Computer weich aus (`--mask` in `style.css`); am Handy und Tablet gehen die Karten bis an den Rand
   Das Raster bleibt in den anderen Ansichten unsichtbar und fertig angeordnet liegen (`visibility`): Baute es sich erst beim Zurückwischen auf, stockte die Karte beim Losfliegen.
-  Ob dort etwas zu sehen ist, sagt `offsetParent` also nicht. Den Flug zurück rechnet `flyInto()` vorher aus und spielt ihn als Animation ab
+  Ob dort etwas zu sehen ist, sagt `offsetParent` also nicht. Den Flug zurück rechnet `flyInto()` vorher aus und spielt ihn als Animation ab.
+  Groß, im Raster und auf dem Tisch wirft eine Karte verschiedene Schatten. In jedem Flug geht darum der eine in den anderen über (`.shade` dort, `shadeFlight()` zum Tisch), sonst springt er beim Landen
   Eine Handkarte (Startseite, Spieltisch) öffnet einen Streifen mit der ganzen Hand; `from` nennt je Karte ihren Platz am Tisch, und die zuletzt gezeigte fliegt
   dorthin zurück. Solange sie fliegt, scrollt der Streifen nicht (`loosen()`), sonst schnitte er sie ab
   Am Desktop füllt das Raster die Höhe: `--card` in `style.css` rechnet die Kartengröße so aus, dass alle zwölf Monate ohne Scrollen zu sehen sind
