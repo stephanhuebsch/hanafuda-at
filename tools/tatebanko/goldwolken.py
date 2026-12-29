@@ -5,8 +5,12 @@ Gemalt wie bei Kōrin und Hōitsu: ohne schwarze Umrisse, mit feinen Goldlinien,
 
 karte(monat, art) nennt die Teile von vorn nach hinten."""
 from bogen import *
+import haltungen
+
+stil(pflaume="korin", kiku="korin")
 
 LOOK = "gold"
+fuss = lambda t: ((min(q.p[:, 0].min() for q in t) + max(q.p[:, 0].max() for q in t)) / 2, max(q.p[:, 1].max() for q in t))  # Mitte unten: der Punkt, auf dem ein Tier steht
 GOLD, GOLD2, RAND = "#efc565", "#dca947", "#7d5220"
 LINIE, KIEL, TINTE = "#e0bb66", "#a9803a", "#20242f"  # Goldlinie auf Dunklem, auf Hellem; Tusche
 UNTEN = 1790  # so tief reichen Stängel und Stämme, damit man beim Neigen nie ihr Ende sieht
@@ -20,7 +24,7 @@ FARBEN = {
     "kiku0": ("#fffdf4", "#e9dfc6"), "kiku1": ("#fffdf6", "#efe7d2"), "kiku2": ("#ffffff", "#f6f0de"), "kiku3": ("#fff9e2", "#f3e2ae"), "ahorn": ("#e2492c", "#a8231c"), "weide": ("#a9c46c", "#4f8850"),
     "glocke": ("#a98fe0", "#6a48b0"), "glocke2": ("#4f3490", "#33205f"),
     "auge": "#17151b", "glanz": "#ffffff", "schnabel": ("#d8b04a", "#8f6a2a"), "bein": ("#5a4a3a", "#3a2e26"), "braue": "#f6f0d0", "koerper": ("#9aa850", "#5f7a38"), "bauch": ("#fbf4d8", "#e6d8a4"), "schwinge": ("#8a9a48", "#4f6a32"), "schwanz": ("#7a8a40", "#465f2c"), "deck0": ("#a4b058", "#6f8a40"), "deck1": ("#b4bc68", "#839a4c"), "hand": ("#3f4a66", "#20283c"), "arm": ("#55627f", "#2c364e"), "bug": ("#7f8ba6", "#4c5a78"), "streif": "#3a4358",
-    "fell": ("#a4683a", "#6a3c20"), "fell2": ("#7c4826", "#4a2816"), "huf": "#231a17", "borste": ("#5a3822", "#2c1a12"), "ruessel": ("#dba088", "#b87260"), "nase": "#2a1a14", "maul": "#2a1812", "hauer": ("#fffdf0", "#eadfbf"), "ohr": ("#8a5430", "#5a341e"), "ohrinnen": ("#e2a890", "#c08068"), "strich": "#4a2a18",
+    "fell": ("#a4683a", "#6a3c20"), "fell2": ("#7c4826", "#4a2816"), "huf": "#231a17", "borste": ("#5a3822", "#2c1a12"), "ruessel": ("#dba088", "#b87260"), "rachen": "#c8402c", "nase": "#2a1a14", "maul": "#2a1812", "hauer": ("#fffdf0", "#eadfbf"), "ohr": ("#8a5430", "#5a341e"), "ohrinnen": ("#e2a890", "#c08068"), "strich": "#4a2a18",
     "latz": ("#fbeed0", "#e6d0a4"), "schnauze": ("#f3dfb8", "#d9b888"), "geweih": ("#d9b888", "#8f6a42"), "tupfen": "#fff6dc", "wedelw": ("#ffffff", "#eadfc4"), "wedelr": ("#b87844", "#8f5228"),
     "frosch": ("#8fbf5a", "#4a823a"), "frosch2": ("#6a9a48", "#386832"), "froschbauch": ("#fbf6d0", "#e0dca0"), "froschfleck": "#3a642a", "kehle": ("#e4532f", "#ac2a1c"),
     "schirm": ("#d23a28", "#a0241a"), "schirm2": ("#fbeecb", "#e6cf9c"), "knauf": "#231d20", "fuss": "#fbf6ea", "geta": ("#8f5f40", "#5a3829"), "hose": ("#6f62b8", "#3f3478"), "falte": "#2a2450", "gewand": ("#3f7f9a", "#1f4f72"), "gewand2": ("#2c6484", "#173f5e"), "guertel": ("#e0a03c", "#b8742a"), "kragen": ("#ffffff", "#ece2cc"), "saum": ("#e0a03c", "#b8742a"), "haut": ("#fbe6cc", "#f0cda8"), "haar": "#1c1a1e", "ohr2": "#f0cda8", "hut": ("#38323c", "#17141a"), "hutband": "#4a4450", "braue2": "#1c1a1e", "lid": "#1c1a1e", "mund": "#c23a30", "bart": "#1c1a1e", "stock": "#6b4630",
@@ -528,6 +532,8 @@ def inseln1(s, v):
     b = Bogen(1.12, -380, 560, 1356, 1940, 1.0)
     for i, (x, y, w, h) in enumerate((((60, 1210, 150, 74), (190, 1262, 170, 82), (-90, 1270, 190, 90), (840, 1330, 170, 80), (980, 1290, 160, 84), (700, 1385, 120, 58), (1160, 1350, 170, 90), (420, 1660, 230, 90), (90, 1690, 220, 90)), ((760, 980, 130, 62), (880, 1020, 170, 82), (1040, 1010, 170, 90), (330, 1380, 170, 80), (170, 1340, 160, 84), (480, 1420, 110, 54), (0, 1390, 170, 90), (620, 1700, 230, 90), (960, 1690, 220, 90)))[v]):
         b.fl(np.array([(x - w * .16, y), (x - w * .05, y + h * 1.1), (x + w * .10, y + h * 1.1), (x + w * .06, y)]), ["#8a5b36", "#5c3a24"], linie="#d8b257", b=2)
+        a = np.linspace(0, math.tau, 40)  # Sandbank, auf der die Kiefer steht
+        b.fl(np.stack([x + w * .62 * np.cos(a), y + h * 1.14 + h * (.20 + .06 * np.sin(3 * a + x)) * np.sin(a)], 1), ["#d9b45a", "#8f8a48", "#5f7038"], linie="#d8b257", b=2)
         kuppe(b, x, y, w, h, i + 60)
     b.korn(1.2, 61)
     s.dazu(b, dick=.012)
@@ -602,7 +608,7 @@ def zweig2(s, vogel_):
         aeste = [([(1130, 1160), (900, 1080), (640, 1050), (400, 1080), (180, 1000)], [70, 50, 38, 24, 9]), ([(820, 1070), (740, 1200), (600, 1270), (480, 1260)], [30, 22, 15, 7]), ([(420, 1080), (330, 1190), (220, 1230)], [20, 14, 6]), ([(900, 1080), (880, 900), (800, 780)], [32, 22, 8])]
         bl = [(180, 990, 58), (300, 1050, 54), (215, 1230, 56), (350, 1180, 50), (480, 1265, 58), (600, 1270, 52), (720, 1210, 54), (790, 770, 58), (880, 880, 54), (900, 1000, 48), (420, 1010, 44)]
         bluetenast(b, aeste, bl, [(130, 910, -100), (560, 1360, 100), (700, 740, -120), (840, 700, -60)], "pflaume", 22)
-        male(b, setze(grasmuecke(), 505, 1066, 1.10, 0, False, um=(300, 420)), None, 3)
+        male(b, setze(haltungen.grasmuecke("flug"), 400, 960, 1.0, 0, True, um=(300, 420)), None, 3)
     else:
         aeste = [([(1130, 200), (930, 330), (760, 380), (600, 500)], [64, 46, 28, 9]), ([(880, 350), (840, 520), (740, 640)], [30, 20, 7])]
         bluetenast(b, aeste, [(600, 500, 62), (690, 420, 54), (780, 390, 56), (740, 640, 60), (840, 540, 54), (880, 420, 48), (900, 690, 56), (930, 300, 54)], [(520, 590, 130), (680, 740, 120), (640, 370, -110)], "pflaume", 23)
@@ -726,7 +732,7 @@ def mond4(s):
 
 @teil
 def kuckuck4(s):
-    b = Bogen(.50, 60, 460, 960, 1400)
+    b = Bogen(.50, 60, 460, 960, 1620)
     male(b, setze(kuckuck(), 500, 930, 1.0, 0, False, um=(420, 400)), {"koerper": ("#7f8fae", "#3f4f74"), "bauch": ("#fffaf0", "#e6dcc6"), "auge": "#f6cf4a", "deck0": ("#8b9ab8", "#56678c"), "deck1": ("#a9b6ce", "#7484a6"), "schwanz": ("#4f5d80", "#28324c")}, 3)
     b.korn(.8, 421)
     s.dazu(b, dick=.008)
@@ -861,7 +867,8 @@ def huegelchen(b, x, y, w, farben, dunkel, strich=None):
 def eber7(s):
     b = tafel(.46, 380)
     huegelchen(b, 520, 1130, 760, ("#b9a04a", "#8a8a42", "#5f7038"), "#4f6a38")
-    male(b, setze(eber(), 500, 1140, .94, 0, False, um=(470, 664)), None, 3.2)
+    e = haltungen.eber("wuehlt")
+    male(b, setze(e, 460, 1150, .92, 0, False, um=fuss(e)), None, 3.2)
     for i, x in enumerate((130, 330, 640, 900)):
         for w in (-20, -7, 6, 19):
             b.fl(schwert(x + w * 1.6, 1160, -90 + w, 74 - abs(w), 9, w * .01)[0].p, ["#c9b45c", "#6f7a3a"], linie=LINIE, b=1.5)
@@ -1014,7 +1021,7 @@ def treiben10(s, voll):
 def hirsch10(s):
     b = tafel(.46, 200)
     huegelchen(b, 480, 1210, 740, ("#d9b45a", "#a8823c", "#7a6a34"), "#8a6a30", "#f3dc98")
-    male(b, setze(hirsch(), 480, 1222, .98, 0, False, um=(440, 1030)), {"fell": ("#c0803f", "#824a22"), "fell2": ("#94602f", "#5a341c"), "ohr": ("#a86c38", "#6e4020")}, 3.2)
+    male(b, setze(haltungen.hirsch("vor"), 520, 1222, .96, 0, False, um=(440, 1030)), {"fell": ("#c0803f", "#824a22"), "fell2": ("#94602f", "#5a341c"), "ohr": ("#a86c38", "#6e4020")}, 3.2)
     b.korn(.9, 1021)
     s.dazu(b, dick=.010)
 
@@ -1049,23 +1056,24 @@ def regen11(s, d, farbe, dicht, schraeg=.10):
 @teil
 def dichter11(s):
     b = tafel(.48, 200)
-    huegelchen(b, 560, 1280, 700, ("#8fae62", "#5a8656", "#355f4e"), "#2f5a48")
-    male(b, setze(dichter(), 610, 1292, .98, 0, False, um=(330, 1026)), None, 3)
+    huegelchen(b, 430, 1280, 700, ("#8fae62", "#5a8656", "#355f4e"), "#2f5a48")
+    male(b, setze(haltungen.dichter("beugt"), 400, 1292, .94, 0, True, um=(330, 1026)), None, 3)
     b.korn(.8, 1121)
     s.dazu(b, dick=.010)
 
 
 @teil
 def frosch11(s):
-    b = Bogen(.32, -60, 860, 560, UNTEN)
-    f = spline([(-60, UNTEN), (0, 1470), (90, 1392), (240, 1372), (360, 1420), (420, 1530), (440, UNTEN)], 14)
+    b = Bogen(.32, W - 560, 860, W + 60, UNTEN)
+    m = lambda p: [(W - x, y) for x, y in p]
+    f = np.array(m(spline([(-60, UNTEN), (0, 1470), (90, 1392), (240, 1372), (360, 1420), (420, 1530), (440, UNTEN)], 14)))
     b.fl(f, ["#6f9ab0", "#3f6c8c", "#274a6a"], linie=LINIE, b=2.8)
     with b.nur(f):
         for x, y, q, c in ((120, 1430, 80, "#7fae6a"), (300, 1410, 70, "#7fae6a"), (200, 1580, 110, "#1f3f60")):
-            tropfen(b, x, y, q, c, .6)
+            tropfen(b, W - x, y, q, c, .6)
         for p in (((90, 1392), (130, 1470), (100, 1560), (150, 1700)), ((240, 1372), (262, 1450), (340, 1500), (352, 1640)), ((130, 1470), (200, 1500), (262, 1450))):
-            b.zug(p, [4.5, 3.5, 1.4], LINIE, .85)
-    male(b, setze(frosch(), 225, 1256, .74, 0, False, um=(200, 220)), None, 2.8)
+            b.zug(m(p), [4.5, 3.5, 1.4], LINIE, .85)
+    male(b, setze(frosch(), W - 225, 1256, .74, 0, True, um=(200, 220)), None, 2.8)
     b.korn(.8, 1131)
     s.dazu(b, dick=.009)
 
@@ -1073,7 +1081,7 @@ def frosch11(s):
 @teil
 def schwalbe11(s):
     b = Bogen(.44, 40, 380, 960, 1400)
-    male(b, setze(schwalbe(), 490, 880, .98, 0, False, um=(440, 380)), {"hand": ("#2f3f86", "#151d4a"), "arm": ("#3a4c98", "#1c265c"), "deck0": ("#4f66b4", "#2c3c84"), "deck1": ("#6a82cc", "#3c5098"), "bug": ("#5068b4", "#26347a"), "schwanz": ("#26357a", "#121a42"), "koerper": ("#33448a", "#182050"), "bauch": ("#fffaf0", "#ecdcc0"), "schnabel": ("#4a4450", "#231d20")}, 3)
+    male(b, setze(haltungen.schwalbe(), 640, 1130, .50, 148) + setze(haltungen.schwalbe(), 440, 780, .92, -38), {"hand": ("#2f3f86", "#151d4a"), "arm": ("#3a4c98", "#1c265c"), "deck0": ("#4f66b4", "#2c3c84"), "deck1": ("#6a82cc", "#3c5098"), "bug": ("#5068b4", "#26347a"), "schwanz": ("#26357a", "#121a42"), "koerper": ("#33448a", "#182050"), "bauch": ("#fffaf0", "#ecdcc0"), "schnabel": ("#4a4450", "#231d20")}, 3)
     b.korn(.8, 1141)
     s.dazu(b, dick=.008)
 
@@ -1159,7 +1167,7 @@ def kiri12(s, v):
 @teil
 def phoenix12(s):
     b = Bogen(.46, -60, 0, 1080, 1500)
-    male(b, setze(phoenix(), 500, 790, 1.0, 0, False, um=(480, 430)), None, 2.8)
+    male(b, setze(haltungen.phoenix(), 480, 790, .90, 0, True, um=(480, 430)), None, 2.8)
     b.korn(.8, 1211)
     s.dazu(b, dick=.010, licht=-.01)
 
