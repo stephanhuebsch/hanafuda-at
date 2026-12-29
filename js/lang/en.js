@@ -78,6 +78,7 @@ export default {
   "design.bauhaus.name": "Bauhaus",
   "design.manga.name": "Manga",
   "design.strich.name": "One Line",
+  "design.plakat.name": "Poster",
   "design.poker.name": "Poker",
   "design.gold.name": "Gold",
   "design.schwarz.name": "Pitch black",

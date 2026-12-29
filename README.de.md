@@ -50,12 +50,12 @@ Und wer das Spiel schon kann, lässt seine Partien auswerten und sieht, welcher 
 
 Deine Punkte bringen dir Münzen, und mit ihnen richtest du dir im Shop deinen Tisch neu ein. Viele Kartendesigns sind eigens für diese App
 entstanden, etwa Stickerei, Buntglas und Tusche. Bei Bühne, Goldwolken und Laterne steht hinter jeder Karte ein kleiner Raum aus Papier, wie
-in den japanischen Guckkästen namens Tatebanko: Neigst du die Karte in der Großansicht, siehst du hinein. Bei Panorama und Ein Strich
-ergeben die vier Karten eines Monats nebeneinander ein gemeinsames Bild. Bei Ukiyo-e ist jede Karte ein Ausschnitt aus einem echten
+in den japanischen Guckkästen namens Tatebanko: Neigst du die Karte in der Großansicht, siehst du hinein. Bei Panorama, Ein Strich und
+Plakat ergeben die vier Karten eines Monats nebeneinander ein gemeinsames Bild. Bei Ukiyo-e ist jede Karte ein Ausschnitt aus einem echten
 japanischen Farbholzschnitt. Und Karten, die du oft genug gespielt hast, kannst du auf fünf Arten veredeln: mit Perlglanz, Goldstaub,
 Eissplittern oder Goldlack, und die seltenste holt die Jahreszeit auf die Karte: Im März fallen Kirschblüten, im Oktober Ahornblätter.
 
-- **37 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
+- **38 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
 - **Hintergründe, Kartenhüllen, Profilbilder und Accessoires:** alles mit Münzen, die man beim Spielen verdient. Für echtes Geld gibt es nichts. Manche Hintergründe bewegen sich auf der Startseite ganz leicht: Wolken ziehen vorbei, Laternen schaukeln, und Koi fächeln mit den Flossen
 - **Kartensammlung:** alle 48 Karten groß ansehen, die Designs vergleichen und daraus ein eigenes Deck zusammenstellen, das du als Link oder als Bild teilen kannst. Am Handy und Tablet neigt sich die Karte mit dem Gerät
 - **Zum Anfassen:** Trink den Matcha aus, iss das Ramen auf, harke den Kies im Steingarten oder wirf auf der Spielwiese alle 48 Karten durcheinander
