@@ -270,3 +270,44 @@ class Start(Browser):
         page = self.world.device(**PHONE)
         until(page, "() => new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /cards-mantia\\/[^/]+\\.svg/.test(n))).size === 48", seconds=20)
         self.assertEqual(page.evaluate("document.documentElement.dataset.view"), "home")
+
+    def test_zurueck_vom_zuschauen(self):
+        """Der Pfeil, die Zurück-Taste und „Selbst spielen“ führen vom Zuschauen zur Gegnerwahl zurück, und erst von dort geht es auf die Startseite"""
+        page = self.world.device(hurry=8, **PHONE)
+        saved = "() => !!JSON.parse(localStorage.getItem('hanafuda')).matches.koikoi"
+        def watch():
+            until(page, "() => !document.querySelector('.doors')")
+            page.click(".tile[data-id=mensch]")
+            page.click("#opponentGo .watch")
+            until(page, "() => location.hash === '#zuschauen'")
+        def chosen(seats):
+            page.wait_for_selector("#opponentDialog[open]:not(.behind)")
+            self.assertEqual(page.evaluate("[location.hash, document.documentElement.dataset.view].join()"), ",home")
+            self.assertEqual(page.locator(".tile[data-id=mensch]").get_attribute("aria-pressed"), "true")
+            self.assertEqual(page.locator("#opponentHeroes .hero").count(), seats)
+        for game, seats, back in (("koikoi", 1, lambda: page.click("#backBtn")), ("hachihachi", 2, page.go_back), ("koikoi", 1, lambda: page.locator("#review .btn").last.click())):
+            page.click(f"#{game}Btn")
+            watch()
+            back()
+            chosen(seats)
+            page.keyboard.press("Escape")
+            until(page, "() => !document.querySelector('#opponentDialog').open")
+            self.assertEqual(page.evaluate("[location.hash, document.documentElement.dataset.view].join()"), ",home")
+        # Von dort geht es auch in eine Partie. Bleibt sie liegen, fragt die App nur einmal, ob sie weitergehen soll
+        page.click("#koikoiBtn")
+        watch()
+        page.click("#backBtn")
+        chosen(1)
+        page.click(".tile[data-id=mittel]")
+        page.locator("#opponentGo .btn.primary").click()
+        until(page, "() => location.hash === '#koi-koi' && document.querySelectorAll('#table .card').length === 48")
+        play((page,), 1)
+        page.click("#backBtn")
+        ready(page)
+        page.click("#koikoiBtn")
+        page.locator("#gameDialog[open] #gameButtons button", has_text="Neu").click()
+        watch()
+        page.click("#backBtn")
+        chosen(1)
+        self.assertFalse(is_open(page, "#gameDialog"))
+        self.assertTrue(page.evaluate(saved))

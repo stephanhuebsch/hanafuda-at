@@ -349,29 +349,27 @@ function route() {
     game = null;
     musicFor("menue");
     if (from === DUEL) setTimeout(lookForDuels, 900); // vielleicht nur mit „Zurück“ vom Tisch gegangen
+    if (from === WATCH && !routed) settled().then(() => { if (!routed) chooseMatch(watched.id, watched); });
     homeHand = first || showHome();
     if (routed.startsWith(ROOM)) showRoom(routed.slice(ROOM.length));
     if (routed.startsWith(DECK_LINK)) showDeck();
   }
 }
 
-// Zwei anderen zusehen
+// Zwei anderen zusehen. Von dort geht es zurück zur Gegnerwahl, aus der man kam, auch wenn man selbst spielen will
+let watched = null; // { id: das Spiel, again: Ob eine liegen gebliebene Partie weitergehen soll, ist schon gefragt }
 function showOthers() {
   clock(false);
   musicFor("menue");
-  const wanted = history.state?.game || "koikoi";
+  watched = { id: history.state?.game || "koikoi", again: !!history.state?.game };
   $("table").replaceChildren();
-  game = startWatching($("table"), wanted, {
+  game = startWatching($("table"), watched.id, {
     onStatus(text, round) {
       $("statusText").textContent = text;
       $("statusRound").textContent = round;
     },
     onRoom: () => game && showTrays(game.boxes),
-    async onPlay() {
-      GAMES.find((g) => g.id === wanted).rules.setHuman(); // steht dann schon zur Wahl
-      await goHome();
-      $(`${wanted}Btn`).click();
-    },
+    onPlay: goHome,
   });
   showTrays(game.boxes);
 }
@@ -492,14 +490,14 @@ setupGameDialogs();
 setupOpponentPicker(settings.show);
 setupDuelDialog();
 // Liegt noch eine Partie da: weiterspielen oder neu? Und wenn neu: gegen wen? Liefert "resume", "new", "abort", "human", "watch", die Adresse einer Einladung oder null.
-// Die alte Partie bleibt liegen, bis der Gegner gewählt ist
-async function askMatch(id) {
+// Die alte Partie bleibt liegen, bis der Gegner gewählt ist. back: Man kommt vom Zuschauen, s. showOthers()
+async function askMatch(id, back = null) {
   const { rules } = GAMES.find((g) => g.id === id);
-  const match = savedMatch(PLAY[id]);
+  const match = back?.again ? null : savedMatch(PLAY[id]);
   const answer = match ? await PLAY[id].askResume(match) : "new";
   if (answer === "new") {
-    const back = musicFor("wahl"), foes = await pickOpponents(id, rules.foes(), rules.human());
-    if (!foes) { if (!routed) back(); return null; } // oder es ging inzwischen in ein Duell
+    const before = musicFor("wahl"), foes = await pickOpponents(id, rules.foes(), !!back || rules.human(), !!back);
+    if (!foes) { if (!routed) before(); return null; } // oder es ging inzwischen in ein Duell
     if (foes === "watch") return foes;
     if (foes.room) return ROOM + foes.room;
     if (foes[0] === HUMAN) { rules.setHuman(); return "human"; } // die alte Partie bleibt liegen
@@ -509,14 +507,15 @@ async function askMatch(id) {
   return answer;
 }
 const viewOf = (answer) => ({ human: DUEL, watch: WATCH })[answer] || (answer.startsWith(ROOM) ? answer : "");
+async function chooseMatch(id, back) {
+  const answer = await askMatch(id, back);
+  if (answer === null || answer === "abort") return;
+  await settled();
+  history.pushState({ fromHome: true, game: id }, "", viewOf(answer) || GAMES.find((g) => g.id === id).hash);
+  route();
+}
 for (const { id, hash } of GAMES) {
-  $(`${id}Btn`).addEventListener("click", async () => {
-    const answer = await askMatch(id);
-    if (answer === null || answer === "abort") return;
-    await settled();
-    history.pushState({ fromHome: true, game: id }, "", viewOf(answer) || hash);
-    route();
-  });
+  $(`${id}Btn`).addEventListener("click", () => chooseMatch(id));
   // Am Ende der Spielregeln, die sich nur von der Startseite aus öffnen lassen
   document.querySelector(`[data-lesson="${id}"]`).addEventListener("click", () => {
     history.pushState({ fromHome: true, lesson: true }, "", hash);

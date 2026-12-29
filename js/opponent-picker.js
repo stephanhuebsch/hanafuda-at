@@ -37,8 +37,8 @@ const button = (className, onClick, ...content) => {
 const nameOf = (id) => t(`level.${id}`);
 
 // last: die zuletzt gewählten Bots · human: Zuletzt waren es Menschen. Liefert die ids der gewählten, "watch": zuschauen, { room: code }: Freunde sind eingeladen, s. js/friends.js, null: nichts davon. Bei HUMAN ist das Duell schon da, s.
-// currentDuel() in js/duel.js
-export function pickOpponents(game, last, human = false) {
+// currentDuel() in js/duel.js. atOnce: ohne Türen, wenn man vom Zuschauen zurückkommt; sonst blitzte davor noch die Startseite auf
+export function pickOpponents(game, last, human = false, atOnce = false) {
   last = last.map((id) => (ROSTER.includes(id) ? id : ROSTER[0]));
   const dialog = $("opponentDialog"), stats = store.gameStats(game), wins = (id) => stats[`won.${id}`] || 0;
   const several = last.length > 1, seats = human ? last.map(() => HUMAN) : [...last];
@@ -188,8 +188,8 @@ export function pickOpponents(game, last, human = false) {
   redraw = render;
   return new Promise((resolve) => {
     answer = resolve;
-    const doors = doorsReady(), focus = () => go.focus({ preventScroll: true });
-    openSheet(dialog, doors ? { fade: false, sound: null } : {});
+    const doors = doorsReady() && !atOnce, focus = () => go.focus({ preventScroll: true });
+    openSheet(dialog, doors || atOnce ? { fade: false, sound: null } : {});
     if (doors) enter(dialog, () => { focus(); if (isPhone()) arrive(heroes, tiles); });
     else focus();
   });
