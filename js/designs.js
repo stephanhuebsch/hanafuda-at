@@ -89,7 +89,7 @@ export const DESIGNS = [
   { id: "origami", group: "modern", type: "webp", edge: "#2b2530", by: MANTIA },
   { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c" },
   { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1", by: MANTIA },
-  { id: "strich", group: "modern", type: "webp", edge: "#17302f" }, // dieses und das nächste zeichnet tools/kartendesigns/ mit linien.py
+  { id: "strich", group: "modern", type: "webp", edge: "#2f625d" }, // dieses und das nächste zeichnet tools/kartendesigns/ mit linien.py
   { id: "plakat", group: "modern", type: "webp", edge: "#e23d28" },
   { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true, by: MANTIA },
   { id: "buehne", group: "besonders", type: "webp", edge: "#241a17", dark: true, room: { rim: .042, left: .215, top: .20 } }, // dieses und die nächsten zeichnet tools/tatebanko/
