@@ -91,8 +91,7 @@ function begin(next, learn, onEnd, goOn = false) {
     onCard(card, thrown) {
       if (lesson) return;
       store.recordCard(card.id, thrown);
-      const finish = FINISHES.find((f) => f.from === playsOf(card));
-      if (finish) refined.push([card, finish]);
+      refined.push(...FINISHES.filter((f) => f.from === playsOf(card)).map((f) => [card, f]));
       if (card.month === new Date().getMonth()) store.mark("season", card.id);
     },
     onEnd,

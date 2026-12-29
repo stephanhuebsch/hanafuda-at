@@ -14,7 +14,7 @@ export const REV = 2; // Fassung des Formats
 // language: null = nach dem Browser · rev: s. REV ·
 // coins: Münzen · owned: Gekauftes als „art:id“ · sleeve: Kartenhülle · accessory: Tabletts · avatar: eigenes Profilbild · testOpen: zum Testen alles offen (s. js/designs.js) · tester: angemeldet mit einem Konto, das das darf ·
 // decks: selbst zusammengestellte Decks, [{ id, name, cards: { karte: design } }] ·
-// finish: Veredelung je Karte, „gold“, „holo“ (die Milchstraße) oder „kintsugi“ (s. FINISHES in js/designs.js) ·
+// finish: Veredelung je Karte, ihre id aus FINISHES in js/designs.js; „holo“ ist die Milchstraße ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
 // winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
 const DEFAULTS = { theme: "hell", black: false, worn: false, sway: true, hints: true, emotes: true, design: "mantia", sleeve: "keine", background: "mondnacht", icon: "gras", accessory: "keines", avatar: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, tester: false, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, lostTo: {}, language: null, rev: REV };
@@ -262,8 +262,8 @@ export function spend(item, price) {
 export function setFinish(card, finish) {
   const { [card]: _, ...rest } = state.finish;
   state.finish = finish ? { ...rest, [card]: finish } : rest;
-  if (finish) { reach("gold"); mark("finished", card); }
-  if (finish && finish !== "gold") reach(finish);
+  if (finish) { reach(finish); mark("finished", card); }
+  if (finish === "holo" || finish === "kintsugi") reach("gold"); // früher lag der Goldrand auf dem Weg dorthin
   save();
 }
 

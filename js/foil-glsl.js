@@ -1,4 +1,4 @@
-// Die Veredelungen als Shader (GLSL) für js/foil.js: Goldrand, Milchstraße, Kintsugi. Hier steht nur, wie sie aussehen.
+// Die Veredelungen als Shader (GLSL) für js/foil.js, von Perlglanz bis Jahreszeit. Hier steht nur, wie sie aussehen.
 // Dazu live(): verbiegt das Kartenbild im animierten Design, und lit(): Licht hinter den Scheiben von „Buntglas“,
 // Funkeln auf den Goldfäden von „Stickerei“. Alles drei geht mit und ohne Veredelung.
 //
@@ -294,7 +294,163 @@ vec4 design() {
   return vec4(mix(gold(m), gloss(col), smoothstep(1. - max(.08, soften), 1. + max(.10, soften), x)), 1.);
 }`;
 
+// ---- Perlglanz: Glimmer im Papier, wie beim Kirazuri der Farbholzschnitte. Diese und die nächsten Folien liegen unter der Farbe und kennen nur sie:
+// Was Motiv und was Hintergrund ist, müssen sie nicht wissen, darum passen sie auf jedes Design
+const UNDER = `${GLOSS}
+vec3 art_() { return lit(picture(src), src); }
+float lum(vec3 c) { return dot(c, vec3(.30, .59, .11)); }
+vec3 pastel(float u) { return .5 + .5 * cos(2. * PI * (u + vec3(0., .33, .67))); }
+`;
+const TURN = "mat2 turn(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }\n";
+const PEARL = `${UNDER}
+vec4 design() {
+  vec3 c = art_(); float b = smoothstep(.12, .80, lum(c));
+  vec2 big = vec2(noise(p * 1.7 + seed), noise(p * 1.7 + seed + 40.)) - .5, fine = vec2(noise(p * 150.), noise(p * 150. + 9.)) - .5;
+  vec3 n = normalize(vec3(big * .55 + fine * .16, 1.));
+  float r = room(n), u = dot((L + V).xy, dir(.9)) * 1.5 + big.x * .5 + p.y * .22;
+  vec3 pearl = mix(vec3(1), pastel(u), .18);
+  vec3 foil = (.76 + .22 * min(r, 1.1)) * pearl;
+  float s = 0.;
+  for (int i = 0; i < 2; i++) {                                    // einzelne Plättchen blitzen auf
+    vec2 q = p * (i == 0 ? 95. : 58.) + float(i) * 3.7; vec2 h = hash2(floor(q) + seed);
+    s += pow(max(dot(H, normalize(vec3((h - .5) * 1.5, 1.))), 0.), 700.) * smoothstep(.42, .10, length(fract(q) - .5));
+  }
+  c = mix(c * (.90 + .14 * r), c * foil, b) + s * pearl * (.12 + .42 * b);
+  return vec4(gloss(c), 1.);
+}`;
+
+// ---- Goldstaub: gestreutes Blattgold wie beim Sunago auf alten Papieren, dichter am Rand und in Schwaden. Der Rest bleibt durchsichtig
+const DUST = `${TURN}
+vec4 flakes(float scale, float size, float density, float rough) {
+  vec2 q = p * scale, c = floor(q); vec4 o = vec4(0);
+  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
+    vec2 k = c + vec2(x, y), h = hash2(k + scale + seed), at0 = k + .15 + .7 * h, where = at0 / scale;
+    float e = min(min(where.x, 1. - where.x), min(where.y, TALL - where.y));
+    float mist = smoothstep(.50, .74, noise(where * vec2(1.6, 4.6) + seed * 1.7) * .7 + .3 * noise(where * 9. + seed));
+    float want = density * (1.25 * exp(-e * 10.) + .50 * mist * smoothstep(.62, .20, e) + .015); if (hash(k + 7.7 + seed) > want) continue;
+    vec2 d = turn(h.x * 6.3) * (q - at0); float s = size * (.45 + .75 * hash(k + 3.1)); d.y *= 1. + .7 * h.y;
+    float r = max(abs(d.x), abs(d.y)) + (noise(d * 6. / size + k) - .5) * rough * s, m = smoothstep(s + px * scale, s - px * scale, r); if (m <= o.a) continue;
+    vec2 t = hash2(k + 19.) - .5; vec3 n = normalize(vec3(t * .62 + (vec2(noise(q * 3.), noise(q * 3. + 8.)) - .5) * .20, 1.));
+    o = vec4(gold(n) + vec3(1., .92, .70) * shine(n, 120.) * 1.2, m);
+  }
+  return o;
+}
+vec4 design() {
+  vec4 a = flakes(74., .32, .56, .5), b = flakes(30., .35, .36, .6), c = flakes(13., .30, .22, .5);
+  vec4 o = a; o = mix(o, vec4(b.rgb, 1.), b.a); o = mix(o, vec4(c.rgb, 1.), c.a);
+  return vec4(o.rgb, o.a);
+}`;
+
+// ---- Eissplitter: gesprungenes Eis, jedes Stück spiegelt anders, und manche sind noch einmal zersprungen
+const ICE = `${UNDER}
+// Folie unter der Farbe: Helles lässt sie ganz durch, Dunkles kaum
+vec3 under(vec3 c, vec3 foil) { return c * foil + max(foil - 1., 0.) * (.10 + .25 * lum(c)); }
+vec4 crack(vec2 g, float salt) {                                  // Kennung, Abstand zur Fuge, Mitte
+  vec2 c = floor(g), cell = c, mid = c; float near = 9.;
+  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = c + vec2(x, y), s = o + .06 + .88 * hash2(o + seed + salt); float d = distance(g, s); if (d < near) { near = d; cell = o; mid = s; } }
+  float gap = 9.; for (int y = -2; y < 3; y++) for (int x = -2; x < 3; x++) { vec2 o = cell + vec2(x, y), s = o + .06 + .88 * hash2(o + seed + salt); if (o != cell) gap = min(gap, dot(.5 * (s + mid) - g, normalize(s - mid))); }
+  return vec4(cell, gap, near);
+}
+vec4 design() {
+  vec3 c = art_(); vec2 w = p + .012 * (vec2(noise(p * 5. + seed), noise(p * 5. + 30.)) - .5);
+  vec4 a = crack(w * vec2(3.7, 3.3), 0.), b = crack(w * 8.4, 50.);
+  vec2 h = hash2(a.xy + 5.5) - .5, k = hash2(b.xy + 1.5) - .5; float fine = step(.42, hash(a.xy + 8.)); // manche Stücke sind noch einmal zersprungen
+  vec3 n = normalize(vec3(h * .62 + k * .42 * fine, 1.)); float s = shine(n, 24.);
+  vec3 rainbow = diffract(dot((L + V).xy + n.xy * 1.5, dir(h.x * 6.3 + k.y * 2. * fine)) + dot(p, dir(h.y * 9.)) * .55, 2.3);
+  vec3 foil = vec3(.70 + .20 * room(n) + .26 * s) + rainbow * (.20 + .50 * s);
+  float seam = max(smoothstep(.012 + px * 4., .0, a.z / 3.5 * 1.), fine * .6 * smoothstep(.006 + px * 3., .0, b.z / 8.4));
+  c = under(c, foil) + (1. - lum(c)) * rainbow * (.04 + .16 * s);
+  c = mix(c, c * .72 + vec3(.95, 1., 1.) * .26 * room(normalize(vec3(h.yx, 1.))), seam * .85);
+  return vec4(gloss(c), 1.);
+}`;
+
+// ---- Goldlack: Blasses wird Blattgold, Kräftiges bleibt als Email stehen, Dunkles wird Lack, wie beim Maki-e
+const LACQUER = `${UNDER}
+float light(vec2 at, float lod) { return lum(textureLod(art, at, lod).rgb); }
+vec2 slope(vec2 at, float r, float lod) { return vec2(light(at + vec2(r, 0), lod) - light(at - vec2(r, 0), lod), light(at + vec2(0, r / TALL), lod) - light(at - vec2(0, r / TALL), lod)); }
+vec4 design() {
+  vec3 c = art_(); float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), sat = (hi - lo) / max(hi, .2), l = lum(c);
+  float warm = c.r >= c.g && c.g >= c.b ? smoothstep(.40, .62, (c.g - c.b) / max(c.r - c.b, .02)) : 0., yellow = warm * smoothstep(.62, .74, (c.g - c.b) / max(c.r - c.b, .02)); // gelbliches Papier ist auch blass, blasses Rosa oder Violett nicht
+  float email = mix(smoothstep(.10, .24, sat), smoothstep(.46, .66, sat), warm) * smoothstep(.10, .25, hi) * (1. - yellow), leaf = smoothstep(.34, .66, hi) * (1. - email);
+  vec2 g = slope(src, max(.0026, px * 1.2), 0.) * .9 + slope(src, .008, 2.5) * .7;
+  // Blattgold liegt in Blättern, die sich an den Rändern ein wenig überlappen
+  vec2 q = (p + vec2(.07, .11) + .006 * (vec2(noise(p * 9.), noise(p * 9. + 4.)) - .5)) / .335, id = floor(q), f = fract(q); vec2 h = hash2(id + seed) - .5;
+  float lap = max(smoothstep(.035, .030, f.x) * smoothstep(-.01, .004, f.x), smoothstep(.035, .030, f.y));
+  vec2 crease = (vec2(noise(p * 5. + id * 3.), noise(p * 5. + id * 3. + 9.)) - .5) * .23 + (vec2(noise(p * 26.), noise(p * 26. + 3.)) - .5) * .10;
+  vec3 n = normalize(vec3(h * .16 + crease + g * 1.0, 1.)); vec3 metal = gold(n);
+  metal = mix(metal, vec3(.86, .60, .20) * (.62 + .45 * room(n)), .52) * (.52 + .54 * l) * (1. - .13 * lap); // ruhiger als eine polierte Leiste
+  vec3 up = normalize(vec3(g * .7 + (vec2(noise(p * 2.4), noise(p * 2.4 + 6.)) - .5) * .10, 1.)); float r = room(up);
+  vec3 enamel = pow(c, vec3(1.12)) * (.84 + .24 * r) + shine(up, 70.) * .22;
+  vec3 lacquer = c * .80 + vec3(.95, .80, .62) * (pow(r, 2.) * .055 + shine(up, 60.) * .14);
+  c = mix(lacquer, enamel, smoothstep(.16, .40, hi) * (1. - leaf)); c = mix(c, enamel, email); c = mix(c, metal, leaf);
+  return vec4(gloss(c), 1.);
+}`;
+
+// ---- Jahreszeit: Vor der Karte schwebt, was zum Monat gehört: Schnee, Pflaumen- und Kirschblüten, Glyzinien, Iris, Glühwürmchen, Buschklee, Mondstaub,
+// Chrysanthemen, Ahorn, Regen, wieder Schnee. Drei Ebenen; die nahe wandert beim Neigen weiter als die fernen, und alles wirft Schatten auf die Karte
+const FALLING = `${TURN}
+uniform int month;
+uniform float clock;        // Sekunden, in denen es gefallen ist; steht still, solange die Karte ruht
+float petal(vec2 d, float notch) { d.y += .10; float r = length(d * vec2(1.35 + .5 * d.y, 1.)); return r - .42 + notch * .16 * exp(-d.x * d.x * 90.) * step(0., d.y); }
+float maple(vec2 d) {                                             // sieben Zipfel, unten kürzer
+  float t = atan(d.x, d.y), r = length(d), a = abs(t), k = .19;
+  for (int i = 0; i < 4; i++) { float c = float(i) * .80, w = i == 3 ? .34 : .40, l = i == 3 ? .30 : .52 - .035 * float(i * i); k = max(k, l * (1. - .62 * min(abs(a - c) / w, 1.))); }
+  return min(r - k, max(abs(d.x) - .014, max(d.y, -d.y - .52)));
+}
+bool glowing() { return month == 6 || month == 8; }                // leuchtet selbst, statt etwas zu verdecken
+// Eine Ebene, at: Stelle darin in Kartenbreiten. id: Welche · scale: Felder je Kartenbreite, in jedem höchstens ein Blatt · amount: in wie vielen eines ist · pace: Tempo
+// soft: wie unscharf · spot: Größe eines Bildpunkts · toLight: zwischen Auge und Lampe. Liefert Farbe und Deckkraft
+vec4 drift(vec2 at, float id, float scale, float amount, float pace, float soft, float spot, vec3 toLight) {
+  int m = month; bool rain = m == 11; vec2 size = rain ? vec2(.55, 2.6) : vec2(1.);
+  float fall = clock * pace * (rain ? 1.25 : m == 1 || m == 12 ? .055 : glowing() ? -.012 : .075);
+  vec2 q = at - vec2(rain ? -.64 : .12, 1.) * fall; if (rain) q.x += q.y * -.13;
+  q = q * scale / size; vec2 c = floor(q); vec4 o = vec4(0);
+  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
+    vec2 k = c + vec2(x, y), h = hash2(k + id * 31. + seed), z = hash2(k + id * 17. + 5.); if (z.x > amount * (rain ? 2.4 : glowing() ? 2. : 1.)) continue;
+    float ph = h.x * 40.; vec2 mid = k + .22 + .56 * h; if (!rain) mid += .16 * vec2(sin(clock * (.5 + h.y * .5) + ph), .5 * cos(clock * .7 + ph));
+    vec2 d = (q - mid) * size; float big = .62 + .5 * z.y, s = soft + spot * scale / big;
+    float spin = clock * (h.y - .5) * 1.1 + ph, flip = cos(clock * (.6 + h.x * .7) + ph); vec2 e = turn(spin) * d / big; e.y /= .35 + .65 * abs(flip);
+    vec3 col; float a, bright = .74 + .30 * abs(flip);
+    if (m == 2) { e *= 1.25; a = smoothstep(s, -s, length(e) - .36); col = mix(vec3(.93, .30, .44), vec3(1., .72, .78), smoothstep(-.3, .35, e.y)); }
+    else if (m == 3) { a = smoothstep(s, -s, petal(e, 1.)); col = mix(vec3(.96, .52, .64), vec3(1., .90, .93), smoothstep(-.42, .25, e.y)); }
+    else if (m == 4) { e *= 1.35; a = smoothstep(s, -s, petal(e, .3)); col = mix(vec3(.42, .27, .66), vec3(.80, .70, .95), smoothstep(-.4, .3, e.y)); }
+    else if (m == 5) { e *= 1.30; a = smoothstep(s, -s, petal(e, 0.)); col = mix(vec3(.93, .80, .30), vec3(.36, .30, .74), smoothstep(-.44, -.24, e.y)); }
+    else if (m == 7) { e *= 1.7; a = smoothstep(s, -s, petal(e, .2)); col = mix(vec3(.62, .10, .36), vec3(.93, .46, .66), smoothstep(-.4, .3, e.y)); }
+    else if (m == 9) { a = smoothstep(s * 2., -s * 2., length(e * vec2(3.1, 1.15)) - .44); col = mix(vec3(.88, .52, .08), vec3(1., .86, .36), smoothstep(-.4, .3, e.y)); }
+    else if (m == 10) { a = smoothstep(s, -s, maple(e * .92)); col = mix(vec3(.93, .45, .10), vec3(.78, .10, .08), smoothstep(.0, .42, length(e) + .2 * (h.x - .5))); col *= 1. - .22 * smoothstep(.02, .0, abs(e.x)); }
+    else if (rain) { float w = .012 + .010 * z.y; a = smoothstep(w + spot * scale, w * .2, abs(d.x)) * smoothstep(.95, .2, abs(d.y)) * .75; col = vec3(.80, .89, 1.); }
+    else if (glowing()) {
+      float r = length(d), on = pow(.5 + .5 * sin(clock * (.8 + h.x) + ph), m == 6 ? 2. : 5.);
+      a = (exp(-r * r * 170.) + .55 * exp(-r * 8.5)) * (.15 + .85 * on) * smoothstep(.75, .4, r); col = mix(m == 6 ? vec3(.80, 1., .30) : vec3(1., .97, .84), vec3(1), exp(-r * r * 420.));
+    } else { float r = length(d) / big; a = smoothstep(.20 + s, .12 - s, r); col = vec3(.97, .985, 1.); bright = 1.; if (r < .3) a *= .72 + .28 * abs(sin(atan(e.y, e.x) * 3.)); }
+    if (!rain && !glowing()) col = col * bright + vec3(1., .97, .95) * pow(max(dot(toLight, normalize(vec3(dir(spin) * flip * .5, 1.))), 0.), 30.) * .22;
+    if (a > o.a) o = vec4(col, a);
+  }
+  return o;
+}
+`;
+const SEASON = `${UNDER}${FALLING}
+vec4 design() {
+  vec3 c = art_(); float l = lum(c); int m = month;
+  // Licht der Jahreszeit auf der Karte: ein breiter, weicher Schein
+  vec3 tint = m == 1 || m == 12 ? vec3(.84, .91, 1.) : glowing() ? vec3(.62, .68, .86) : m == 11 ? vec3(.74, .80, .90) : m > 8 ? vec3(1., .93, .82) : vec3(1., .96, .95);
+  if (glowing()) tint = mix(tint, vec3(.90, .92, .96), .8 * smoothstep(.55, .95, l)); // Nacht, aber Mond und Weiß bleiben hell
+  vec3 n = normalize(vec3((vec2(noise(p * 1.4 + seed), noise(p * 1.4 + 20.)) - .5) * .5, 1.)); float r = room(n);
+  c = c * tint * (.80 + .24 * r) + pastel(dot((L + V).xy, dir(.8)) * 1.6 + p.y * .4) * (.03 + .07 * l) * r;
+  const vec3 DEEP = vec3(.05, .12, .24), SCALE = vec3(6.8, 4.6, 3.1), AMOUNT = vec3(.26, .20, .10); // wie weit vor der Karte
+  if (m != 11 && !glowing()) {
+    float shade = 0.;
+    for (int i = 0; i < 3; i++) shade = max(shade, drift(p + vec2(-.39, -.74) * DEEP[i] * .45, float(i), SCALE[i], AMOUNT[i], 1. + .35 * float(i), vec3(.10, .16, .30)[i], px, H).a * vec3(.20, .24, .22)[i]);
+    c *= 1. - shade * vec3(1., .92, .80);
+  }
+  for (int i = 0; i < 3; i++) {
+    vec4 a = drift(p + V.xy / V.z * DEEP[i] * 1.4, float(i), SCALE[i], AMOUNT[i], 1. + .35 * float(i), i == 2 ? .07 : 0., px, H); a.a *= i == 2 ? .94 : 1.;
+    c = glowing() ? 1. - (1. - min(c, 1.)) * (1. - min(a.rgb * a.a, 1.)) : mix(c, a.rgb, a.a);
+  }
+  return vec4(gloss(c), 1.);
+}`;
+
 // ---- Ohne Veredelung: nur das bewegte Bild, s. js/alive.js, das Licht im Buntglas oder das Funkeln der Stickerei
 const PLAIN = "vec4 design() { return vec4(0); }";
 
-export const FRAGMENTS = Object.fromEntries(Object.entries({ plain: PLAIN, gold: GOLD, holo: GALAXY, kintsugi: KINTSUGI }).map(([id, code]) => [id, COMMON + code + MAIN]));
+export const FRAGMENTS = Object.fromEntries(Object.entries({ plain: PLAIN, gold: GOLD, holo: GALAXY, kintsugi: KINTSUGI, perlglanz: PEARL, goldstaub: DUST, eissplitter: ICE, goldlack: LACQUER, jahreszeit: SEASON }).map(([id, code]) => [id, COMMON + code + MAIN]));

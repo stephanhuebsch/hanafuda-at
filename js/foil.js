@@ -1,4 +1,4 @@
-// Veredelte Karten: malt Goldrand, Milchstraße und Kintsugi (Aussehen: js/foil-glsl.js) auf eine Leinwand über dem Kartenbild.
+// Veredelte Karten: malt Goldrand, Milchstraße, Kintsugi und die übrigen Veredelungen (Aussehen: js/foil-glsl.js) auf eine Leinwand über dem Kartenbild.
 //
 // Ein einziger, unsichtbarer WebGL-Bereich malt alle Karten nacheinander, das Ergebnis wird auf die Leinwand der Karte kopiert
 // (Browser erlauben nur wenige WebGL-Bereiche). Neu gemalt wird eine Karte nur, wenn sie sich neigt, und je Bild nur so viel,
@@ -6,7 +6,8 @@
 //
 // Im animierten Design (js/alive.js) bewegt sich außerdem das Bild: in der Großansicht immer, auf dem Tisch reihum einige wenige
 // Karten für ein paar Sekunden, s. choose(). Unveredelt haben sie die Veredelung „plain“; ihre Leinwand ist leer, solange sie ruhen.
-// Beim Buntglas ist es das Licht hinter den Scheiben, nur in der Großansicht, bei der Stickerei das Funkeln der Goldfäden
+// Beim Buntglas ist es das Licht hinter den Scheiben, nur in der Großansicht, bei der Stickerei das Funkeln der Goldfäden, bei der Veredelung
+// „Jahreszeit“ fallen Blüten, Laub oder Schnee
 //
 // Hinter den Karten der Designs mit room öffnet sich in der Großansicht ein Raum (js/room.js), sobald man einen Augenblick bei der Karte bleibt.
 // Ungeneigt sieht er genauso aus wie das Kartenbild darunter. Veredelt wird dann, was man in ihm sieht, statt des Bildes
@@ -23,24 +24,25 @@ const STUDY = 256; // Breite der Karte in study()
 const AT_ONCE = 3, PACE = 30; // so viele kleine Karten bewegen sich gleichzeitig, und so viele ms liegen zwischen ihren Bildern
 const EASE = 800; // ms, bis eine Bewegung voll da ist oder wieder ruht
 const REST = [.10, -.08]; // So liegt eine Karte, die niemand neigt
+const BARE = ["gold", "goldstaub"]; // Sie decken nur Teile der Karte und brauchen ihr Bild nicht
+const STUDIED = ["holo", "kintsugi"]; // Nur sie wollen wissen, was Motiv und was Hintergrund ist, s. study(). Das dauert
 const STAY = 250; // ms, bis sich ein Raum öffnet: Wer blättert, braucht ihn nicht
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), touch = matchMedia("(pointer: coarse)");
 
 // Leinwand → { canvas, finish, look, w, h, lean, drawn }; im animierten Design dazu force: wie stark es sich gerade bewegt (0 bis
 // 1), left: wie lange noch (ms), at: wann zuletzt gemalt; mit Raum dazu room, turn: Neigung in Grad, since: seit wann sie in der Mitte liegt
 const states = new WeakMap();
-const movers = new Set(); // Leinwände im animierten Design, die auf der Seite liegen
+const movers = new Set(); // Leinwände auf der Seite, auf denen sich von Zeit zu Zeit etwas bewegt, s. choose()
 const rooms = new Set(); // Leinwände, hinter denen ein Raum offen ist oder sich gerade öffnet: höchstens zwei
 const waiting = new Set(), seeds = new Map(), looks = new Map(), infos = new Map();
+const clocks = new Map(); // Karte → wie viele Sekunden es auf ihr schon geschneit oder geblüht hat. So geht es weiter, wo es aufgehört hat, auch auf einer neuen Leinwand
 let gl, board, frame = 0, living = null, view = [innerWidth, innerHeight], quality = 1, slow = 0, smooth = 26; // smooth: so viele ms darf ein Bild dauern
 let stuck = 0, flat = false; // so oft hintereinander stand mit offenem Raum die Seite; ob das Gerät zu langsam für Räume ist
 
 export const canFoil = () => !!context();
 
-// Übersetzt schon alle Shader, das dauert bis zu einer Sekunde. Für Ansichten, in denen man die Veredelung wählt
-export function warmUp() {
-  Object.keys(FRAGMENTS).filter((f) => f !== "plain").forEach(program);
-}
+// Übersetzt schon die Shader dieser Veredelungen, das dauert bis zu einer Sekunde. Für Ansichten, in denen man sie wählt
+export function warmUp(finishes) { finishes.forEach(program); }
 
 // Leinwand für eine Karte. look: { id, card, src, big, edge, inset, dark, glow, painted }. Gleiche id heißt gleiches Bild, das
 // teilen sich alle · card: ihre Karte · src, big: Bilddatei klein und groß; Schriftdecks haben keine, dann malt write() die
@@ -92,6 +94,7 @@ export function copyFoils(from, to) {
   from.querySelectorAll("canvas.foil").forEach((c, i) => { if (c.width > 1) copies[i].getContext("2d").drawImage(c, 0, 0); });
 }
 
+const falls = (s) => s.finish === "jahreszeit";
 const off = (s) => Math.hypot(s.lean[0] - s.drawn[0], s.lean[1] - s.drawn[1]);
 const key = (s) => `${s.finish} ${s.look.id}`;
 function request(s) { waiting.add(s); wake(); }
@@ -103,7 +106,7 @@ document.addEventListener("visibilitychange", () => { if (living && !document.hi
 const sizes = new ResizeObserver((entries) => {
   for (const { target, contentRect: r } of entries) {
     const s = states.get(target), w = Math.min(Math.round(r.width * Math.min(devicePixelRatio, 3)), BIG);
-    if ((s.look.alive || s.look.light === "thread") && r.width) { movers.add(s); choosing ||= setTimeout(choose, 1500); }
+    if ((s.look.alive || s.look.light === "thread" || falls(s)) && r.width) { movers.add(s); choosing ||= setTimeout(choose, 1500); }
     if (!r.width || w === s.w) continue;
     if (s.finish === "plain") { // liegt still: Das Kartenbild darunter genügt
       Object.assign(s, { w, h: Math.round(w * RATIO), drawn: REST });
@@ -116,17 +119,17 @@ const sizes = new ResizeObserver((entries) => {
     Object.assign(s, { w, h: Math.round(w * RATIO), drawn: null });
     Object.assign(s.canvas, { width: w, height: s.h });
     if (seed) s.canvas.getContext("2d").drawImage(seed, 0, 0, w, s.h);
-    if (s.finish === "gold" && ready(program("gold"))) draw(s, null); // braucht kein Bild und ist so nie nackt zu sehen
+    if (BARE.includes(s.finish) && ready(program(s.finish))) draw(s, null); // braucht kein Bild und ist so nie nackt zu sehen
     else request(s);
   }
 });
 
-// ---- Animiertes Design: Welche Karte am Tisch bewegt sich als Nächste? Nur eine, die man auch sieht
+// ---- Animiertes Design, Goldfäden und Jahreszeit: Welche Karte am Tisch bewegt sich als Nächste? Nur eine, die man auch sieht
 let choosing = 0, tired = 0, pause = 0; // tired: So oft kam die Grafikkarte dabei nicht nach. Dann bleibt der Tisch eine Minute still
 function choose() {
   for (const s of movers) if (!s.canvas.isConnected) movers.delete(s);
   choosing = movers.size ? setTimeout(choose, 500 + Math.random() * 1300) : 0;
-  if (document.hidden || calm.matches || performance.now() < pause || living?.look.alive || living?.look.light || living?.look.room || !context()) return;
+  if (document.hidden || calm.matches || performance.now() < pause || living?.look.alive || living?.look.light || living?.look.room || (living && falls(living)) || !context()) return;
   const list = [...movers], busy = list.filter((s) => s.left > 0);
   if (busy.length >= AT_ONCE || !list.length) return; // leer: Die Karten sind inzwischen weg
   for (let tries = 0; tries < 8; tries++) {
@@ -233,32 +236,33 @@ function tick(now) {
   if (tired > 25) { tired = 0; pause = now + 60000; }
   const dt = Math.min(now - then, 100);
   then = now;
-  let left = BUDGET, studied = false;
+  let left = BUDGET, loaded = 0;
   const list = [...waiting].sort((a, b) => (b.drawn ? off(b) : 9) - (a.drawn ? off(a) : 9));
   for (const s of list) {
     if (left <= 0) break;
     if (!s.canvas.isConnected || !s.w || s.failed) { waiting.delete(s); continue; }
     if (!ready(program(s.finish))) continue;
-    const room = roomOf(s, now), alive = (s.look.alive || s.look.light || room) && (s === living || s.left > 0 || s.force > 0);
+    const room = roomOf(s, now), alive = (s.look.alive || s.look.light || room || falls(s)) && (s === living || s.left > 0 || s.force > 0);
     if (s.finish === "plain" && !alive) { waiting.delete(s); continue; }
     if (alive && s !== living && s.at && now - s.at < PACE) { s.passed += dt; continue; }
     let look = null;
-    if ((s.finish !== "gold" || alive) && !(room && s.finish === "plain")) {
+    if ((!BARE.includes(s.finish) || alive) && !(room && s.finish === "plain")) {
       look = lookOf(s);
       if (look.failed) { s.failed = true; s.force = s.left = 0; waiting.delete(s); continue; } // offline: bleibt schlicht
       if (!look.art) {
-        if (!look.picture || studied) continue; // lädt noch, oder: höchstens eine je Bild, sonst ruckelt es
-        studied = true;
+        if (!look.picture || loaded >= 3) continue; // lädt noch, oder: Mehr je Bild, und es ruckelt
+        loaded += look.simple || infos.has(look.id) ? 1 : 3;
         prepare(look);
       }
     }
     waiting.delete(s);
     if (alive) {
-      const on = stir(s, s.at ? dt + (s.passed || 0) : 0);
+      const passed = s.at ? dt + (s.passed || 0) : 0, on = stir(s, passed);
+      if (falls(s) && !calm.matches) clocks.set(s.look.card, (clocks.get(s.look.card) || 0) + passed / 1000 * s.force);
       Object.assign(s, { passed: 0, at: on ? now : 0 });
       if (on) waiting.add(s);
       else if (s.finish === "plain") { s.canvas.width = s.canvas.height = 1; continue; }
-      else if (s.finish === "gold") look = null;
+      else if (BARE.includes(s.finish)) look = null;
     }
     if (room?.still && s.finish === "plain" && s.force === 1 && s.shown?.every((a, i) => Math.abs(a - s.turn[i]) < .02)) continue; // nichts hat sich gerührt
     const at = s === living && !calm.matches ? [Math.sin(now / 2300) * .11, Math.sin(now / 3100 + 1) * .08] : [0, 0];
@@ -290,6 +294,7 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
   }
   const moves = force > 0 && s.look.alive && pose(s.look.card, t, force * (s.w <= SMALL ? 1.35 : 1)); // klein sähe man es sonst kaum
   gl.uniform1f(at.lamp, s.look.light === "glass" ? force : 0); gl.uniform1f(at.thread, s.look.light === "thread" ? force : 0); gl.uniform1f(at.time, t % 3600); gl.uniform1i(at.opened, +!!room);
+  gl.uniform1i(at.month, parseInt(s.look.card, 10)); gl.uniform1f(at.clock, (clocks.get(s.look.card) || 0) % 3600);
   gl.uniform1i(at.zones, moves ? moves.count : 0); gl.uniform1f(at.flash, moves ? moves.flash : 0);
   if (moves) gl.uniform4fv(at["zone[0]"], moves.zones);
   gl.uniform1i(at.art, 0); gl.uniform1i(at.info, 1);
@@ -316,14 +321,14 @@ function copy(s, w, h) {
 
 // ---- Bilder: je Karte und Design das Kartenbild und was study() darin erkennt, klein und groß getrennt
 const kindOf = (s) => (s.w > SMALL * 1.1 ? "big" : "small");
-const pictureOf = (s) => `${kindOf(s)} ${s.look.id}${s.finish === "plain" ? " plain" : ""}`;
+const pictureOf = (s) => `${kindOf(s)} ${s.look.id}${STUDIED.includes(s.finish) ? "" : " simple"}`;
 
 function lookOf(s) {
   const kind = kindOf(s), id = pictureOf(s);
   let look = looks.get(id);
   if (look) looks.delete(id); // wandert ans Ende: zuletzt gebraucht
   else {
-    look = { ...s.look, kind, plain: s.finish === "plain" };
+    look = { ...s.look, kind, simple: !STUDIED.includes(s.finish) };
     (s.look.src ? load(kind === "big" ? s.look.big : s.look.src) : write(s.canvas.parentElement, BIG)).then((picture) => { look.picture = picture; }, () => { look.failed = true; looks.delete(id); });
     clean(kind);
   }
@@ -402,7 +407,7 @@ function prepare(look) {
   look.art = texture(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art));
   // Gilt für klein und groß, darum für sich gemerkt. Direkt aus dem Bild: Aus art zu lesen, hieße auf die Grafikkarte zu warten
   let info = infos.get(look.id);
-  if (!info && look.plain) { look.picture = null; return; }
+  if (!info && look.simple) { look.picture = null; return; }
   if (!info) {
     const w = STUDY, h = Math.round(STUDY * RATIO), data = study(paint(w, true).getImageData(0, 0, w, h).data, w, h, look);
     info = texture(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, data));
@@ -564,7 +569,7 @@ function ready(prog) {
     if (!gl.isContextLost()) { prog.failed = true; console.error(gl.getProgramInfoLog(prog.p), ...gl.getAttachedShaders(prog.p).map((s) => gl.getShaderInfoLog(s))); }
     return false;
   }
-  prog.at = Object.fromEntries(["art", "info", "tilt", "site[0]", "seed", "edge", "dark", "glow", "painted", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
+  prog.at = Object.fromEntries(["art", "info", "tilt", "site[0]", "seed", "edge", "dark", "glow", "painted", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened", "month", "clock"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
   return true;
 }
 function texture(fill) {

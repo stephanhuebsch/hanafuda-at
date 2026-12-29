@@ -118,10 +118,13 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
 - **Eingezeichnete Plätze** (Duellmatte; `zones: true` in `BACKGROUNDS`): Das Bild zeigt nur das Motiv, die Plätze für Feld, Stapel und die vier Stöße
   jedes Spielers legt `js/zones.js` am Tisch darüber, genau dort, wo die Aufteilung des Spiels sie hat. Dann hat auch ein leerer Stoß seinen Platz (`zoned` in
   `pileZones()` in `js/layout.js`). Ein neues Spiel braucht dafür `zones()` in seiner `-layout.js`. Fürs Bild im Shop liegt `backgrounds/plaetze.svg` darüber
-- **Veredelte Karten** (Goldrand, Milchstraße, Kintsugi; ab wann, sagt `FINISHES` in `js/designs.js`): `js/foil.js` malt sie mit WebGL auf
-  eine Leinwand über dem Kartenbild, `js/foil-glsl.js` ist ihr Aussehen. Was Linie, Farbe und Hintergrund ist, liest `study()` aus den
-  Farben des Bildes; ein neues Kartendesign darum in allen drei ansehen. Wer wartet, bis Karten fertig sind, nimmt `painted()`, wer
-  sie kopiert, `copyFoils()`. Die Milchstraße heißt im Code und im Spielstand `holo`
+- **Veredelte Karten** (acht, von Perlglanz bis Jahreszeit; ab wann, sagt `FINISHES` in `js/designs.js`, die Zahlen dort nie erhöhen): `js/foil.js` malt sie mit WebGL auf
+  eine Leinwand über dem Kartenbild, `js/foil-glsl.js` ist ihr Aussehen. Nur Milchstraße und Kintsugi müssen wissen, was Motiv und was Hintergrund ist (`STUDIED`): Das liest `study()` aus den
+  Farben des Bildes, dauert länger und braucht bei manchen Designs Angaben wie `painted` oder `inset`; ein neues Kartendesign darum vor allem in diesen beiden ansehen. Die übrigen kennen nur die Farbe an der
+  Stelle, Goldrand und Goldstaub (`BARE`) nicht einmal die; so passen sie auf jedes Design, und neue Veredelungen sollten es auch so halten. Wer wartet, bis Karten fertig sind, nimmt `painted()`, wer
+  sie kopiert, `copyFoils()`. Die Milchstraße heißt im Code und im Spielstand `holo`. Eine neue: Shader, `FINISHES`, `finish.<id>`, `refined.<id>`, `stat.finish` und ein Erfolg `<id>` in allen Sprachen, die Zahl in den drei README
+- **Jahreszeit** (Veredelung `jahreszeit`): Es fällt, was zum Monat der Karte gehört (`drift()` in `js/foil-glsl.js`), in der Großansicht immer, am Tisch reihum bei wenigen Karten (`choose()`). Dafür hat jede Karte ihre
+  eigene Uhr (`clocks` in `js/foil.js`), die nur läuft, solange sie sich bewegt; mit der echten Zeit sprängen die Blüten jedes Mal, wenn eine ruhende Karte neu gemalt wird
 - **Animiertes Kartendesign** (`animiert`; `alive: true` in `DESIGNS`): zeigt über `from` die Dateien von `vendor/cards-mantia/`, eigene hat es nicht. Was
   sich auf welcher Karte bewegt, steht in `js/alive.js`; der Shader (`live()` in `js/foil-glsl.js`) verbiegt damit das Bild, auch unter jeder Veredelung. In der
   Großansicht bewegt sich die Karte immer, sonst reihum höchstens drei sichtbare (`choose()` in `js/foil.js`), mit „Bewegung reduzieren“ keine. Nach Änderungen alle
@@ -342,4 +345,4 @@ und kein Deck ein Tablett berührt:
 
 Ideen, noch nicht beschlossen und nicht umgesetzt. Was fertig ist, hier streichen.
 
-- **Mehr Erfolge:** Hier sind es 145 (Dezember 2026), Hanafuda Legends wirbt mit über 130
+- **Mehr Erfolge:** Hier sind es 150 (Dezember 2026), Hanafuda Legends wirbt mit über 130

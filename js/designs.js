@@ -350,9 +350,12 @@ export const designPreview = (design) => design.type && deckFile(design, "lichte
 // Dasselbe mit den neun Tane-Karten, für das Kauffenster
 export const designTane = (design) => deckFile(design, "tane.webp");
 
-// Veredelung: Wer eine Karte so oft von der Hand gespielt hat (from), darf ihr einen Goldrand geben, später die Milchstraße
-// (holo) und zuletzt Kintsugi. Sie gilt für die Karte in jedem Design. Gemalt wird sie in js/foil.js
-export const FINISHES = [{ id: "gold", from: 100 }, { id: "holo", from: 500 }, { id: "kintsugi", from: 1000 }];
+// Veredelung: Wer eine Karte so oft von der Hand gespielt hat (from), darf ihr diese geben, der Reihe nach; holo ist die Milchstraße. Sie gilt für
+// die Karte in jedem Design. Gemalt wird sie in js/foil.js. from nie erhöhen: Sonst verlöre jemand, was er schon hat
+export const FINISHES = [
+  { id: "perlglanz", from: 100 }, { id: "gold", from: 100 }, { id: "goldstaub", from: 200 }, { id: "eissplitter", from: 500 }, { id: "holo", from: 500 },
+  { id: "goldlack", from: 1000 }, { id: "kintsugi", from: 1000 }, { id: "jahreszeit", from: 2000 },
+];
 export const playsOf = (card) => store.get("plays")[card.id] || 0;
 export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (testing() && store.get("testOpen")));
 export const finishOf = (card) => finishesOf(card).find((f) => f.id === store.get("finish")[card.id])?.id;

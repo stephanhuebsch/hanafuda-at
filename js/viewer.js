@@ -346,7 +346,7 @@ function setMode(mode, index) {
   const choice = mode === "flow" && view.deck.length > 1 && view.deck.some((c) => finishesOf(c).length);
   const use = mode === "flow" && !!view.outer; // beim Vergleichen steht in derselben Zeile, ob man mit diesem Deck spielt
   $("viewer").classList.toggle("with-finish", choice || use);
-  if (choice && !use) warmUp();
+  if (choice && !use) warmUp(new Set(view.deck.flatMap(finishesOf).map((f) => f.id)));
   $("viewer").classList.toggle("gallery", !single && view.deck.length > 1);
   markStory();
   view.cards = single ? [view.deck[index]] : view.deck;

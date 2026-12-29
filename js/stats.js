@@ -134,7 +134,7 @@ export function renderStats() {
       [t("stat.laid"), laid],
       [t("stat.thrown"), store.get("thrown")],
       [t("stat.different"), t("countOf", Object.keys(plays).length, 48)],
-    ]), ...(laid ? [element("h4", "", t("stat.favorites")), favorites(plays), element("p", "hint below", t("stat.finish", ...FINISHES.map((f) => f.from)))] : [])),
+    ]), ...(laid ? [element("h4", "", t("stat.favorites")), favorites(plays), element("p", "hint below", t("stat.finish", ...new Set(FINISHES.map((f) => f.from))))] : [])),
     ...SECTIONS.map((g) => section(t(`game.${g.id}`),
       ...g.content(store.gameStats(g.id)))),
     Object.assign(element("section", ""), { id: "avoided" }),
