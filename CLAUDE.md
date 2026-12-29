@@ -103,7 +103,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Nadel und Blattmetall, als Worker ohne `import`, genau in Bildschirmgröße und in zwei Fassungen, für Tag und Nacht.
   `js/backdrop.js` gibt die Aufträge, zeigt das Bild und speichert die letzten zwölf im Cache `hanafuda-bilder`, den `sw.js` bei
   Updates stehen lässt. Bis das Bild fertig ist, steht dort die Vorschau aus `backgrounds/klein/`; schlägt das Zeichnen fehl,
-  bleibt sie. Hintergründe bewegen sich nicht, nur im Steingarten kann man selbst Linien rechen (`js/garden.js`), und bei „Mondnacht“ ziehen am Startbildschirm
+  bleibt sie. Fast die ganze Zeit fürs Zeichnen vergeht in `ink()`: Dort zählt jede Rechnung, und neue Felder müssen immer dieselbe Art haben, sonst übersetzt der Browser die Funktion ständig neu, und alles
+  dauert doppelt so lang. Hintergründe bewegen sich nicht, nur im Steingarten kann man selbst Linien rechen (`js/garden.js`), und bei „Mondnacht“ ziehen am Startbildschirm
   langsam die Wolken (`js/clouds.js`: eine Ebene über dem stehenden Bild, die mit ihm anfangs Punkt für Punkt übereinstimmt; am Spieltisch stehen sie). Ändert sich
   etwas an der Zeichnung: `EDITION` in `js/backdrop.js` erhöhen, sonst sehen alle weiter ihr gespeichertes Bild, und die
   Vorschauen mit `tools/vorschauen/` neu zeichnen. Jedes Bild muss quer wie hoch stimmen; am Handy beginnt es bei `--y` unter der

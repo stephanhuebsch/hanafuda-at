@@ -25,25 +25,38 @@ const wobble2 = (x, y, s = 0) => { const j = Math.floor(y), f = y - j, u = f * f
 
 // Körnung als Kachel, alle Werte 0 bis 255 gleich häufig: So heißt „10 % Aussetzer“ auch wirklich 10 %
 function tile(seed, radii) {
-  const r = dice(seed), n = TILE;
-  let a = Float32Array.from({ length: n * n }, r), b = new Float32Array(n * n);
-  for (const q of radii) for (const landscape of [true, false]) {
-    for (let i = 0; i < n; i++) {
-      const at = landscape ? (j) => i * n + (j & MASK) : (j) => (j & MASK) * n + i;
-      let sum = 0;
-      for (let j = -q; j <= q; j++) sum += a[at(j)];
-      for (let j = 0; j < n; j++) { b[at(j)] = sum; sum += a[at(j + q + 1)] - a[at(j - q)]; }
+  const r = dice(seed), n = TILE, sum = new Float64Array(n);
+  let a = new Float32Array(n * n), b = new Float32Array(n * n);
+  for (let i = 0; i < a.length; i++) a[i] = r();
+  for (const q of radii) {
+    for (let y = 0; y < n; y++) { // quer
+      const z = y * n;
+      let s = 0;
+      for (let j = -q; j <= q; j++) s += a[z + (j & MASK)];
+      for (let j = 0; j < n; j++) { b[z + j] = s; s += a[z + (j + q + 1 & MASK)] - a[z + (j - q & MASK)]; }
     }
+    [a, b] = [b, a];
+    sum.fill(0); // hinunter: alle Spalten zugleich, Zeile für Zeile, sonst springt es ständig im Speicher
+    for (let j = -q; j <= q; j++) for (let x = 0, z = (j & MASK) * n; x < n; x++) sum[x] += a[z + x];
+    for (let j = 0; j < n; j++) for (let x = 0, z = j * n, p = (j + q + 1 & MASK) * n, m = (j - q & MASK) * n; x < n; x++) { b[z + x] = sum[x]; sum[x] += a[p + x] - a[m + x]; }
     [a, b] = [b, a];
   }
   let lo = Infinity, hi = -Infinity;
-  for (const v of a) { if (v < lo) lo = v; if (v > hi) hi = v; }
-  const counts = new Uint32Array(4096), f = 4095 / (hi - lo);
-  for (const v of a) counts[(v - lo) * f | 0]++;
+  for (let i = 0; i < a.length; i++) { const v = a[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+  const counts = new Uint32Array(4096), f = 4095 / (hi - lo), out = new Uint8Array(n * n);
+  for (let i = 0; i < a.length; i++) counts[(a[i] - lo) * f | 0]++;
   for (let i = 1; i < 4096; i++) counts[i] += counts[i - 1];
-  return Uint8Array.from(a, (v) => counts[(v - lo) * f | 0] / a.length * 255);
+  for (let i = 0; i < a.length; i++) out[i] = counts[(a[i] - lo) * f | 0] / a.length * 255;
+  return out;
 }
-const FINE = tile(11, [1]), MEDIUM = tile(12, [2, 2]), COARSE = tile(13, [9, 9, 9]);
+const FINE = tile(11, [1]), MEDIUM = tile(12, [2, 2]);
+// Stelle in einer Kachel für jede Spalte eines Blatts
+function columns(w, start, step, shift) {
+  const out = new Uint16Array(w);
+  for (let x = 0; x < w; x++) out[x] = ((x + start) * step + shift | 0) & MASK;
+  return out;
+}
+const table = (fn) => Float64Array.from({ length: 256 }, (_, v) => fn(v)); // was nur von einem Byte abhängt, steht in einer Tabelle
 // Jahresringe, quer geschnitten: langsam dunkler, dann ein harter Abbruch
 const RINGS = (() => {
   const a = new Float32Array(2048), r = dice(14);
@@ -133,6 +146,112 @@ function box(x, y, w, h, z = 1.2) {
   return p;
 }
 
+// Mittelt über je (2r + 1)² Punkte, am Rand gilt der äußerste weiter. Es zählen nur die Zeilen y0 bis y1. Geteilt wird mit Tabellen
+const shares = new Map();
+function blur(a, w, h, r, y0, y1) {
+  const n = 2 * r + 1, b = new Uint8Array(w * h), out = new Uint8Array(w * h), s = new Uint32Array(w);
+  let t = shares.get(n);
+  if (!t) shares.set(n, t = Uint8Array.from({ length: 255 * n + 1 }, (_, i) => i / n));
+  const top = Math.max(0, y0 - r), bottom = Math.min(h - 1, y1 + r), right = Math.max(r, w - r - 1);
+  for (let y = y0; y <= y1; y++) {
+    const z = y * w, e = z + w - 1, first = a[z];
+    let q = first * (r + 1), x = 0;
+    for (let i = 1; i <= r; i++) q += a[Math.min(e, z + i)];
+    for (; x < r && x < w; x++) { b[z + x] = t[q]; q += a[Math.min(e, z + x + r + 1)] - first; }
+    for (let i = z + x, until = z + right; i < until; i++) { b[i] = t[q]; q += a[i + r + 1] - a[i - r]; }
+    for (x = Math.max(x, right); x < w; x++) { b[z + x] = t[q]; q += a[e] - a[z + x - r]; }
+  }
+  for (let i = -r; i <= r; i++) { const z = clamp(top + i, 0, h - 1) * w; for (let x = 0; x < w; x++) s[x] += b[z + x]; }
+  for (let y = top; y <= bottom; y++) {
+    const z = y * w, p = Math.min(h - 1, y + r + 1) * w, m = Math.max(0, y - r) * w;
+    for (let x = 0; x < w; x++) { const q = s[x]; out[z + x] = t[q]; s[x] = q + b[p + x] - b[m + x]; }
+  }
+  return out;
+}
+// Hebt aus einem Bild nur die Deckkraft heraus, im Rechteck ab x0, y0. Antwort: ob alles darin voll deckt
+function lift(raw, w, a, x0, y0, bw, bh) {
+  let even = 255;
+  for (let y = 0, i = 0; y < bh; y++) for (let e = i + bw, z = ((y0 + y) * w + x0) * 4 + 3; i < e; i++, z += 4) { const v = raw[z]; a[i] = v; even &= v; }
+  return even === 255;
+}
+// Wo auf dem Druckstock Farbe steht, als Rechtecke [x0, y0, x1, y1] (letzte nicht mehr dabei), mit m Punkten Rand. Zwischen zweien ist immer
+// Platz, sie gehen einander also nichts an. So kostet ein Druck nur dort Zeit, wo man ihn sieht. pixels: ein Wert je Bildpunkt, 0 ist leer
+const CELL = 32;
+function printed(pixels, w, h, m) {
+  const gw = Math.ceil(w / CELL), gh = Math.ceil(h / CELL), full = new Uint8Array(gw * gh);
+  let all = 0;
+  for (let y = 0; y < h; y++) for (let i = 0, g = (y / CELL | 0) * gw, z = y * w; i < gw; i++, g++) {
+    if (full[g]) continue;
+    for (let o = z + i * CELL, e = Math.min(o + CELL, z + w); o < e; o++) if (pixels[o]) { full[g] = 1; all++; break; }
+  }
+  if (!all) return [];
+  if (all === full.length) return [[0, 0, w, h]];
+  const rects = [], stack = [];
+  for (let g = 0; g < full.length; g++) if (full[g]) { // was sich berührt, auch über Eck, gehört zusammen
+    const r = [gw, gh, 0, 0];
+    for (full[g] = 0, stack.push(g); stack.length;) {
+      const q = stack.pop(), x = q % gw, y = q / gw | 0;
+      r[0] = Math.min(r[0], x); r[1] = Math.min(r[1], y); r[2] = Math.max(r[2], x + 1); r[3] = Math.max(r[3], y + 1);
+      for (let v = Math.max(0, y - 1); v <= y + 1 && v < gh; v++) for (let u = Math.max(0, x - 1); u <= x + 1 && u < gw; u++) if (full[v * gw + u]) { full[v * gw + u] = 0; stack.push(v * gw + u); }
+    }
+    // Auch Rechtecke, die einander berühren, werden eins; das neue kann dann wieder andere berühren
+    for (let i = rects.length - 1; i >= 0; i--) {
+      const o = rects[i];
+      if (r[0] > o[2] || o[0] > r[2] || r[1] > o[3] || o[1] > r[3]) continue;
+      r[0] = Math.min(r[0], o[0]); r[1] = Math.min(r[1], o[1]); r[2] = Math.max(r[2], o[2]); r[3] = Math.max(r[3], o[3]);
+      rects.splice(i, 1);
+      i = rects.length;
+    }
+    rects.push(r);
+  }
+  return rects.map(([x0, y0, x1, y1]) => [Math.max(0, x0 * CELL - m), Math.max(0, y0 * CELL - m), Math.min(w, x1 * CELL + m), Math.min(h, y1 * CELL + m)]);
+}
+const UNIT = table((v) => v / 255), EDGE = table((v) => 4 * (v / 255) * (1 - v / 255)), SAME = table(() => 1); // EDGE: 0 auf voller und auf keiner Farbe, dazwischen bis 1
+const FRAY = table((v) => (v - 128) * .0021), HAZE = table((v) => (v - 128) * .0004), NONE = new Uint8Array(0); // FRAY, HAZE: wie sehr das Korn eine Kante ausfranst
+
+// Bringt eine Zeile Farbe aufs Papier, Punkte x bis e; o: der erste davon auf dem ganzen Blatt, i: im Rechteck. Hier vergeht die meiste Zeit. Schnell ist es
+// nur, solange der Browser die Funktion nicht ständig neu übersetzen muss. Darum haben alle Felder in p immer dieselbe Art, auch wenn ein Druck sie nicht
+// braucht, alle Zahlen stehen in p.n, und rehearse() zeigt ihm gleich zu Beginn alle Fälle
+const CUT = 1, CLEAN = 2, GAPS = 4, TEXTURE = 8, RIM = 16, THREAD = 32, NIGHT = 64, DRAWN_COLORS = 128, LAYER = 256, MULTIPLY = 512;
+function ink(p, x, e, o, i, z1, z2, z3) {
+  const { flags, soft, inner, raw, d, texture, weave, bright, c1, c2, c3, grain, rim, thread, fray, n } = p, fr = n[0], fg = n[1], fb = n[2], opacity = n[3], rough = n[4], firm = n[5], steep = n[6], lo = n[7], hi = n[8], glow = n[9];
+  for (; x < e; x++, o++, i++) {
+    const here = soft[i];
+    if (here === 0) continue;
+    const fine = FINE[z1 + c1[x]];
+    let q = 1;
+    if (here !== 255) {
+      q = UNIT[here];
+      if (!(flags & CLEAN)) q += (FRAY[fine] + fray[MEDIUM[z2 + c2[x]]]) * rough * EDGE[here] * firm;
+      if (flags & CUT) q = (q - .5) * steep + .5;
+      if (q <= 0) continue;
+      if (q > 1) q = 1;
+    }
+    // Aussetzer: feine Punkte dort, wo der Druck schwach war
+    if (flags & GAPS) { const l = fine * .45 + MEDIUM[z3 + c3[x]] * .55; if (l < hi) q *= l <= lo ? .12 : .12 + .88 * (l - lo) / (hi - lo); }
+    let s = opacity;
+    if (flags & TEXTURE) s *= grain[texture[o]];
+    if (flags & RIM) s *= rim[inner[i]];
+    if (flags & THREAD) s *= thread[weave[o]];
+    if (s < 1) q *= s;
+    if (flags & NIGHT) { const old = bright[o] * (1 - q), own = 255 * q * glow; bright[o] = old > own ? old : own; }
+    const z = o * 4;
+    let cr = fr, cg = fg, cb = fb;
+    if (flags & DRAWN_COLORS) { if (raw[z + 3] === 0) continue; cr = raw[z]; cg = raw[z + 1]; cb = raw[z + 2]; }
+    if (flags & LAYER) { // auf durchsichtigem Grund
+      const under = d[z + 3] / 255 * (1 - q), sum = q + under;
+      d[z] = (cr * q + d[z] * under) / sum; d[z + 1] = (cg * q + d[z + 1] * under) / sum; d[z + 2] = (cb * q + d[z + 2] * under) / sum; d[z + 3] = sum * 255;
+    } else if (flags & MULTIPLY) { d[z] *= 1 - q * (1 - cr / 255); d[z + 1] *= 1 - q * (1 - cg / 255); d[z + 2] *= 1 - q * (1 - cb / 255); }
+    else { const r = d[z], g = d[z + 1], b = d[z + 2]; d[z] = r + (cr - r) * q; d[z + 1] = g + (cg - g) * q; d[z + 2] = b + (cb - b) * q; }
+  }
+}
+(function rehearse() {
+  const w = 48, bytes = Uint8Array.from({ length: w }, (_, i) => Math.min(255, i * 7)), at = columns(w, 0, .7, 0);
+  for (const base of [CUT | GAPS | RIM, GAPS, CLEAN | GAPS]) for (const more of [0, TEXTURE, TEXTURE | NIGHT, MULTIPLY | NIGHT, THREAD, DRAWN_COLORS, LAYER, LAYER | TEXTURE | NIGHT]) {
+    ink({ flags: base | more, soft: bytes, inner: bytes, raw: new Uint8ClampedArray(w * 4).fill(90), d: new Uint8ClampedArray(w * 4).fill(120), texture: bytes, weave: bytes, bright: new Uint8Array(w), c1: at, c2: at, c3: at, grain: UNIT, rim: SAME, thread: SAME, fray: FRAY, n: new Float64Array([20.5, 90, 30, .9, 1, 1, 2.4, -18.5, 27.5, .5]) }, 0, w, 0, 0, 0, TILE, 0);
+  }
+})();
+
 // ---------- Das Blatt ----------
 class Sheet {
   // W, H: Maße in CSS-Pixeln; k: Bildpunkte je CSS-Pixel · of, ax, ay: ein durchsichtiger Ausschnitt des Blatts of, der dort bei ax, ay (in Bildpunkten)
@@ -158,12 +277,13 @@ class Sheet {
   dusk(bright = 1) {
     const { w, h, glow, ax, ay } = this, d = this.image.data, all = this.of || this;
     if (!glow) return;
+    const side = Float64Array.from({ length: w }, (_, x) => { const u = ((x + ax) / all.w - .5) / 1.2; return u * u * 1.6; });
     for (let y = 0, o = 0; y < h; y++) {
-      const v = ((y + ay) / all.h - .42) / .9;
+      const v = ((y + ay) / all.h - .42) / .9, up = v * v * 1.6;
       for (let x = 0; x < w; x++, o++) {
-        const u = ((x + ax) / all.w - .5) / 1.2, t = Math.min(1, u * u * 1.6 + v * v * 1.6), z = o * 4, m = glow[o] / 255, f = bright * (1 - m), a = mix(.5, .2, t) * f, b = mix(.58, .28, t) * f, i = m * .97;
-        const g = (d[z] * .3 + d[z + 1] * .59 + d[z + 2] * .11) * .22;
-        d[z] = d[z] * i + (d[z] * .78 + g) * a; d[z + 1] = d[z + 1] * i + (d[z + 1] * .78 + g) * a; d[z + 2] = d[z + 2] * i + (d[z + 2] * .78 + g) * b;
+        const t = Math.min(1, side[x] + up), z = o * 4, m = glow[o] / 255, f = bright * (1 - m), a = mix(.5, .2, t) * f, b = mix(.58, .28, t) * f, i = m * .97;
+        const cr = d[z], cg = d[z + 1], cb = d[z + 2], g = (cr * .3 + cg * .59 + cb * .11) * .22;
+        d[z] = cr * i + (cr * .78 + g) * a; d[z + 1] = cg * i + (cg * .78 + g) * a; d[z + 2] = cb * i + (cb * .78 + g) * b;
       }
     }
   }
@@ -171,11 +291,13 @@ class Sheet {
   field(fn, reach = 14) {
     const { w, h, k } = this, s = reach * k, gw = Math.ceil(w / s) + 2, gh = Math.ceil(h / s) + 2, g = new Float32Array(gw * gh), out = new Float32Array(w * h);
     for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) g[j * gw + i] = fn(i * reach, j * reach);
-    for (let y = 0, o = 0; y < h; y++) {
-      const j = Math.floor(y / s), fy = y / s - j, z = j * gw;
-      for (let x = 0; x < w; x++, o++) {
-        const i = Math.floor(x / s), fx = x / s - i, a = g[z + i] + (g[z + i + 1] - g[z + i]) * fx, b = g[z + gw + i] + (g[z + gw + i + 1] - g[z + gw + i]) * fx;
-        out[o] = a + (b - a) * fy;
+    const ends = Array.from({ length: gw }, (_, i) => { let x = Math.max(0, Math.floor(i * s) - 1); while (x < w && Math.floor(x / s) < i) x++; return Math.min(x, w); }); // hier beginnt Feld i
+    const across = Float64Array.from({ length: w }, (_, x) => x / s - Math.floor(x / s));
+    for (let y = 0; y < h; y++) {
+      const j = Math.floor(y / s), fy = y / s - j, z = j * gw, o = y * w;
+      for (let i = 0; i < gw - 1; i++) {
+        const a0 = g[z + i], da = g[z + i + 1] - a0, b0 = g[z + gw + i], db = g[z + gw + i + 1] - b0;
+        for (let x = ends[i], e = ends[i + 1]; x < e; x++) { const fx = across[x], a = a0 + da * fx, b = b0 + db * fx; out[o + x] = a + (b - a) * fy; }
       }
     }
     return out;
@@ -190,10 +312,14 @@ class Sheet {
       for (const [ax, ay, b, n, st] of knots) q += st * Math.exp(-(((x - ax) / b) ** 2) - ((y - ay) / n) ** 2);
       return q + 4000;
     }, 10);
-    for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) {
-      const q = v[o] * dense, i = Math.floor(q), f = q - i, a = RINGS[i & 2047], ring = a + (RINGS[i + 1 & 2047] - a) * f;
-      const lx = (upright ? y + ay : x + ax) / k, ly = (upright ? x + ax : y + ay) / k;
-      out[o] = 255 * ring * (.55 + .45 * MEDIUM[((ly * 1.3 | 0) & MASK) * TILE + ((lx * .09 | 0) & MASK)] / 255);
+    const long = (l) => (l * .09 | 0) & MASK, wide = (l) => ((l * 1.3 | 0) & MASK) * TILE, dull = table((m) => .55 + .45 * m / 255);
+    const col = Int32Array.from({ length: w }, (_, x) => (upright ? wide((x + ax) / k) : long((x + ax) / k)));
+    for (let y = 0, o = 0; y < h; y++) {
+      const row = upright ? long((y + ay) / k) : wide((y + ay) / k);
+      for (let x = 0; x < w; x++, o++) {
+        const q = v[o] * dense, i = Math.floor(q), f = q - i, a = RINGS[i & 2047], ring = a + (RINGS[i + 1 & 2047] - a) * f;
+        out[o] = 255 * ring * dull[MEDIUM[row + col[x]]];
+      }
     }
     return out;
   }
@@ -201,20 +327,22 @@ class Sheet {
   strokes({ wide = 70, upright = false, wild = 9 } = {}) {
     const { w, h, k } = this, s = R() * 1e4 | 0, out = new Uint8Array(w * h);
     const v = this.field((x, y) => { if (upright) [x, y] = [y, x]; return y + wild * wobble2(x * .0032, y * .004, s) + 3000; }, 12);
+    let lane = NaN, tone = 0; // die Bahn und wie sie gefärbt ist
     for (let y = 0, o = 0; y < h; y++) for (let x = 0; x < w; x++, o++) {
       const q = v[o], l = (upright ? y : x) / k, b = q / wide, j = Math.floor(b), f = b - j;
-      const fx = l * .035 + j * 40, i = Math.floor(fx), t = fx - i, z = ((q * 1.15 | 0) & MASK) * TILE, z2 = ((q * .5 + 77 | 0) & MASK) * TILE;
-      const hair = MEDIUM[z + (i & MASK)] * (1 - t) + MEDIUM[z + (i + 1 & MASK)] * t, dull = MEDIUM[z2 + (i & MASK)] * (1 - t) + MEDIUM[z2 + (i + 1 & MASK)] * t;
-      out[o] = clamp(hair * .42 + dull * .3 + 60 * hash(j + s) + (f < .09 ? 44 * (1 - f / .09) : 0), 0, 255);
+      if (j !== lane) { lane = j; tone = 60 * hash(j + s); }
+      const fx = l * .035 + j * 40, i = Math.floor(fx), t = fx - i, z = ((q * 1.15 | 0) & MASK) * TILE, z2 = ((q * .5 + 77 | 0) & MASK) * TILE, i0 = i & MASK, i1 = i + 1 & MASK;
+      const hair = MEDIUM[z + i0] * (1 - t) + MEDIUM[z + i1] * t, dull = MEDIUM[z2 + i0] * (1 - t) + MEDIUM[z2 + i1] * t, c = hair * .42 + dull * .3 + tone + (f < .09 ? 44 * (1 - f / .09) : 0);
+      out[o] = c > 255 ? 255 : c;
     }
     return out;
   }
   paper(color, { grain = .05, flecks = .35, fleckColor = "#6b543a" } = {}) {
-    const { w, h, k } = this, d = this.image.data, [r, g, b] = hex(color), f = 1.4 / k;
+    const { w, h, k } = this, d = this.image.data, [r, g, b] = hex(color), f = 1.4 / k, fine = columns(w, 0, f, 0), medium = Uint16Array.from({ length: w }, (_, x) => (x * f * .45 | 0) & MASK);
     for (let y = 0, o = 0; y < h; y++) {
       const z = ((y * f | 0) & MASK) * TILE, z2 = ((y * f * .6 | 0) & MASK) * TILE;
       for (let x = 0; x < w; x++, o += 4) {
-        const q = 1 + grain * ((FINE[z + ((x * f | 0) & MASK)] * 1.5 + MEDIUM[z2 + ((x * f * .45 | 0) & MASK)] * .5) / 255 - 1);
+        const q = 1 + grain * ((FINE[z + fine[x]] * 1.5 + MEDIUM[z2 + medium[x]] * .5) / 255 - 1);
         d[o] = r * q; d[o + 1] = g * q; d[o + 2] = b * q; d[o + 3] = 255;
       }
     }
@@ -247,8 +375,8 @@ class Sheet {
       if (this.glow) this.glow[o] *= 1 - e;
     }
   }
-  // Zeichnet auf den leeren Druckstock und gibt zurück, wo Farbe steht; vx, vy: verrutscht aufgelegt
-  block(draw, [vx, vy] = [0, 0]) {
+  // Zeichnet auf den leeren Druckstock und gibt zurück, wo Farbe steht; vx, vy: verrutscht aufgelegt · rough: nur bis this.raw
+  block(draw, [vx, vy] = [0, 0], rough = false) {
     const { c, w, h, k, ax, ay } = this;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.globalCompositeOperation = "source-over";
@@ -260,8 +388,9 @@ class Sheet {
     draw(c);
     if (this.dry) return null;
     this.raw = c.getImageData(0, 0, w, h).data;
-    const a = new Uint8Array(w * h), d = this.raw;
-    for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+    if (rough) return null;
+    const a = new Uint8Array(w * h);
+    lift(this.raw, w, a, 0, 0, w, h);
     return a;
   }
   // Druckt eine Farbe. opacity: Kraft der Farbe · multiply: lasierend wie Tinte, sonst deckend wie Gouache · hard: geschnittene
@@ -269,64 +398,35 @@ class Sheet {
   // texture, force: Maserung oder Pinselbahnen · v: verrutscht · onCloth: Farbe sitzt auf den Fäden · glow: leuchtet in der
   // Nacht, 0 bis 1 · ohne color gelten die Farben der Zeichnung · clean: genau wie gezeichnet, ohne raue Kante
   print(color, { opacity = 1, multiply = false, hard = true, rough = 1, gaps = .03, edge = .16, texture = null, force = .5, v, onCloth = 0, glow = 0, clean = false } = {}, draw) {
-    const { w, h, k, ax, ay, of } = this, a = this.block(draw, v), raw = this.raw, d = this.image.data, weave = onCloth && this.weave, n = ++this.count, bright = this.glow;
-    if (!a) return; // dry: nur gezeichnet, damit der Zufall der folgenden Drucke derselbe bleibt
-    const [fr, fg, fb] = color ? hex(color) : [0, 0, 0];
-    let y0 = h, y1 = -1;
-    for (let y = 0; y < h; y++) for (let x = y * w, e = x + w; x < e; x++) if (a[x]) { if (y < y0) y0 = y; y1 = y; break; }
-    if (y1 < 0) return;
-    const r = Math.max(1, Math.round(k * 1.05)), soft = clean ? a : this.blur(a, r, y0, y1), inner = edge && hard && !clean ? this.blur(soft, Math.max(1, Math.round(k * 2.4)), y0, y1) : null;
-    y0 = Math.max(0, y0 - r); y1 = Math.min(h - 1, y1 + r);
-    const f1 = 1.7 / k, f2 = .8 / k, f3 = .5 / k, ox = n * 97, oy = n * 53, steep = k < .7 ? 1.6 : 2.4;
-    const lo = gaps * 255 - 26, hi = gaps * 255 + 20;
-    for (let y = y0; y <= y1; y++) {
-      const v = y + ay, z1 = ((v * f1 + oy | 0) & MASK) * TILE, z2 = ((v * f2 + ox | 0) & MASK) * TILE, z3 = ((v * f3 + oy | 0) & MASK) * TILE;
-      for (let x = 0, o = y * w; x < w; x++, o++) {
-        let q = soft[o];
-        if (!q) continue;
-        q /= 255;
-        const u = x + ax, fine = FINE[z1 + ((u * f1 + ox | 0) & MASK)], medium = MEDIUM[z2 + ((u * f2 + oy | 0) & MASK)];
-        const m = clean ? 0 : 4 * q * (1 - q);
-        q += ((fine - 128) * .0021 + (medium - 128) * (hard ? .0021 : .0004)) * rough * m * (hard ? 1 : .55);
-        if (hard && !clean) q = (q - .5) * steep + .5;
-        if (q <= 0) continue;
-        if (q > 1) q = 1;
-        // Aussetzer: feine Punkte dort, wo der Druck schwach war
-        if (gaps) { const l = fine * .45 + MEDIUM[z3 + ((u * f3 + ox | 0) & MASK)] * .55; if (l < hi) q *= l <= lo ? .12 : .12 + .88 * (l - lo) / (hi - lo); }
-        let s = opacity;
-        if (texture) s *= 1 - force * texture[o] / 255;
-        if (inner) { const i = inner[o] / 255; s *= 1 - edge + 2 * edge * (1 - i) * 1.6; }
-        if (weave) s *= 1 - onCloth * (1 - clamp((weave[o] - 70) / 70));
-        q *= s > 1 ? 1 : s;
-        if (bright && (glow || !multiply)) bright[o] = Math.max(bright[o] * (1 - q), 255 * q * glow);
-        const z = o * 4;
-        let cr = fr, cg = fg, cb = fb;
-        if (!color) { if (!raw[z + 3]) continue; cr = raw[z]; cg = raw[z + 1]; cb = raw[z + 2]; }
-        if (of) { // auf durchsichtigem Grund
-          const under = d[z + 3] / 255 * (1 - q), sum = q + under;
-          d[z] = (cr * q + d[z] * under) / sum; d[z + 1] = (cg * q + d[z + 1] * under) / sum; d[z + 2] = (cb * q + d[z + 2] * under) / sum; d[z + 3] = sum * 255;
-        } else if (multiply) { d[z] *= 1 - q * (1 - cr / 255); d[z + 1] *= 1 - q * (1 - cg / 255); d[z + 2] *= 1 - q * (1 - cb / 255); }
-        else { d[z] += (cr - d[z]) * q; d[z + 1] += (cg - d[z + 1]) * q; d[z + 2] += (cb - d[z + 2]) * q; }
+    const { w, h, k, ax, ay, of } = this, d = this.image.data, weave = onCloth ? this.weave : null, n = ++this.count, bright = this.glow;
+    this.block(draw, v, true);
+    if (this.dry) return; // nur gezeichnet, damit der Zufall der folgenden Drucke derselbe bleibt
+    const raw = this.raw, pixels = new Uint32Array(raw.buffer), r = Math.max(1, Math.round(k * 1.05)), rects = printed(pixels, w, h, r + 1);
+    if (!rects.length) return;
+    let first = Math.min(...rects.map((q) => q[1])) * w, last = Math.max(...rects.map((q) => q[3])) * w - 1; // die Zeilen, zwischen denen Farbe steht
+    while (!raw[first * 4 + 3]) if (++first > last) return;
+    while (!raw[last * 4 + 3]) last--;
+    first = first / w | 0; last = last / w | 0;
+    const f1 = 1.7 / k, f2 = .8 / k, f3 = .5 / k, ox = n * 97, oy = n * 53, cut = hard && !clean, rim = edge && cut;
+    const p = {
+      flags: (cut && CUT) | (clean && CLEAN) | (gaps && GAPS) | (texture && TEXTURE) | (rim && RIM) | (weave && THREAD) | (bright && (glow || !multiply) && NIGHT) | (!color && DRAWN_COLORS) | (of ? LAYER : multiply && MULTIPLY),
+      soft: NONE, inner: NONE, raw, d, texture: texture || NONE, weave: weave || NONE, bright: bright || NONE,
+      c1: columns(w, ax, f1, ox), c2: columns(w, ax, f2, oy), c3: columns(w, ax, f3, ox),
+      grain: texture ? table((t) => 1 - force * t / 255) : SAME, rim: rim ? table((i) => 1 - edge + 2 * edge * (1 - i / 255) * 1.6) : SAME, thread: weave ? table((t) => 1 - onCloth * (1 - clamp((t - 70) / 70))) : SAME, fray: hard ? FRAY : HAZE,
+      n: new Float64Array([...(color ? hex(color) : [0, 0, 0]), opacity, rough, hard ? 1 : .55, k < .7 ? 1.6 : 2.4, gaps * 255 - 26, gaps * 255 + 20, glow]),
+    };
+    for (const [x0, y0, x1, y1] of rects) {
+      const bw = x1 - x0, bh = y1 - y0, a = new Uint8Array(bw * bh), even = lift(raw, w, a, x0, y0, bw, bh);
+      const plain = even && bw === w && bh === h, top = Math.max(0, first - y0), bottom = Math.min(bh - 1, last - y0); // plain: das ganze Blatt voll, da gibt es keine Kante
+      p.soft = clean || plain ? a : blur(a, bw, bh, r, top, bottom);
+      if (rim) p.inner = plain ? a : blur(p.soft, bw, bh, Math.max(1, Math.round(k * 2.4)), top, bottom);
+      for (let y = y0; y < y1; y++) {
+        const v = y + ay;
+        ink(p, x0, x1, y * w + x0, (y - y0) * bw, ((v * f1 + oy | 0) & MASK) * TILE, ((v * f2 + ox | 0) & MASK) * TILE, ((v * f3 + oy | 0) & MASK) * TILE);
       }
     }
   }
-  blur(a, r, y0, y1) {
-    const { w, h } = this, b = new Uint8Array(w * h), out = new Uint8Array(w * h), n = 2 * r + 1;
-    const top = Math.max(0, y0 - r), bottom = Math.min(h - 1, y1 + r);
-    for (let y = y0; y <= y1; y++) {
-      const z = y * w;
-      let s = a[z] * (r + 1);
-      for (let i = 1; i <= r; i++) s += a[z + Math.min(w - 1, i)];
-      for (let x = 0; x < w; x++) { b[z + x] = s / n; s += a[z + Math.min(w - 1, x + r + 1)] - a[z + Math.max(0, x - r)]; }
-    }
-    const s = new Uint32Array(w);
-    for (let i = -r; i <= r; i++) { const z = clamp(top + i, 0, h - 1) * w; for (let x = 0; x < w; x++) s[x] += b[z + x]; }
-    for (let y = top; y <= bottom; y++) {
-      const z = y * w, p = Math.min(h - 1, y + r + 1) * w, m = Math.max(0, y - r) * w;
-      for (let x = 0; x < w; x++) { out[z + x] = s[x] / n; s[x] += b[p + x] - b[m + x]; }
-    }
-    return out;
-  }
+  blur(a, r, y0, y1) { return blur(a, this.w, this.h, r, y0, y1); }
   // Von Hand gewischter Verlauf (bokashi); stops: [Stelle 0 bis 1, Deckkraft]
   gradient(c, x0, y0, x1, y1, stops) {
     const g = c.createLinearGradient(x0, y0, x1, y1);
@@ -666,7 +766,7 @@ SCENES.spielmatte = (S) => {
   const planks = Math.ceil(H / board);
   const woodgrain = S.woodgrain({ dense: 2.1, wild: 30, knots: [[W * .1, board * .45, 90, 13, 40], [W * .72, H - board * .3, 110, 12, 36], [W * .5, board * .2, 80, 10, -26]] });
   S.print("#2f1c14", { texture: woodgrain, force: 1, opacity: .25, hard: false }, (c) => S.fillAll(c));
-  S.print("#3b2418", { hard: false, multiply: false, opacity: .9, texture: Uint8Array.from(woodgrain, (v) => 255 - v), force: 1 }, (c) => S.fillAll(c));
+  S.print("#3b2418", { hard: false, multiply: false, opacity: .9, texture: woodgrain.map((v) => 255 - v), force: 1 }, (c) => S.fillAll(c));
   S.print("#8a6142", { opacity: .22, gaps: .1 }, (c) => { for (let i = 0; i < planks; i += 2) c.fillRect(-9, i * board, W + 18, board); });
   S.print("#1c110c", { gaps: .05, edge: 0 }, (c) => {
     for (let i = 0; i <= planks; i++) {
@@ -1100,7 +1200,7 @@ function islands(S, { p, s }, wide, density) {
   return out;
 }
 // Wolken im Stein als texture für print()
-const clouds = (S, reach, s, bright = .5) => Uint8Array.from(S.field((x, y) => { let q = 0, a = 1; for (let i = 0; i < 4; i++) { q += a * wobble2(x / reach * 2 ** i + i * 9, y / reach * 2 ** i, s + i * 5); a *= .55; } return clamp(bright + q * .42) * 255; }, 7));
+const clouds = (S, reach, s, bright = .5) => new Uint8Array(S.field((x, y) => { let q = 0, a = 1; for (let i = 0; i < 4; i++) { q += a * wobble2(x / reach * 2 ** i + i * 9, y / reach * 2 ** i, s + i * 5); a *= .55; } return clamp(bright + q * .42) * 255; }, 7));
 
 SCENES["marmor-weiss"] = (S) => {
   const { landscape } = S;
