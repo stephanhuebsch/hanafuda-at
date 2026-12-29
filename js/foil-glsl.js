@@ -41,15 +41,15 @@ vec2 dir(float a) { return vec2(cos(a), sin(a)); }
 // Welche Stelle des Bildes hier zu sehen ist: macht die Bewegungen rückwärts, die äußerste zuerst. Am Rahmen steht alles still
 vec2 live(vec2 at) {
   if (zones == 0) return at;
-  vec2 c = vec2(at.x, at.y * TALL), from = c, k = min(c, vec2(1., TALL) - c); float free = smoothstep(.052, .125, min(k.x, k.y));
+  vec2 c = vec2(at.x, at.y * TALL), from = c, k = min(c, vec2(1., TALL) - c); float free = smoothstep(.052, .16, min(k.x, k.y));
   if (free <= 0.) return at;
   for (int i = 0; i < zones; i++) {
     vec4 a = zone[i * 4], b = zone[i * 4 + 1], m = zone[i * 4 + 2], n = zone[i * 4 + 3];
     if (b.w == 1.) {                                              // biegen
       vec2 way = a.zw - a.xy; float l = length(way); way /= l; vec2 d = c - a.xy, side = vec2(-way.y, way.x);
       float s = dot(d, way) / l, w = abs(dot(d, side)) / b.x; if (s <= 0. || w >= 1.) continue;
-      s = s < 1. ? s * s * (1.6 - .6 * s) : max(0., 1. - (s - 1.) * l / (b.x * 1.6)); s = s > 0. ? s : 0.;
-      c -= side * m.x * s * (1. - smoothstep(.45, 1., w));
+      s = s < 1. ? s * s * (1.6 - .6 * s) : 1. - smoothstep(.1, 1., (s - 1.) * l / (b.x * 1.8)); // hinter der Spitze klingt es weich aus, sonst knickt sie
+      c -= side * m.x * s * (1. - smoothstep(.32, 1., w));
     } else {
       vec2 d = c - a.xy, e = b.w == 0. ? vec2(b.x * d.x + b.y * d.y, -b.y * d.x + b.x * d.y) : d; float r = length(e / a.zw); if (r >= 1.) continue;
       if (b.w == 3.) {                                            // zudrücken: innen gestaucht, dafür außen gedehnt, so reißt nichts
