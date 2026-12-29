@@ -462,7 +462,8 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     rest.splice(rest.filter((o) => sprites[o].home.x < x).length, 0, c);
     if (rest.every((o, i) => o === hand[i])) return;
     shown.hands[ME] = rest;
-    s.hands[ME] = rest.filter((o) => s.hands[ME].includes(o));
+    // Beim Austeilen sind noch nicht alle zu sehen: Die übrigen kommen dahinter, fehlen dürfen sie nicht
+    s.hands[ME] = [...rest.filter((o) => s.hands[ME].includes(o)), ...s.hands[ME].filter((o) => !rest.includes(o))];
   }
 
   const flown = (at) => Math.hypot(at.throwX - at.x, at.throwY - at.y) > L.field * .5;
