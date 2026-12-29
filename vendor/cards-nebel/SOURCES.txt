@@ -1,0 +1,5 @@
+Kartendesign „Nebel“: 48 WebP-Dateien (dazu klein/), je vier Karten ergeben ein Bild im Nebel
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, nach der Idee des Stellschirms „Kiefernwald“ von Hasegawa Tōhaku (gemeinfrei)
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/nebel.py

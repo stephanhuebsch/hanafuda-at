@@ -23,8 +23,9 @@ Card designs:
                           cards-pixel, cards-buehne, cards-goldwolken,
                           cards-laterne, cards-stickerei, cards-buntglas,
                           cards-porzellan, cards-tusche, cards-panorama,
-                          cards-strich and cards-plakat were made entirely for
-                          this app and are covered by the Apache License.
+                          cards-strich, cards-plakat and cards-nebel were made
+                          entirely for this app and are covered by the Apache
+                          License.
 
 Based on the cards by Louie Mantia, edited by すけじょ (Sukejo), CC BY-SA 4.0,
 https://commons.wikimedia.org/wiki/Category:Hanafuda

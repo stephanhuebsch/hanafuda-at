@@ -54,6 +54,7 @@ export default {
   "design.porzellan.name": "磁器",
   "design.tusche.name": "水墨画",
   "design.panorama.name": "パノラマ",
+  "design.nebel.name": "霧",
   "design.schrift.name": "文字札",
   "design.gruen.name": "若葉",
   "design.hwatu.name": "花闘",
