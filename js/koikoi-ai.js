@@ -40,7 +40,7 @@ function tally(cards) {
 function take(n, c) { for (const k of KINDS[c]) n[k]++; }
 
 // Dieselben Punkte wie sum(yakuOf(…)), nur schneller; firm: ohne die Schauen, die der Regen verderben kann
-export const points = (n, rules) => firm(n, rules) + (rules.sake && n[SAKE] && !(rules.rain && n[WILLOW]) ? (n[CURTAIN] + n[MOON]) * 5 : 0);
+export const points = (n, rules) => firm(n, rules) + (rules.sake && n[SAKE] && !(rules.rain && n[rules.rain === "poet" ? RAIN : WILLOW]) ? (n[CURTAIN] + n[MOON]) * 5 : 0);
 function firm(n, rules) {
   let p = 0;
   if (n[DRY] === 4) p += n[RAIN] ? 10 : 8;

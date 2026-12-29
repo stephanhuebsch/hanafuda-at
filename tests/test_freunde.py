@@ -2,7 +2,7 @@
 from tests.helfer import *
 
 HOUSE = """const { GAMES } = await import('./js/games.js'), { rules } = GAMES.find((g) => g.id === given);
-  rules.setRules({ ...rules.rules(), ...(given === "koikoi" ? { rain: true, instant: false } : { values: "kan" }) }); rules.setRounds(3);"""
+  rules.setRules({ ...rules.rules(), ...(given === "koikoi" ? { rain: "poet", instant: false } : { values: "kan" }) }); rules.setRounds(3);"""
 
 
 def invite(page, game="koikoi", house=True):
@@ -42,7 +42,7 @@ class Freunde(Browser):
         self.assertIn("Regen", text(a, "#duelBody .house")) # was anders ist, steht dabei
         follow(b, link, "Berta")
         at_table(a, b)
-        for p in (a, b): self.assertEqual([run(p, RULES)[k] for k in ("rain", "instant", "extra")], [True, False, True])
+        for p in (a, b): self.assertEqual([run(p, RULES)[k] for k in ("rain", "instant", "extra")], ["poet", False, True])
         play([a, b], 6)
         same_table(self, a, b)
         shot(b, "tisch-Gast")

@@ -45,6 +45,27 @@ class Start(Browser):
             page.evaluate("async () => { const { koikoi: k } = await import('./js/koikoi-rules.js'); k.setRules({ ...k.rules(), once: false }); }")
             self.assertEqual(have(None), ["eigene", False, 6, False])
 
+    def test_regen_auf_drei_arten(self):
+        """Was der Regen verdirbt, wählt man in den Einstellungen; die Spielregeln sagen es, und wer die Regel vor Version 350 eingeschaltet hatte, behält jede Karte der Weide"""
+        page = self.world.device("Regen", **SMALL)
+        chosen = lambda: page.locator("#koikoi-rain .segment[aria-pressed=true]").inner_text()
+        run(page, "const { koikoi: k } = await import('./js/koikoi-rules.js'); k.setRules({ ...k.rules(), rain: true })")
+        page.reload()
+        ready(page)
+        page.click("[data-rules=koi-koi]")
+        page.click("#rulesDialog [data-settings=spiel-koikoi]")
+        page.wait_for_selector("#koikoi-rain")
+        self.assertEqual(chosen(), "Jede Weide")
+        for label, value, text in (("Nur der Dichter", "poet", "den Dichter im Regen gewonnen"), ("Jede Weide", True, "eine Karte der Weide gewonnen"), ("Aus", False, None)):
+            page.click(f"#koikoi-rain .segment:text-is('{label}')")
+            self.assertEqual(chosen(), label)
+            self.assertEqual(run(page, "const { koikoi: k } = await import('./js/koikoi-rules.js'); return [k.rules().rain, k.preset().id]"), [value, "eigene" if value else "nintendo"])
+            shot(page, f"regen-{value}")
+            # Die Spielregeln darunter ziehen gleich nach
+            told = page.evaluate("() => [...document.querySelectorAll('#rulesDialog [data-rule^=\"sake rain\"]')].filter((p) => !p.hidden).map((p) => p.textContent)")
+            self.assertEqual(len(told), 1 if text else 0)
+            if text: self.assertIn(text, told[0])
+
     def test_seiten_zum_nachlesen(self):
         """Titel und Beschreibung sind in der Sprache des Besuchers, die Seiten zum Nachlesen öffnen sich auch, wenn der Service Worker läuft, und ohne Skripte steht da, was hier ist"""
         for locale, title in (("de-AT", "Hanafuda online spielen"), ("en-US", "Play Hanafuda online"), ("ja-JP", "花札オンライン")):

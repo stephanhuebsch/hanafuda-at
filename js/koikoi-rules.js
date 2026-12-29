@@ -8,6 +8,9 @@ export const koikoi = gameRules("koikoi", {
     { id: "nintendo", rules: NINTENDO },
     { id: "ohne-sake", rules: { ...NINTENDO, sake: false } },
   ],
-  switches: ["sake", "rain", "extra", "double7", "doubleKoi", "raise", "once", "brights", "instant"],
-  choices: [{ id: "dealerPoint", options: [[false, "dealerNone"], [true, "dealerOne"]] }],
+  switches: ["sake", "extra", "double7", "doubleKoi", "raise", "once", "brights", "instant"],
+  choices: [
+    { id: "rain", noted: true, options: [[false, "rainOff"], ["poet", "rainPoet"], [true, "rainAny"]] },
+    { id: "dealerPoint", options: [[false, "dealerNone"], [true, "dealerOne"]] },
+  ],
 });

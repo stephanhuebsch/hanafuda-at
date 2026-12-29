@@ -20,6 +20,7 @@ import { note } from "./log.js";
 import { HUMAN } from "./opponents.js";
 
 const V = 1; // wie in server/konten/partien.mjs
+const RULES = 2; // welche Regeln diese App kennt, s. needed() in server/konten/spiele.mjs
 const QUIET = 40000, STALE = 20000; // Millisekunden: Der Server meldet sich alle 15 Sekunden. Hört man so lange nichts, ist der Kanal tot; STALE gilt beim Zurückkommen
 const BEHIND = 4; // so viele Entscheidungen zurück wird nicht mehr nachgespielt
 const REMATCH = 300000; // so lange nach dem Ende wartet man höchstens auf eine Revanche
@@ -39,7 +40,7 @@ function connect() {
   source?.close();
   clearTimeout(again);
   heard = Date.now();
-  const query = new URLSearchParams({ friends: 1, ...(current && !current.lost && { match: current.id, after: current.known }), ...(asking?.room && { room: asking.room }) });
+  const query = new URLSearchParams({ friends: RULES, ...(current && !current.lost && { match: current.id, after: current.known }), ...(asking?.room && { room: asking.room }) });
   const mine = source = new EventSource(`api/play/live?${query}`);
   mine.onmessage = (e) => {
     if (mine !== source) return;
@@ -308,10 +309,10 @@ const isGuest = () => !isSignedIn() && Date.now() - (guest()?.at || 0) < GUEST_D
 export const guestName = () => guest()?.name || ""; // wie man sich zuletzt genannt hat
 // Liefert den Code für den Link
 export const invite = async (game, rules, rounds, avatar) => (await request("POST", "play/room", { game, rules, rounds, avatar })).code;
-export const peek = (code) => request("GET", `play/room?code=${encodeURIComponent(code)}`);
+export const peek = (code) => request("GET", `play/room?code=${encodeURIComponent(code)}&friends=${RULES}`);
 // name: ohne Konto, wie man am Tisch heißen will
 export async function accept(code, avatar, name) {
-  await request("POST", "play/room/join", { code, avatar, name });
+  await request("POST", "play/room/join", { code, avatar, name, friends: RULES });
   if (!isSignedIn()) try { localStorage.setItem(GUEST, JSON.stringify({ name, at: Date.now() })); } catch { /* voll oder gesperrt: Dann fragt nach einem Neustart niemand, ob man zurück will */ }
 }
 export const startRoom = (code) => request("POST", "play/room/start", { code });
@@ -323,7 +324,7 @@ export function enterRoom(code, onRoom) {
   return new Promise((done, fail) => { asking = { room: code, onRoom, done, fail }; connect(); });
 }
 // { match: läuft gerade eine, results: beendete, die noch kein Gerät gezählt hat, room: In der eigenen Einladung wartet jemand }
-export const look = () => (isSignedIn() || isGuest() ? request("GET", "play?friends=1") : Promise.resolve({ match: null, results: [] }));
+export const look = () => (isSignedIn() || isGuest() ? request("GET", `play?friends=${RULES}`) : Promise.resolve({ match: null, results: [] }));
 // Zählt dieses Gerät das Ergebnis? Nur eines soll es tun
 export const claim = async (match) => (await request("POST", "play/claim", { match })).first;
 // { foes: die Bilanz gegen jeden, avoided: die Namen derer, die man nicht mehr treffen will }

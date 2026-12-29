@@ -3,7 +3,7 @@ import { at } from "./capture.js";
 import { DECK } from "./cards.js";
 import { yakuName } from "./dialogs.js";
 import { VALUE, studyKoi, studyPick, studyPlay } from "./koikoi-ai.js";
-import { yakuOf } from "./koikoi-engine.js";
+import { spoils, yakuOf } from "./koikoi-engine.js";
 
 const ME = 0, SAKE = at("09-tane"), RAIN = at("11-hikari");
 const SETS = [
@@ -26,7 +26,7 @@ export const teach = {
   decision: (s, ms) => studyKoi(s, ME, ms),
   yaku: yakuOf,
   // Wem es geregnet hat, dem nützt eine Schau nichts mehr
-  open: (rules, id, taken) => !(rules.rain && id.endsWith("Viewing") && taken.some((c) => DECK[c].month === 10)),
+  open: (rules, id, taken) => !(id.endsWith("Viewing") && taken.some((c) => spoils(rules, c))),
   sets: (rules) => SETS.filter(({ id }) => rules.sake || !id.endsWith("Viewing")),
   counts: () => COUNTS,
   rivals: [1],

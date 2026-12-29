@@ -8,7 +8,7 @@
 //
 // Einladungen liegen auch in der Datenbank und überstehen einen Neustart. Was hier gespeichert wird, steht in der Datenschutzerklärung.
 import { randomInt } from "node:crypto";
-import { GAMES, ROUNDS } from "./spiele.mjs";
+import { GAMES, needed, ROUNDS } from "./spiele.mjs";
 
 const LASTS = 864e5; // Millisekunden
 const SIGNS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ", LENGTH = 6; // ohne 0 und O, 1, I und L: Der Code wird auch vorgelesen und abgetippt
@@ -51,6 +51,8 @@ export function openRooms({ db, sql, now, refuse, refuseFor, tell, attached, pla
     tellAll(room);
   }
   const allow = (id) => { if (banned(id)) refuseFor(403, "broken", "banned"); };
+  // Kennt die App diese Regeln? „broken“, weil Apps vor Version 350 hier für „update“ keinen Text haben; neu geöffnet sind sie aktuell
+  const fits = (room, friends) => { if ((Number(friends) || 1) < needed(room.rules)) refuse(409, friends ? "update" : "broken"); };
 
   return {
     create({ id }, { game, rules, rounds, avatar }) {
@@ -65,15 +67,17 @@ export function openRooms({ db, sql, now, refuse, refuseFor, tell, attached, pla
       return { code };
     },
     // Was jemand sieht, bevor er annimmt. mine: Er sitzt schon darin
-    peek(id, code) {
+    peek(id, code, friends) {
       const room = find(code), [host, ...others] = room.people;
+      fits(room, friends);
       return { code: room.code, game: room.game, rules: room.rules, rounds: room.rounds, seats: seats(room), host: { name: nameOf(host), avatar: host.avatar }, others: others.map(nameOf),
         mine: seat(room, id) >= 0, full: room.people.length >= seats(room) };
     },
     // name: nur bei Gästen
-    join({ id, name = "" }, { code, avatar }) {
+    join({ id, name = "" }, { code, avatar, friends }) {
       const room = find(code), at = seat(room, id);
       allow(id);
+      fits(room, friends);
       if (at < 0 && room.people.length >= seats(room)) refuse(409, "roomFull");
       for (const other of rooms.values()) if (other !== room && seat(other, id) > 0) stand(other, id);
       while (name && room.people.some((x) => x.id !== id && nameOf(x).toLowerCase() === name.toLowerCase())) name += " 2"; // zwei, die beide „Gast“ heißen

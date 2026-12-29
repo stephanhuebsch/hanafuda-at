@@ -46,9 +46,16 @@ test("Nach Nintendo sagt man je Runde nur einmal „Koi-Koi“, die nächste Kom
   assert.deepEqual([s.phase, s.result?.winner], ["roundEnd", 0]); // „Koi-Koi“ hat er schon gesagt
 });
 
+test("Der Regen verdirbt die Schau: gar nicht, nur mit dem Dichter im Regen, mit jeder Karte der Weide", () => {
+  const viewing = ids("03-hikari", "08-hikari", "09-tane"), worth = (rain, ...more) => sum(koikoi.yakuOf([...viewing, ...ids(...more)], { ...koikoi.NINTENDO, rain }));
+  for (const [rain, dry, poet, swallow] of [[false, 10, 10, 10], ["poet", 10, 0, 10], [true, 10, 0, 0]]) {
+    assert.deepEqual([worth(rain), worth(rain, "11-hikari"), worth(rain, "11-tane"), worth(rain, "11-tanzaku"), worth(rain, "11-kasu")], [dry, poet, swallow, swallow, swallow], String(rain));
+  }
+});
+
 test("Die KI zählt Kombinationen genauso wie die Regeln", () => {
-  for (let i = 0; i < 4000; i++) {
-    const rules = Object.fromEntries(Object.entries(koikoi.NINTENDO).map(([id]) => [id, Math.random() < .5])), cards = shuffled(DECK.map((_, k) => k)).slice(0, i % 40);
+  for (let i = 0; i < 6000; i++) {
+    const rules = { ...Object.fromEntries(Object.keys(koikoi.NINTENDO).map((id) => [id, Math.random() < .5])), rain: [false, "poet", true][i % 3] }, cards = shuffled(DECK.map((_, k) => k)).slice(0, i % 40);
     assert.equal(quickPoints(cards, rules), sum(koikoi.yakuOf(cards, rules)), JSON.stringify({ rules, cards }));
   }
 });

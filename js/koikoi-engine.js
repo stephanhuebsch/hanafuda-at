@@ -13,7 +13,9 @@ const INSTANT = 6; // Sofortpunkte
 
 // Nach nintendo.com/jp/others/hanafuda_kabufuda/howtoplay/koikoi (Punkte dort in der Grafik 役一覧).
 // Ob sich beide Verdopplungen multiplizieren, sagt Nintendo nicht; hier tun sie es.
-// rain, raise und brights gibt es als Wahl bei boardgamearena.com (gamepanel?game=koikoi: „Rain ruins the party“, „Soft Koi“, „Bright
+// rain: was dem, der es gewinnt, beide Schauen verdirbt: false nichts, "poet" nur der Dichter im Regen, true jede Karte der Weide. Bis Version 349 gab es nur false und true; so steht
+// es in alten Partien und Einstellungen, darum bleibt es dabei. "poet" ist eine Hausregel, für die sich keine Quelle fand.
+// rain (jede Karte), raise und brights gibt es als Wahl bei boardgamearena.com (gamepanel?game=koikoi: „Rain ruins the party“, „Soft Koi“, „Bright
 // base multiplier“); gelesen im Dezember 2026. Wie sich alle Faktoren zusammen verhalten, sagt niemand; hier multiplizieren sie sich.
 // Einen Regen, der die Schau verdirbt, kennt Nintendo nicht. In der Anleitung der Mario-Hanafuda (My Nintendo Store) steht aber, dass jede fertige Kombination
 // die Wahl zwischen Gewinnen und „Koi-Koi“ gibt; so hält es check() auch, wenn der Regen im selben Zug mehr verdirbt, als sie bringt.
@@ -22,6 +24,9 @@ export const NINTENDO = { sake: true, extra: true, double7: true, doubleKoi: tru
 
 const RAIN = at("11-hikari"), CURTAIN = at("03-hikari"), MOON = at("08-hikari"), SAKE = at("09-tane"), WILLOW = monthOf(RAIN);
 const BOAR_DEER = ["07-tane", "10-tane", "06-tane"].map(at);
+
+// Verdirbt diese Karte die Schauen?
+export const spoils = ({ rain }, c) => (rain === "poet" ? c === RAIN : !!rain && monthOf(c) === WILLOW);
 
 // Alle Kombinationen in den genommenen Karten: [{ id, points, extra, cards }]; die id ist auch der Schlüssel für den Namen
 // in den Spielregeln (data-t). extra: wie viele der points von zusätzlichen Karten kommen
@@ -38,8 +43,8 @@ export function yakuOf(taken, rules) {
   else if (brights.length === 4) add("rainyBrights", 7, brights);
   else if (dry.length === 3) add("threeBrights", 5, dry);
 
-  // Regen verdirbt beide Schauen: dem, der eine Karte der Weide hat, egal ob vorher oder nachher genommen
-  if (rules.sake && taken.includes(SAKE) && !(rules.rain && taken.some((c) => monthOf(c) === WILLOW))) {
+  // Regen verdirbt beide Schauen, egal ob vorher oder nachher genommen
+  if (rules.sake && taken.includes(SAKE) && !taken.some((c) => spoils(rules, c))) {
     if (taken.includes(CURTAIN)) add("flowerViewing", 5, [CURTAIN, SAKE]);
     if (taken.includes(MOON)) add("moonViewing", 5, [MOON, SAKE]);
   }

@@ -75,7 +75,7 @@ function buildGame(g) {
       ...group("presets", "segments", "h3", t("rules")),
       element("p", { className: "hint below" }, t("customNote")),
       element("div", { className: "switches" }, ...rules.switches.map((s) => switchRow(`${g.id}-${s.id}`, s, (on) => { rules.setRules({ ...rules.rules(), [s.id]: on }); renderGame(g); }))),
-      ...rules.choices.flatMap((c) => group(c.id, "segments two", "h4", c.name))),
+      ...rules.choices.flatMap((c) => [...group(c.id, c.options.length > 2 ? "segments" : "segments two", "h4", c.name), ...(c.noted ? [element("p", { className: "hint below" }, c.note)] : [])])),
   );
 }
 

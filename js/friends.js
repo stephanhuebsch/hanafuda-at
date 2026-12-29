@@ -90,7 +90,7 @@ export async function openRoom(code) {
   return wait(room);
 }
 async function refused(e) {
-  await choose({ title: t(e.message === "roomGone" ? "friends.goneTitle" : "duel.failed"), body: [line(t(`account.${e.message}`))], buttons: [{ label: t("close"), value: null, className: "primary" }] });
+  await choose({ title: t(e.message === "roomGone" ? "friends.goneTitle" : "duel.failed"), body: [line(t(e.message === "update" ? "duel.update" : `account.${e.message}`))], buttons: [{ label: t("close"), value: null, className: "primary" }] });
   return null;
 }
 
@@ -105,7 +105,7 @@ async function join(room) {
   for (;;) {
     if (!await ask(body, input, t("friends.invitation"), t("friends.join"), t("friends.decline"))) { await close(); return false; }
     try { await accept(room.code, currentAvatar().id, input ? input.value.trim() || t("friends.guest") : ""); return true; } catch (e) {
-      if (["roomGone", "roomFull"].includes(e.message)) return refused(e);
+      if (["roomGone", "roomFull", "update"].includes(e.message)) return refused(e);
       problem.textContent = t(`account.${e.message}`);
     }
   }

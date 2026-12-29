@@ -375,7 +375,7 @@ export function openAccounts({ folder, now = Date.now, cost = COST }) {
     "POST /api/play/claim": [LIMITS.small, player(games.claim)],
     "POST /api/play/again": [LIMITS.small, player(games.again)],
     "POST /api/play/room": [LIMITS.small, signed(games.rooms.create)],
-    "GET /api/play/room": [0, (req, ip, get, query) => byCode(ip, () => games.rooms.peek(visitor(req), query.get("code")))],
+    "GET /api/play/room": [0, (req, ip, get, query) => byCode(ip, () => games.rooms.peek(visitor(req), query.get("code"), query.get("friends")))],
     "DELETE /api/play/room": [0, player((who, _, query) => games.rooms.leave(who, query.get("code")))],
     "POST /api/play/room/join": [LIMITS.small, async (req, ip, get) => { const value = await get(); return byCode(ip, () => accept(req, value)); }],
     "POST /api/play/room/start": [LIMITS.small, player(games.rooms.start)],

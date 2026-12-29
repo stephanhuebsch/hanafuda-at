@@ -516,13 +516,13 @@ const HOUSE = { ...koikoi.NINTENDO, rain: true, instant: false, once: true };
 async function invite(host, value = {}) {
   const { code, status } = await host.ask("POST", "play/room", { game: "koikoi", rules: HOUSE, rounds: 3, avatar: "mond", ...value });
   assert.equal(status, 200);
-  await host.listen(`?friends=1&room=${code}`);
+  await host.listen(`?friends=2&room=${code}`);
   return code;
 }
 async function accept(p, code, name = p.name) {
-  const answer = await p.ask("POST", "play/room/join", { code, name, avatar: "reh" });
+  const answer = await p.ask("POST", "play/room/join", { code, name, avatar: "reh", friends: 2 });
   assert.equal(answer.status, 200, JSON.stringify(answer));
-  await p.listen(`?friends=1&room=${code}`);
+  await p.listen(`?friends=2&room=${code}`);
 }
 
 test("Einladung: mit eigenen Regeln gegen einen Gast ohne Konto", async () => {
@@ -568,6 +568,24 @@ test("Einladung: mit eigenen Regeln gegen einen Gast ohne Konto", async () => {
   }
   for (const [method, path] of [["GET", "play/foes"], ["GET", "state?rev=0"], ["GET", "matches"], ["DELETE", "account"]]) assert.equal((await b.ask(method, path, method === "GET" ? undefined : {})).status, 401, path); // ein Gast darf nur spielen
   assert.equal((await b.ask("POST", "play/seek", { game: "koikoi", v: 1 })).status, 401);
+});
+
+test("Einladung mit einer Regel, die ältere Apps nicht kennen: Sie erfahren nichts davon, sonst rechneten sie anders als der Server", async () => {
+  const rules = { ...HOUSE, rain: "poet" }, a = await player("Neueste"), b = visitor("Neuer"), old = visitor("Alter"), code = await invite(a, { rules });
+  assert.deepEqual(a.room.rules, rules);
+  assert.equal((await old.ask("GET", `play/room?code=${code}`)).error, "broken");
+  assert.equal((await old.ask("POST", "play/room/join", { code, name: "Alter" })).error, "broken");
+  // Dasselbe Konto hat auf einem zweiten Gerät noch die ältere App offen
+  const second = Object.assign(visitor("Zweitgerät"), { cookie: a.cookie });
+  await second.listen("?friends=1");
+  assert.equal((await b.ask("GET", `play/room?code=${code}&friends=2`)).status, 200);
+  await accept(b, code);
+  await until(() => a.view && b.view, "Partie");
+  await pause();
+  assert.deepEqual([a.view.rules, second.heard[0].type, second.heard.some((e) => e.type === "match")], [rules, "none", false]);
+  assert.deepEqual([(await a.ask("GET", "play?friends=1")).match, (await a.ask("GET", "play?friends=2")).match.id], [null, a.view.id]);
+  await playOn(a, b);
+  assert.deepEqual(positions(GAMES.koikoi, b.over.record).at(-1).at(-1).s.scores, b.over.scores);
 });
 
 test("Einladung: weg, zurück, zurückgezogen, abgelaufen, voll", async () => {

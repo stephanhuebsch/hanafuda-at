@@ -18,6 +18,9 @@ const adopt = (base, choices = {}) => (rules) => Object.fromEntries(Object.entri
   const wish = rules?.[id];
   return [id, (choices[id] ? choices[id].includes(wish) : typeof wish === "boolean") ? wish : value];
 }));
+// Welche Fassung der Regeln eine App für diese kennen muss; sie nennt ihre als friends (RULES in js/duel.js). 1: seit Version 292, 2: seit Version 350, der Regen verdirbt die Schau auch
+// nur mit dem Dichter. Eine ältere rechnete anders als der Server, und ihr Tisch stimmte nicht mehr. Jede neue Regel und jeder neue Wert braucht hier eine höhere Zahl
+export const needed = (rules) => (rules.rain === "poet" ? 2 : 1);
 // Reihum gedreht, sodass p vorn steht; und die Nummer, die Spieler q dabei bekommt
 export const turned = (list, p) => list.map((_, i) => list[(i + p) % list.length]);
 export const seatFor = (q, p, n) => (q === null || q === undefined ? q : (q - p + n) % n);
@@ -37,7 +40,7 @@ export const GAMES = {
     seats: 2,
     between: 3e4,
     create: (dealer, rules = koikoi.NINTENDO, rounds = USUAL) => koikoi.newMatch(rules, rounds, dealer),
-    rulesIn: adopt(koikoi.NINTENDO),
+    rulesIn: adopt(koikoi.NINTENDO, { rain: [false, "poet", true] }),
     engine: { ...koikoi, play },
     async bot(s, level) {
       const seen = view(s, s.turn);

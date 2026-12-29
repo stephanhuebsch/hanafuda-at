@@ -74,7 +74,7 @@ export function showCombos(s, taken) {
   const sets = SETS.filter(([set]) => s.rules.sake || !set.endsWith("Viewing")).map(([set, cards]) => el("li", "",
     el("strong", "", set === "brights" ? t("brights") : name(set)),
     el("span", "points", set === "brights" ? "" : t("points", 5)),
-    ...(set === "brights" ? [el("p", "", t("brightsNote"))] : set.endsWith("Viewing") && s.rules.rain ? [el("p", "", t("rainNote"))] : []),
+    ...(set === "brights" ? [el("p", "", t("brightsNote"))] : set.endsWith("Viewing") && s.rules.rain ? [el("p", "", t(s.rules.rain === "poet" ? "rainNotePoet" : "rainNote"))] : []),
     el("div", "minis", ...cards.map((c) => mini(c, taken[0].includes(c) ? "mine" : taken[1].includes(c) ? "theirs" : "free")))));
   const counts = COUNTS.map(([set, goal, fits]) => el("li", "",
     el("strong", "", name(set)), el("span", "points", t("points", 1)),

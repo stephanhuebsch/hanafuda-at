@@ -9,7 +9,7 @@ export const ROUNDS = [3, 6, 12];
 // key: so heißen die Einstellungen in store.js, gespeichert als { rounds, rules, custom, foes, human, presets (Fassung der Vorgaben, s. store.js) }; custom merkt sich die
 // letzten eigenen Regeln, foes sind die zuletzt gewählten Gegner, human: zuletzt war es ein Mensch · opponents: wie viele mitspielen ·
 // presets: { id, rules }, das erste gilt von Anfang an · switches: ids der Schalter, Texte unter
-// „rule.<id>.…“ · choices: Regeln mit zwei Möglichkeiten statt Schalter, { id, options: [[wert, textschlüssel], …] }
+// „rule.<id>.…“ · choices: Regeln mit zwei oder drei Möglichkeiten statt Schalter, { id, options: [[wert, textschlüssel], …], noted: Darunter steht noch „rule.<id>.note“ }
 export function gameRules(key, { presets, switches, choices, opponents }) {
   const base = presets[0].rules;
   const saved = () => store.get(key) || {};
@@ -22,7 +22,7 @@ export function gameRules(key, { presets, switches, choices, opponents }) {
   presets.forEach((p) => localize(p, "preset"));
   const game = {
     presets,
-    choices: choices.map((c) => localize(c, "rule")),
+    choices: choices.map((c) => localize(c, "rule", c.noted ? ["name", "note"] : ["name"])),
     switches: switches.map((id) => localize({ id }, "rule", ["name", "note"])),
     rules: () => ({ ...base, ...saved().rules }),
     rounds: () => (ROUNDS.includes(saved().rounds) ? saved().rounds : 3),

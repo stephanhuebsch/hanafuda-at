@@ -31,7 +31,7 @@ import { DECK, fair, shuffled } from "../../js/deck.js";
 import { FIGURES, HUMAN, ROSTER, opponentOf } from "../../js/opponents.js";
 import { avatarIn, openRooms } from "./einladungen.mjs";
 import { START, rate, rested } from "./glicko.mjs";
-import { GAMES, anyMove, seatFor, turned } from "./spiele.mjs";
+import { GAMES, anyMove, needed, seatFor, turned } from "./spiele.mjs";
 
 const V = 1; // Fassung dessen, was hin und her geht. Ältere Apps, die es nicht verstehen, bekommen „update“ und können nicht suchen
 const BOT = opponentOf("mittel"); // springt für Menschen ein
@@ -77,7 +77,7 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
   const games = new Map(); // id → laufende Partie
   const past = new Map(); // id → beendete, für Zuschauer und für Geräte, die gerade keine Verbindung haben
   const queue = new Map(); // konto → { game, avatar, since, told }: sucht Gegner; told: was er zuletzt über die anderen erfuhr
-  const streams = new Map(); // konto oder gast → Menge offener Kanäle: { res, token, match: die Partie, die er zeigt, room: die Einladung, die er zeigt, rules: ob die App die Regeln vom Server nimmt }
+  const streams = new Map(); // konto oder gast → Menge offener Kanäle: { res, token, match: die Partie, die er zeigt, room: die Einladung, die er zeigt, friends: welche Regeln die App kennt, 0: nur die alten Vorgaben }
 
   /* ---------- Kanäle ---------- */
   const write = (stream, value) => {
@@ -96,11 +96,13 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
 
   // Apps vor Version 292 kennen keine eigenen Regeln: Für sie gibt es die Partien mit Freunden nicht. Sie spielen auch nach dem, was früher für Koi-Koi voreingestellt war
   // (mehrmals „Koi-Koi“), und können dort erst wieder suchen, wenn sie sich aktualisiert haben
-  const shown = (m, query) => (m?.friends && !query.has("friends") ? null : m);
+  // friends sagt, welche Fassung der Regeln eine App kennt, s. needed() in spiele.mjs
+  const level = (query) => Number(query.get("friends")) || 0;
+  const shown = (m, query) => (m?.friends && level(query) < needed(m.s.rules) ? null : m);
   function live(res, { id: account, token, cookie }, query) {
     const mine = streams.get(account) || streams.set(account, new Set()).get(account);
     if (mine.size >= STREAMS) [...mine][0].res.end();
-    const stream = { res, token: token.toString("hex"), match: null, room: null, rules: query.has("friends") };
+    const stream = { res, token: token.toString("hex"), match: null, room: null, friends: level(query) };
     mine.add(stream);
     res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no", ...(cookie && { "Set-Cookie": cookie }) });
     res.on("error", () => {});
@@ -194,7 +196,7 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
     const m = gameOf(account);
     if (m) { tell(account, viewFor(m, seat(m, account))); return {}; }
     if (isGuest(account)) refuse(401, "signedOut");
-    if (game === "koikoi" && ![...streams.get(account)].every((stream) => stream.rules)) refuse(409, "update");
+    if (game === "koikoi" && ![...streams.get(account)].every((stream) => stream.friends)) refuse(409, "update");
     queue.set(account, { game, avatar: avatarIn(avatar), since: now() });
     pair();
     tellWaiting();
@@ -253,7 +255,12 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
     const before = new Set(); // die Ergebnisse, vor denen sie gerade noch saßen
     for (const { account } of people) {
       queue.delete(account);
-      for (const stream of streams.get(account) || []) {
+      for (const stream of [...streams.get(account) || []]) {
+        if (friends && stream.friends < needed(s.rules)) { // ein zweites Gerät mit einer älteren App: Es meldet sich neu und erfährt von dieser Partie nichts
+          streams.get(account).delete(stream);
+          stream.res.end();
+          continue;
+        }
         before.add(stream.match);
         Object.assign(stream, { match: m.id, room: null });
       }
