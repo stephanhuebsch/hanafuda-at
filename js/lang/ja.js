@@ -75,6 +75,7 @@ export default {
   "design.neon.name": "ネオン",
   "design.bauhaus.name": "バウハウス",
   "design.manga.name": "マンガ",
+  "design.strich.name": "一筆書き",
   "design.poker.name": "ポーカー",
   "design.gold.name": "金箔",
   "design.schwarz.name": "漆黒",

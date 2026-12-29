@@ -244,6 +244,9 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Figuren sind genauso gemacht (`pinsel()` in `tusche.py`): freie, offene Züge, das Papier ist der Körper. Geschlossene Umrisse mit Grau darin sehen nach Comic aus, nicht nach Tusche
   Panorama: Die vier Karten eines Monats ergeben in der Reihenfolge der Sammlung (`REIHE`) eine durchgehende Landschaft; Zufall darf darum nie vom Ausschnitt einer Karte abhängen. Alles ist Papier in vielen Lagen
   mit Schatten (`blatt()`, `lage()`), nie Umrisse oder bunte Verläufe, sonst sieht es nach Clipart aus. Ändert sich etwas, alle vier Karten des Monats nebeneinander ansehen
+  Ein Strich, Plakat, Nebel und Rinpa sind ebenfalls eigen (Apache 2.0) und sehr reduziert; auch bei ihnen ergeben die vier Karten eines Monats ein Bild. Gemeinsam haben sie nur das Werkzeug zum Rechnen (`linien.py`), nie Formen: Jedes zeichnet seine
+  Pflanzen und Tiere selbst, und jedes Tier hat in jedem der vier eine andere Haltung. So will es Stephan; auch neue Designs sollen vorhandene Figuren nicht wiederverwenden. `python tools/kartendesigns/strich.py ORDNER 03 11` zeigt Monate als Ganzes und klein wie am Tisch
+  Ein Strich: eine Linie, überall gleich dick, die jeden Monat links und rechts auf derselben Höhe betritt und verlässt (`BO`); Farbe gibt es nur als Kreis und als Streifen, dazu je Monat ein eigenes Papier
   `figuren.py` schneidet die Figuren aus den klassischen Karten aus, `ausgabe.py` schreibt die Dateien. Eine Figur braucht all ihre Linien, auch Umriss, Haare und Fühler:
   nach jeder Änderung neben das Original halten. Aus ihr entstehen Klar, Mon, Neon, Scherenschnitt und die Hintergründe „Zwölf Monate“, „Jahreslauf“ und „Neonwand“, alle dann neu erzeugen
   Ukiyo-e (`ukiyoe.py`, Werkzeug `drucke.py`) zeichnet nichts: Jede Karte ist ein Ausschnitt aus dem Scan eines gemeinfreien Farbholzschnitts, manche mit einer Figur aus einem

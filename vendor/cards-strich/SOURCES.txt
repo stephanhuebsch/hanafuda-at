@@ -1,0 +1,5 @@
+Kartendesign „Ein Strich“: 48 WebP-Dateien (dazu klein/), eine Linie läuft durch alle Karten
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, ohne Vorlage
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/strich.py
