@@ -30,21 +30,22 @@ export function fill(group, buttons) {
   (now?.matches("button") ? now : now?.querySelector("button"))?.focus();
 }
 
-// Geht ein Fenster gerade dort auf, wo jemand klickt, wäre der nächste Klick schon eine Antwort. Darum zählt darin erst einer, wenn man es
-// gesehen haben kann, nach ms Millisekunden
-const SEEN = 200, READ = 400;
-const unseen = new WeakMap(); // Dialogblatt → läuft ab, sobald Klicks zählen; undefined, wenn es so weit ist
-function guard(dialog, ms) {
-  if (!unseen.has(dialog)) dialog.addEventListener("click", (e) => { if (unseen.get(dialog)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-  clearTimeout(unseen.get(dialog));
-  unseen.set(dialog, setTimeout(() => unseen.set(dialog, undefined), ms));
+// Geht eine Frage gerade dort auf, wo jemand klickt, wäre der nächste Klick schon die Antwort. Darum zählt darin erst einer, wenn man sie
+// gesehen haben kann; bis dahin trägt sie data-unseen. Nur, wo eine falsche Antwort etwas kostet: Sonst bremst es, wer schnell tippt
+const READ = 400;
+const guards = new WeakMap(); // Frage → läuft ab, sobald Klicks zählen
+function guard(box, on = true) {
+  if (!guards.has(box)) box.addEventListener("click", (e) => { if ("unseen" in box.dataset) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  clearTimeout(guards.get(box));
+  box.toggleAttribute("data-unseen", on);
+  guards.set(box, on && setTimeout(() => box.removeAttribute("data-unseen"), READ));
 }
 
 // Dialogblätter blenden ein und wachsen dabei ein kleines Stück; beim Schließen läuft das rückwärts, etwas schneller
 // modal: false lässt die Seite dahinter benutzbar · sound: Klang dazu, null für keinen · fade: false steht sofort da ·
-// weighty: Ein verirrter Klick darin hätte Folgen, etwa bei einer Frage am Tisch
+// weighty: Ein verirrter Klick darin hätte Folgen, etwa bei einer Frage am Tisch oder beim Kaufen
 export function openSheet(dialog, { modal = true, sound = "auf", fade: fading = true, weighty = false } = {}) {
-  if (fading) guard(dialog, weighty ? READ : SEEN);
+  if (weighty || guards.has(dialog)) guard(dialog, weighty);
   if (sound) play(sound);
   fades.get(dialog)?.cancel();
   if (dialog.open) dialog.close(); // schloss sich gerade noch

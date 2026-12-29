@@ -45,7 +45,7 @@ export const avoidLines = (foes, onChange) => foes.filter(({ bot }) => !bot).map
 
 // buttons: [{ label, value, className }]; Escape und „Zurück“ zählen wie der letzte
 let answer = null, leaving = false; // leaving: Gerade steht die Frage, ob man aufgeben will
-export function card({ title, body, buttons, sound = "auf" }) {
+export function card({ title, body, buttons, sound = "auf", weighty = false }) {
   const dialog = $("duelDialog");
   $("duelTitle").textContent = title;
   $("duelBody").replaceChildren(...body);
@@ -56,7 +56,7 @@ export function card({ title, body, buttons, sound = "auf" }) {
     return b;
   }));
   $("duelActions").hidden = !buttons.length;
-  if (!dialog.open || sound) openSheet(dialog, { sound });
+  if (!dialog.open || sound) openSheet(dialog, { sound, weighty });
   $("duelActions").firstChild?.focus({ preventScroll: true });
   dialog.scrollTop = 0; // beim Öffnen rückt der Browser den ersten Knopf ins Bild
   return new Promise((done) => { answer = done; });
@@ -129,7 +129,7 @@ export function askLeave(duel) {
   const others = duel.names((who) => !duel.quit[who]);
   duel.result.then(() => { if (leaving) answer?.(false); });
   leaving = true;
-  return choose({ title: t("duel.leaveTitle"), body: [el("p", "", others.length === 1 ? t("duel.leaveText", others[0], duel.friends) : t("duel.leaveTextMore", duel.friends))],
+  return choose({ weighty: true, title: t("duel.leaveTitle"), body: [el("p", "", others.length === 1 ? t("duel.leaveText", others[0], duel.friends) : t("duel.leaveTextMore", duel.friends))],
   buttons: [{ label: t("duel.resign"), value: true, className: "red" }, { label: t("duel.stay"), value: false, className: "primary" }] }).finally(() => { leaving = false; });
 }
 export const tellError = (key) => choose({ title: t("duel.failed"), body: [el("p", "", t(key))], buttons: [{ label: t("close"), value: null, className: "primary" }] });

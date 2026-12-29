@@ -546,7 +546,7 @@ class Start(Browser):
         page.click("#backBtn")
         ready(page)
         page.click("#koikoiBtn")
-        page.locator("#gameDialog[open] #gameButtons button", has_text="Neu").click()
+        page.locator("#gameDialog[open]:not([data-unseen]) #gameButtons button", has_text="Neu").click()
         watch()
         page.click("#backBtn")
         chosen(1)

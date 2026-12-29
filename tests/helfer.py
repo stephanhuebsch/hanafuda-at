@@ -146,7 +146,7 @@ def seek(page, game="koikoi"):
     with page.expect_response("**/api/play/seek"): page.locator("#opponentGo .btn.primary").click()
 def answer(page, index):
     """Drückt den Knopf mit dieser Nummer im Fenster rund ums Duell"""
-    page.locator("#duelActions button").nth(index).click()
+    page.locator("#duelDialog:not([data-unseen]) #duelActions button").nth(index).click()
 def at_table(*pages):
     for page in pages:
         until(page, "() => location.hash === '#duell' && document.querySelectorAll('#table .card').length === 48", seconds=20)

@@ -183,6 +183,28 @@ class Klicken(Browser):
             page.wait_for_timeout(wait + 250)
             self.assertEqual(is_open(page, "#gameDialog"), there, wait)
 
+    def test_fenster_mit_folgen(self):
+        """Ein Doppelklick kauft nichts und verwirft keine angefangene Partie, in anderen Fenstern zählt dagegen jeder Klick sofort"""
+        page = self.world.device("Hastig", **DESKTOP)
+        run(page, "store.set('coins', 100000)")
+        page.click("#shopBtn")
+        page.wait_for_selector("#shopDialog[open]")
+        press = "async ([open, then]) => { const { t } = await import('./js/i18n.js'); document.querySelector(open).click(); await new Promise((r) => setTimeout(r, 100)); [...document.querySelectorAll(then)].at(-1).click(); }"
+        page.evaluate(press, ["#shopDialog .choice", "#buyBtn"])
+        page.wait_for_timeout(700)
+        self.assertEqual([is_open(page, "#buyDialog"), run(page, "return store.get('coins')")], [True, 100000])
+        page.click("#buyBtn")
+        until(page, "() => !document.querySelector('#buyDialog').open")
+        self.assertLess(run(page, "return store.get('coins')"), 100000)
+        page.evaluate("document.querySelectorAll('dialog[open]').forEach((d) => d.close())")
+        run(page, UNTIL_END, 3)
+        page.evaluate(press, ["#koikoiBtn", "#gameButtons button"]) # der letzte Knopf verwirft sie
+        page.wait_for_timeout(700)
+        self.assertEqual([is_open(page, "#gameDialog"), run(page, "return !!store.match('koikoi')")], [True, True])
+        page.keyboard.press("Escape")
+        page.evaluate(press.replace("100", "0"), ["#homeSettingsBtn", "#settingsDialog [data-goto=spiel]"])
+        page.wait_for_selector("#settingsDialog [data-page=spiel]:not([hidden])")
+
     def test_doppelt_anderen_gegner(self):
         """„Anderen Gegner suchen“ sucht auch nach einem Doppelklick, statt auf die Startseite zu führen"""
         a, b = [self.world.player(n, **DESKTOP) for n in ("Ida", "Jan")]

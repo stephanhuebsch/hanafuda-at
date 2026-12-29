@@ -48,7 +48,7 @@ export function ask({ title, body, buttons, modal = false, note = false, sound =
       b.addEventListener("click", () => close(value), { once: true });
       return b;
     }));
-    openSheet(dialog, { modal, sound, weighty: !modal && !note }); // mitten im Spiel klickt man noch auf Karten
+    openSheet(dialog, { modal, sound, weighty: !note });
     $("gameButtons").firstChild.focus({ preventScroll: true });
     $("gameBody").scrollTop = 0;
   });

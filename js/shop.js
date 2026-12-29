@@ -221,7 +221,7 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
     $("buyText").textContent = missing > 0 ? t("tooExpensive", coins, missing) : t("leftAfter", coins, -missing);
     $("buyBtn").hidden = missing > 0;
     $("buyCancel").textContent = t(missing > 0 ? "close" : "cancel");
-    openSheet($("buyDialog"), { sound: missing > 0 ? "gehtnicht" : "auf" });
+    openSheet($("buyDialog"), { sound: missing > 0 ? "gehtnicht" : "auf", weighty: missing <= 0 });
     if (item.kind === "design") wander(picture, () => picture.isConnected && $("buyDialog").open);
   }
   $("buyBtn").addEventListener("click", () => {
