@@ -195,6 +195,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   braucht, mit `note()` vermerken, nie etwas Persönliches. Schickt jemand ein Protokoll: Die Zeiten sind Sekunden seit dem Start, `hing` heißt, dass die Seite so lange stand, `schlief`, dass das Gerät gesperrt war.
   Ein „Absturz“ kann auch heißen, dass jemand die App im App-Umschalter weggewischt hat, denn das meldet iOS nicht: Steht im Lauf danach „Start: navigate“, war es eher das, bei „reload“ hat iOS sie neu geladen
 - **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen, die gerissene Papierkante der Gegnerwahl, die Profilbilder der Gegner, die Vorlagen für „Zwölf Monate“, „Große Welle“ und „Neonwand“ und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
+  Gold (`tools/gold/gold.py`) ist Goldschmiedearbeit: Aus den Farben der klassischen Karten wird eine Höhenkarte, und das Licht darauf macht Gold, Email, Blattgold und Perlmutt. Das Papier bleibt durchsichtig, darunter schillert die Folie aus `style.css` (`.design-gold`)
   Gold, Poker und 8-bit haben je ein Skript in `tools/gold/`, `tools/poker/` und `tools/pixel/`, Tiefschwarz seines in `tools/dunkel/`.
   Klar, Scherenschnitt, Origami, Mon, Bauhaus, Neon und Manga zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
   als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle gleich aus.

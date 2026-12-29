@@ -84,7 +84,7 @@ export const DESIGNS = [
   { id: "hwatu-schlicht", group: "klassisch", type: "webp", edge: "#d40000", inset: .09, by: "Pk0001, CC BY-SA 4.0" },
   { id: "lack", group: "klassisch", type: "webp", edge: "#f80201", dark: true, by: "devrei, MIT" },
   { id: "schwarz", group: "klassisch", type: "svg", edge: "#000000", dark: true, by: MANTIA }, // erzeugt tools/dunkel/dunkel.py
-  { id: "gold", group: "klassisch", type: "svg", edge: "#c69a3e", price: 25 * PER_WIN, by: MANTIA },
+  { id: "gold", group: "klassisch", type: "webp", edge: "#c69a3e", price: 25 * PER_WIN, by: MANTIA }, // erzeugt tools/gold/gold.py; das Papier ist durchsichtig, darunter liegt die Folie aus style.css
   { id: "minimal", group: "modern", type: "webp", edge: "#ee4540", glow: true, by: "Jay Lee, Sungmin Kim, CC BY-NC-SA 4.0" },
   { id: "pop", group: "modern", type: "webp", edge: "#f2efe8", by: "rang, CC BY-NC 4.0" },
   { id: "klar", group: "modern", type: "webp", edge: "#1f6b5a", by: MANTIA }, // dieses und die nächsten zeichnet tools/kartendesigns/
