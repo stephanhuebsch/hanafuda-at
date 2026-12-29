@@ -138,7 +138,7 @@ PIPS = .84  # so groß sind die Farbzeichen von 2 bis 10, sonst stoßen sie an d
 
 
 def card(file, court):
-    shapes, size = [], 2 if "ace" in file.name else PIPS
+    shapes = []
     for m, d, css, (x0, y0, x1, y1) in parts(file):
         x, y = (x0 + x1) / 2, (y0 + y1) / 2
         if x1 < 200 and y1 < 450:  # Ecke links oben
@@ -148,6 +148,7 @@ def card(file, court):
         elif court:
             m = around(m, *COURT, W / 2, OLD / 2, W / 2, H / 2)
         else:
+            size = PIPS if "ace" not in file.name else 2 if x1 - x0 < W / 3 else 1  # das Pik-Ass ist schon in der Vorlage groß und verziert
             m = around(m, size, size, x, y, W / 2 + (x - W / 2) * .88, H / 2 + (y - OLD / 2) * H / OLD)
         shapes.append(path(m, d, css))
     return shapes

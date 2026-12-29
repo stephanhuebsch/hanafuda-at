@@ -8,7 +8,7 @@ Quelle:   https://github.com/AustinGabriel/Public-Domain-and-CC0-Playing-Cards
           Stand 3765067, abgerufen am 23.12.2026
 Änderung: erzeugt mit hanafuda/tools/poker/poker.py. Pokerkarten sind breiter als die Karten der App. Darum sind ihre Teile
           neu angeordnet: Die Zeichen in den Ecken bleiben dort, die Farbzeichen rücken in der Höhe auseinander, das Bild
-          von Bube und Dame steht in der Mitte (4 % schmaler als hoch). Farbzeichen von 2 bis 10 etwas kleiner, das Ass doppelt so groß. Dazu weniger Nachkommastellen und kein gerundetes Papier.
+          von Bube und Dame steht in der Mitte (4 % schmaler als hoch). Farbzeichen von 2 bis 10 etwas kleiner, die Asse außer Pik doppelt so groß. Dazu weniger Nachkommastellen und kein gerundetes Papier.
           rueckseite.webp ist „svg cards/card backs/card back red.svg“ mit längerem Gitter, die Rosette in der Mitte bleibt
           rund. lichter.webp, tane.webp und rueckseite.webp sind im Browser aus den SVG-Dateien gerendert.
 
