@@ -841,7 +841,8 @@ function flyInto(index, from, turned = 0, vy = 0) {
   const aim = (to) => { x.to = to.left + to.width / 2; y.to = to.top + to.height / 2; size.to = to.width / w; };
   const move = (dt) => { const steps = Math.ceil(dt / .004); for (const s of springs) for (let i = 0; i < steps; i++) s.step(dt / steps); };
   const there = () => x.resting(.3) && y.resting(.3) && size.resting(.002) && flip.resting(.3);
-  const turns = turned || flip.to; // sonst reicht die einfachere Form
+  const turns = !!(turned || flip.to); // sonst reicht die einfachere Form
+  el.classList.toggle("turning", turns); // ohne das sähe man die Vorderseite spiegelverkehrt durch
   const pose = (left = 0, top = 0) => `translate(${(x.value - w / 2 - left).toFixed(1)}px, ${(y.value - h / 2 - top).toFixed(1)}px)${turns ? ` perspective(1200px) rotateY(${flip.value.toFixed(2)}deg)` : ""} scale(${size.value.toFixed(4)})`;
 
   let home = mini.getBoundingClientRect(); // ihr Platz im letzten Bild

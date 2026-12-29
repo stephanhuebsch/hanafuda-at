@@ -307,6 +307,52 @@ class Start(Browser):
         page.wait_for_selector(".mini.landing > .viewer-fly")
         until(page, landed)
 
+    def landing(self, turned):
+        """Eine Karte fliegt aus dem Cover-Flow ins Raster. Vergleicht den letzten Augenblick des Flugs mit dem danach: der stärkste Unterschied
+        rund um die Karte (0 bis 255) und welcher Teil ihrer Fläche deutlich anders aussieht (0 bis 1)"""
+        page = self.world.device(str(turned), device_scale_factor=2, **PHONE)
+        page.add_style_tag(content="#viewerBg { background: #fff !important; }") # hier sieht man jeden Schatten
+        page.click("#collectionBtn")
+        page.wait_for_selector("#viewer[open].as-grid .mini")
+        page.wait_for_timeout(1500) # die Welle, mit der sich alle umdrehen
+        if turned:
+            page.click("#viewerTurn")
+            page.wait_for_timeout(1500)
+        page.evaluate("document.querySelectorAll('#viewerGrid .mini')[17].click()")
+        page.wait_for_timeout(900)
+        page.click("#viewerModes [data-mode=grid]")
+        until(page, "() => document.querySelector('.viewer-fly')?.getAnimations().length")
+        clip = page.evaluate("""() => {
+          window.runs = document.querySelector(".viewer-fly").getAnimations({ subtree: true });
+          for (const a of runs) { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime - .5; }
+          const r = document.querySelectorAll("#viewerGrid .mini")[17].getBoundingClientRect();
+          return { x: r.x - 12, y: r.y - 12, width: r.width + 24, height: r.height + 24 };
+        }""")
+        until(page, "() => getComputedStyle(document.querySelector('#viewerGrid')).visibility === 'visible' && document.querySelector('#viewerGrid').getAnimations().every((a) => a.playState === 'finished')")
+        page.evaluate("document.querySelector('.notice')?.remove()")
+        look = lambda: list(page.screenshot(clip=clip))
+        before = look()
+        page.evaluate("runs.forEach((a) => a.play())")
+        until(page, "() => !document.querySelector('.viewer-fly')")
+        return page.evaluate("""async (shots) => {
+          const [a, b] = await Promise.all(shots.map(async (bytes) => {
+            const img = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: "image/png" })), c = new OffscreenCanvas(img.width, img.height), g = c.getContext("2d");
+            g.drawImage(img, 0, 0);
+            return g.getImageData(0, 0, c.width, c.height);
+          }));
+          let ring = 0, other = 0, all = 0;
+          for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) {
+            const i = (y * a.width + x) * 4, d = Math.max(...[0, 1, 2].map((k) => Math.abs(a.data[i + k] - b.data[i + k]))), edge = Math.min(x, y, a.width - 1 - x, a.height - 1 - y);
+            if (edge < 18) ring = Math.max(ring, d); // 3 px Abstand zur Karte: Direkt an der Kante rundet der Browser
+            else if (edge > 28) { all++; other += d > 60; }
+          }
+          return [ring, other / all];
+        }""", [before, look()])
+
+    def test_verdeckt_ins_raster(self):
+        """Sind die Karten umgedreht, fliegt auch die große mit dem Rücken nach oben zurück. Sie zeigte dabei ihre Vorderseite, spiegelverkehrt"""
+        self.assertLess(self.landing(True)[1], .02)
+
     def test_pfeiltasten_im_quiz(self):
         """Das Raster liegt in den anderen Ansichten unsichtbar darunter. Die Pfeiltasten gehen trotzdem nur zu dem, was man sieht"""
         page = self.world.device()
