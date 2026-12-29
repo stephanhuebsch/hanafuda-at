@@ -515,6 +515,7 @@ class Start(Browser):
             page.click("#collectionBtn")
             page.locator(".mini").nth(8).click()
             page.wait_for_selector(".near .big-card .face")
+            until(page, "() => !document.querySelector('.flying, .loose')") # solange die Karte heranfliegt, hat der Streifen keinen Rand, sonst schnitte er sie an
             soft[name] = page.locator("#viewerTrack").evaluate("(e) => getComputedStyle(e).maskImage")
         self.assertEqual(soft["hoch"], "none")
         self.assertRegex(soft["quer"], r"rgb\(0, 0, 0\)\)$")
