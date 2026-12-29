@@ -119,10 +119,22 @@ test("Wer genannt werden will, steht auch auf dem Bild eines geteilten Decks", (
   }
 });
 
+test("Bei der „Jahreszeit“ sucht kein Bildpunkt der Karte nach Blättern", async () => {
+  // Jedes Blatt hat ein eigenes Viereck. Alle Felder abzufragen kostete die Grafikkarte ein Mehrfaches, das darf nur der Raum hinter der Karte
+  const { FRAGMENTS, LEAVES, sheets } = await import("../js/foil-glsl.js"), { SHADERS } = await import("../js/room-glsl.js");
+  for (const s of [FRAGMENTS.jahreszeit, LEAVES.fragment]) assert.doesNotMatch(s, /\bdrift\(|\bleaf_\([^)]*\)\) continue/);
+  assert.match(SHADERS[Object.keys(SHADERS)[0]].season, /\bdrift\(/);
+  for (let month = 1; month <= 12; month++) for (const boxed of [false, true]) {
+    const all = sheets(month, boxed);
+    assert.equal(all.length, boxed ? 4 : [6, 8, 11].includes(month) ? 3 : 6, `Monat ${month}`); // drei Ebenen Blätter und, wo es welche gibt, drei Ebenen Schatten
+    assert.ok(all.reduce((n, { grid: [x, y] }) => n + x * y, 0) < 1200, `Monat ${month}`);
+  }
+});
+
 test("Kein Name in einer Schleife der Shader verdeckt ihren Zähler", async () => {
   // Erlaubt ist das, aber mit einem continue darin zählt Safari auf Apples Geräten dann den falschen hoch und lehnt den ganzen Shader ab. So fehlte die „Jahreszeit“ bis Version 328
-  const { FRAGMENTS } = await import("../js/foil-glsl.js"), { SHADERS } = await import("../js/room-glsl.js");
-  const all = [...Object.entries(FRAGMENTS), ...Object.entries(SHADERS).flatMap(([id, s]) => ["bake", "paint", "season"].map((part) => [`Raum ${id}, ${part}`, s[part]])), ["Hintergrund", read("js/sheer.js")]];
+  const { FRAGMENTS, LEAVES } = await import("../js/foil-glsl.js"), { SHADERS } = await import("../js/room-glsl.js");
+  const all = [...Object.entries(FRAGMENTS), ...Object.entries(LEAVES), ...Object.entries(SHADERS).flatMap(([id, s]) => ["bake", "paint", "season"].map((part) => [`Raum ${id}, ${part}`, s[part]])), ["Hintergrund", read("js/sheer.js")]];
   const end = (s, i, open, close) => { for (let deep = 0; i < s.length; i++) { if (s[i] === open) deep++; else if (s[i] === close && !--deep) return i; } };
   let loops = 0;
   for (const [id, source] of all) {

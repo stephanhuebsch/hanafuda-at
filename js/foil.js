@@ -13,14 +13,14 @@
 // Ungeneigt sieht er genauso aus wie das Kartenbild darunter. Veredelt wird dann, was man in ihm sieht, statt des Bildes
 import { pose } from "./alive.js";
 import { note } from "./log.js";
-import { eyeAt, FRAGMENTS, VERTEX } from "./foil-glsl.js";
+import { eyeAt, FRAGMENTS, LEAVES, sheets, VERTEX } from "./foil-glsl.js";
 
 const RATIO = 1.63867;
 const BUDGET = 700000; // Bildpunkte je Bild; eine Karte wird immer gemalt
 const STEP = .012; // Neigung in Bogenmaß, ab der es sich zu malen lohnt
 const SMALL = 400, BIG = 1000; // Breite des Kartenbilds am Tisch und in der Großansicht
 const KEEP = { small: 56, big: 6 }; // so viele bleiben im Speicher der Grafikkarte, s. clean()
-const AT_ONCE = 3, PACE = 30; // so viele kleine Karten bewegen sich gleichzeitig, und so viele ms liegen zwischen ihren Bildern
+const AT_ONCE = 3, PACE = 30, SLOW = 50; // so viele kleine Karten bewegen sich gleichzeitig, und so viele ms liegen zwischen ihren Bildern; SLOW: s. pace()
 const EASE = 800; // ms, bis eine Bewegung voll da ist oder wieder ruht
 const REST = [.10, -.08]; // So liegt eine Karte, die niemand neigt
 const BARE = "goldstaub"; // liegt nur auf Teilen der Karte und braucht ihr Bild nicht
@@ -93,6 +93,8 @@ export function copyFoils(from, to) {
 }
 
 const falls = (s) => s.finish === "jahreszeit";
+// Klein sinken Blüten, Laub und Schnee nur ein paar Bildpunkte in der Sekunde: Öfter zu malen sähe niemand. Regen ist schnell
+const pace = (s) => (falls(s) && !s.look.alive && !s.look.light && parseInt(s.look.card, 10) !== 11 ? SLOW : PACE);
 const opening = (s) => s.look.room && !flat && !s.room?.failed && !s.room?.ready; // Der Raum dahinter kommt erst: So lange liegt alles still
 const clockOf = (s) => (clocks.get(s.look.card) || 0) % 3600;
 const off = (s) => Math.hypot(s.lean[0] - s.drawn[0], s.lean[1] - s.drawn[1]);
@@ -241,10 +243,10 @@ function tick(now) {
   for (const s of list) {
     if (left <= 0) break;
     if (!s.canvas.isConnected || !s.w || s.failed) { waiting.delete(s); continue; }
-    if (!ready(program(s.finish))) continue;
+    if (!ready(program(s.finish)) || (falls(s) && !ready(program("leaves")) && !program("leaves").failed)) continue;
     const room = roomOf(s, now), alive = (s.look.alive || s.look.light || room || (falls(s) && !opening(s))) && (s === living || s.left > 0 || s.force > 0);
     if (s.finish === "plain" && !alive) { waiting.delete(s); continue; }
-    if (alive && s !== living && s.at && now - s.at < PACE) { s.passed += dt; continue; }
+    if (alive && s !== living && s.at && now - s.at < pace(s)) { s.passed += dt; continue; }
     let look = null;
     if ((s.finish !== BARE || alive) && !(room && s.finish === "plain")) {
       look = lookOf(s);
@@ -272,9 +274,10 @@ function tick(now) {
   if (waiting.size) wake();
 }
 
-// Auf dem Tisch in doppelter Auflösung malen und verkleinern, sonst flimmern feine Muster. Liefert, wie viel gemalt wurde
+// Auf dem Tisch in doppelter Auflösung malen und verkleinern, sonst flimmern feine Muster. „Jahreszeit“ hat keine, und auf den dichten Bildschirmen der
+// Handys genügt die einfache. Liefert, wie viel gemalt wurde
 function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
-  const finer = s.w <= 170 ? 2 : s.w <= SMALL ? 1.5 : quality, w = Math.round(s.w * finer), h = Math.round(w * RATIO);
+  const finer = s.w <= 170 ? 2 : s.w <= SMALL ? (falls(s) && devicePixelRatio > 2.5 ? 1 : 1.5) : quality, w = Math.round(s.w * finer), h = Math.round(w * RATIO);
   if (board.width < w || board.height < h) Object.assign(board, { width: Math.max(w, board.width), height: Math.max(h, board.height) });
   const { p, at } = program(s.finish), seed = seedOf(s.look.card);
   const force = look || room ? s.force * s.force * (3 - 2 * s.force) : 0;
@@ -291,23 +294,38 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
   if (look) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, art); }
   const moves = force > 0 && s.look.alive && pose(s.look.card, t, force * (s.w <= SMALL ? 1.35 : 1)); // klein sähe man es sonst kaum
   gl.uniform1f(at.lamp, s.look.light === "glass" ? force : 0); gl.uniform1f(at.thread, s.look.light === "thread" ? force : 0); gl.uniform1f(at.time, t % 3600); gl.uniform1i(at.opened, +!!room);
-  if (falls(s)) {
-    gl.uniform1i(at.month, parseInt(s.look.card, 10)); gl.uniform1f(at.clock, clockOf(s));
-    const { rim = 0, left = 0, top = 0, gold = false } = s.look.boxed || {};
-    gl.uniform1i(at.boxed, +!!s.look.boxed); gl.uniform1f(at.edge, rim); gl.uniform3f(at.pane, left, top, +gold); gl.uniform1f(at.front, room ? 1 - force : 1);
-    gl.uniform3fv(at.eye, eyeAt(...s.turn.map((a) => a * (room ? force : +!opening(s)))));
-  }
+  if (falls(s)) { gl.uniform1i(at.month, parseInt(s.look.card, 10)); gl.uniform1i(at.boxed, +!!s.look.boxed); }
   gl.uniform1i(at.zones, moves ? moves.count : 0); gl.uniform1f(at.flash, moves ? moves.flash : 0);
   if (moves) gl.uniform4fv(at["zone[0]"], moves.zones);
   gl.uniform1i(at.art, 0);
   gl.uniform2f(at.tilt, s.lean[0] + dx, s.lean[1] + dy);
   gl.uniform1f(at.seed, seed); gl.uniform1f(at.px, 1 / w);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  if (falls(s)) leaves(s, w, seed, [s.lean[0] + dx, s.lean[1] + dy], room ? 1 - force : 1, eyeAt(...s.turn.map((a) => a * (room ? force : +!opening(s)))));
   if (s.w <= SMALL && !force) {
     seeds.delete(key(s)); seeds.set(key(s), s.canvas);
     if (seeds.size > 100) seeds.delete(seeds.keys().next().value);
   }
   return copy(s, w, h);
+}
+// Veredelung „Jahreszeit“: Blüten, Laub oder Schnee über die Karte malen, die schon daliegt. front: wie viel davon, den Rest hat der Raum
+function leaves(s, w, seed, tilt, front, eye) {
+  const prog = program("leaves"), month = parseInt(s.look.card, 10), glows = month === 6 || month === 8, { boxed } = s.look;
+  if (!front || !ready(prog)) return;
+  const { p, at } = prog, { rim = 0, left = 0, top = 0, gold = false } = boxed || {};
+  gl.useProgram(p); // das Kartenbild ist noch gebunden
+  gl.uniform1i(at.art, 0); gl.uniform1i(at.month, month); gl.uniform1f(at.clock, clockOf(s)); gl.uniform1f(at.seed, seed); gl.uniform1f(at.px, 1 / w); gl.uniform2fv(at.tilt, tilt);
+  gl.uniform1i(at.boxed, +!!boxed); gl.uniform1f(at.edge, rim); gl.uniform3f(at.pane, left, top, +gold); gl.uniform1f(at.front, front); gl.uniform3fv(at.eye, eye);
+  gl.enable(gl.BLEND);
+  for (const { kind, which, grid } of sheets(month, !!boxed)) {
+    // Schatten dunkeln ab, was leuchtet, hellt auf, alles andere verdeckt. Die Karte selbst bleibt überall gleich dicht
+    if (!kind) gl.blendFuncSeparate(gl.ZERO, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE);
+    else if (glows) gl.blendFuncSeparate(gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE);
+    else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.uniform1i(at.kind, kind); gl.uniform1i(at.which, which); gl.uniform2iv(at.grid, grid);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, grid[0] * grid[1]);
+  }
+  gl.disable(gl.BLEND);
 }
 function copy(s, w, h) {
   if (s.canvas.width !== s.w) Object.assign(s.canvas, { width: s.w, height: s.h });
@@ -430,8 +448,9 @@ function setup() {
 }
 function program(finish) {
   if (!context() || programs[finish]) return programs[finish];
-  const p = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENTS[finish]]]) {
+  if (finish === "jahreszeit") program("leaves"); // gehört dazu
+  const p = gl.createProgram(), { vertex, fragment } = finish === "leaves" ? LEAVES : { vertex: VERTEX, fragment: FRAGMENTS[finish] };
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
@@ -455,7 +474,7 @@ function ready(prog) {
     }
     return false;
   }
-  prog.at = Object.fromEntries(["art", "tilt", "seed", "edge", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened", "month", "clock", "boxed", "pane", "front", "eye"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
+  prog.at = Object.fromEntries(["art", "tilt", "seed", "edge", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened", "month", "clock", "boxed", "pane", "front", "eye", "kind", "which", "grid"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
   return true;
 }
 function texture(fill) {

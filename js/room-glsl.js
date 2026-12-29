@@ -8,7 +8,7 @@
 // beliebiger Lage: Mitte P, Kanten U und V, dazu M = [Dicke des Papiers, Art, wirft Schatten, Bild] und E, sein eigenes Licht. Sie stehen von vorn nach
 // hinten in der Liste. Schatten und Licht stehen still und werden beim Öffnen einmal ausgerechnet (BAKE); danach ist jedes Bild schnell gemalt.
 // Art 0: Papier · 1: Boden, Wand, Decke · 2: Blattgold · 3: Lampe, leuchtet selbst · 4: Wasser, spiegelt · 5: Rückwand mit Sternen · 6: Regen, zieht nach unten
-import { EYE, FALLING } from "./foil-glsl.js";
+import { DRIFT, EYE, FALLING } from "./foil-glsl.js";
 export const MOST = 24;
 
 export const VERTEX = `#version 300 es
@@ -111,7 +111,7 @@ uniform float seed, much;                // je Karte anders; wie viel davon zu s
 const float PI = 3.14159265;
 vec2 hash2(vec2 p) { return vec2(hash(p), hash(p + 17.17)); }
 vec2 dir(float a) { return vec2(cos(a), sin(a)); }
-${FALLING}
+${FALLING}${DRIFT}
 vec3 air(vec3 x);
 vec4 leaf[4];
 void grow(vec3 way) { for (int i = 0; i < 4; i++) { vec3 x; leaf[i] = boxed_(i, eye, way, px, WALLED, x); leaf[i].a *= much; if (!glowing()) leaf[i].rgb *= air(x); } }
