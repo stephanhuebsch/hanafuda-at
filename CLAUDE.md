@@ -26,7 +26,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
 - **Spiele:** `js/games.js` (Liste), `js/game-table.js` (Spieltisch für alle), `js/capture.js` (gemeinsame Spielzüge),
   `js/ai.js` (KI), `js/teacher.js` (Lehrmeister), `js/game-rules.js`, `js/dialogs.js`, `js/layout.js`.
   Je Spiel kommen dazu: `game-<id>.js`, `<id>-engine.js` (nur Regeln, ohne Anzeige), `-rules.js`, `-layout.js`, `-ai.js`,
-  `-dialogs.js`, `-teacher.js`
+  `-dialogs.js`, `-teacher.js`. Die Punktwerte von Hachi-Hachi samt ihren Quellen stehen für sich in `js/hachihachi-values.js`, weil auch der Server mit ihnen rechnet
 - **Gegner:** `js/opponents.js` (Liste für alle Spiele: Stärke, eigene Art, Münzen, Profilbild), gewählt vor jeder neuen Partie in
   `js/opponent-picker.js`: immer den ganzen Bildschirm füllend; hinein und, wenn man nichts wählt, auch hinaus geht es durch Shoji-Türen (`js/doors.js`, gezeichnet
   von `tools/shoji/` mit dem Werkzeug aus `js/prints.js`, in mehreren Seitenverhältnissen, damit nichts verzerrt: `SHAPES` in `js/doors.js`); wischt man sie am Handy nach unten, endet das Bild als gerissenes Papier (`tools/risskante/`, `.pulled` in `style.css`); bei Hachi-Hachi zwei, mit Plätzen. In der Partie und in den Einstellungen stehen ihre ids als `foes`, in der
@@ -39,6 +39,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   `level.<id>.note` und `say.<id>` in allen Sprachen; die Erfolge `g-figuren` und `g-alle` nennen ihre Zahl im Text, je Spiel kommt von selbst
   ein Erfolg für den Sieg über sie dazu (`versus()` in `js/achievements.js`). Ihre Art werten `habit()`, `mood()` und `fancy()` in `js/ai.js` aus, in beiden
   Spielen. Vorher viele Partien ohne Anzeige gegen „Mittel“ spielen lassen: Ist die Art zu merken, passen die Münzen zur Stärke?
+  Zur Wahl stehen je Spiel elf und dazu „Mensch“: Damit das Raster voll ist, fehlt bei Koi-Koi die Wildgans, bei Hachi-Hachi der Buschsänger (`rosterOf()`). Darum ist überall von elf
+  Gegnern die Rede, nur im Erfolg `g-alle` von zwölf.
   Figuren heißen am Tisch bei ihrem Namen, die Stärken „Gegner“ oder „Aki“ und „Haru“. Das Lernspiel läuft immer gegen „Leicht“
 - **Wer gibt die erste Runde?** Vor jeder Partie ziehen alle eine verdeckte Karte (`drawLots()` in `js/game-table.js`, für alle Spiele gleich; die Regel
   samt Quellen steht bei `firstDealer()` in `js/capture.js`). Die Partie entsteht erst danach und wird erst dann gespeichert. Das Lernspiel lässt es aus
@@ -85,7 +87,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   zoomt es beim Doppeltippen die Seite; wer ablehnt, bei dem schaltet sich der Schalter aus, und die App fragt nicht wieder. Ist die Großansicht trotzdem gezoomt, setzt `unzoom()` in `js/viewer.js` sie zurück; den Schalter gibt es nur an Geräten mit
   Touchscreen, ohne „Bewegung reduzieren“ und über HTTPS (oder `localhost`), im Heimnetz über `http://` also nicht
 - **Aussehen:** `js/designs.js` (Kartendesigns, eigene Decks, Kartenhüllen, Hintergründe, Zubehör, Profilbilder, App-Icons, Münzpreise, Veredelung),
-  `js/trays.js` und `js/accessory.js` (Zubehör), `js/motion.js`, `js/lights.js`
+  `js/trays.js` und `js/accessory.js` (Zubehör; tippt man es an, geschieht etwas: Man trinkt den Matcha aus, isst das Ramen, malt dem Daruma ein Auge), `js/motion.js`, `js/lights.js`.
+  Knöpfe und Tafeln sehen aus wie gestempelt, die Abdrücke liegen in `stamps/`, der Schriftzug der Startseite in `lettering/`
 - **Eigenes Profilbild** (`AVATARS` in `js/designs.js`, im Spielstand `avatar`): Ausschnitt aus `vendor/cards-mantia/` wie bei den Gegnern, aber nie
   dasselbe Motiv wie bei einem von ihnen. `ownPortrait()` in `js/portrait.js` liefert es oder null; wo ein Gegner am Tisch sein Bild zeigt, steht
   auch das eigene. Neues: Eintrag dort, Name in allen Sprachen
@@ -152,7 +155,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   ein Gerät; soll es jedes Gerät für sich haben, in `OWN` in `js/store.js`. Kommt ein Stand von anderswo, meldet `store.js` das Ereignis `elsewhere`. Münzen rechnet das Gerät
   aus, Schummeln ist also möglich. Der Server traut dem Spielstand darum nicht: Was gegen Menschen zählt (Bilanz, Spielstärke), steht nur bei ihm
 - **Gegen Menschen** (Gegner „Mensch“, nur mit Konto): `server/konten/partien.mjs` bringt Spieler zusammen, zwei für Koi-Koi, drei für Hachi-Hachi (nach kurzem Warten auch zwei und eine
-  Figur), führt die Regeln aus und verrät niemandem Karten, die er nicht sehen darf.
+  Figur), führt die Regeln aus und verrät niemandem Karten, die er nicht sehen darf. Wer ungefähr gleich stark ist, rechnet `server/konten/glicko.mjs`; diese Zahl bekommt niemand zu sehen.
   `js/duel.js` hält die Verbindung, `js/hidden.js` legt für jede unbekannte Karte irgendeine andere hin und tauscht sie unbemerkt, sobald man sie erfährt; am Tisch (`js/game-table.js`) heißt
   das `link`. Was der Server über ein Spiel wissen muss, steht in `server/konten/spiele.mjs`; ein neues Spiel braucht dort einen Eintrag und in `ENGINES` in `js/duel.js`. `js/duel-dialogs.js`: suchen (samt der Zahl der anderen, die gerade suchen; wer einander meidet, zählt füreinander nicht), verlassen, zurückkommen · `js/attention.js`: ruft zurück, wenn das Fenster verdeckt ist (Titel, auf Wunsch eine Benachrichtigung) · `js/emotes.js`: fertige Sprüche, bewusst kein freier Text · `js/watch.js`: zuschauen, immer eine Runde
   hinterher · `js/game-duel.js`: was dabei am Tisch anders ist. Wer weg ist, für den spielt ein Bot; die Regeln dazu stehen oben in `partien.mjs`. Der Server benutzt die Regeln und
@@ -184,6 +187,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   braucht, mit `note()` vermerken, nie etwas Persönliches. Schickt jemand ein Protokoll: Die Zeiten sind Sekunden seit dem Start, `hing` heißt, dass die Seite so lange stand, `schlief`, dass das Gerät gesperrt war.
   Ein „Absturz“ kann auch heißen, dass jemand die App im App-Umschalter weggewischt hat, denn das meldet iOS nicht: Steht im Lauf danach „Start: navigate“, war es eher das, bei „reload“ hat iOS sie neu geladen
 - **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen, die gerissene Papierkante der Gegnerwahl, die Profilbilder der Gegner, die Vorlagen für „Zwölf Monate“, „Große Welle“ und „Neonwand“ und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
+  Gold, Poker und 8-bit haben je ein Skript in `tools/gold/`, `tools/poker/` und `tools/pixel/`, die dunklen (Schiefer, Nachtblau, Tiefschwarz) ein gemeinsames in `tools/dunkel/`.
   Klar, Scherenschnitt, Origami, Mon, Bauhaus, Neon und Manga zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
   als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle gleich aus.
   Origami besteht aus Papierlagen mit Knicken (`papier.py`): Licht, Schatten und die helle Rückseite an umgeschlagenen Ecken ergeben sich daraus von selbst
@@ -262,6 +266,11 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
   steht in `style.css` unter `.design-schrift`.
 - **Neuer Hintergrund:** eine Funktion in `SCENES` in `js/prints.js`, dazu `BACKGROUNDS` in `js/designs.js` (`color` ist die Farbe am
   oberen Rand, `tools/vorschauen/` nennt sie), Vorschauen, die Liste der `klein`-Bilder in `sw.js` und der Name in allen Sprachen.
+- **Neues Zubehör:** `ACCESSORIES` in `js/designs.js`, zwei Zeichnungen `backgrounds/tablett/<id>-links.svg` und `-rechts.svg`, die Liste in `sw.js`, der Name in allen Sprachen und in `PIECES` in
+  `js/accessory.js`, was beim Antippen geschieht. Danach nachmessen, s. „Tabletts und Karten“.
+- **Neues App-Icon:** `APP_ICONS` in `js/designs.js` und in `sw.js`, Ordner `icons/<id>/` mit denselben Dateien wie bei den anderen, Name in allen Sprachen, dazu eine gleichnamige Kartenhülle.
+- **Zahlen in Texten:** Kommt ein Kartendesign, ein Gegner oder ein Erfolg dazu, stimmen manche Texte nicht mehr. Alle drei Zahlen stehen in den drei README, die der Designs und Gegner auch in
+  `tools/seiten/texte.mjs`, die der Gegner außerdem in `seiten.mjs` und in der Beschreibung für Suchmaschinen (`siteDescription` in `en.js` und `ja.js`, deutsch im Kopf von `index.html`).
 - **Dunkle Kartendesigns** bekommen `dark: true` und müssen auch bei „Reines Schwarz“ spielbar sein: Jede Karte braucht vorn und
   hinten einen Rand oder eine Linie, an der man sie auf schwarzem Tisch, im Fächer und im Stapel erkennt.
 - **Spielstand:** Er muss Updates überstehen. Neue Felder in `DEFAULTS` und wenn nötig in `CHECKS` in `js/store.js` eintragen.

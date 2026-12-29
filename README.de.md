@@ -38,7 +38,8 @@ Und wer das Spiel schon kann, lässt seine Partien auswerten und sieht, welcher 
 
 - **Lernspiel:** Eine geführte Partie erklärt alles vom ersten Zug an
 - **Regeln zum Nachschlagen und Ausdrucken:** [Koi-Koi](https://hanafuda.at/de/koi-koi-regeln.html) und [Hachi-Hachi](https://hanafuda.at/de/hachi-hachi-regeln.html), jedes Spiel auf einer Seite A4, dazu ein [Glossar](https://hanafuda.at/de/hanafuda-glossar.html)
-- **Kartenkunde:** [alle 48 Karten und ihre Bedeutung](https://hanafuda.at/de/hanafuda-karten.html)
+- **Kartenkunde:** [alle 48 Karten und ihre Bedeutung](https://hanafuda.at/de/hanafuda-karten.html). In der App erzählt jede Karte ihre Geschichte
+- **Quiz:** Welcher Monat, welcher Wert? Spiel dich durch alle 48 Karten, bis du sie auswendig kannst
 - **Partien auswerten:** Jedes frühere Spiel lässt sich Zug für Zug ansehen. Der Lehrmeister zeigt, wo es besser gegangen wäre, und du kannst von jeder Stelle aus weiterspielen
 
 ## Sammeln und gestalten
@@ -53,7 +54,8 @@ Milchstraße oder Kintsugi.
 
 - **38 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
 - **Hintergründe, Kartenhüllen, Profilbilder und Accessoires:** alles mit Münzen, die man beim Spielen verdient. Für echtes Geld gibt es nichts
-- **Kartensammlung:** alle 48 Karten groß ansehen, die Designs vergleichen und daraus ein eigenes Deck zusammenstellen
+- **Kartensammlung:** alle 48 Karten groß ansehen, die Designs vergleichen und daraus ein eigenes Deck zusammenstellen. Am Handy und Tablet neigt sich die Karte mit dem Gerät
+- **Zum Anfassen:** Trink den Matcha aus, iss das Ramen auf, harke den Kies im Steingarten oder wirf auf der Spielwiese alle 48 Karten durcheinander
 - **Über 140 Erfolge** und eine ausführliche Statistik
 
 ## Überall
@@ -67,6 +69,7 @@ aus.
 - **Installierbar** auf Handy, Tablet und Computer, ohne App-Store
 - **Offline spielbar,** sobald die Seite einmal geladen ist
 - **Deutsch, Englisch und Japanisch**
+- **Hell, dunkel oder ganz schwarz**
 - **Mit Maus, Finger oder Tastatur,** auch mit Bildschirmleser
 - **Konto, wenn du willst:** Derselbe Spielstand auf allen Geräten, nur mit Benutzername und Passwort
 
