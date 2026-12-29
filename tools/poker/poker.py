@@ -7,7 +7,7 @@ Quelle und Zuordnung: vendor/cards-poker/SOURCES.txt.
 
 Pokerkarten haben das Format 5:7, die Karten der App sind schmaler (512:839). Statt alles in die Länge zu ziehen, rückt das
 Skript die Teile neu zurecht: Die Zeichen in den Ecken bleiben dort, die Farbzeichen in der Mitte rücken in der Höhe
-auseinander, das Bild von Bube und Dame bleibt in der Mitte. Ihre Form ändert sich dabei nicht (das Bild wird 4 % schmaler).
+auseinander, das Bild von Bube und Dame bleibt in der Mitte. Ihre Form ändert sich dabei nicht (das Bild wird 4 % schmaler als hoch).
 """
 import re
 import sys
@@ -133,11 +133,12 @@ def around(m, sx, sy, x, y, to_x, to_y):  # skaliert um den Punkt (x, y) und set
 
 
 INSET = 30  # Die Zeichen in den Ecken rücken etwas nach innen, damit der Goldrand (.rim in style.css) sie nicht verdeckt
-COURT = .955  # so viel schmaler ist das Bild von Bube und Dame, damit es neben ihnen Platz hat
+COURT = .93, .97  # so viel schmaler und niedriger ist das Bild von Bube und Dame, damit es neben ihnen Platz hat
+PIPS = .84  # so groß sind die Farbzeichen von 2 bis 10, sonst stoßen sie an die in den Ecken; das Ass ist dafür doppelt so groß
 
 
 def card(file, court):
-    shapes = []
+    shapes, size = [], 2 if "ace" in file.name else PIPS
     for m, d, css, (x0, y0, x1, y1) in parts(file):
         x, y = (x0 + x1) / 2, (y0 + y1) / 2
         if x1 < 200 and y1 < 450:  # Ecke links oben
@@ -145,9 +146,9 @@ def card(file, court):
         elif x0 > W - 200 and y0 > OLD - 450:  # Ecke rechts unten
             m = move(m, -INSET, H - OLD - INSET)
         elif court:
-            m = around(m, COURT, 1, W / 2, OLD / 2, W / 2, H / 2)
+            m = around(m, *COURT, W / 2, OLD / 2, W / 2, H / 2)
         else:
-            m = around(m, 1, 1, x, y, W / 2 + (x - W / 2) * .92, H / 2 + (y - OLD / 2) * H / OLD)
+            m = around(m, size, size, x, y, W / 2 + (x - W / 2) * .88, H / 2 + (y - OLD / 2) * H / OLD)
         shapes.append(path(m, d, css))
     return shapes
 
