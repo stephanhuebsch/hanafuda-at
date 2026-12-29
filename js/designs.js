@@ -313,7 +313,7 @@ export function applyIcon() {
 
 // Das Design, das eine Karte in einem fertigen Design oder einem eigenen Deck zeigt; undefined in einer Lücke
 const faceOf = (card, design) => (design?.own ? design.faces.get(card.id) : design);
-const filesOf = (design, big) => DECK.map((card) => [card, faceOf(card, design)]).filter(([, d]) => d?.type && !(big && d.type === "svg")).map(([card, d]) => cardFile(card, d, big));
+export const filesOf = (design, big) => DECK.map((card) => [card, faceOf(card, design)]).filter(([, d]) => d?.type && !(big && d.type === "svg")).map(([card, d]) => cardFile(card, d, big));
 
 // Was zu den Räumen dahinter gehört, je Karte, Monat und Deck, s. js/room.js
 const roomsOf = (design) => [...new Set(DECK.flatMap((card) => { const d = faceOf(card, design); return d?.room ? [card.id, card.id.slice(0, 2), "deck"].map((f) => deckFile(d, `raum/${f}.bin`)) : []; }))];

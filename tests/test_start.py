@@ -264,3 +264,9 @@ class Start(Browser):
         self.assertLessEqual(len(raised), 7)
         self.assertTrue(raised and all(raised)) # und jede davon trägt ein Bild
         self.assertEqual(page.locator(".near .big-card").evaluate("(b) => getComputedStyle(b).visibility"), "visible")
+
+    def test_karten_vorher_eingelesen(self):
+        """Auf der Startseite liest der Browser die Karten schon ein, damit Sammlung und Tisch ohne Ruck aufgehen"""
+        page = self.world.device(**PHONE)
+        until(page, "() => new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /cards-mantia\\/[^/]+\\.svg/.test(n))).size === 48", seconds=20)
+        self.assertEqual(page.evaluate("document.documentElement.dataset.view"), "home")
