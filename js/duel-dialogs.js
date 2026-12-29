@@ -21,8 +21,9 @@ const met = (v) => !!v && v.won + v.lost + v.tied > 0;
 // Die Bilanz gegen jeden Menschen, mit dem es schon eine gibt
 export const versusLines = (foes, versus) => foes.flatMap((foe, i) => (met(versus[i]) ? [el("p", "versus", faceOf(foe), el("span", "", t("duel.versus", foe.name, versus[i].won, versus[i].lost, versus[i].tied)))] : []));
 
-// Nach der Partie: wen man nicht mehr treffen will. Der andere erfährt nichts davon; rückgängig geht es auch in der Statistik
-export const avoidLines = (foes) => foes.filter(({ bot }) => !bot).map(({ name }) => {
+// Nach der Partie: wen man nicht mehr treffen will. Der andere erfährt nichts davon; rückgängig geht es auch in der Statistik.
+// onChange(name, on): so ist es jetzt
+export const avoidLines = (foes, onChange) => foes.filter(({ bot }) => !bot).map(({ name }) => {
   const line = el("p", "quiet-line"), show = (...content) => line.replaceChildren(...content);
   const button = (label, on) => {
     const b = el("button", "text-btn", label);
@@ -31,6 +32,7 @@ export const avoidLines = (foes) => foes.filter(({ bot }) => !bot).map(({ name }
       b.disabled = true;
       try {
         await avoid(name, on);
+        onChange?.(name, on);
         show(...(on ? [t("avoid.done", name), " ", button(t("avoid.undo"), false)] : [button(t("avoid.ask", name), true)]));
       } catch (e) { show(t(`account.${e.message}`), " ", button(label, on)); }
       line.querySelector("button").focus({ preventScroll: true });

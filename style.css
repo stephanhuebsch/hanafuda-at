@@ -1086,7 +1086,9 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 #duelDialog .field { text-align: left; }
 #duelDialog .code { letter-spacing: .12em; text-transform: uppercase; }
 .problem { margin-top: 10px; color: var(--red); }
-.problem:empty { display: none; }
+.problem:empty, #winAgain:empty { display: none; }
+#winAgain { margin-top: 1rem; color: var(--ink-soft); }
+#winAgain:not(:empty) + .actions { margin-top: .7rem; }
 /* Quer am Handy ist das Ende einer Partie breit und flach */
 @media (max-height: 420px) {
   #winDialog { width: min(560px, 100vw - 32px); padding-block: 16px 14px; }

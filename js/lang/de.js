@@ -878,6 +878,13 @@ export default {
   "duel.youLeft": "Am Ende hat ein Bot für dich gespielt, darum zählt die Partie als verloren.",
   "duel.foeLeft": (names) => `${names.join(" und ")} ${names.length === 1 ? "war" : "waren"} am Ende nicht mehr da.`,
   "duel.noCount": (names) => `${names.join(" und ")} ${names.length === 1 ? "war" : "waren"} am Ende nicht mehr da. Gegen einen Ersatz-Bot zählt das nicht als Niederlage.`,
+  "duel.again": "Revanche",
+  "duel.plainAgain": "Noch einmal",
+  "duel.againStop": "Doch keine Revanche",
+  "duel.other": (n) => (n === 1 ? "Anderen Gegner suchen" : "Andere Gegner suchen"),
+  "duel.againWait": (names) => `Warte auf ${names.join(" und ")} …`,
+  "duel.againWanted": (names) => `${names.join(" und ")} ${names.length === 1 ? "möchte" : "möchten"} eine Revanche.`,
+  "duel.againGone": (names) => `${names.join(" und ")} ${names.length === 1 ? "ist" : "sind"} nicht mehr da.`,
   // Mit Freunden, s. js/friends.js
   "friends.go": "Freund einladen",
   "friends.title": "Mit Freunden spielen",

@@ -1,4 +1,4 @@
-# Mit Freunden spielen: per Link einladen, auch ohne Konto annehmen, nach eigenen Regeln
+# Mit Freunden spielen: per Link einladen, auch ohne Konto annehmen, nach eigenen Regeln; und die Revanche
 from tests.helfer import *
 
 HOUSE = """const { GAMES } = await import('./js/games.js'), { rules } = GAMES.find((g) => g.id === given);
@@ -24,6 +24,7 @@ def follow(page, link, name=None):
     shot(page, f"annehmen-{page.name}")
     if name is not None: page.fill("#duelBody input", name)
     answer(page, 0)
+def again(page): page.click("#againBtn")
 def finished(*pages):
     for page in pages: page.wait_for_selector("#winDialog[open]", timeout=20000)
 RULES = "return (await import('./js/duel.js')).currentDuel().first.rules"
@@ -46,10 +47,23 @@ class Freunde(Browser):
         at_table(b)
         same_table(self, a, b)
         play([a, b])
-        finished(a, b)
-        self.assertFalse(a.locator("#againBtn").is_visible()) # Freunde lädt man neu ein
+        for p in (a, b): p.wait_for_selector("#winDialog[open] #againBtn:not([hidden])")
+        until(a, "() => document.querySelector('#againBtn').innerText === 'Revanche'")
+        self.assertFalse(a.locator("#otherBtn").is_visible()) # unter Freunden
         self.assertEqual(run(b, "return Object.values(store.get('stats')).length && store.gameStats('koikoi').played"), 1) # auch beim Gast zählt es
         self.assertTrue(run(a, "return !!store.get('marks').hausregeln || !!store.get('reached')?.hausregeln || JSON.stringify(store.exportable?.() || localStorage.hanafuda).includes('hausregeln')"))
+        # Revanche: Einer fragt, der andere sagt zu
+        again(a)
+        until(b, "() => document.querySelector('#winAgain').innerText.includes('Anna möchte')")
+        shot(b, "revanche-Gast")
+        shot(a, "revanche-Anna")
+        again(b)
+        for p in (a, b): until(p, "() => !document.querySelector('#winDialog').open")
+        at_table(a, b)
+        play([a, b], 4)
+        same_table(self, a, b)
+        self.assertTrue(run(b, RULES)["rain"])
+
     def test_zu_dritt_und_mit_figur(self):
         a, b, c = self.world.player("Anna", **DESKTOP), self.world.player("Bernd"), self.world.device("Gast", 6, **SMALL)
         link = invite(a, "hachihachi")
@@ -134,3 +148,34 @@ class Freunde(Browser):
         answer(a, 0)
         a.wait_for_selector(".invite-link")
         self.assertIn("Eigene", text(a, ".house"))
+
+
+class Revanche(Browser):
+    def test_gegen_unbekannte(self):
+        a, b = self.world.player("Anna"), self.world.player("Bernd")
+        meet(a, b)
+        play([a, b], 2)
+        run(b, "const { currentDuel } = await import('./js/duel.js'); await currentDuel().resign();")
+        finished(a, b)
+        until(a, "() => document.querySelector('#againBtn').innerText === 'Revanche'")
+        self.assertTrue(a.locator("#otherBtn").is_visible())
+        again(a)
+        until(a, "() => document.querySelector('#winAgain').innerText.startsWith('Warte auf Bernd')")
+        again(a) # doch nicht
+        until(a, "() => document.querySelector('#winAgain').innerText === ''")
+        again(a)
+        until(b, "() => document.querySelector('#winAgain').innerText.includes('Anna möchte')")
+        again(b)
+        at_table(a, b)
+        play([a, b], 2)
+        same_table(self, a, b)
+        # Wer zur Startseite geht, ist nicht mehr da; dann gibt es nur noch jemand anderen
+        run(b, "const { currentDuel } = await import('./js/duel.js'); await currentDuel().resign();")
+        finished(a, b)
+        until(a, "() => document.querySelector('#againBtn').innerText === 'Revanche'")
+        b.click("#homeBtn")
+        until(a, "() => document.querySelector('#winAgain').innerText === 'Bernd ist nicht mehr da.'")
+        shot(a, "gegangen")
+        self.assertEqual(text(a, "#againBtn"), "Anderen Gegner suchen")
+        again(a)
+        until(a, "() => document.querySelector('#duelTitle').innerText === 'Gegner suchen'")

@@ -7,6 +7,7 @@
 // zurück, etwa nach einer Pause im Hintergrund, holt rebuild() den ganzen Stand neu.
 //
 // Freunde (friends) kommen über eine Einladung (js/friends.js) an den Tisch, nach eigenen Regeln, auch ohne Konto: Dann ist man Gast, und der Server erkennt einen an einem Cookie.
+// Nach der Partie bleibt der Kanal noch eine Weile offen (open), solange eine Revanche möglich ist: rematch sagt, wer noch da ist und wer eine will.
 import { request, isSignedIn } from "./account.js";
 import { allowed, callBack } from "./attention.js";
 import { play } from "./capture.js";
@@ -21,6 +22,7 @@ import { HUMAN } from "./opponents.js";
 const V = 1; // wie in server/konten/partien.mjs
 const QUIET = 40000, STALE = 20000; // Millisekunden: Der Server meldet sich alle 15 Sekunden. Hört man so lange nichts, ist der Kanal tot; STALE gilt beim Zurückkommen
 const BEHIND = 4; // so viele Entscheidungen zurück wird nicht mehr nachgespielt
+const REMATCH = 300000; // so lange nach dem Ende wartet man höchstens auf eine Revanche
 const GUEST = "hanafuda-gast", GUEST_DAYS = 2; // im localStorage: { name, at }, wer ohne Konto mitgespielt hat; so lange gilt auch sein Cookie
 const HURRY = 10000; // so kurz vor dem Ende der Bedenkzeit steht es dabei
 const ENGINES = { koikoi: [{ ...koikoi, play }, koikoi.NINTENDO], hachihachi: [hachihachi, NINTENDO] };
@@ -32,7 +34,7 @@ let current = null; // das laufende Duell
 let asking = null; // { game, avatar, onQueue, done, fail }: Jemand sucht Gegner oder, ohne avatar, die laufende Partie · { room, onRoom, done, fail }: Er sitzt in einer Einladung und wartet
 
 /* ---------- Der Kanal ---------- */
-const wanted = () => !!asking || (!!current && !current.over);
+const wanted = () => !!asking || (!!current && (!current.over || current.open));
 function connect() {
   source?.close();
   clearTimeout(again);
@@ -70,7 +72,7 @@ setInterval(() => { if (source && Date.now() - heard > QUIET) connect(); }, 5000
 addEventListener("online", () => { if (wanted()) connect(); });
 document.addEventListener("visibilitychange", () => {
   // Handys halten verdeckte Apps an. Dann soll niemand glauben, man säße da und sähe zu, wie die Partie beginnt; außer man lässt sich benachrichtigen
-  if (document.hidden && asking?.room && matchMedia("(pointer: coarse)").matches && !allowed()) return hangUp();
+  if (document.hidden && (asking?.room || current?.open) && matchMedia("(pointer: coarse)").matches && !allowed()) return hangUp();
   if (document.hidden || !wanted()) return;
   if (!source || Date.now() - heard > STALE) connect();
   else if (current?.behind()) current.rebuild();
@@ -82,8 +84,11 @@ async function hear(e) {
   if (e.type === "ping") return;
   if (e.type === "match") {
     if (current?.id === e.id) return current.load(e);
+    const before = asking ? null : current;
     current = createDuel(e);
-    return answer(current);
+    answer(current);
+    before?.on.next?.(current); // die Revanche
+    return;
   }
   if (e.type === "room") {
     if (asking?.room !== e.code) return;
@@ -93,7 +98,7 @@ async function hear(e) {
   if (e.type === "queue") return asking?.onQueue?.(e.there, e.others);
   if (e.type !== "none") { if (e.match === current?.id) current.hear(e); return; }
   if (current && !current.over) return current.finished();
-  if (!asking) return;
+  if (!asking) return current?.shut();
   if (asking.room) return failed("roomGone");
   if (!asking.avatar) return answer(null);
   try { await request("POST", "play/seek", { game: asking.game, avatar: asking.avatar, v: V }); } catch (x) { if (x.status && x.message !== "noStream") failed(x.message); else retry(); }
@@ -109,7 +114,7 @@ function answer(duel) {
 // ohne dass zu Ende gespielt wurde }, vom Tisch und von app.js gesetzt
 function createDuel(view) {
   const on = {};
-  let starts, steps, sent, waiting, k, clock, timer = 0, offline = false, calling = 0;
+  let starts, steps, sent, waiting, k, clock, timer = 0, closing = 0, offline = false, calling = 0;
   const [rules, set] = ENGINES[view.game], people = view.foes.map((foe) => (foe.bot ? null : foe)), foes = view.foes.map((foe) => foe.bot || HUMAN);
   const begin = (round) => Object.assign(fillIn(starts.get(round)), { rules: { ...set, ...view.rules }, rounds: view.rounds, foes, people });
   const stepAt = (n) => (steps.has(n) ? Promise.resolve(steps.get(n)) : new Promise((done) => waiting.set(n, [...(waiting.get(n) || []), done])));
@@ -119,7 +124,7 @@ function createDuel(view) {
     if (clock && !who) timer = setTimeout(() => on.change?.(), Math.max(0, ms - HURRY));
   };
   const d = {
-    id: view.id, game: view.game, friends: !!view.friends, people, foes, versus: view.versus, on, over: null, lost: false, away: [], quit: [], known: 0, at: 0,
+    id: view.id, game: view.game, friends: !!view.friends, people, foes, versus: view.versus, on, over: null, open: false, rematch: null, lost: false, away: [], quit: [], known: 0, at: 0,
     names: (which) => people.filter((x, i) => x && which(i + 1)).map((x) => x.name),
     // Hier kommt kein Ergebnis mehr. reason: gone, der Server weiß von der Partie nichts mehr, oder signedOut
     nothing: (reason = "gone") => ({ id: d.id, game: d.game, outcome: "none", reason, foes: view.foes, scores: [0, ...foes.map(() => 0)], away: [], quit: [], record: null }),
@@ -142,6 +147,10 @@ function createDuel(view) {
     hear(e) {
       if (e.type === "emote") return on.emote?.(e.who, e.id);
       if (e.type === "over") return d.end(e, e.reason !== "played" || d.behind());
+      if (e.type === "again") {
+        if (d.open) d.rematch = { there: e.there, wants: e.wants };
+        return on.again?.();
+      }
       if (e.type === "status") Object.assign(d, { away: e.away, quit: e.quit });
       if (e.clock) setClock(e.clock);
       if (e.type === "step") {
@@ -215,13 +224,24 @@ function createDuel(view) {
         if (!d.over) d.end(mine || d.nothing());
       } catch { retry(); }
     },
+    askAgain: (want) => request("POST", "play/again", { match: d.id, on: want }),
+    // Keine Revanche mehr
+    shut() {
+      clearTimeout(closing);
+      if (!d.open) return;
+      d.open = false;
+      d.rematch = null;
+      if (current === d && !asking) hangUp();
+      on.again?.();
+    },
     // now: Der Tisch spielt nicht mehr bis dorthin
     end(result, now = true) {
       if (d.over) return;
       d.over = result;
       clearTimeout(timer);
       clock = null;
-      if (!asking) hangUp();
+      d.open = !asking && ["played", "resigned"].includes(result.reason);
+      if (d.open) closing = setTimeout(d.shut, REMATCH); else if (!asking) hangUp();
       d.settle(result);
       on.change?.();
       if (now) on.over?.();
@@ -277,7 +297,9 @@ export function resume() {
 export function letGo() {
   if (asking) answer(null);
   hangUp();
+  const before = current;
   current = null;
+  before?.shut();
 }
 
 /* ---------- Mit Freunden, s. js/friends.js ---------- */

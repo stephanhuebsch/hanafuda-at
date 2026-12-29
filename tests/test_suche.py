@@ -89,7 +89,14 @@ class Suche(Browser):
         until(a, "() => /triffst du nicht mehr/.test(document.querySelector('#winBelow').innerText)")
         shot(a, "meiden")
         # Beide suchen noch einmal, und keiner findet den anderen
-        for p in (a, b): p.click("#againBtn")
+        # Eine Revanche gibt es damit auch nicht mehr. Franz merkt davon nichts: Er kann danach fragen, nur antwortet niemand
+        self.assertEqual(text(a, "#againBtn"), "Anderen Gegner suchen")
+        b.click("#againBtn")
+        until(b, "() => document.querySelector('#winAgain').innerText.startsWith('Warte auf Emi')")
+        a.wait_for_timeout(300)
+        self.assertEqual(text(a, "#winAgain"), "")
+        a.click("#againBtn")
+        b.click("#otherBtn")
         a.wait_for_timeout(2500)
         for p in (a, b): self.assertTrue(is_open(p, "#duelDialog"))
         for p in (a, b): p.locator("#duelActions button").last.click()

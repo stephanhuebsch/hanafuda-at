@@ -26,6 +26,7 @@ später fortsetzen.
 - **Elf Gegner mit eigenem Charakter:** von leicht bis stark, dazu Figuren von den Karten wie Kranich, Dichter und Phönix, jede mit ihrer eigenen Spielweise
 - **Gegen Menschen:** Ein Klick, und die App sucht jemanden, der ungefähr gleich stark ist. Wer kurz weg ist, wird von einem Bot vertreten
 - **Mit Freunden:** Verschick einen Link und spielt nach euren eigenen Hausregeln. Wer ihn öffnet, braucht kein Konto, nur einen Namen für den Tisch
+- **Revanche:** Nach einer Partie gegen Menschen fragst du mit einem Tipp dieselbe Person noch einmal
 - **Zuschauen:** Sieh anderen bei ihren Partien zu, auch ohne Konto
 - **Sprüche statt Chat:** „Schöner Zug!“ und „Gut gespielt!“ mit einem Tipp, und jeder liest sie in seiner Sprache
 

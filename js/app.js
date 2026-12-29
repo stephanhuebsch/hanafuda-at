@@ -1,5 +1,6 @@
 // Ansichten, Partien und Service Worker. Zuvor hat start.js schon die Startseite gezeigt.
 import { isSignedIn, request, setupAccount, status as account } from "./account.js";
+import { callBack } from "./attention.js";
 import { acknowledge, earned, setupAchievements, signOf } from "./achievements.js";
 import { forget, settled, setupBack } from "./back.js";
 import { DECK, cardById, cardLabel } from "./cards.js";
@@ -110,6 +111,7 @@ function showLesson() {
   $("winSpeech").replaceChildren();
   $("winBelow").replaceChildren();
   $("againBtn").hidden = false;
+  $("otherBtn").hidden = true;
   $("realBtn").hidden = false;
   $("reviewBtn").hidden = true;
   openSheet($("winDialog"));
@@ -161,6 +163,9 @@ function newsFor(coins) {
 function openEnd(fresh, coins, result, below = []) {
   $("winBelow").replaceChildren(...below);
   $("againBtn").hidden = false;
+  $("againBtn").textContent = t("duel.plainAgain");
+  $("otherBtn").hidden = true;
+  $("winAgain").textContent = "";
   $("winUnlocks").replaceChildren(...fresh.map((item) => {
     const p = document.createElement("p");
     p.className = "unlock";
@@ -187,7 +192,7 @@ function lastWord(s, won, lost) {
 /* ---------- Gegen Menschen ---------- */
 // Der Tisch für ein Duell; auch noch einmal, wenn der Stand vom Server neu geholt wurde
 function startDuel(duel, goOn = false) {
-  Object.assign(duel.on, { renew: () => startDuel(duel, true), over: () => { game?.stop(); showDuelEnd(duel); } });
+  Object.assign(duel.on, { renew: () => startDuel(duel, true), over: () => { game?.stop(); showDuelEnd(duel); }, again: () => renderAgain(duel), async next(rematch) { await closeSheet($("winDialog")); if (currentDuel() === rematch) startDuel(rematch); } });
   begin(duelGame(duel), false, (s) => showDuelEnd(duel, s), goOn);
 }
 // Wer die Seite neu lädt, ist gleich wieder am Tisch
@@ -248,8 +253,30 @@ async function showDuelEnd(duel, s = null) {
   $("winTitle").textContent = t({ gone: "duel.goneTitle", signedOut: "duel.signedOutTitle" }[reason] || (outcome === "none" ? "duel.noneTitle" : outcome));
   $("winText").textContent = [...(known ? [playing.finalText(standing)] : []), ...(why ? [t(...why)] : []), ...(tooSoon(result) ? [t("duel.tooSoon")] : [])].join(" ");
   $("winSpeech").replaceChildren(...(versus && outcome !== "none" ? versusLines(foes, versus) : []));
-  openEnd(newsFor(coins), coins, outcome === "none" ? "tied" : outcome, known && !duel.friends ? avoidLines(foes) : []);
-  if (reason === "signedOut" || duel.friends) $("againBtn").hidden = true; // Freunde lädt man neu ein
+  openEnd(newsFor(coins), coins, outcome === "none" ? "tied" : outcome, known && !duel.friends ? avoidLines(foes, (name, on) => {
+    duel.avoided = new Set([...duel.avoided || []].filter((x) => x !== name).concat(on ? name : []));
+    if (on && duel.rematch?.wants[0]) duel.askAgain(false).catch(() => {});
+    renderAgain(duel);
+  }) : []);
+  renderAgain(duel);
+}
+// Wer hinter „Noch einmal“ steckt: dieselben Leute, solange sie noch vor dem Ergebnis sitzen und man keinen davon meidet, sonst jemand Neues. Freunde lädt man neu ein
+function renderAgain(duel) {
+  if (!duel.shown || currentDuel() !== duel || !duel.over) return;
+  const never = duel.avoided?.size > 0, { there = [], wants = [] } = (!never && duel.rematch) || {}, here = duel.names((who) => there[who]), asked = duel.names((who) => there[who] && wants[who]), again = $("againBtn"), other = $("otherBtn"), waiting = here.length > 0 && wants[0];
+  const heard = $("winAgain").textContent;
+  again.dataset.way = here.length ? waiting ? "stop" : "again" : "other";
+  other.textContent = t("duel.other", duel.foes.length);
+  again.textContent = { stop: t("duel.againStop"), again: t("duel.again") }[again.dataset.way] || other.textContent;
+  again.hidden = !here.length && (duel.friends || duel.over.reason === "signedOut");
+  other.hidden = !here.length || duel.friends;
+  $("winAgain").textContent = waiting ? t("duel.againWait", duel.names((who) => there[who] && !wants[who])) : asked.length ? t("duel.againWanted", asked) : duel.seen && !here.length && !never ? t("duel.againGone", duel.names(() => true)) : "";
+  if (asked.length && !waiting && $("winAgain").textContent !== heard) {
+    navigator.vibrate?.(30);
+    play("wahl");
+    callBack($("winAgain").textContent, { notify: true });
+  }
+  duel.seen ||= here.length > 0;
 }
 async function leaveDuel() {
   const duel = currentDuel();
@@ -506,6 +533,12 @@ $("reviewBtn").addEventListener("click", async () => {
 });
 $("againBtn").addEventListener("click", async () => {
   if (routed !== DUEL) { closeSheet($("winDialog")); return startGame(); }
+  const { way } = $("againBtn").dataset;
+  if (way === "other") return meetOther();
+  try { await currentDuel()?.askAgain(way === "again"); } catch { currentDuel()?.shut(); }
+});
+$("otherBtn").addEventListener("click", meetOther);
+async function meetOther() {
   await closeSheet($("winDialog"));
   const { id } = playing, { rules, hash } = GAMES.find((g) => g.id === id), found = await findFoe(id);
   if (routed !== DUEL) return;
@@ -516,7 +549,7 @@ $("againBtn").addEventListener("click", async () => {
   await settled();
   history.replaceState(history.state, "", hash);
   route();
-});
+}
 $("winDialog").addEventListener("cancel", (e) => { e.preventDefault(); goHome(true); });
 document.addEventListener("visibilitychange", () => clock(!!game && !$("winDialog").open));
 route();

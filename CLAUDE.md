@@ -166,6 +166,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Server an einem Cookie (`GUEST` in `konten.mjs`), ihre id beginnt mit `~`, und außer in der Partie selbst steht nichts von ihnen in der Datenbank. Die Adresse `#freund/<code>` ist für alle dieselbe und übersteht ein Neuladen. Solche Partien (`friends`)
   ändern keine Spielstärke, niemand kann zuschauen, die Bedenkzeit ist länger, und ein Sieg bringt nicht mehr Münzen als gegen „Leicht“: Sonst sammelte man sie mit einem zweiten Fenster. Eine neue Regelvariante gilt dort von selbst, solange sie in
   `presets` und `switches` oder `choices` steht. Apps vor Version 292 kennen fremde Regeln nicht, ihnen verschweigt der Server diese Partien
+- **Revanche** nach jeder Partie gegen Menschen (`renew()` und `again()` in `partien.mjs`, `renderAgain()` in `js/app.js`): Der Kanal bleibt dafür nach dem Ende noch bis zu fünf Minuten offen. Wer den anderen meidet, wird nicht gefragt, und der merkt davon nichts
 - **Wie viele online sind** (`js/online.js`, oben links auf der Startseite): Jedes sichtbare Fenster meldet sich mit einer Zufallszahl beim Dienst für die Konten, nichts davon wird
   gespeichert. Aufgeklappt zeigt es, wie viele ein Konto haben und wie viele Gäste sind, nie wer. So bleiben, sonst stimmt die Datenschutzerklärung nicht. Wer eine Version vor 244 offen hat, zählt nicht mit
 - **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man noch kaufen kann; was man hat, verschwindet dort. Geöffnet auf der Startseite oder unter Einstellungen,
