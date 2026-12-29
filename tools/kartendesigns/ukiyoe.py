@@ -6,8 +6,9 @@ sind angeglichen. Die Schriftbänder sind die der Werkstatt Akada (vendor/cards-
 
 Aufruf:  UKIYOE=<Ordner mit den Scans> ESRGAN=<Ordner mit realesrgan-ncnn-vulkan> python3 ukiyoe.py          alle Karten schreiben
          UKIYOE=… python3 ukiyoe.py --probe <Ordner> 04 11-hikari                                             einzelne als PNG ansehen
-Die Scans heißen <Nummer>.jpg wie in QUELLEN. AIC: https://www.artic.edu/iiif/2/<Bild>/full/3000,/0/default.jpg (kleinere in voller Breite),
-eins nach dem anderen laden. Met (m…): das Originalbild von der Seite des Werks.
+Die Scans heißen <Nummer>.jpg wie in QUELLEN (kuckuck: Wikimedia Commons). AIC: https://www.artic.edu/iiif/2/<Bild>/full/3000,/0/default.jpg (kleinere in voller Breite),
+eins nach dem anderen laden; seit Ende 2026 lässt das Museum nur noch Browser durch, dort also von Hand speichern. Met (m…): das Originalbild von der Seite des Werks.
+Neue Blätter am besten beim Met suchen, es hat eine offene Schnittstelle (collectionapi.metmuseum.org).
 """
 import concurrent.futures as cf, inspect, pathlib, re, sys, zlib
 import numpy as np
@@ -19,7 +20,6 @@ QUELLEN = {  # Nummer: Künstler, Titel, Bild beim AIC oder Seite beim Met
  "13229": ("Utagawa Hiroshige II (Shigenobu)", "Night Rain at the Paulownia Grove at Akasaka (Akasaka Kiribatake uchu yukei), from the series \"One Hundred Famous Views of Edo (Meisho Edo hyakkei)\"", "24c732cd-dad6-7d5a-a034-238169c1d790"),
  "20985": ("Suzuki Harunobu", "Bush Clover (Hagi), from an untitled series of Flowers", "e592d08e-1c4a-ef35-eac3-9945d6d5a84d"),
  "21337": ("Isoda Koryusai", "Phoenix Flying Over Waves in front of Morning Sun", "b908d97c-44f8-06fc-74b0-618ebae55d91"),
- "22820": ("Utagawa Hiroshige", "A Cuckoo Against the Moon", "ce9d0c00-a7fe-c773-bcf5-f069ad2d1e69"),
  "23589": ("Totoya Hokkei", "Ono no Tofu, from the series \"A Gathering of the Elders of Poetry (Shoshikai bantsuzuki)\"", "5a7cc215-42bb-d093-6abd-fb93c3afda3a"),
  "25091": ("Katsushika Hokusai", "Canary and Peony, from an untitled series", "90683f60-b8f8-f8d7-2e2f-4c4b8efe7b74"),
  "25093": ("Katsushika Hokusai", "Bullfinch and Weeping Cherry (Uso, shidarezakura), from an untitled series of flowers and birds", "9d3c9469-898a-d574-b633-50bd9bbf928d"),
@@ -29,7 +29,6 @@ QUELLEN = {  # Nummer: Künstler, Titel, Bild beim AIC oder Seite beim Met
  "25178": ("Katsushika Hokusai", "Ancient View of the Eight-planked Bridge in Mikawa Province (Mikawa no Yatsuhashi no kozu), from the series \"Unusual Views of Famous Bridges in Various Provinces (Shokoku meikyo kiran)\"", "e85fb4d8-f243-74d9-2364-8b8bc001d9bf"),
  "25961": ("Utagawa Hiroshige", "White heron and iris", "294dcf67-3315-4d12-98b5-d8d66323ef36"),
  "26000": ("Utagawa Hiroshige II (Shigenobu)", "Canary and wisteria", "0bed7592-7078-8cab-94c4-88bf38688863"),
- "26210": ("Utagawa Hiroshige", "Bush warbler and plum", "2987363c-d0a9-f72d-c2ff-062ddf53efa6"),
  "26735": ("Utagawa Hiroshige", "Sparrows and wisteria", "2d966c23-9b3f-603f-ecab-7392f93678ae"),
  "26736": ("Utagawa Hiroshige", "Warbler on plum branch", "ee1e638a-8b76-d076-b00b-aa4a5228a754"),
  "32276": ("Katsushika Hokusai", "Iris and Grasshopper, from an untitled series of large flowers", "5d26ec26-2cb5-fbe8-ff34-acc4a9b5765b"),
@@ -40,7 +39,6 @@ QUELLEN = {  # Nummer: Künstler, Titel, Bild beim AIC oder Seite beim Met
  "57703": ("Niwa Tokei", "A Pine Tree and Camellias", "9052e70a-ec86-f79e-94db-a2f5151d38d6"),
  "77320": ("Utagawa Hiroshige", "Crane, waves, and rising sun", "26c90033-8ef6-0c22-5570-6f3dbe84a033"),
  "77331": ("Katsushika Hokusai", "Shower Below the Summit (Sanka hakuu), from the series \"Thirty-Six Views of Mount Fuji (Fugaku sanjurokkei)\"", "d00ee3ae-f8f1-6a79-d912-cf5dc8ba1701"),
- "80860": ("Utagawa Hiroshige", "Flying geese and full moon", "2db114c2-3360-cd01-9fa9-6e0e76486ce1"),
  "88426": ("Utagawa Hiroshige", "Blossoming plum branches", "00a6b62b-53fe-f952-9d48-b3ce733fb8a4"),
  "88525": ("Utagawa Hiroshige", "Bird on maple branch", "e78e852d-da95-88b1-51f3-5336d0802486"),
  "88531": ("Utagawa Hiroshige", "Java sparrow on plum branch", "0f21deda-c41f-a167-3aec-0c18bd1c8a96"),
@@ -52,6 +50,10 @@ QUELLEN = {  # Nummer: Künstler, Titel, Bild beim AIC oder Seite beim Met
  "127734": ("Kamisaka Sekka", "Autumn Color, from the series \"Worlds of Things (Momoyogusa)\"", "795a45a6-54b2-1aee-54d4-2693a1416e45"),
  "127736": ("Kamisaka Sekka", "Moon over Musashino, from the series \"Worlds of Things (Momoyogusa)\"", "01fa56d9-63c4-6b6c-2fb9-73e87538e870"),
  "127739": ("Kamisaka Sekka", "Willow and Cherry Branches, from the series \"Worlds of Things (Momoyogusa)\"", "4cb160a5-97e3-a652-3fef-3b268db1fcb1"),
+ "kuckuck": ("Utagawa Hiroshige", "Cuckoo Flying Under a Full Moon", "https://commons.wikimedia.org/wiki/File:Utagawa_Hiroshige_-_Cuckoo_flying_under_a_full_moon_-_Google_Art_Project.jpg"),
+ "m36726": ("Utagawa Hiroshige", "Swallow and Wisteria", "https://www.metmuseum.org/art/collection/search/36726"),
+ "m36742": ("Utagawa Hiroshige", "Wild Geese Flying under the Full Moon", "https://www.metmuseum.org/art/collection/search/36742"),
+ "m55808": ("Utagawa Hiroshige", "Bird on a Plum Branch", "https://www.metmuseum.org/art/collection/search/55808"),
  "m36741": ("Utagawa Hiroshige", "A Peacock Perched on a Maple Tree", "https://www.metmuseum.org/art/collection/search/36741"),
 }
 
@@ -101,7 +103,7 @@ def k02t():
 
 
 def k02a():
-    return schnitt("26210", .05, .50, .85, [(.05, .62, .262, .86, 0), (.24, .75, .302, .83, 9)])
+    return schnitt("m55808", .55, .405, .425, staerke=.4)
 
 
 def k02b():
@@ -125,11 +127,9 @@ def k03b():
 
 
 def k04h():
-    im = lade("22820"); q = tilge(feld(im).copy(), [(.17, .5, .23, .86, 0), (.225, .745, .70, .985, 0)]); h, w = q.shape[:2]  # Signatur und Fächergriff
-    a = q[int(.02 * h):int(.02 * h) + round(.41 * w * IH / IW), int(.285 * w):int(.695 * w)]
-    a = stimme(feld(groesser(bild(a), IW).resize((IW, IH), Image.LANCZOS)), blattrand(im))
-    f = figur("26735", (.13, .1, .70, .73), 760, [(.44, .115), (.62, .11), (.74, .13), (1, .16), (1, .46), (.72, .54), (.37, .56), (.34, 1), (0, 1), (0, .5)], (26, 70), voll=5, satt=1.5, tief=10, spiegeln=True, lila=True)
-    return auf(a, f, -70, 940)
+    a = schnitt("kuckuck", .055, .118, .895, [(.14, .06, .345, .315, 9)], satt=1.2)
+    f = figur("m36726", (0, 0, .6, .40), 760, [(x / 859, y / 760) for x, y in ((0, 20), (695, 20), (690, 165), (650, 200), (640, 250), (540, 300), (430, 400), (400, 480), (330, 560), (335, 690), (300, 700), (230, 752), (0, 752))], dunkel=(150, 190), satt=1.6, tief=10, spiegeln=True)
+    return auf(a, f, IW - 740, -35)
 
 
 def k04t():
@@ -209,7 +209,7 @@ def k08h():
 
 
 def k08t():
-    return schnitt("80860", .02, .2, .95, [(.05, .02, .35, .3, 10), (.5, .7, .7, .8, 10)], tief=10)
+    return schnitt("m36742", .002, .2235, .967, [(.1116, .222, .2329, .2385, "zeile", 6), (.0938, .2563, .205, .3183, "spalte", 20)], links=(.04, .045))
 
 
 def k08a():
@@ -313,7 +313,7 @@ def drucke_von(k):
 
 def quellen():
     z = ["Hanafuda aus Farbholzschnitten von Hiroshige, Hokusai und ihren Zeitgenossen", "",
-         "Bilder:   Scans des Art Institute of Chicago (www.artic.edu) und des Metropolitan Museum of Art (www.metmuseum.org)",
+         "Bilder:   Scans des Art Institute of Chicago (www.artic.edu) und des Metropolitan Museum of Art (www.metmuseum.org), der Kuckuck von Wikimedia Commons",
          "Lizenz:   gemeinfrei (CC0). Der Eber ist gemeinfrei (Wikimedia Commons)",
          "Änderung: Ausschnitte im Kartenformat, einige mit einer Figur aus einem zweiten Druck. Gedichte, Signaturen und Siegel mit dem Papier daneben überdeckt,",
          "          Papierton und Farben angeglichen, verblasstes Violett der Glyzinie aufgefrischt, zu kleine Ausschnitte mit Real-ESRGAN (realesrgan-x4plus) vergrößert, Rahmen neu.",
@@ -322,7 +322,7 @@ def quellen():
          "Drucke je Karte:"]
     z += [f"{k + '.webp':18} {', '.join(drucke_von(k))}" for k in KARTEN] + ["", "Verzeichnis:"]
     for n, (wer, was, wo) in QUELLEN.items():
-        z.append(f"{n:8} {wer}: {was}\n         " + (wo if n[0] == "m" else f"https://www.artic.edu/artworks/{n}"))
+        z.append(f"{n:8} {wer}: {was}\n         " + (wo if wo.startswith("http") else f"https://www.artic.edu/artworks/{n}"))
     z.append("bairei   Kōno Bairei: Wild Boar, aus der Reihe Bairei Gadan\n         https://commons.wikimedia.org/wiki/File:Wild_Boar_by_K%C5%8Dno_Bairei.jpg")
     return "\n".join(z) + "\n"
 

@@ -67,11 +67,11 @@ def tilge(a, kaesten):
     """Kästen in Bruchteilen: (x0, y0, x1, y1[, schwelle]); schwelle 0 füllt den ganzen Kasten"""
     h, w = a.shape[:2]
     for x0, y0, x1, y1, *t in kaesten:
-        if t == ["zeile"]:  # für waagrecht gewischte Verläufe: jede Zeile von links nach rechts überblenden, Körnung von nebenan
-            X0, Y0, X1, Y1 = int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h); b = 24
-            li, re_ = (nd.gaussian_filter1d(np.median(a[Y0:Y1, u], axis=1), 2, axis=0)[:, None] for u in (slice(X0 - b, X0), slice(X1, X1 + b)))
-            v = np.linspace(0, 1, X1 - X0)[None, :, None]; k = a[Y0:Y1, X1:X1 + 60]; k = np.concatenate([k, k[:, ::-1]], 1); k = k - np.median(k, axis=1, keepdims=True)
-            a[Y0:Y1, X0:X1] = li * (1 - v) + re_ * v + np.tile(k, (1, (X1 - X0) // k.shape[1] + 1, 1))[:, :X1 - X0].clip(-14, 14); continue
+        if t and t[0] in ("zeile", "spalte"):  # für gewischte Verläufe: jede Zeile von links nach rechts (jede Spalte von oben nach unten) überblenden, Körnung von nebenan
+            q = a.transpose(1, 0, 2) if t[0] == "spalte" else a; (X0, X1), (Y0, Y1) = ((int(y0 * h), int(y1 * h)), (int(x0 * w), int(x1 * w)))[::1 if t[0] == "spalte" else -1]; b = t[1] if t[1:] else 24
+            li, re_ = (nd.gaussian_filter1d(np.median(q[Y0:Y1, u], axis=1), 2, axis=0)[:, None] for u in (slice(X0 - b, X0), slice(X1, X1 + b)))
+            v = np.linspace(0, 1, X1 - X0)[None, :, None]; k = q[Y0:Y1, X0 - 60:X0] if t[1:] else q[Y0:Y1, X1:X1 + 60]; k = np.concatenate([k, k[:, ::-1]], 1); k = k - np.median(k, axis=1, keepdims=True)
+            q[Y0:Y1, X0:X1] = li * (1 - v) + re_ * v + np.tile(k, (1, (X1 - X0) // k.shape[1] + 1, 1))[:, :X1 - X0].clip(-14, 14); continue
         p = 140; X0, Y0, X1, Y1 = int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)
         ax, ay, bx, by = max(0, X0 - p), max(0, Y0 - p), min(w, X1 + p), min(h, Y1 + p)
         s = a[ay:by, ax:bx].copy(); innen = np.zeros(s.shape[:2], np.float32); innen[Y0 - ay:Y1 - ay, X0 - ax:X1 - ax] = 1
@@ -125,10 +125,11 @@ def violett(a, l0=95, l1=205):
     return a * (1 - w) + np.clip(l[..., None] * (1.03, .92, 1.22), 0, 255) * w
 
 
-def schnitt(n, x, y, w, weg=(), spiegeln=False, oben=0, papier=None, lila=False, **kw):
+def schnitt(n, x, y, w, weg=(), spiegeln=False, oben=0, links=None, papier=None, lila=False, **kw):
     """Ausschnitt in Bildgröße; x, y, w in Bruchteilen des Blatts, die Höhe ergibt sich"""
     im = lade(n); papier = blattrand(im) if papier == "rand" else papier
     if weg: im = bild(tilge(feld(im).copy(), weg))
+    if links: im = breiter(im.crop((round(links[0] * im.width), 0, im.width, im.height)), links[1])  # (Rand des Scans, Zugabe); x, w gelten danach
     if oben:  # Blatt nach oben mit seinem eigenen Papier verlängern
         a = feld(im); o = round(oben * im.height); st = round(.02 * im.height); a = np.concatenate([np.repeat(a[st:st + 1], o, 0), a[st:]]); m = np.zeros(a.shape[:2]); m[:o] = 1
         a[:o + 500] = fuelle(a[:o + 500], m[:o + 500]); im = bild(a)
@@ -140,6 +141,14 @@ def schnitt(n, x, y, w, weg=(), spiegeln=False, oben=0, papier=None, lila=False,
     if lila:  # erst unterhalb von lila, darüber liegt der Himmel
         o = round(lila * IH); a[o:] = violett(a)[o:]
     return a
+
+
+def breiter(im, links):
+    """Blatt nach links mit seinem eigenen Papier verlängern: jede Zeile setzt ihren Ton fort, die Körnung kommt von nebenan"""
+    a = feld(im); o = round(links * im.width); ton = nd.gaussian_filter1d(np.percentile(a[:, 6:60], 65, axis=1), 18, axis=0)[:, None]
+    k = a[:, 6:6 + o]; k = (k - nd.gaussian_filter(k, (6, 6, 0))).clip(-7, 7)[:, ::-1]; b = a[:, 6:].copy(); v = np.linspace(1, 0, 30)[None, :, None] ** 2
+    b[:, :30] = b[:, :30] * (1 - v) + (ton + k[:, ::-1][:, :30] if o >= 30 else ton) * v
+    return bild(np.concatenate([ton + k, b], 1))
 
 
 def figur(n, kasten, breite, poly=None, schluessel=(18, 60), papier=None, spiegeln=False, drehen=0, satt=1.15, voll=False, weg=(), nurfarbe=None, dunkel=None, gruen=None, lokal=None, tief=6, lila=False):
@@ -188,13 +197,17 @@ BAND = {  # Umriss des Bands auf den Karten der Werkstatt Akada
 def band(a, art, x, y, hoehe, drehen=0):
     """Schriftband auflegen: echter Druck der Werkstatt Akada, Farbe an die Drucke angeglichen, feine Umrisslinie"""
     n, poly = BAND[art]; im = lade(n); w, h = im.size
-    P = np.array(poly) * (w, h); gross = 4
-    t = np.linspace(0, 1, 400, endpoint=False); m = flaeche((w, h), P); b = feld(im).copy()
-    l = hell(b)
+    P = np.array(poly) * (w, h)
+    m = flaeche((w, h), P); b = feld(im).copy()
+    l = hell(b); glatt = nd.gaussian_filter(nd.grey_opening(l, (9, 5)), 1.2); lg = hell(grund(b, 65)); fern = nd.distance_transform_edt(m > .5) / w  # glatt: ohne die hellen Knitterlinien
     if art.startswith("blau"):
         s = np.clip((b - b[m > .5].mean(0)) @ np.array([.3, .4, .3]), -25, 22)[..., None]; f = np.array([38, 62, 112.]) + s * 1.1
-    else:
-        f = np.array([188, 62, 44.]) * np.clip(l / np.median(l[m > .5]), .35, 1.25)[..., None] ** 1.15
+    else:  # nur das Rot und seine Körnung; der mitgedruckte Umriss am Rand liegt auf dem Original versetzt und bleibt weg
+        l = np.where((lg - l > 8) & (m > .5), lg, l); f = np.array([188, 62, 44.]) * np.clip(l / np.median(l[m > .5]), .93, 1.15)[..., None] ** 1.1
+    if art in ("gedicht", "yoshino"):  # die Schrift kräftig wie frische Tusche, sonst liest man sie auf dem Rot nicht
+        tiefe = hell(grund(np.dstack([glatt] * 3), 60, 15)) - glatt; z = nd.binary_closing((tiefe > 9) & (fern > {"gedicht": .05, "yoshino": .027}[art]), iterations=5); lab, k = nd.label(z)
+        z = np.isin(lab, 1 + np.flatnonzero(nd.sum(z, lab, range(1, k + 1)) > w * h * .00012))
+        z = np.clip(nd.gaussian_filter(nd.binary_dilation(z).astype(np.float32), 2.2) * 3 - 1, 0, 1)[..., None]; f = f * (1 - z) + np.array([34, 24, 26.]) * z
     m = nd.gaussian_filter(m, 1.6); m = np.clip((m - .5) * 2.2 + .5, 0, 1)
     innen = nd.gaussian_filter(nd.binary_erosion(m > .5, iterations=6).astype(np.float32), 1.0)[..., None]
     f = f * innen + np.array([44, 36, 34.]) * (1 - innen)
