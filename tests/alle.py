@@ -5,7 +5,8 @@
 #     python3 tests/alle.py suche konto     nur diese Dateien (tests/test_<name>.py)
 # Ohne Browser: der Dienst für die Konten und Duelle (server/konten/*.test.mjs) und tests/projekt.test.mjs. Braucht Node ab 24.
 # Mit Browser: tests/test_*.py, s. tests/helfer.py. Geprüft wird die App so, wie sie auf den Server kommt (server/verkleinern.mjs), samt allem, was noch nicht
-# committet ist. Scheitert einer, läuft er noch einmal allein: Auf einem ausgelasteten Rechner reißt manche Frist.
+# committet ist. Scheitert einer, läuft er noch einmal allein: Auf einem ausgelasteten Rechner reißt manche Frist. Geht er dann durch, steht am Ende trotzdem,
+# woran er zuerst gescheitert ist: Es kann auch ein Fehler sein, der nur manchmal auftritt.
 import glob, os, re, shutil, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -40,7 +41,7 @@ def build(folder):
     subprocess.run(["node", "--expose-internals", "server/verkleinern.mjs", folder, "--rasch"], cwd=ROOT, check=True)
 
 def main(names):
-    failed, only_fast = [], names == ["schnell"]
+    failed, shaky, only_fast = [], [], names == ["schnell"]
     if not names or only_fast:
         files = sorted(glob.glob(os.path.join(ROOT, "server/konten/*.test.mjs"))) + [os.path.join(ROOT, "tests/projekt.test.mjs")]
         ok, output, seconds = run("node", "--test", *files)
@@ -57,14 +58,16 @@ def main(names):
             tell(test[6:], ok, seconds)
             return test, ok, output
         with ThreadPoolExecutor(SIDE_BY_SIDE) as pool: results = list(pool.map(one, tests))
-        for test, ok, _ in results:
+        for test, ok, first in results:
             if ok: continue
             ok, output, seconds = run(sys.executable, "-m", "unittest", test)
             tell(test[6:], ok, seconds, ", noch einmal allein")
-            if not ok: failed.append((test, output))
+            if ok: shaky.append((test, first))
+            else: failed.append((test, output))
         shutil.rmtree(folder)
+    for name, output in shaky: print(f"\n{'=' * 20} {name}, erst beim zweiten Mal gelungen. Zuerst:\n{output[-5000:]}")
     for name, output in failed: print(f"\n{'=' * 20} {name}\n{output[-5000:]}")
-    print(f"\n{len(failed)} gescheitert" if failed else "\nAlles in Ordnung")
+    print(f"\n{len(failed)} gescheitert" if failed else "\nAlles in Ordnung", end=f", {len(shaky)} erst beim zweiten Mal\n" if shaky else "\n")
     return 1 if failed else 0
 
 if __name__ == "__main__": sys.exit(main(sys.argv[1:]))
