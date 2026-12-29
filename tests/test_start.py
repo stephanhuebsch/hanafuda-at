@@ -252,3 +252,15 @@ class Start(Browser):
         self.assertRegex(report, r"Gegner gewählt: stark, 3-mal\nletztes Lebenszeichen \+\d+")
         self.assertRegex(report, r"Start: navigate \d+ s nach dem letzten Lebenszeichen")
         self.assertNotIn("gewählt: reh", report)
+
+    def test_ebenen_im_cover_flow(self):
+        """Nur Karten in Sichtweite haben eigene Grafikebenen. Bei allen 48 ruckelt das Blättern am Handy"""
+        page = self.world.device(**PHONE)
+        page.click("#collectionBtn")
+        page.locator(".mini").nth(20).click()
+        page.wait_for_selector(".near .big-card .face")
+        raised = page.evaluate("""() => [...document.querySelectorAll(".big-card")].map((b) => [b, getComputedStyle(b), getComputedStyle(b, "::after")])
+          .filter(([, own, shine]) => own.willChange !== "auto" || (shine.content !== "none" && shine.willChange !== "auto")).map(([b]) => !!b.firstChild)""")
+        self.assertLessEqual(len(raised), 7)
+        self.assertTrue(raised and all(raised)) # und jede davon trägt ein Bild
+        self.assertEqual(page.locator(".near .big-card").evaluate("(b) => getComputedStyle(b).visibility"), "visible")

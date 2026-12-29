@@ -1116,6 +1116,10 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 .viewer-track { position: relative; grid-row: 2; display: flex; }
 .slide { flex: none; display: grid; place-items: center; width: 100%; height: 100%; }
 .big-card { position: relative; width: var(--w); height: calc(var(--w) * 1.63867); border-radius: calc(var(--w) * .05); box-shadow: 0 calc(var(--w) * .06) calc(var(--w) * .12) calc(var(--w) * -.03) rgb(0 0 0 / .6); will-change: transform; }
+/* Im Streifen tragen nur die Karten in Sichtweite ein Bild, s. paint() in js/viewer.js. Die anderen dürfen keine eigenen Grafikebenen haben: Bei 48 Karten
+   mit je zweien in dieser Größe rechnete das Handy sonst bei jedem Bild fünfmal so viele Punkte mit, und das Blättern ruckelte */
+.big-card:empty { visibility: hidden; will-change: auto; }
+.big-card:empty::after { content: none; }
 /* Nur dann zwei Seiten im Raum: Bild, Glanz und Rückseite liegen in derselben Ebene, und durch Rundungsfehler hält der Browser sie manchmal für
    gekreuzt. Dann zerschneidet er die Karte, und an der Naht schimmert als feine senkrechte Linie der Hintergrund durch */
 .big-card.turning { transform-style: preserve-3d; }
