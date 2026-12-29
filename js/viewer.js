@@ -11,6 +11,7 @@ import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishe
 import { copyFoils, enliven, lean, painted, warmUp } from "./foil.js";
 import { setupDeckBar } from "./deck-bar.js";
 import { shareDeck } from "./deck-share.js";
+import { flyHome, flyOut, stance } from "./flight.js";
 import { t } from "./i18n.js";
 import { load, note } from "./log.js";
 import { startPlayground } from "./playground.js";
@@ -23,9 +24,7 @@ import { Spring } from "./table.js";
 const TILT = 14; // Grad, um die sich die Karte zum Zeiger neigt
 const EDGE = 1.05; // so weit reicht das Neigen: bis 5 % über den Rand der Karte hinaus
 const HOLD = 180; // Millisekunden: So lange liegt der Finger still, bis er die Karte neigt statt zu blättern
-const BACK = 260; // Millisekunden für den Rückflug …
-const BACK_EASING = "cubic-bezier(.42, 0, .6, .82)"; // … der nicht ganz abbremst: Mit dem restlichen Schwung …
-const BACK_SPEED = (1 - .82) / (1 - .6); // … (Anteil am Durchschnitt) federt die Karte nach
+const BACK = 220; // Millisekunden, in denen beim Schließen alles ausblendet: Danach kommt die Karte an und schwingt nur noch nach
 const WAVE = 1400; // Millisekunden, bis die Welle im Raster den Bildschirm durchquert hat
 const AGAIN = WAVE / 2; // so schnell nach der ersten losgeschickt, sieht man zwei Wellen hintereinander: der Erfolg „Welle“
 const FLICK = 32; // Millisekunden: Dichter folgen die Klänge beim Blättern nicht aufeinander
@@ -39,7 +38,7 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // shown: Karte in der Mitte des Streifens, seen: dieselbe oder die zuletzt gezeigte, im ganzen Deck gezählt
 // turned: Im Raster sieht man die Rückseiten, sent: wann die letzte Welle losging, s. turnGrid() · story: Im Cover-Flow ist die Geschichte zur Karte offen, s. toggleStory()
 // glide: Feder, mit der der Streifen gerade zur Karte goal gleitet, s. scrollToCard() · runs: Animationen des Schließens
-let view = null; // { deck, places, cards, slides, mode, sprites, from, loose, covering, flips, shown, seen, goal, glide, stepped, press, closing, runs, stop, grid, turned, sent, story, outer, build, onClose }
+let view = null; // { deck, places, cards, slides, mode, sprites, from, loose, alone, covering, flips, shown, seen, goal, glide, stepped, press, closing, runs, stop, grid, turned, sent, story, outer, build, onClose }
 let frame = 0, last = 0;
 let showDecks = () => {}; // Leiste zum Wechseln des Decks, s. setupDeckBar()
 const tiltX = new Spring(0, 200, 20);
@@ -47,11 +46,10 @@ const tiltY = new Spring(0, 200, 20);
 let unsway = null; // hört auf, der Neigung des Geräts zu folgen
 
 // from: je Karte der CardSprite auf dem Tisch. Die gezeigte kommt von dort, und die, bei der man aufhört, kehrt dorthin zurück
-// springy: Bei der Rückkehr federt sie dort nach, s. landing()
 // browse: im Raster öffnen und den Wechsel zum Cover-Flow anbieten
 // story: gleich mit offener Geschichte · instant: ohne Bewegung und Klang, s. leftViewer()
 // build: ein eigenes Deck, wie es gespeichert wird, zum Zusammenstellen · onClose: danach, etwa um die Auswahl neu zu zeichnen
-export function openViewer(cards, { index = 0, from = null, springy = false, browse = false, story = false, instant = false, build = null, onClose = null } = {}) {
+export function openViewer(cards, { index = 0, from = null, browse = false, story = false, instant = false, build = null, onClose = null } = {}) {
   const viewer = $("viewer");
   if (viewer.open || view) return; // view: gerade geschlossen, das Ereignis „close“ kommt erst noch
   const gallery = cards.length > 1;
@@ -59,7 +57,7 @@ export function openViewer(cards, { index = 0, from = null, springy = false, bro
   if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
   again = browse ? () => openViewer(cards, { browse, index: 0 }) : null;
   const places = cards.map(place);
-  view = { deck: cards, places, cards, slides: places, mode: "flow", sprites: from, from: from?.[index], loose: null, springy, flips: new Map(), corners: new Set(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, sent: -Infinity, story, outer: null, build: build && { deck: build, last: null }, onClose };
+  view = { deck: cards, places, cards, slides: places, mode: "flow", sprites: from, from: from?.[index], loose: null, alone: !!from && !instant, flips: new Map(), corners: new Set(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, sent: -Infinity, story, outer: null, build: build && { deck: build, last: null }, onClose };
   tiltX.jump(0);
   tiltY.jump(0);
   if (store.get("sway") && canSway()) unsway = followSway(sway, () => store.set("sway", false));
@@ -81,15 +79,7 @@ export function openViewer(cards, { index = 0, from = null, springy = false, bro
   for (const e of [$("viewerInfo"), $("deckBar"), $("viewerModes"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose")]) e.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
   $("viewerBar").animate({ transform: [barLift(), "none"] }, { duration: ms * .7, easing: "ease-out" });
   if (from) {
-    const opening = view;
-    loosen();
-    view.arrival = view.slides[index].animate({ transform: [flight(index).css, "none"] }, { duration: ms, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
-    const shade = shadeFlight(view.slides[index], flight(index), [1, 0], { duration: ms, easing: "ease-out" });
-    view.arrival.finished.then(() => {
-      shade.forEach((run) => run.cancel());
-      if (view === opening && !view.closing) fasten();
-    }, () => {});
-    others(index).forEach((slide) => slide.animate({ opacity: [0, 1] }, { duration: ms * .8, delay: ms * .4, easing: "ease-out", fill: "backwards" }));
+    comeFrom(from[index]);
     cover().animate({ opacity: [1, 0] }, { ...fade, fill: "forwards" });
     view.from.el.style.opacity = 0;
   } else if (build) {
@@ -328,6 +318,8 @@ function calmWave() {
 
 function setMode(mode, index) {
   land();
+  arrive();
+  if (mode !== "flow") view.alone = false;
   view.glide = null;
   unswipe();
   calmWave();
@@ -784,18 +776,34 @@ function refinish(card) {
   }
 }
 
-// Vom Raster in den Cover-Flow: Die Karte wächst von ihrem Platz aus und zeigt dieselbe Seite wie dort
+// Die Karte in der Mitte fliegt von ihrem Platz heran. Vorher trägt nur sie ein Bild (view.alone), damit sie nach dem Tipp gleich losfliegt; die Nachbarn
+// im Streifen kommen dazu, wenn sie unterwegs ist, und blenden ein
+function comeFrom(place) {
+  const opening = view, fade = calm.matches ? 0 : 300;
+  // Erst lesen, dann ändern: Fliegt die Karte schon, rückt der Browser den Streifen zurecht, und nach loosen() müsste er alles noch einmal anordnen
+  const held = scrolled(), run = view.arrival = flyOut(view.slides[view.shown], place).run;
+  loosen(held);
+  run.finished.then(() => { if (view === opening && !view.closing) fasten(); }, () => {});
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (view !== opening || view.closing || !view.alone) return;
+    gather();
+    if (run.playState !== "finished") for (const slide of others(view.shown)) slide.animate({ opacity: [0, 1] }, { duration: fade, delay: fade / 3, easing: "ease-out", fill: "backwards" });
+  }));
+}
+function gather() {
+  if (!view.alone) return;
+  view.alone = false;
+  paint();
+}
+
+// Vom Raster in den Cover-Flow: Die Karte zeigt dieselbe Seite wie dort
 function enlarge(mini, index) {
   if (view.closing) return;
-  const a = mini.getBoundingClientRect();
+  view.alone = true;
   setMode("flow", index);
   if (facedown()) { view.flips.set(index, new Spring(180, 120, 17)); paint(); }
-  const b = view.slides[index].getBoundingClientRect();
-  const x = a.left + a.width / 2 - b.left - b.width / 2, y = a.top + a.height / 2 - b.top - b.height / 2;
-  const scale = a.width / view.slides[index].firstChild.offsetWidth;
-  const ms = calm.matches ? 0 : 340;
-  $("viewerTrack").animate({ transform: [`translate(${x}px, ${y}px) scale(${scale})`, "none"], opacity: [.3, 1] }, { duration: ms, easing: "cubic-bezier(.2, .9, .3, 1)" });
-  $("viewerInfo").animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
+  comeFrom(mini);
+  $("viewerInfo").animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 340, easing: "ease-in" });
   (view.outer ? $("viewerBack") : $("viewerModes").querySelector('[data-mode="grid"]')).focus(); // führt zurück ins Raster
 }
 
@@ -807,98 +815,39 @@ function flyToGrid(vy = 0) {
     $("viewerGrid").animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 220, easing: "ease-out" });
     return;
   }
-  const index = view.seen, big = view.slides[Math.max(0, view.shown)].firstChild;
-  const from = big.getBoundingClientRect();
-  const turned = view.flips.get(view.shown)?.value || 0;
+  const index = view.seen, from = stance(view.slides[Math.max(0, view.shown)]), held = pose();
   // Alle Karten des Rasters zu zeichnen dauert am Handy mehrere Bilder lang. Darum bleibt es noch unsichtbar, bis die Karte unterwegs ist
   const grid = $("viewerGrid");
   grid.classList.add("waiting");
   setMode("grid", index);
-  flyInto(index, from, turned, vy);
+  flyInto(index, { ...held, from, vy });
   requestAnimationFrame(() => requestAnimationFrame(() => {
     grid.classList.remove("waiting");
     if (isGrid()) grid.animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 220, easing: "ease-out" });
   }));
 }
 
-// Eine Karte fliegt von from (Rechteck am Bildschirm) auf ihren Platz im Raster; turned: so weit ist sie umgedreht. Der ganze Flug wird
-// vorher ausgerechnet und läuft als Animation: Das Gerät führt ihn weiter, auch wenn die Seite noch mit dem Raster beschäftigt ist
-const BEAT = 1 / 60; // so viele Sekunden liegen zwischen zwei ausgerechneten Stellen
-function flyInto(index, from, turned = 0, vy = 0) {
+// So liegt die Karte in der Mitte gerade in der Luft, für flyHome()
+function pose() {
+  const off = Math.max(0, view.shown) - (view.slides.length > 1 ? position() : 0); // gleitet der Streifen noch, steht sie schräg, s. paint()
+  return { tilt: [tiltX.value, tiltY.value - off * 26], flip: view.flips.get(view.shown)?.value || 0 };
+}
+
+// Eine Karte fliegt auf ihren Platz im Raster. Den Streifen mit der großen gibt es da schon nicht mehr, darum fliegt eine Kopie. how: s. flyHome()
+function flyInto(index, how) {
   const mini = $("viewerGrid").querySelectorAll(".mini")[index], leaf = mini.firstChild;
-  const el = document.createElement("div");
-  el.className = "big-card viewer-fly";
+  const el = document.createElement("div"), big = document.createElement("div");
+  el.className = "viewer-fly";
   el.inert = true;
-  el.append(renderFace(view.deck[index], undefined, true));
-  addBack(el, view.outer ? renderBack(view.deck[index].design) : gridBack());
+  big.className = "big-card";
+  big.append(renderFace(view.deck[index], undefined, true));
+  addBack(big, view.outer ? renderBack(view.deck[index].design) : gridBack());
+  el.append(big);
   $("viewer").append(el);
-  const { width, height } = getComputedStyle(el), w = parseFloat(width), h = parseFloat(height); // nicht die der großen Karte: Im Quiz ist sie kleiner als im Cover-Flow. offsetWidth ist gerundet, damit landete sie knapp daneben
   leaf.style.opacity = 0;
-  const x = new Spring(from.left + from.width / 2, 170, 17), y = new Spring(from.top + from.height / 2, 170, 17);
-  const size = new Spring(from.width / w, 200, 21), flip = new Spring(turned, 160, 20), springs = [x, y, size, flip];
-  y.velocity = vy;
-  flip.to = !facedown() ? 0 : turned < 0 ? -180 : 180; // wie die anderen im Raster, auf dem kürzeren Weg
-  const aim = (to) => { x.to = to.left + to.width / 2; y.to = to.top + to.height / 2; size.to = to.width / w; };
-  const move = (dt) => { const steps = Math.ceil(dt / .004); for (const s of springs) for (let i = 0; i < steps; i++) s.step(dt / steps); };
-  const there = () => x.resting(.3) && y.resting(.3) && size.resting(.002) && flip.resting(.3);
-  const turns = !!(turned || flip.to); // sonst reicht die einfachere Form
-  el.classList.toggle("turning", turns); // ohne das sähe man die Vorderseite spiegelverkehrt durch
-  const pose = (left = 0, top = 0) => `translate(${(x.value - w / 2 - left).toFixed(2)}px, ${(y.value - h / 2 - top).toFixed(2)}px)${turns ? ` perspective(1200px) rotateY(${flip.value.toFixed(2)}deg)` : ""} scale(${size.value.toFixed(4)})`;
-
-  let home = mini.getBoundingClientRect(); // ihr Platz im letzten Bild
-  aim(home);
-  const path = [], marks = [], share = []; // Stelle für Stelle: wie sie aussieht, wie es um die Federn steht, und wie weit sie schon klein geworden ist, 0 bis 1
-  const mark = () => {
-    path.push(pose());
-    marks.push(springs.map((s) => [s.value, s.velocity]));
-    share.push(size.to < 1 ? Math.min(1, Math.max(0, (1 - size.value) / (1 - size.to))) : 1);
-  };
-  mark();
-  do { move(BEAT); mark(); } while (!there() && path.length < 240);
-  for (const s of springs) s.jump(s.to); // auf den Punkt genau, sonst zuckte sie beim Tausch gegen die im Raster noch ein wenig
-  mark();
-  const timing = { duration: (path.length - 1) * BEAT * 1000, fill: "both" }, run = el.animate({ transform: path }, timing);
-  // Im Raster wirft sie einen anderen Schatten als groß. Im Flug geht der eine in den anderen über, sonst spränge er beim Landen. Der kleine ist
-  // hier so viel größer, wie die Karte noch schrumpft
-  const [large, small] = [0, 1].map(() => el.insertBefore(document.createElement("div"), el.firstChild));
-  large.className = small.className = "shade";
-  const face = leaf.querySelector(".face:not([data-worn] *)"); // ihr feiner Rand; bei abgenutzten Karten schneidet ihn die Maske weg
-  const own = [leaf, face].map((e) => (e ? getComputedStyle(e).boxShadow : "none")).filter((css) => css !== "none");
-  small.style.boxShadow = own.join().replace(/(-?[\d.]+)px/g, (_, n) => `${n / size.to}px`) || "none";
-  large.animate({ opacity: share.map((v) => 1 - v) }, timing);
-  small.animate({ opacity: share }, timing);
+  const side = !facedown() ? 0 : how.flip < 0 ? -180 : 180; // wie die anderen im Raster, auf dem kürzeren Weg
   const fly = view.fly = { el, leaf };
-  run.finished.then(() => { if (view?.fly === fly) land(); }, () => {}); // abgebrochen: s. unten
-
-  // Scrollt man inzwischen, fährt die Karte mit dem Raster mit. Ab da rechnen wieder die Federn, und sie hängt an ihrem Platz: iOS scrollt
-  // der Seite voraus, und sie zitterte sonst hinterher
-  let last = 0, riding = false;
-  requestAnimationFrame(function step(now) {
-    if (view?.fly !== fly) return;
-    const to = mini.getBoundingClientRect(), moved = [to.left - home.left, to.top - home.top];
-    if (!riding && (moved[0] || moved[1])) {
-      riding = true;
-      last = now - 1;
-      const at = marks[Math.min(marks.length - 1, Math.round((run.currentTime || 0) / 1000 / BEAT))];
-      springs.forEach((s, i) => { [s.value, s.velocity] = at[i]; });
-      el.style.setProperty("--w", `${w}px`);
-      mini.classList.add("landing");
-      mini.append(el);
-      run.cancel();
-    }
-    if (riding) {
-      // Liefe nur das Ziel davon, jagte die Feder ihm nach und schwänge auf und ab
-      x.value += moved[0];
-      y.value += moved[1];
-      home = to;
-      aim(to);
-      move(Math.min(.05, Math.max(.001, (now - last) / 1000)));
-      last = now;
-      el.style.transform = pose(to.left, to.top);
-      if (there()) return land();
-    }
-    requestAnimationFrame(step);
-  });
+  flyHome(el, mini, { ...how, side }).landed.then(() => { if (view?.fly === fly) land(); });
 }
 
 // Die fliegende Karte ist angekommen, oder es geht vorher schon weiter: die im Raster zeigen
@@ -923,7 +872,7 @@ function back(vy = 0, dir = 0) {
   if (!view || view.closing) return;
   if (!isGrid() && view.grid) flyToGrid(vy);
   else if (view.outer) leaveCompare();
-  else close(dir);
+  else close(vy, dir);
 }
 
 // Für „Zurück“ und „Vorwärts“, s. back.js: die Ebenen, auf denen man gerade ist, passend zu back() und retreat()
@@ -971,19 +920,20 @@ function unswipe() {
 
 // Liegen mehrere Karten im Streifen, schneidet er an seinen Rändern ab, was vom Tisch heranfliegt oder dorthin zurück. Für den Flug
 // scrollt er darum nicht mehr, sondern ist um dieselbe Strecke verschoben: Alles bleibt, wo es ist, nur ohne Rand
-function loosen() {
+const scrolled = () => ({ at: position(), left: $("viewerTrack").scrollLeft });
+function loosen({ at, left } = scrolled()) {
   if (view.loose || view.cards.length < 2) return;
-  const track = $("viewerTrack"), at = position(), left = track.scrollLeft;
+  const track = $("viewerTrack");
   view.glide = null;
   view.loose = { at, left };
-  $("viewer").classList.add("loose");
+  track.classList.add("loose");
   track.style.translate = `${-left}px`;
 }
 function fasten() {
   if (!view?.loose) return;
   const { left } = view.loose, track = $("viewerTrack");
   view.loose = null;
-  $("viewer").classList.remove("loose");
+  track.classList.remove("loose");
   track.style.translate = "";
   track.scrollLeft = left;
 }
@@ -992,33 +942,9 @@ function arrive() {
   if (!view.loose || view.closing) return;
   view.arrival.finish();
   fasten();
+  gather();
 }
 const others = (index) => view.slides.filter((slide, i) => i !== index && slide.firstChild.firstChild); // die Nachbarn, die man sieht
-
-// Lage der Karte auf dem Tisch, ausgedrückt als Transformation der großen an dieser Stelle des Streifens
-function flight(index) {
-  const a = view.from.el.getBoundingClientRect(), b = view.slides[index].getBoundingClientRect();
-  const x = a.left + a.width / 2 - b.left - b.width / 2, y = a.top + a.height / 2 - b.top - b.height / 2;
-  const scale = view.from.el.offsetWidth * view.from.size.value / view.slides[index].firstChild.offsetWidth;
-  const angle = view.from.angle.value;
-  return { x, y, angle, scale, css: `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})` };
-}
-
-// Am Tisch wirft eine Karte einen anderen Schatten als die große. Im Flug geht der eine in den anderen über, sonst spränge er beim Tausch.
-// on: wie sehr es am Anfang und am Ende der vom Tisch ist, 0 bis 1
-function shadeFlight(slide, { angle, scale }, on, timing) {
-  slide.querySelector(":scope > .shadow")?.remove();
-  const own = getComputedStyle(view.from.shadow), strength = own.visibility === "hidden" ? 0 : +own.opacity;
-  const shadow = document.createElement("div"), rad = angle * Math.PI / 180;
-  shadow.className = "shadow";
-  shadow.style.transform = `translate(-50%, -50%) translate(${2 * Math.sin(rad) / scale}px, ${2 * Math.cos(rad) / scale}px)`; // 2px tiefer wie am Tisch, s. paint() in table.js
-  slide.append(shadow);
-  const large = getComputedStyle(slide.firstChild).boxShadow, none = large.replace(/rgba?\([^)]*\)/, "rgba(0, 0, 0, 0)");
-  return [
-    shadow.animate({ opacity: on.map((v) => v * strength) }, timing),
-    slide.firstChild.animate({ boxShadow: on.map((v) => (v ? none : large)) }, timing),
-  ];
-}
 
 // Im Fächer liegen Nachbarkarten über der Karte. Damit sie beim Flug nicht erst obenauf liegt und dann
 // darunter springt, liegt über der großen Karte eine Kopie dieser Nachbarn. Sie blendet gegenläufig zum
@@ -1058,8 +984,8 @@ function putBack() {
   view.from.el.style.opacity = "";
 }
 
-// dir: weggewischt nach oben (-1) oder unten (1); dann fliegt die Karte von dort, wo der Finger sie losgelassen hat
-async function close(dir = 0) {
+// vy, dir: mit welchem Schwung weggewischt, und nach oben (-1) oder unten (1); dann fliegt die Karte von dort, wo der Finger sie losgelassen hat
+async function close(vy = 0, dir = 0) {
   if (!view || view.closing) return;
   view.closing = true;
   note("Großansicht schließt aus", view.mode);
@@ -1067,8 +993,7 @@ async function close(dir = 0) {
   view.stop?.();
   view.stop = null;
   land();
-  const slide = view.slides[view.shown], swiped = slide?.style.transform || "";
-  if (slide) slide.style.transform = ""; // flight() misst die Karte ohne das Wischen
+  const slide = view.slides[view.shown], swiped = slide?.style.transform || "", held = slide && pose();
   if (view.sprites) { // inzwischen weitergeblättert: Diese Karte kehrt zurück, nicht die, mit der es anfing
     putBack();
     view.from = slide && !view.outer ? view.sprites[view.shown] : null; // beim Vergleichen der Designs blendet alles nur aus
@@ -1079,24 +1004,16 @@ async function close(dir = 0) {
   }
   play("zu");
   tiltX.to = tiltY.to = 0;
-  for (const [i, flip] of view.flips) { // umgedreht: rechtzeitig vor der Landung wieder aufdecken
-    const quick = new Spring(flip.value, 500, 45);
-    quick.velocity = flip.velocity;
-    quick.to = 0;
-    view.flips.set(i, quick);
-  }
   wake();
-  const opt = { duration: calm.matches ? 0 : BACK, easing: "ease-in-out", fill: "forwards" };
-  const way = view.from && flight(view.shown);
+  const opt = { duration: calm.matches ? 0 : BACK, easing: "ease-out", fill: "forwards" };
   const runs = [$("viewerBg"), $("deckBar"), $("viewerModes"), $("viewerBack"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose"), $("viewerGrid"), $("viewerQuiz"), $("quizCount"), $("viewerTable"), $("viewerShuffle")].map((e) => e.animate({ opacity: 0 }, opt));
   runs.push($("viewerInfo").animate({ opacity: [$("viewerInfo").style.opacity || 1, 0] }, opt)); // beim Wischen schon blasser
   $("viewerInfo").style.opacity = "";
   runs.push($("viewerBar").animate({ transform: barLift() }, opt));
   if (view.from) runs.push(cover().animate({ opacity: [0, 1] }, opt), ...others(view.shown).map((s) => s.animate({ opacity: 0 }, { ...opt, duration: opt.duration * .6 })));
-  if (view.from) {
-    const after = view.springy && !calm.matches ? landing(way) : [], whole = BACK + after.length * FRAME;
-    const path = [{ transform: swiped || "none", easing: BACK_EASING }, { transform: way.css, offset: BACK / whole }, ...after.map((transform) => ({ transform }))];
-    runs.push(view.landing = slide.animate(path, { duration: calm.matches ? 0 : whole, fill: "forwards" }), ...shadeFlight(slide, way, [0, 1], opt));
+  if (view.from) { // erst wenn sie ruht, wird getauscht: Übernähme der Tisch sie in voller Fahrt, stünde sie kurz still, bis die Ansicht geschlossen ist
+    view.landing = flyHome(slide, view.from, { ...held, vy });
+    runs.push(...view.landing.runs);
   }
   else if (swiped) runs.push(slide.animate({ transform: [swiped, `translateY(${dir * innerHeight}px)`], opacity: [1, 0] }, { ...opt, easing: "ease-in" }));
   else runs.push($("viewerTrack").animate({ opacity: 0 }, opt));
@@ -1107,23 +1024,6 @@ async function close(dir = 0) {
   putBack(); // im selben Bild wie das Schließen: Das Ereignis „close“ kommt womöglich ein Bild zu spät
   $("viewer").close();
   runs.forEach((r) => r.cancel());
-}
-
-// Angekommen, federt die Karte mit dem restlichen Schwung nach, mit denselben Federn wie am Tisch. Das gehört noch zum Flug: Übernähme
-// der Tisch die Karte in voller Fahrt, stünde sie kurz still, bis die Ansicht geschlossen ist. So wird erst getauscht, wenn sie ruht
-const FRAME = 1000 / 60;
-function landing({ x, y, angle, scale }) {
-  const { from } = view, speed = BACK_SPEED / BACK * 1000, path = [];
-  const start = (like, value, velocity) => Object.assign(new Spring(value, like.stiffness, like.damping), { velocity });
-  const springs = [start(from.x, x, x * speed), start(from.y, y, y * speed), start(from.angle, angle, angle * speed), start(from.size, scale, (scale - 1) * speed / 2)];
-  const still = () => springs[0].resting(.3) && springs[1].resting(.3) && springs[2].resting(.1) && springs[3].resting(.001);
-  while (!still() && path.length < 60) {
-    for (const s of springs) for (let i = 0; i < 4; i++) s.step(FRAME / 4000);
-    const [a, b, turn, size] = springs.map((s) => s.value);
-    path.push(`translate(${a.toFixed(2)}px, ${b.toFixed(2)}px) rotate(${turn.toFixed(2)}deg) scale(${size.toFixed(4)})`);
-  }
-  if (path.length) path[path.length - 1] = `translate(${x}px, ${y}px) rotate(${angle}deg) scale(${scale})`;
-  return path;
 }
 
 // Von einer Karte zur nächsten, auf Bruchteile genau: offsetWidth rundet, und bis zur letzten Karte wären das etliche Pixel
@@ -1172,7 +1072,7 @@ function paint() {
   view.slides.forEach((slide, i) => {
     const big = slide.firstChild;
     const off = i - pos;
-    if (Math.abs(off) > reach) { if (big.firstChild) big.replaceChildren(); view.flips.delete(i); return; }
+    if (Math.abs(off) > (view.alone ? .5 : reach)) { if (big.firstChild) big.replaceChildren(); view.flips.delete(i); return; }
     if (!big.firstChild) {
       big.append(renderFace(view.cards[i], undefined, true));
       addBack(big, renderBack(view.outer ? view.cards[i].design : undefined));
@@ -1406,7 +1306,7 @@ export function setupViewer(onLook) {
   viewer.addEventListener("pointerdown", (e) => {
     if (!view || !e.isPrimary) return;
     if (view.closing) { // die Karte federt nur noch nach: gleich fertig, dann geht es am Tisch weiter
-      if (view.landing?.currentTime > BACK) view.landing.finish();
+      if (view.landing?.run.currentTime > BACK) view.landing.runs.forEach((run) => run.finish());
       return;
     }
     arrive();

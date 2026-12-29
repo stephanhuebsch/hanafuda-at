@@ -307,6 +307,62 @@ class Start(Browser):
         page.wait_for_selector(".mini.landing > .viewer-fly")
         until(page, landed)
 
+    def test_ueberall_derselbe_flug(self):
+        """Ob von der Hand oder aus dem Raster: Eine Karte wird auf dieselbe Weise groß, und wischt man sie weg, nimmt sie den Schwung mit und fliegt
+        an denselben Federn zurück. Die Handkarte flog früher gleich schnell heim, wie auch immer man sie wegwischte"""
+        page = self.world.device(**PHONE)
+        until(page, "() => document.querySelectorAll('#homeHand .card').length === 5")
+        page.wait_for_timeout(1200) # die Hand fächert sich auf
+        cdp = page.context.new_cdp_session(page)
+        page.evaluate("""() => {
+          window.seen = {};
+          const animate = Element.prototype.animate;
+          Element.prototype.animate = function (frames, timing) { // was fliegt, ist die Karte samt ihrem Platz
+            const path = this.matches(".slide.near, .viewer-fly") && (Array.isArray(frames) ? frames.map((f) => f.transform) : frames.transform);
+            if (path) seen[path.length > 2 ? "home" : "out"] = { at: path.map((css) => new DOMMatrix(css).f), easing: timing.easing, duration: timing.duration };
+            return animate.call(this, frames, timing);
+          };
+        }""")
+        def flight(come, leave, gone):
+            page.evaluate("""() => {
+              window.seen = {};
+              window.beside = [];
+              (function look() { // wo der Platz neben ihr steht, solange sie heranfliegt
+                const next = document.querySelector(".loose .slide.near")?.nextElementSibling;
+                if (next) beside.push(next.getBoundingClientRect().left);
+                if (!seen.home) requestAnimationFrame(look);
+              })();
+            }""")
+            come()
+            until(page, "() => window.seen.out && document.querySelector('.slide.near .big-card > *') && !document.querySelector('.slide.near').getAnimations().length")
+            still, moving = page.evaluate("[document.querySelector('.slide.near').nextElementSibling.getBoundingClientRect().left, beside]")
+            self.assertTrue(moving)
+            self.assertLess(max(abs(x - still) for x in moving), 1, "Der Streifen springt, wenn die Karte ankommt")
+            leave()
+            until(page, "() => window.seen.home")
+            until(page, gone)
+            at = page.evaluate("window.seen.home.at")
+            return page.evaluate("window.seen.out"), [(y - at[0]) / (at[-1] - at[0]) for y in at] # der Rückflug als Anteil des Wegs
+        def swipe():
+            touch = lambda kind, y=0: cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [] if kind == "touchEnd" else [{"x": 195, "y": y}]})
+            touch("touchStart", 480)
+            for i in range(1, 9): touch("touchMove", 480 - 30 * i); page.wait_for_timeout(8)
+            touch("touchEnd")
+        def from_hand():
+            box = page.locator("#homeHand .card").nth(1).bounding_box()
+            for _ in range(2): page.touchscreen.tap(box["x"] + box["width"] * .4, box["y"] + box["height"] * .35); page.wait_for_timeout(500) # der erste Tipp hebt sie nur an
+        shut = "() => !document.querySelector('#viewer').open"
+        out, home = flight(from_hand, lambda: page.click("#viewerClose"), shut)
+        self.assertEqual(page.evaluate("[...document.querySelectorAll('#homeHand .card')].filter((c) => c.style.opacity).length"), 0) # alle wieder da
+        thrown = flight(from_hand, swipe, shut)[1]
+        page.click("#collectionBtn")
+        page.wait_for_selector("#viewer[open].as-grid .mini")
+        page.wait_for_timeout(1500) # die Welle, mit der sich alle umdrehen
+        grid_out, grid_home = flight(lambda: page.evaluate("document.querySelectorAll('#viewerGrid .mini')[9].click()"), lambda: page.click("#viewerModes [data-mode=grid]"), "() => !document.querySelector('.viewer-fly')")
+        for key in ("easing", "duration"): self.assertEqual(out[key], grid_out[key])
+        for k in range(1, 20): self.assertAlmostEqual(home[k], grid_home[k], delta=.03, msg=f"Bild {k}")
+        self.assertLess(thrown[3], home[3] - .02) # nach oben geworfen, kehrt sie später um
+
     def landing(self, turned):
         """Eine Karte fliegt aus dem Cover-Flow ins Raster. Vergleicht den letzten Augenblick des Flugs mit dem danach: der stärkste Unterschied
         rund um die Karte (0 bis 255) und welcher Teil ihrer Fläche deutlich anders aussieht (0 bis 1)"""

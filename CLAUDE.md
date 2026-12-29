@@ -78,11 +78,14 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Eigene Grafikebenen (`will-change`) haben im Streifen nur Karten, die gerade ein Bild tragen (`.big-card:empty` in `style.css`); bei allen 48 ruckelt das Blättern am Handy
   Links und rechts blendet der Streifen nur am Computer weich aus (`--mask` in `style.css`); am Handy und Tablet gehen die Karten bis an den Rand
   Das Raster bleibt in den anderen Ansichten unsichtbar und fertig angeordnet liegen (`visibility`): Baute es sich erst beim Zurückwischen auf, stockte die Karte beim Losfliegen.
-  Ob dort etwas zu sehen ist, sagt `offsetParent` also nicht. Den Flug zurück rechnet `flyInto()` vorher aus und spielt ihn als Animation ab.
-  Groß, im Raster und auf dem Tisch wirft eine Karte verschiedene Schatten. In jedem Flug geht darum der eine in den anderen über (`.shade` dort, `shadeFlight()` zum Tisch), sonst springt er beim Landen
+  Ob dort etwas zu sehen ist, sagt `offsetParent` also nicht.
   Eine Handkarte (Startseite, Spieltisch) öffnet einen Streifen mit der ganzen Hand; `from` nennt je Karte ihren Platz am Tisch, und die zuletzt gezeigte fliegt
   dorthin zurück. Solange sie fliegt, scrollt der Streifen nicht (`loosen()`), sonst schnitte er sie ab
   Am Desktop füllt das Raster die Höhe: `--card` in `style.css` rechnet die Kartengröße so aus, dass alle zwölf Monate ohne Scrollen zu sehen sind
+- **Eine Karte wird groß und fliegt zurück** (`js/flight.js`), überall gleich: von der Hand auf der Startseite und am Spieltisch (ihr Platz ist ein `CardSprite`) und aus dem Raster (eine `.mini`). Hinaus fliegt sie mit `flyOut()`,
+  zurück mit `flyHome()`: Federn, die den Schwung des Wischens mitnehmen, vorher ausgerechnet und als Animation abgespielt, damit nichts ruckelt, solange die Seite noch rechnet. Groß, im Raster und am Tisch wirft sie verschiedene Schatten,
+  `shades()` lässt sie ineinander übergehen, sonst spränge der Schatten beim Landen. Was am Flug zu ändern ist, dort ändern, nie an einer der drei Stellen allein. In `js/viewer.js` steht nur, was drumherum geschieht: zurück in die Hand
+  liegen Kopien der Nachbarkarten darüber (`cover()`), im Raster fliegt eine Kopie, weil es den Streifen da schon nicht mehr gibt (`flyInto()`)
 - **Deck wechseln in der Sammlung** (`js/deck-bar.js`): Leiste unten im Raster mit Pfeilen und einer Auswahl aller Decks, die man hat, nur beim Öffnen von der Startseite
   und nur mit mindestens zwei. Es ist dieselbe Einstellung `design` wie unter Design, gilt also auch am Tisch.
   Gewartet wird nur auf die kleinen Bilder, die großen lädt `loadDesign()` danach im Hintergrund; die beiden Decks daneben holt `prepare()` schon vorher. Die Karten im Raster dreht `redeck()` in `js/viewer.js` als
