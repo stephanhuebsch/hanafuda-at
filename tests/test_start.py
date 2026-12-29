@@ -78,6 +78,51 @@ class Start(Browser):
         page.click("#settingsDialog [data-close]")
         until(page, "() => !document.querySelector('dialog[open]') && !history.state?.layers?.length")
 
+    def test_neigen(self):
+        """Neu am Handy: Die große Karte neigt sich mit dem Gerät, ohne dass man etwas einschaltet. Wer es ausgeschaltet hat oder iOS nicht erlaubt, den lässt die App damit in Ruhe"""
+        ios = "DeviceOrientationEvent.requestPermission = async () => { window.asked = (window.asked || 0) + 1; return '%s'; };"
+        def big(page):
+            page.click("#collectionBtn")
+            page.wait_for_selector(".mini")
+            page.wait_for_timeout(600) # bis das Raster steht
+            page.locator(".mini").first.click()
+            page.wait_for_selector(".near")
+            page.wait_for_timeout(1200) # gefragt wird erst eine halbe Sekunde nach dem Tipp
+        def lean(page):
+            """Kippt das Gerät zur Seite. Liefert, ob sich die Karte mitbewegt hat"""
+            look = "() => document.querySelector('.near .big-card').style.transform"
+            turn = lambda gamma: page.evaluate("(gamma) => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: 40, gamma }))", gamma) # über CDP kommen im Browser ohne Fenster nur leere Werte an
+            turn(0)
+            before = page.evaluate(look)
+            turn(12)
+            page.wait_for_timeout(300)
+            return page.evaluate(look) != before
+        switch = lambda page: run(page, "return store.get('sway')")
+        page = self.world.device("Android", **PHONE)
+        self.assertTrue(switch(page))
+        big(page)
+        self.assertTrue(lean(page))
+
+        page = self.world.device("ausgeschaltet", **PHONE)
+        run(page, "store.set('sway', false)")
+        page.reload()
+        ready(page)
+        self.assertFalse(switch(page)) # gilt weiter, auch für alle, die das Spiel schon länger haben
+        big(page)
+        self.assertFalse(lean(page))
+
+        for answer, on in (("granted", True), ("denied", False)):
+            page = self.world.device(answer, **PHONE)
+            page.add_init_script(ios % answer)
+            page.reload()
+            ready(page)
+            big(page)
+            self.assertEqual([page.evaluate("window.asked"), switch(page), lean(page)], [1, on, on], answer)
+        page.reload() # abgelehnt: Beim nächsten Mal fragt sie nicht wieder
+        ready(page)
+        big(page)
+        self.assertIsNone(page.evaluate("window.asked ?? null"))
+
     def test_zubehoer(self):
         """Wer Zubehör gewählt hat, sieht zwei Tabletts, und nur er lädt, was man damit tun kann"""
         page = self.world.device("Tee", **DESKTOP)
