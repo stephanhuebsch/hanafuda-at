@@ -66,7 +66,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   neu, ob man sie noch halten darf (`canGrab`), und wer alles neu anordnet, ruft vorher `letGo()` auf. Wer die Hand ändert, geht immer von `s.hands` aus, nie nur von dem, was gerade zu sehen ist: Beim
   Austeilen liegen dort noch nicht alle Karten, und ein ungültiger Stand kostet die ganze Partie
 - **Klicks, die nicht gemeint waren:** Geht unter dem Zeiger eine Frage auf, deren falsche Antwort etwas kostet (Koi-Koi?, aufgeben, kaufen, verwerfen), zählt ein Klick darin erst, wenn man sie gesehen haben kann:
-  `weighty` bei `openSheet()`, so lange trägt sie `data-unseen`. Überall sonst zählt jeder Klick sofort. Während ein Fenster ausblendet, lässt es sich noch anklicken: Knöpfe, nach denen etwas anderes aufgeht, prüfen darum mit `if (!await closeSheet(…)) return`, ob sie es waren, die es geschlossen haben
+  `weighty` bei `openSheet()`, so lange trägt sie `data-unseen`; Rückfragen aus `setupConfirm()` machen es von selbst. Überall sonst zählt jeder Klick sofort. Während ein Fenster ausblendet, lässt es sich noch anklicken: Knöpfe, nach denen etwas anderes aufgeht, prüfen darum mit `if (!await closeSheet(…)) return`, ob sie es waren, die es geschlossen haben
 - **Passende Karten hervorheben** (Schalter unter Spiel, `hints` im Spielstand) gilt für alle Spiele. Ausgeschaltet darf auch sonst
   nichts verraten, was zusammenpasst: weder Kopfzeile noch freier Platz noch Tastaturfokus. Das regelt `js/game-table.js`
 - **Galerie:** `js/viewer.js` geöffnet auf der Startseite („Kartensammlung“), mit vier Ansichten: Raster, Cover-Flow, Quiz (`js/quiz.js`), Spielwiese (`js/playground.js`;

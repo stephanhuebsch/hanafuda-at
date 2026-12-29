@@ -205,6 +205,19 @@ class Klicken(Browser):
         page.evaluate(press.replace("100", "0"), ["#homeSettingsBtn", "#settingsDialog [data-goto=spiel]"])
         page.wait_for_selector("#settingsDialog [data-page=spiel]:not([hidden])")
 
+    def test_doppelt_loeschen(self):
+        """Wer doppelt auf „Zurücksetzen“ oder „Löschen“ drückt, hat die Rückfrage noch nicht beantwortet"""
+        page = self.world.device("Löscher", **SMALL)
+        run(page, "store.count('koikoi', 'won')")
+        page.click("#homeSettingsBtn")
+        page.click("#settingsDialog [data-goto=fortschritt]")
+        page.wait_for_selector("#resetWins")
+        page.evaluate("() => { document.querySelector('#resetWins').click(); document.querySelector('#resetWinsConfirm [data-yes]').click(); }")
+        page.wait_for_timeout(100)
+        self.assertEqual([page.locator("#resetWinsConfirm").is_visible(), run(page, "return store.gameStats('koikoi').won")], [True, 1])
+        page.locator("#resetWinsConfirm:not([data-unseen]) [data-yes]").click()
+        until(page, "async () => !(await import('./js/store.js')).gameStats('koikoi').won")
+
     def test_doppelt_anderen_gegner(self):
         """„Anderen Gegner suchen“ sucht auch nach einem Doppelklick, statt auf die Startseite zu führen"""
         a, b = [self.world.player(n, **DESKTOP) for n in ("Ida", "Jan")]

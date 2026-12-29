@@ -109,7 +109,7 @@ class Konto(Browser):
         sign(page, 0, "Matsu")
         page.wait_for_selector("#accountIn:not([hidden])")
         page.click("#accountRemove")
-        page.click("#accountRemoveConfirm [data-yes]")
+        page.click("#accountRemoveConfirm:not([data-unseen]) [data-yes]")
         page.wait_for_selector("#accountOut:not([hidden])")
         sign(page, 0, "Matsu")
         until(page, "() => document.querySelector('#accountStatus').innerText.length > 10")
