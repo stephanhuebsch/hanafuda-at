@@ -4,7 +4,7 @@ import { cardById, cardLabel } from "./cards.js";
 import { FINISHES, renderFace } from "./designs.js";
 import { avoid, foes } from "./duel.js";
 import { t } from "./i18n.js";
-import { OPPONENTS, rosterOf } from "./opponents.js";
+import { OPPONENTS, ROSTER } from "./opponents.js";
 import { openViewer } from "./viewer.js";
 import * as store from "./store.js";
 
@@ -30,9 +30,9 @@ const basics = (s) => [
 ];
 
 // Siege gegen jeden Gegner, von wie vielen Spielen
-const opponents = (game, s) => [
+const opponents = (s) => [
   element("h4", "", t("stat.opponents")),
-  list(OPPONENTS.filter(({ id }) => rosterOf(game).includes(id) || s[`played.${id}`]).map(({ id }) => [t(`level.${id}`), t("wonOf", s[`won.${id}`] || 0, s[`played.${id}`] || 0)])),
+  list(OPPONENTS.filter(({ id }) => ROSTER.includes(id) || s[`played.${id}`]).map(({ id }) => [t(`level.${id}`), t("wonOf", s[`won.${id}`] || 0, s[`played.${id}`] || 0)])),
 ];
 
 // Die Bilanz gegen jeden Menschen. Die kennt nur der Server, also kommt sie nach
@@ -73,7 +73,7 @@ function koikoi(s) {
       [t("stat.koiWon"), s.koiWon || 0],
       [t("stat.top"), s.top || 0],
     ]),
-    ...opponents("koikoi", s),
+    ...opponents(s),
     humans("koikoi"),
     element("h4", "", t("stat.yaku")),
     yakuRows(names, s),
@@ -94,7 +94,7 @@ function hachihachi(s) {
       [t("stat.goneOnWon"), s.goneOnWon || 0],
       [t("stat.top"), s.top || 0],
     ]),
-    ...opponents("hachihachi", s),
+    ...opponents(s),
     humans("hachihachi"),
     element("h4", "", t("stat.yakuHand")),
     yakuRows(names("hand"), s),

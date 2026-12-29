@@ -216,6 +216,21 @@ class Start(Browser):
         p.wait_for_timeout(700)
         self.assertEqual(p.evaluate("[scrollY, document.documentElement.hasAttribute('data-resting')]"), [0, False])
 
+    def test_gegner_zur_wahl(self):
+        """In beiden Spielen stehen dieselben zwölf zur Wahl, „Mensch“ zuletzt. Den Buschsänger hat er abgelöst; wer zuletzt gegen ihn gespielt hat, bekommt einen anderen vorgeschlagen"""
+        page, seen = self.world.device("Wahl", 8, **PHONE), []
+        run(page, "store.set('koikoi', { foes: ['buschsaenger'] }); store.set('hachihachi', { foes: ['reh', 'buschsaenger'] })")
+        for game in ("koikoi", "hachihachi"):
+            page.click(f"#{game}Btn")
+            page.wait_for_selector("#opponentDialog[open]:not(.behind)")
+            until(page, "() => !document.querySelector('.doors')")
+            seen.append(page.evaluate("() => [...document.querySelectorAll('.tile')].map((b) => b.dataset.id)"))
+            self.assertEqual(page.locator(".tile[aria-pressed=true]").count(), 1 if game == "koikoi" else 2)
+            page.keyboard.press("Escape")
+            until(page, "() => !document.querySelector('#opponentDialog').open && !document.querySelector('.doors')")
+        self.assertEqual(*seen)
+        self.assertEqual((len(seen[0]), seen[0][-1], "buschsaenger" in seen[0]), (12, "mensch", False))
+
     def test_protokoll_nach_absturz(self):
         """Nach einem Absturz bietet die App das Protokoll an; darin steht, was zuletzt geschah und wie sie wieder anfing"""
         p = self.world.device(**PHONE)

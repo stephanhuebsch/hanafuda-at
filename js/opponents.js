@@ -37,9 +37,10 @@ export const HUMAN = "mensch";
 export const LEVELS = ["leicht", "mittel", "stark"];
 export const BOTS = OPPONENTS.map((o) => o.id).filter((id) => id !== HUMAN);
 export const FIGURES = BOTS.filter((id) => !LEVELS.includes(id));
-// Wer in einem Spiel zur Wahl steht, der Mensch zuletzt. Damit das Raster mit „mensch“ voll bleibt, fehlt je eine Figur: bei Koi-Koi die Wildgans, bei Hachi-Hachi der Buschsänger
-const ABSENT = { koikoi: "wildgans", hachihachi: "buschsaenger" };
-export const rosterOf = (game) => [...LEVELS, ...FIGURES.filter((id) => id !== ABSENT[game]), HUMAN];
+// Wer zur Wahl steht, in jedem Spiel dieselben zwölf, der Mensch zuletzt: Mehr passen nicht ins Raster, darum hat er den Buschsänger abgelöst. Angefangene und frühere Partien
+// gegen ihn gibt es noch, also bleibt er in OPPONENTS
+const RETIRED = ["buschsaenger"];
+export const ROSTER = OPPONENTS.map((o) => o.id).filter((id) => !RETIRED.includes(id));
 export const toneOf = ({ tone, face }) => tone || face[4]; // die Farbe hinter dem Bild
 export const opponentOf = (id) => OPPONENTS.find((o) => o.id === id);
 // Münzen: gegen mehrere der Schnitt

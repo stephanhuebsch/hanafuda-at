@@ -4,7 +4,7 @@ import { DECK, storyId } from "./cards.js";
 import { icon } from "./designs.js";
 import { localize, t } from "./i18n.js";
 import { notify } from "./notice.js";
-import { BOTS, FIGURES, HUMAN, rosterOf } from "./opponents.js";
+import { FIGURES, HUMAN, OPPONENTS, ROSTER } from "./opponents.js";
 import { portrait } from "./portrait.js";
 import { openSheet, setupSheet, stickyHeads } from "./sheet.js";
 import * as store from "./store.js";
@@ -23,10 +23,11 @@ const koikoi = (id) => () => Number(marks("koikoi").includes(id));
 const hachihachi = (id) => () => Number(marks("hachihachi").includes(id));
 const beaten = (ids) => ids.filter((id) => marks("beaten").includes(id)).length; // in irgendeinem Spiel besiegt
 // Je Spiel ein Abschnitt mit allen Gegnern, jeder mit seinem Profilbild (foe) statt eines Symbols
-const versus = (game) => ({ id: `${game}-gegner`, list: BOTS.concat(HUMAN).filter((foe) => rosterOf(game).includes(foe) || marks(`beaten-${game}`).includes(foe)).map((foe) => ({ id: `${game}-${foe}`, foe, game, goal: 1, count: () => Number(marks(`beaten-${game}`).includes(foe)) })) });
+const versus = (game) => ({ id: `${game}-gegner`, list: OPPONENTS.map((o) => o.id).filter((foe) => ROSTER.includes(foe) || marks(`beaten-${game}`).includes(foe)).map((foe) => ({ id: `${game}-${foe}`, foe, game, goal: 1, count: () => Number(marks(`beaten-${game}`).includes(foe)) })) });
 // Gekauft, wie store.spend() es vermerkt: „art:id“. Zurückgesetztes zählt nicht mehr, auch wenn man es noch hat
 const bought = (kind) => marks("bought").filter((item) => item.startsWith(`${kind}:`)).length;
 const KINDS = ["design", "sleeve", "background", "accessory", "avatar", "icon"]; // wie offer() in js/designs.js
+const BOTS = ROSTER.filter((id) => id !== HUMAN), CHARACTERS = BOTS.filter((id) => FIGURES.includes(id)); // wen man noch besiegen kann
 const STORIES = new Set(DECK.map(storyId)).size;
 // Mit einem Mal geschafft; gemeldet wird es mit store.reach(id), wo es geschieht
 const once = (id, icon) => ({ id, icon, goal: 1, count: () => Number(marks("done").includes(id)) });
@@ -55,7 +56,7 @@ export const SECTIONS = [
     once("g-revanche", "rotate-ccw"),
     once("g-zehn", "trophy"),
     once("g-voegel", "bird"),
-    { id: "g-figuren", icon: "medal", goal: FIGURES.length, count: () => beaten(FIGURES) },
+    { id: "g-figuren", icon: "medal", goal: CHARACTERS.length, count: () => beaten(CHARACTERS) },
     { id: "g-alle", icon: "crown", goal: BOTS.length, count: () => beaten(BOTS) },
   ] },
   // Gezählt in countDuel() in js/app.js, der Spruch in js/emotes.js, das Zuschauen in js/watch.js

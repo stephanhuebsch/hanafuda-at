@@ -15,7 +15,7 @@ Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut.
 
 ## Spielen
 
-![Neun Gegner von den Karten, darunter Wildschwein, Kranich, Dichter und Phönix](.github/screenshots/banner-spielen.webp)
+![Acht Gegner von den Karten, darunter Wildschwein, Kranich, Dichter und Phönix](.github/screenshots/banner-spielen.webp)
 
 Hanafuda sind japanische Spielkarten mit Pflanzen und Tieren statt Zahlen: 48 Karten, vier für jeden Monat des Jahres. Du sammelst
 Kombinationen wie die fünf Lichter oder Eber, Hirsch und Schmetterlinge. Bei Koi-Koi kommt der schönste Moment gleich danach: Nimmst du deine

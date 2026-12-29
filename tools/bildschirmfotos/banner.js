@@ -41,9 +41,9 @@ const edges = () => add("inset: 0; background: radial-gradient(75% 105% at 50% 5
 const NIGHT = "radial-gradient(90% 120% at 50% 40%, #2b3150, #10121c)";
 
 const BANNERS = {
-  // Die neun Figuren, jede in einem schrägen Streifen, der Kopf überall gleich groß
+  // Die acht Figuren, jede in einem schrägen Streifen, der Kopf überall gleich groß
   spielen() {
-    const ids = ["wildschwein", "kranich", "dichter", "reh", "phoenix", "kuckuck", "schwalbe", "wildgans", "buschsaenger"];
+    const ids = ["wildschwein", "kranich", "dichter", "reh", "phoenix", "kuckuck", "schwalbe", "wildgans"];
     const HEAD = 62, EDGE = 52, slant = 28, step = (W + slant) / ids.length, w = step + slant; // EDGE: Der schwarze Rand der Karte bleibt draußen
     stage.style.background = "#f6efe0";
     ids.forEach((id, i) => {

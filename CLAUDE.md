@@ -39,8 +39,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   `level.<id>.note` und `say.<id>` in allen Sprachen; die Erfolge `g-figuren` und `g-alle` nennen ihre Zahl im Text, je Spiel kommt von selbst
   ein Erfolg für den Sieg über sie dazu (`versus()` in `js/achievements.js`). Ihre Art werten `habit()`, `mood()` und `fancy()` in `js/ai.js` aus, in beiden
   Spielen. Vorher viele Partien ohne Anzeige gegen „Mittel“ spielen lassen: Ist die Art zu merken, passen die Münzen zur Stärke?
-  Zur Wahl stehen je Spiel elf und dazu „Mensch“: Damit das Raster voll ist, fehlt bei Koi-Koi die Wildgans, bei Hachi-Hachi der Buschsänger (`rosterOf()`). Darum ist überall von elf
-  Gegnern die Rede, nur im Erfolg `g-alle` von zwölf.
+  Zur Wahl stehen in jedem Spiel dieselben zwölf (`ROSTER`): elf Gegner und „Mensch“. Mehr passen nicht ins Raster, darum hat „Mensch“ den Buschsänger abgelöst; in früheren Partien gibt es ihn noch.
+  Eine neue Figur müsste ebenso eine andere ablösen
   Figuren heißen am Tisch bei ihrem Namen, die Stärken „Gegner“ oder „Aki“ und „Haru“. Das Lernspiel läuft immer gegen „Leicht“
 - **Wer gibt die erste Runde?** Vor jeder Partie ziehen alle eine verdeckte Karte (`drawLots()` in `js/game-table.js`, für alle Spiele gleich; die Regel
   samt Quellen steht bei `firstDealer()` in `js/capture.js`). Die Partie entsteht erst danach und wird erst dann gespeichert. Das Lernspiel lässt es aus

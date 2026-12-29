@@ -13,7 +13,7 @@ import { behind, doorsReady, doorsRunning, enter, leave, prepareDoors, skipDoors
 import { t } from "./i18n.js";
 import { isPhone } from "./layout.js";
 import { noteAgain } from "./log.js";
-import { FIGURES, HUMAN, factorOf, opponentOf, rosterOf, toneOf } from "./opponents.js";
+import { FIGURES, HUMAN, ROSTER, factorOf, opponentOf, toneOf } from "./opponents.js";
 import { loadPortraits, portrait } from "./portrait.js";
 import { closeSheet, openSheet, setupSheet, swipeDown } from "./sheet.js";
 import { play } from "./sound.js";
@@ -38,8 +38,7 @@ const nameOf = (id) => t(`level.${id}`);
 // last: die zuletzt gewählten Bots · human: Zuletzt waren es Menschen. Liefert die ids der gewählten, "watch": zuschauen, null: nichts davon. Bei HUMAN ist das Duell schon da, s.
 // currentDuel() in js/duel.js
 export function pickOpponents(game, last, human = false) {
-  const ALL = rosterOf(game);
-  last = last.map((id) => (ALL.includes(id) ? id : ALL[0]));
+  last = last.map((id) => (ROSTER.includes(id) ? id : ROSTER[0]));
   const dialog = $("opponentDialog"), stats = store.gameStats(game), wins = (id) => stats[`won.${id}`] || 0;
   const several = last.length > 1, seats = human ? last.map(() => HUMAN) : [...last];
   let bots = [...last]; // wer dort sitzt, wenn man sich wieder gegen Menschen entscheidet
@@ -80,7 +79,7 @@ export function pickOpponents(game, last, human = false) {
   }
 
   // ---------- Kacheln und Plätze ----------
-  const tiles = ALL.map((id) => {
+  const tiles = ROSTER.map((id) => {
     const won = wins(id);
     const b = button("tile", () => choose(id), el("span", "pic", portrait(id), ...(won ? [el("span", "wins", String(won))] : [])), el("span", "name", nameOf(id).replace(ARTICLE, "")));
     b.dataset.id = id;
@@ -153,7 +152,7 @@ export function pickOpponents(game, last, human = false) {
     const people = seats[0] === HUMAN;
     watch.hidden = !people;
     for (const b of places) b.hidden = people;
-    go.replaceChildren(el("span", "", people ? t(isSignedIn() ? "duel.seek" : "account.login") : several ? t("startMatch") : t("playAgainst", nameOf(seats[0]), FIGURES.includes(seats[0])), el("small", "", t(several && !people ? "opponentCoins" : "winCoins", factorOf(seats)))));
+    go.replaceChildren(el("span", "", people ? t(isSignedIn() ? "duel.seek" : "account.login") : several ? t("startMatch") : t("playAgainst", nameOf(seats[0]), FIGURES.includes(seats[0])), el("small", "", t(several || people ? "opponentCoins" : "winCoins", factorOf(seats)))));
   }
   // Pfeiltasten gehen durch die Kacheln; bei einem Gegner wählen sie gleich, und Enter beginnt
   onKey = (e) => {
@@ -162,10 +161,10 @@ export function pickOpponents(game, last, human = false) {
     const on = tiles.indexOf(document.activeElement);
     if (step) {
       e.preventDefault();
-      const to = tiles[(on >= 0 ? on : ALL.indexOf(seats[marked])) + step];
+      const to = tiles[(on >= 0 ? on : ROSTER.indexOf(seats[marked])) + step];
       to?.focus();
       if (to && !several) choose(to.dataset.id);
-    } else if (e.key === "Enter" && !several && on >= 0 && ALL[on] === seats[0]) {
+    } else if (e.key === "Enter" && !several && on >= 0 && ROSTER[on] === seats[0]) {
       e.preventDefault();
       start();
     }
@@ -173,7 +172,7 @@ export function pickOpponents(game, last, human = false) {
 
   answer?.(null);
   $("opponentTitle").textContent = t("chooseOpponents", last.length);
-  $("opponentsBeaten").textContent = t("opponentsBeaten", ALL.filter(wins).length, ALL.length);
+  $("opponentsBeaten").textContent = t("opponentsBeaten", ROSTER.filter(wins).length, ROSTER.length);
   dialog.classList.remove("starting");
   dialog.classList.toggle("several", several);
   $("opponentHeroes").replaceChildren(...heroes);

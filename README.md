@@ -15,7 +15,7 @@ is right here, so you can see for yourself what the app does.
 
 ## Play
 
-![Nine opponents from the cards, among them the Boar, the Crane, the Poet and the Phoenix](.github/screenshots/banner-spielen.webp)
+![Eight opponents from the cards, among them the Boar, the Crane, the Poet and the Phoenix](.github/screenshots/banner-spielen.webp)
 
 Hanafuda are Japanese playing cards with plants and animals instead of numbers: 48 cards, four for each month of the year. You collect
 combinations such as the Five Brights or Boar, Deer and Butterflies. In Koi-Koi, the best moment comes right after that: Do you take your

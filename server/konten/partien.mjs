@@ -22,7 +22,7 @@
 // Laufende Partien liegen auch in der Datenbank und überstehen einen Neustart. Was hier gespeichert wird, steht in der Datenschutzerklärung.
 import { firstDealer, matches as fitting } from "../../js/capture.js";
 import { DECK, fair, shuffled } from "../../js/deck.js";
-import { FIGURES, HUMAN, opponentOf, rosterOf } from "../../js/opponents.js";
+import { FIGURES, HUMAN, ROSTER, opponentOf } from "../../js/opponents.js";
 import { START, rate, rested } from "./glicko.mjs";
 import { GAMES, anyMove, seatFor, turned } from "./spiele.mjs";
 
@@ -218,7 +218,7 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
   function begin(id, people) {
     const game = GAMES[id], lots = drawLots(game.seats), s = game.create(firstDealer(lots.at(-1)));
     const players = shuffled(people, fair).map(({ account, avatar }) => ({ id: account, name: sql("SELECT name FROM accounts WHERE id = ?").get(account).name, avatar }));
-    if (players.length < game.seats) players.push({ id: null, bot: shuffled(FIGURES.filter((x) => rosterOf(id).includes(x)))[0] });
+    if (players.length < game.seats) players.push({ id: null, bot: shuffled(FIGURES.filter((x) => ROSTER.includes(x)))[0] });
     const none = (value) => players.map(() => value);
     const m = { v: V, id: `${now().toString(36)}-${Math.floor(fair() * 36 ** 6).toString(36).padStart(6, "0")}`, game: id, at: now(), players, s, lots, rounds: [], steps: [], since: now(), until: 0, botAt: 0,
       missed: none(0), away: none(false), quit: none(false), gone: none(null), idle: null, over: null };
