@@ -122,7 +122,7 @@ test("Wer genannt werden will, steht auch auf dem Bild eines geteilten Decks", (
 test("Kein Name in einer Schleife der Shader verdeckt ihren Zähler", async () => {
   // Erlaubt ist das, aber mit einem continue darin zählt Safari auf Apples Geräten dann den falschen hoch und lehnt den ganzen Shader ab. So fehlte die „Jahreszeit“ bis Version 328
   const { FRAGMENTS } = await import("../js/foil-glsl.js"), { SHADERS } = await import("../js/room-glsl.js");
-  const all = [...Object.entries(FRAGMENTS), ...Object.entries(SHADERS).flatMap(([id, s]) => ["bake", "paint", "season"].map((part) => [`Raum ${id}, ${part}`, s[part]]))];
+  const all = [...Object.entries(FRAGMENTS), ...Object.entries(SHADERS).flatMap(([id, s]) => ["bake", "paint", "season"].map((part) => [`Raum ${id}, ${part}`, s[part]])), ["Hintergrund", read("js/sheer.js")]];
   const end = (s, i, open, close) => { for (let deep = 0; i < s.length; i++) { if (s[i] === open) deep++; else if (s[i] === close && !--deep) return i; } };
   let loops = 0;
   for (const [id, source] of all) {

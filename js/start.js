@@ -2,8 +2,8 @@
 // Einstellungen …). Das ist mehr als die Hälfte des Programms, und beim ersten Besuch mit langsamer Verbindung soll niemand darauf warten, etwas zu sehen.
 // Was man inzwischen antippt, wird nachgeholt, sobald es geht. Darum gilt: Hier steht nur, was die Startseite selbst braucht, und keine Datei, die von hier aus geladen
 // wird, darf app.js, game-table.js, viewer.js oder settings.js importieren; tests/projekt.test.mjs prüft das.
+import { setupBreeze } from "./breeze.js";
 import { DECK } from "./cards.js";
-import { setupClouds } from "./clouds.js";
 import { applyIcon, applyTheme, applyWorn } from "./designs.js";
 import { setupGarden } from "./garden.js";
 import { startHomeHand } from "./home-hand.js";
@@ -34,7 +34,7 @@ applyWorn();
 applyIcon();
 setupTrays();
 setupGarden();
-setupClouds();
+setupBreeze();
 if (!location.hash || /^#(freund|deck)\//.test(location.hash)) first = showHome(); // auch hinter einer Einladung und einem geteilten Deck liegt die Startseite
 
 let tapped = null;

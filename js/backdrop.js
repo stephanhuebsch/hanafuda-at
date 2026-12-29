@@ -16,6 +16,7 @@ let wish = null; // { id, night, black, preview }
 let shown = null; // das Bild, das zu sehen ist: { id, night, W, H, k, y, name }
 let planned = null; // … und das, das zu sehen sein soll
 let url = null; // seine Adresse, falls sie wieder freizugeben ist
+let source = null; // die Bilddatei dazu
 let work = null; // der laufende Auftrag: { name, stop }; was ein älterer noch liefert, kommt zu spät
 
 export const picture = () => shown;
@@ -66,17 +67,18 @@ export function layout(W, H) {
 
 // ---------- Zeichnen ----------
 // Jeder Auftrag bekommt einen eigenen Worker, der danach endet und seinen Speicher freigibt
-export function drawPrint({ id, night, W, H, k, parts }, started) {
+export function drawPrint({ id, night, W, H, k, parts, motion }, started) {
   return new Promise((done, failed) => {
     const worker = new Worker(import.meta.resolve("./prints.js")); // resolve: samt ?v= aus der Import Map
     worker.onmessage = ({ data }) => { worker.terminate(); done(data); };
     worker.onerror = (e) => { worker.terminate(); failed(e); };
     started?.(worker);
-    worker.postMessage({ id, night, W, H, k, parts, garden: layout(W, H) });
+    worker.postMessage({ id, night, W, H, k, parts, motion, garden: layout(W, H) });
   });
 }
 
-// Die Einzelteile der Mondnacht [{ x, y, image }], zuerst der Himmel, für js/clouds.js; at ist picture(). Auch sie bleiben im Speicher, sonst müsste jeder Start der App sie neu zeichnen: eine Datei, in der
+// Für die Bewegung auf der Startseite (js/breeze.js), at ist picture():
+// Die Einzelteile der Mondnacht [{ x, y, image }], zuerst der Himmel. Auch sie bleiben im Speicher, sonst müsste jeder Start der App sie neu zeichnen: eine Datei, in der
 // ersten Zeile steht je Teil [x, y, Länge, Art], dahinter kommen die Bilder
 export async function drawParts(at) {
   let file = await within(3000, stored(at.name, "teile")).catch(() => undefined);
@@ -89,6 +91,10 @@ export async function drawParts(at) {
   let from = new Blob([head]).size + 1;
   return Promise.all(JSON.parse(head).map(async ([x, y, size, type]) => ({ x, y, image: await createImageBitmap(file.slice(from, from += size, type)) })));
 }
+// Was sich im Bild bewegen kann, s. js/sheer.js. Dafür geht die Zeichnung alle Schritte durch, druckt aber nichts
+export const motionOf = async (at) => (await drawPrint({ ...at, motion: true })).moves;
+// Das fertige Bild, davon die obersten Zeilen
+export const pixelsOf = async ({ name, W, k }, rows) => (shown?.name === name && source ? createImageBitmap(source, 0, 0, Math.round(W * k), rows) : null);
 
 // ---------- Zeigen ----------
 function measure() {
@@ -106,8 +112,9 @@ function plan() {
   return { id, night, W, H, k, y: now.y, name: nameOf({ id, night, W, H, k }) };
 }
 
-function put(next, address) {
+function put(next, address, blob = null) {
   const { style } = root, old = url;
+  source = blob;
   url = address?.startsWith("blob:") ? address : null;
   if (next) {
     style.setProperty("--bild", `url("${address}")`);
@@ -142,7 +149,7 @@ async function update(tries = 0) {
     if (work !== me) return;
     if (there) {
       work = null;
-      put(next, address(next.name));
+      put(next, address(next.name), blob);
       keep(next.name);
       return;
     }
@@ -167,7 +174,7 @@ async function update(tries = 0) {
   keep(next.name, known ? undefined : blob);
   if (work !== me) { URL.revokeObjectURL(fresh); return; }
   work = null;
-  put(next, fresh);
+  put(next, fresh, blob);
 }
 
 // Zurück in der App: Was beim Weggehen noch in Arbeit war, kommt vielleicht nie an, also neu beginnen. Auch ein fertiges Bild kann

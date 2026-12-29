@@ -103,12 +103,15 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Nadel und Blattmetall, als Worker ohne `import`, genau in Bildschirmgröße und in zwei Fassungen, für Tag und Nacht.
   `js/backdrop.js` gibt die Aufträge, zeigt das Bild und speichert die letzten zwölf im Cache `hanafuda-bilder`, den `sw.js` bei
   Updates stehen lässt. Bis das Bild fertig ist, steht dort die Vorschau aus `backgrounds/klein/`; schlägt das Zeichnen fehl,
-  bleibt sie. Fast die ganze Zeit fürs Zeichnen vergeht in `ink()`: Dort zählt jede Rechnung, und neue Felder müssen immer dieselbe Art haben, sonst übersetzt der Browser die Funktion ständig neu, und alles
-  dauert doppelt so lang. Hintergründe bewegen sich nicht, nur im Steingarten kann man selbst Linien rechen (`js/garden.js`), und bei „Mondnacht“ ziehen am Startbildschirm
-  langsam die Wolken (`js/clouds.js`: eine Ebene über dem stehenden Bild, die mit ihm anfangs Punkt für Punkt übereinstimmt; am Spieltisch stehen sie; sie liegen neben dem Bild im Speicher, sonst entstünden sie bei jedem Start neu). Ändert sich
+  bleibt sie. Hintergründe bewegen sich nur auf der Startseite und nur ganz leicht (s. unten); im Steingarten kann man selbst Linien rechen (`js/garden.js`). Fast die ganze Zeit fürs Zeichnen vergeht in
+  `ink()`: Dort zählt jede Rechnung, und neue Felder müssen immer dieselbe Art haben, sonst übersetzt der Browser die Funktion ständig neu, und alles dauert doppelt so lang. Ändert sich
   etwas an der Zeichnung: `EDITION` in `js/backdrop.js` erhöhen, sonst sehen alle weiter ihr gespeichertes Bild, und die
   Vorschauen mit `tools/vorschauen/` neu zeichnen. Jedes Bild muss quer wie hoch stimmen; am Handy beginnt es bei `--y` unter der
   roten Leiste, und alle Kartenplätze sollen auf Matte und Tatami liegen
+- **Bewegung hinter der Startseite** (`js/breeze.js`, nach und nach geladen; `WAYS` sagt, bei welchen Hintergründen): eine Ebene über dem stehenden Bild, die mit ihm anfangs Punkt für Punkt übereinstimmt. Am Spieltisch, unter
+  Sammlung und Gegnerwahl und mit „Bewegung reduzieren“ steht alles. „Mondnacht“ hat Wolken als einzelne Bilder (`js/clouds.js`; sie liegen neben dem Bild im Speicher, sonst entstünden sie bei jedem Start neu). Bei allen
+  anderen verbiegt ein Shader das fertige Bild (`js/sheer.js`); wo sich was bewegt, steht als `S.moves` in der Szene in `js/prints.js`. Es soll so langsam und klein sein, dass man es kaum bemerkt. Was neben einer solchen
+  Stelle liegt, wird ein wenig mitgezogen: Gleichmäßige Muster und Kreise (der Augustmond) verraten das sofort, dort lieber nichts bewegen. Neues quer und hoch ansehen, die Differenz zum stehenden Bild hilft
 - **Zwölf Monate** (`monate`): Die Motive stehen wie die Zahlen einer Uhr am Rand, jedes mit den Wurzeln nach außen; hochkant liegen 1, 5, 7 und 11 in den Ecken, quer
   2, 4, 8 und 10. Die Umrisse der Figuren stehen in `backgrounds/monate.json`, gemacht von `tools/monate/` aus den klassischen Karten (CC BY-SA 4.0).
   Gedruckt werden sie mit `clean`: Farbe und Linien in einem Druck, ohne raue Kante; getrennt gedruckt verrutschen sie, und am Rand bleiben helle Reste stehen

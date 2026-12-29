@@ -257,7 +257,7 @@ class Sheet {
   // W, H: Maße in CSS-Pixeln; k: Bildpunkte je CSS-Pixel · of, ax, ay: ein durchsichtiger Ausschnitt des Blatts of, der dort bei ax, ay (in Bildpunkten)
   // beginnt. Was man darauf druckt, sieht genauso aus wie auf dem ganzen Blatt
   constructor(W, H, k, { night = false, garden = null, of = null, ax = 0, ay = 0 } = {}) {
-    Object.assign(this, { W, H, k, w: Math.round(W * k), h: Math.round(H * k), landscape: W > H, min: Math.min(W, H), garden, of, ax, ay });
+    Object.assign(this, { W, H, k, w: Math.max(1, Math.round(W * k)), h: Math.max(1, Math.round(H * k)), landscape: W > H, min: Math.min(W, H), garden, of, ax, ay });
     R = dice(7);
     this.image = new ImageData(this.w, this.h);
     this.c = new OffscreenCanvas(this.w, this.h).getContext("2d", { willReadFrequently: true });
@@ -603,6 +603,13 @@ SCENES.susuki = (S) => {
   // Rispen vor dem roten Himmel
   const panicles = landscape ? [[.9, .5, -.16], [.935, .62, -.1], [.965, .46, -.2], [.99, .57, -.12], [1.01, .66, -.17], [.03, .4, .16], [.065, .3, .2]] : [[.9, .36, -.2], [.97, .42, -.16], [1.02, .34, -.24], [.04, .26, .2]];
   const swing = ([x, h, n]) => { const u = x * W, o = crest(clamp(u, 0, W)) + 40, l = h * H * .8 + 40, d = n * l; return [[u, o], [u + d * .12, o - l * .4], [u + d * .42, o - l * .75], [u + d, o - l]]; };
+  // Die Gänse schweben, und quer wiegen sich die Gräser rechts. Die übrigen stehen vor dem Mond, und dessen Rand würde mitwackeln
+  const flock = landscape ? [[W * .69, H * .17, 1.15, -.1], [W * .84, H * .15, 1, -.03], [W * .64, H * .33, .82, -.14]] : [[W * .82, H * .12, .62, -.12], [W * .6, H * .085, .5, -.05]];
+  S.moves = flock.map(([x, y, s], i) => ({ at: [x - 10 * s, y - 18 * s, 112 * s, 92 * s], pivot: [x, y], turn: .012, lift: 3.4 * s, core: .62, T: 6.4 + i, f: i * .3 }));
+  if (landscape) {
+    const g = panicles.filter((r) => r[2] < 0).map(swing), mean = (i) => [0, 1].map((q) => g.reduce((sum, p) => sum + p[i][q], 0) / g.length), a = mean(0), b = mean(3);
+    S.moves.push({ a: [mix(a[0], b[0], .1), mix(a[1], b[1], .1)], b, wide: Math.max(...g.map((p) => Math.abs(p[3][0] - b[0]))) * 1.3 + 150, far: 8, T: 6.8, f: .2 });
+  }
   S.print("#211d28", { gaps: .05, edge: 0 }, (c) => panicles.forEach((r) => line(c, swing(r), 3.4, { lead: 0, trail: .5 })));
   const plume = (c, w, dx) => {
     for (const r of panicles) {
@@ -615,7 +622,7 @@ SCENES.susuki = (S) => {
   };
   S.print("#e0cda6", { gaps: .08, edge: 0, v: [1.4, -1] }, (c) => plume(c, 3.6, 0));
   S.print("#211d28", { gaps: .1, edge: 0 }, (c) => plume(c, 1.5, 1));
-  geese(S, landscape ? [[W * .69, H * .17, 1.15, -.1], [W * .84, H * .15, 1, -.03], [W * .64, H * .33, .82, -.14]] : [[W * .82, H * .12, .62, -.12], [W * .6, H * .085, .5, -.05]]);
+  geese(S, flock);
 };
 
 // Seigaiha, mit der Schablone auf Indigo gedruckt: Jeder Bogen ist einzeln geschnitten
@@ -666,7 +673,11 @@ function carp(head, points, L) {
     return { edge: curve([q(-.02, .02), q(.09, .05), q(.19, .115), q(.285, .15), q(.25, .085), q(.185, .01), q(.24, -.05), q(.3, -.115), q(.19, -.09), q(.09, -.045), q(-.02, -.02)], false, 4), rays: [.12, .085, .05, -.04, -.07, -.095].map((a) => [q(.03, a * .2), q(.13, a * .62), q(.22, a)]) };
   })();
   const contour = curve([...[...thick].reverse().map(([t, u]) => P(t, u)), ...thick.map(([t, u]) => P(t, -u))], false, 4); // am Schwanz offen
-  return { P, wide, body, contour, tail, fins: [fin(.2, 1, .15, 1), fin(.2, -1, .15, 1), fin(.52, 1, .085, .8), fin(.52, -1, .085, .8)], L };
+  // Für js/sheer.js: Jede Flosse biegt sich vom Ansatz zu ihrer fernsten Stelle, der Schwanz erst vom Rücken, dann noch einmal ein wenig später an der Spitze
+  const far = (p, [x, y]) => p.reduce((m, q) => (Math.hypot(q[0] - x, q[1] - y) > Math.hypot(m[0] - x, m[1] - y) ? q : m)), fan = (t, s, size, T, f) => ({ a: P(t + .03, s * wide(t) * .75), b: far(fin(t, s, size, size > .1 ? 1 : .8).edge, P(t + .03, s * wide(t))), wide: size * L * .95, far: s * size * L * .13, T, f });
+  const end = P(.88, 0), ahead = P(1, 0), h = Math.hypot(ahead[0] - end[0], ahead[1] - end[1]), tip = [end[0] + (ahead[0] - end[0]) / h * .29 * L, end[1] + (ahead[1] - end[1]) / h * .29 * L];
+  const moves = (f) => [{ a: P(.5, 0), b: tip, wide: .3 * L, far: .034 * L, T: 7, f }, { a: P(.9, 0), b: tip, wide: .22 * L, far: .022 * L, T: 7, f: f - .17 }, fan(.2, 1, .15, 5.6, f + .2), fan(.2, -1, .15, 5.6, f + .35), fan(.52, 1, .085, 4.9, f + .6), fan(.52, -1, .085, 4.9, f + .1)];
+  return { P, wide, body, contour, tail, moves, fins: [fin(.2, 1, .15, 1), fin(.2, -1, .15, 1), fin(.52, 1, .085, .8), fin(.52, -1, .085, .8)], L };
 }
 SCENES.koiteich = (S) => {
   const { W, H, landscape, min } = S, L = clamp(min * .5, 210, 430);
@@ -688,6 +699,7 @@ SCENES.koiteich = (S) => {
     ? [carp([W * .945, H * .1], [[W * .945 - L * .13, H * .1 + L * .2], [W * .945 - L * .2, H * .1 + L * .46], [W * .945 - L * .36, H * .1 + L * .68], [W * .945 - L * .6, H * .1 + L * .8]], L), carp([W * .045, H * .86], [[W * .045 + L * .22, H * .86 - L * .1], [W * .045 + L * .42, H * .86 - L * .28], [W * .045 + L * .5, H * .86 - L * .54], [W * .045 + L * .44, H * .86 - L * .8]], L * .94)]
     : [carp([W * .9, H * .11], [[W * .9 - L * .16, H * .11 + L * .2], [W * .9 - L * .22, H * .11 + L * .48], [W * .9 - L * .4, H * .11 + L * .7], [W * .9 - L * .62, H * .11 + L * .78]], L), carp([W * .06, H * .82], [[W * .06 + L * .22, H * .82 - L * .12], [W * .06 + L * .4, H * .82 - L * .32], [W * .06 + L * .46, H * .82 - L * .56], [W * .06 + L * .36, H * .82 - L * .8]], L)];
   const [A, B] = fish;
+  S.moves = [...A.moves(0), ...B.moves(.45)];
   // Der Mond liegt zerbrochen auf dem Wasser
   S.atNight(() => S.print("#e6e3c6", { opacity: .62, gaps: .1, edge: 0, glow: .55 }, (c) => {
     const mx = W * (landscape ? .36 : .4), my = H * (landscape ? .27 : .56), r = S.min * (landscape ? .1 : .13);
@@ -1053,6 +1065,10 @@ SCENES.kirschzweig = (S) => {
   // Einige Blätter sind schon gefallen, alle in Windrichtung
   const falling = landscape ? [[.52, .27, .4], [.45, .4, 1.1], [.56, .52, 2], [.36, .24, .1], [.4, .71, 2.6], [.68, .64, .8], [.8, .82, 1.6], [.6, .88, .2]] : [[.3, .3, .4], [.62, .47, 1.6], [.2, .5, 2.2], [.78, .6, .3], [.7, .84, 1]];
   const fp = falling.map(([x, y, a]) => curve(place([[0, 0], [.4, .32], [.85, .3], [.96, .1], [.84, 0], [.97, -.12], [.8, -.3], [.38, -.28]], x * W, y * H, g * .82, a, g * .6), true, 3));
+  // Die Äste wippen ganz leicht, die gefallenen Blätter schweben
+  const [[ax, ay], [bx, by]] = [A([[.32, .2]])[0], B([[.32, .32]])[0]];
+  S.moves = [{ at: [ax, ay, u * .62, u * .42], pivot: [W + 14, 44], turn: .008, core: .55, T: 8, f: 0 }, { at: [bx, by, v * .6, v * .5], pivot: [-16, H - v * .28], turn: -.009, core: .5, T: 7.4, f: .4 },
+    ...falling.map(([x, y], i) => ({ at: [x * W, y * H, g * 1.7, g * 1.7], pivot: [x * W, y * H - g * .6], turn: .07, lift: g * .05, core: .4, T: 7 + i % 4 * .8, f: i * .29 }))];
   S.print("#dcb0ad", { glow: .45, gaps: .06 }, (c) => fp.forEach((p) => area(c, p)));
   S.print("#3c1524", { gaps: .14, edge: 0, opacity: .8, v: [-.8, .7] }, (c) => fp.forEach((p) => outline(c, p, 1.3, { smooth: false })));
 };
@@ -1084,6 +1100,8 @@ SCENES.bambus = (S) => {
     : [[0, .18, 1, [[.45, .06, 5, 1], [1.1, .34, 3, .8]]], [1, .12, -1, [[.5, .08, 5, 1], [1.2, .36, 4, .8]]], [1, .56, -1, [[.45, .06, 4, .9]]], [0, .7, 1, [[.45, .06, 4, .9]]]]
   ).map(([i, y, s, tufts]) => { const [x, w, n] = middle[i], q = H - y * H; return { s, tufts, x: x * W + n * q + q * q * n * .00035 + s * w * .46, y: y * H }; });
   const bl = clamp(S.min * .15, 60, 130);
+  // Das Laub wippt an seinen Zweigen
+  S.moves = twigs.map((z, i) => { const u = z.tufts.at(-1)[0] + .55, v = z.tufts.at(-1)[1] + .45; return { at: [z.x + z.s * u * bl * .62, z.y + v * bl * .6, bl * (u * .62 + .45), bl * (v * .6 + .75)], pivot: [z.x, z.y], turn: .034 * z.s, core: .45, T: 6 + i % 3 * .7, f: i * .37 }; });
   S.print("#0d1a16", { opacity: .45, v: [8, 7], gaps: .08 }, (c) => front.flat().forEach(([a, , d, w]) => area(c, [[a[0] - w / 2, a[1]], [d[0] - w / 2, d[1]], [d[0] + w / 2, d[1]], [a[0] + w / 2, a[1]]])));
   S.print("#5f8048", { opacity: .98, gaps: .02, edge: 0 }, (c) => front.flat().forEach(([a, b, d, w]) => { brush(c, [a, b, d], w, { dry: .34, wide, hair: 2, loaded: .5 }); brush(c, [a, b, d], w * .96, { dry: .5, wide, hair: 2.2, loaded: .3 }); }));
   S.print("#a9b76d", { glow: .2, opacity: .8, gaps: .06, edge: 0, v: [-1, 0] }, (c) => front.flat().forEach(([a, b, d, w]) => brush(c, [a, b, d].map(([x, y]) => [x - w * .2, y]), w * .36, { dry: .95, wide, hair: 1.8, loaded: .1 })));
@@ -1414,12 +1432,18 @@ SCENES.laternen = (S) => {
     }));
     S.print("#d19a3f", { glow: .7, gaps: .07, edge: 0 }, (c) => l.forEach((q) => { for (let i = -2; i <= 2; i++) line(c, part(q, [[i * .012, .6], [i * .02, .72], [i * .034, .9 + .03 * wobble(i, 3)]]), 1.7 * (q.b / 60) ** .5, { lead: 0, trail: .2 }); }));
   };
-  printRow(row(back, .05), back, true);
+  // Jede hängt an ihrer Schnur und schaukelt, die kleinen hinten schneller; der Luftzug kommt von links
+  const swing = (q, i) => { const s = q.h * 1.02 + q.b * .1; return { at: [q.x, q.y + q.h * .7, q.b * 1.12, s], pivot: [q.x, q.y - 13 * e * q.b / 96], turn: .03, core: .5, T: 4.6 + q.h / e * .022, f: -q.x / W * .8 + (i % 3) * .07 }; };
+  const behind = row(back, .05);
+  S.moves = behind.map(swing);
+  printRow(behind, back, true);
   // Dächer der Buden und des Schreins
   const roof = (x, y, b, h) => [[x - b, y], [x - b * .72, y - h * .3], [x - b * .42, y - h * .75], [x - b * .34, y - h], [x + b * .34, y - h], [x + b * .42, y - h * .75], [x + b * .72, y - h * .3], [x + b, y], [x + b * .8, y + 6], [x + b * .76, H + 20], [x - b * .76, H + 20], [x - b * .8, y + 6]];
   S.print("#35203c", { texture: woodgrain, force: .2, gaps: .05 }, (c) => { for (const [x, y, b, h] of landscape ? [[.3, .95, .1, .06], [.62, .94, .12, .07], [.8, .965, .08, .05]] : [[.35, .95, .2, .03], [.75, .94, .22, .04]]) area(c, roof(x * W, y * H, b * W, h * H)); });
   S.print("#1a1224", { texture: woodgrain, force: .15, gaps: .05, v: [1, -1] }, (c) => { for (const [x, y, b, h] of landscape ? [[.08, .925, .15, .11], [.95, .93, .13, .1], [.46, .99, .1, .06]] : [[.05, .94, .3, .05], [1, .93, .28, .055]]) { area(c, roof(x * W, y * H, b * W, h * H)); c.fillRect((x - b * .36) * W, (y - h) * H - 5, b * .72 * W, 6); } });
-  printRow(row(front, .07), front, false);
+  const before = row(front, .07);
+  S.moves.push(...before.map(swing));
+  printRow(before, front, false);
 };
 
 // Blattmetall: quadratische Blättchen, von Hand gelegt. An den Nähten liegen zwei übereinander, an schadhaften Stellen schaut der Grund durch
@@ -1627,6 +1651,9 @@ SCENES.weide = (S) => {
   const rods = [], rod = (x, l, d, f) => rods.push({ f, p: curve([[x * W, -12], [x * W + d * .12 * l * H, l * H * .3], [x * W + d * .3 * l * H, l * H * .65], [x * W + d * .28 * l * H, l * H]], false, 6) });
   for (const [x, l, d] of landscape ? [[.02, .66, .1], [.06, .5, .12], [.095, .78, .08], [.14, .42, .12], [.18, .56, .1], [.235, .34, .12], [.29, .24, .14], [.6, .2, .12], [.66, .3, .1], [.71, .24, .12], [.755, .44, .08], [.8, .36, .1], [.84, .6, .06], [.885, .48, .08], [.925, .74, .05], [.985, .58, .06]] : [[.03, .5, .06], [.1, .36, .08], [.17, .44, .06], [.25, .24, .08], [.35, .16, .1], [.66, .16, .08], [.74, .26, .07], [.82, .38, .05], [.9, .3, .06], [.97, .46, .04]]) rod(x, l, d, 1);
   for (let i = 0; i < (landscape ? 15 : 9); i++) rod(between(0, 1), between(.14, .46) * (Math.abs(i / (landscape ? 14 : 8) - .5) + .5), between(.04, .14), 0);
+  // Die Zweige schwingen wie ein Vorhang, durch den ein Luftzug geht: [Mitte, Länge, Breite]
+  S.moves = (landscape ? [[.03, .66, .05], [.095, .78, .045], [.16, .56, .05], [.235, .34, .05], [.29, .24, .04], [.6, .2, .05], [.66, .3, .045], [.71, .24, .045], [.755, .44, .045], [.805, .48, .045], [.845, .6, .04]] : [[.03, .5, .12], [.17, .44, .13], [.32, .24, .13], [.66, .18, .13], [.8, .38, .13]])
+    .map(([x, l, b], i) => ({ a: [x * W, -H * .05], b: [(x + .02) * W, l * H], wide: b * W * 1.25, far: clamp(l * H * .022, 3, 9), T: 7.4, f: -x * 1.1 + i % 2 * .05 }));
   // Schmale Blätter, abwechselnd links und rechts, manche fehlen, manche hängen fast gerade
   for (const r of rods) { r.leaf = []; let path = 0, until = 5, q = 1; for (let i = 1; i < r.p.length; i++) { path += Math.hypot(r.p[i][0] - r.p[i - 1][0], r.p[i][1] - r.p[i - 1][1]); if (path < until) continue; path = 0; until = between(7, 17) * e; q = R() < .82 ? -q : q; const t = i / r.p.length, l = mix(46, 27, t) * e * (r.f ? 1 : .8) * between(.62, 1.2), a = Math.PI / 2 - q * between(.12, .78); r.leaf.push([r.p[i], l, a, q]); } }
   const foliage = (c, f, w) => { for (const r of rods) if (r.f === f) for (const [[x, y], l, a, q] of r.leaf) line(c, [[x, y], [x + Math.cos(a) * l * .5 + q * 2 * e, y + Math.sin(a) * l * .42], [x + Math.cos(a) * l * .92, y + Math.sin(a) * l]], w * e, { lead: .3, trail: .75, z: .15 }); };
@@ -2317,8 +2344,15 @@ const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 
 // ---------- Auftrag ----------
 // id, night: welches Bild · W, H: Größe in CSS-Pixeln · k: Bildpunkte je CSS-Pixel · garden: wo die Steine liegen, s. layout() in js/backdrop.js.
 // Antwort: { blob }, mit parts stattdessen Einzelteile. Steingarten: Sand, Rille, Lichtkante und Steine, zum Rechen · Mondnacht: parts, zuerst der Himmel ohne
-// Wolken, dann jede Wolkenbank { x, y, blob }, für js/clouds.js
-async function work({ id, night, W, H, k, garden, parts }) {
+// Wolken, dann jede Wolkenbank { x, y, blob }, für js/clouds.js. Mit motion nur { moves }: was sich bewegen kann, für js/sheer.js
+async function work({ id, night, W, H, k, garden, parts, motion }) {
+  if (motion) { // auf einem Blatt mit einem einzigen Bildpunkt, das nie bedruckt wird: So geht es schnell
+    const S = new Sheet(W, H, 1 / Math.max(W, H), { garden });
+    S.dry = true;
+    SCENES[id](S);
+    postMessage({ moves: S.moves });
+    return;
+  }
   if (DRAWN[id]) DRAWING = await (await fetch(new URL(`../backgrounds/${DRAWN[id]}.json${self.location.search}`, self.location.href))).json(); // samt ?v=
   const S = new Sheet(W, H, k, { night, garden });
   S.parts = parts;

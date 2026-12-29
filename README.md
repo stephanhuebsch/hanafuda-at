@@ -56,7 +56,7 @@ one of five finishes: pearl sheen, gold dust, cracked ice, gold lacquer and, the
 blossoms falling in March and maple leaves in October.
 
 - **36 card designs:** classic, ukiyo-e, origami, Bauhaus, manga, neon, pixel art and more
-- **Backgrounds, card sleeves, profile pictures and accessories:** all for coins you earn by playing. Nothing costs real money
+- **Backgrounds, card sleeves, profile pictures and accessories:** all for coins you earn by playing. Nothing costs real money. Some backgrounds move ever so slightly on the home page: Clouds drift by, lanterns sway and koi fan their fins
 - **Card collection:** Look at all 48 cards up close, compare the designs and build your own deck from them. You can share it as a link or a picture. On a phone or tablet, the card tilts along with your device
 - **Things to touch:** Drink up the matcha, finish the ramen, rake the gravel of the rock garden, or throw all 48 cards around on the playground
 - **More than 140 achievements** and detailed statistics
