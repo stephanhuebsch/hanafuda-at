@@ -105,7 +105,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Updates stehen lässt. Bis das Bild fertig ist, steht dort die Vorschau aus `backgrounds/klein/`; schlägt das Zeichnen fehl,
   bleibt sie. Fast die ganze Zeit fürs Zeichnen vergeht in `ink()`: Dort zählt jede Rechnung, und neue Felder müssen immer dieselbe Art haben, sonst übersetzt der Browser die Funktion ständig neu, und alles
   dauert doppelt so lang. Hintergründe bewegen sich nicht, nur im Steingarten kann man selbst Linien rechen (`js/garden.js`), und bei „Mondnacht“ ziehen am Startbildschirm
-  langsam die Wolken (`js/clouds.js`: eine Ebene über dem stehenden Bild, die mit ihm anfangs Punkt für Punkt übereinstimmt; am Spieltisch stehen sie). Ändert sich
+  langsam die Wolken (`js/clouds.js`: eine Ebene über dem stehenden Bild, die mit ihm anfangs Punkt für Punkt übereinstimmt; am Spieltisch stehen sie; sie liegen neben dem Bild im Speicher, sonst entstünden sie bei jedem Start neu). Ändert sich
   etwas an der Zeichnung: `EDITION` in `js/backdrop.js` erhöhen, sonst sehen alle weiter ihr gespeichertes Bild, und die
   Vorschauen mit `tools/vorschauen/` neu zeichnen. Jedes Bild muss quer wie hoch stimmen; am Handy beginnt es bei `--y` unter der
   roten Leiste, und alle Kartenplätze sollen auf Matte und Tatami liegen
@@ -310,7 +310,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 
 - **`python3 tests/alle.py`** führt alle Tests aus, ein paar Minuten lang (braucht Playwright für Python und Node ab 24); `tests/alle.py schnell` nur die ohne Browser, `tests/alle.py suche konto`
   nur diese Dateien. Geht einer erst beim zweiten Mal durch, steht am Ende, woran er zuerst gescheitert ist: nachgehen, es kann ein Fehler sein, der nur manchmal auftritt. Vor jedem Push alle. Die schnellen laufen auch auf GitHub vor dem Veröffentlichen, und scheitert dort einer, geht nichts online.
-  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Räume hinter den Karten.
+  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Räume hinter den Karten, die Hintergründe.
 - **Neuer Test:** Jeder bekommt einen eigenen Server mit leerer Datenbank (`tests/helfer.py`). Mit `until()` auf etwas warten, nie eine feste Zeit, außer eine Bewegung hat kein Ende, das man
   sehen kann. Wer einen Fehler behebt, schreibt zuerst den Test, der ihn zeigt.
 - Im Hauptordner `python3 -m http.server 8000` starten und `http://localhost:8000/` öffnen. Über `file://` läuft die App nicht.

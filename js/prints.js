@@ -949,7 +949,7 @@ SCENES.mondnacht = (S) => {
       return [part];
     });
     R = keep;
-    S.below = Math.ceil(Math.max(0, ...S.clouds.map((p) => p.ay + p.h)));
+    S.below = Math.min(S.h, Math.ceil(Math.max(1, ...S.clouds.map((p) => p.ay + p.h)) / 16) * 16); // ganze Kästchen des JPEG
   }
   clouds(S, woodgrain, (i) => !drifts(i));
   S.dry = !!S.parts; // die Berge liegen unter dem, was gebraucht wird
@@ -2316,8 +2316,8 @@ const BRIGHTNESS = { "marmor-weiss": .6, "tatami-beige": .72, "marmor-schwarz": 
 
 // ---------- Auftrag ----------
 // id, night: welches Bild · W, H: Größe in CSS-Pixeln · k: Bildpunkte je CSS-Pixel · garden: wo die Steine liegen, s. layout() in js/backdrop.js.
-// Antwort: { blob }, mit parts stattdessen Einzelteile. Steingarten: Sand, Rille, Lichtkante und Steine, zum Rechen · Mondnacht: der Himmel ohne
-// Wolken und die Wolkenbänke { x, y, image }, für js/clouds.js
+// Antwort: { blob }, mit parts stattdessen Einzelteile. Steingarten: Sand, Rille, Lichtkante und Steine, zum Rechen · Mondnacht: parts, zuerst der Himmel ohne
+// Wolken, dann jede Wolkenbank { x, y, blob }, für js/clouds.js
 async function work({ id, night, W, H, k, garden, parts }) {
   if (DRAWN[id]) DRAWING = await (await fetch(new URL(`../backgrounds/${DRAWN[id]}.json${self.location.search}`, self.location.href))).json(); // samt ?v=
   const S = new Sheet(W, H, k, { night, garden });
@@ -2331,9 +2331,9 @@ async function work({ id, night, W, H, k, garden, parts }) {
   }
   if (S.clouds) {
     for (const part of [S, ...S.clouds]) part.dusk(BRIGHTNESS[id]);
-    const sky = S.below ? await createImageBitmap(S.image, 0, 0, S.w, S.below) : null;
-    const clouds = await Promise.all(S.clouds.map(async (p) => ({ x: p.ax / k, y: p.ay / k, image: await createImageBitmap(p.image) })));
-    postMessage({ sky, clouds }, [sky, ...clouds.map((p) => p.image)].filter(Boolean));
+    // Der Himmel wird ein JPEG wie das ganze Bild und beginnt wie dieses links oben, bis auf die Wolken sind beide also Punkt für Punkt gleich
+    const file = (p, h, type) => { const c = new OffscreenCanvas(p.w, h); c.getContext("2d").putImageData(p.image, 0, 0); return c.convertToBlob({ type, quality: .92 }); };
+    postMessage({ parts: await Promise.all([{ x: 0, y: 0, blob: file(S, S.below, "image/jpeg") }, ...S.clouds.map((p) => ({ x: p.ax / k, y: p.ay / k, blob: file(p, p.h, "image/png") }))].map(async (p) => ({ ...p, blob: await p.blob }))) });
     return;
   }
   const out = {};

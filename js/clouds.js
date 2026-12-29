@@ -2,7 +2,7 @@
 // Der Hintergrund bleibt dabei das Bild aus js/backdrop.js, mit stehenden Wolken. Darüber liegt eine Ebene (.drift): der Himmel ohne Wolken und
 // jede Wolkenbank einzeln, alles aus js/prints.js und anfangs genau dort, wo es auch im Bild ist. Darum springt nichts, wenn sie kommt, und wenn
 // etwas nicht klappt, bleibt einfach das Bild. Am Spieltisch blendet sie sich aus.
-import { drawPrint, onPicture, picture } from "./backdrop.js";
+import { drawParts, onPicture, picture } from "./backdrop.js";
 import { calm } from "./motion.js";
 
 const SPEED = [1, .78, 1.25, .88, 1.12]; // die Bänke ziehen verschieden schnell, sonst wirkt es wie ein einziges Blatt
@@ -32,13 +32,13 @@ function plate(image, k, x, y) {
 
 async function build() {
   const at = picture(), me = ++turn;
-  const parts = await drawPrint({ ...at, parts: true }).catch(() => null);
-  if (!parts?.sky || me !== turn || picture() !== at) return;
-  const { W, H, k, y } = at, el = Object.assign(document.createElement("div"), { className: "drift" });
+  const parts = await drawParts(at).catch(() => null);
+  if (!parts || me !== turn || picture() !== at) return;
+  const [sky, ...banks] = parts, { W, H, k, y } = at, el = Object.assign(document.createElement("div"), { className: "drift" });
   el.setAttribute("aria-hidden", "true");
-  el.style.cssText = `top:${y}px;width:${W}px;height:${parts.sky.height / k}px`;
-  el.append(plate(parts.sky, k, 0, 0));
-  const moves = parts.clouds.map(({ x, y, image }, i) => {
+  el.style.cssText = `top:${y}px;width:${W}px;height:${sky.image.height / k}px`;
+  el.append(plate(sky.image, k, 0, 0));
+  const moves = banks.map(({ x, y, image }, i) => {
     const w = image.width / k, all = W + w, c = plate(image, k, x, y), left = (x + w) / all; // left: Anteil des Wegs bis ganz hinaus
     el.append(c);
     return c.animate([

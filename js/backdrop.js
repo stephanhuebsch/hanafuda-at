@@ -28,12 +28,12 @@ function parse(name) {
   const [, id, night, W, H, k, edition] = /^(.+?)(-nacht)?-(\d+)x(\d+)@([\d.]+)-(\d+)$/.exec(name) || [];
   return { id, night: !!night, W: +W, H: +H, k: +k, edition: +edition, name };
 }
-const address = (name) => new URL(`../backgrounds/druck/${name}.jpg`, import.meta.url).href;
+const address = (name, type = "jpg") => new URL(`../backgrounds/druck/${name}.${type}`, import.meta.url).href; // „teile“: s. drawParts()
 function names() {
   try { return JSON.parse(localStorage.getItem(NAMES)) || []; } catch { return []; }
 }
-const stored = async (name) => {
-  try { return await (await (await caches.open(CACHE)).match(address(name)))?.blob(); } catch { return undefined; }
+const stored = async (name, type) => {
+  try { return await (await (await caches.open(CACHE)).match(address(name, type)))?.blob(); } catch { return undefined; }
 };
 // Merkt sich, dass dieses Bild zuletzt zu sehen war, und wirft die ältesten hinaus
 async function keep(name, blob) {
@@ -42,7 +42,7 @@ async function keep(name, blob) {
     if (blob) await cache.put(address(name), new Response(blob, { headers: { "Content-Type": blob.type } }));
     const all = [name, ...names().filter((n) => n !== name && parse(n).edition === EDITION)].slice(0, KEPT);
     localStorage.setItem(NAMES, JSON.stringify(all));
-    const known = new Set(all.map(address));
+    const known = new Set(all.flatMap((n) => [address(n), address(n, "teile")]));
     for (const r of await cache.keys()) if (!known.has(r.url)) await cache.delete(r);
   } catch { /* kein Speicher: beim nächsten Mal neu zeichnen */ }
 }
@@ -74,6 +74,20 @@ export function drawPrint({ id, night, W, H, k, parts }, started) {
     started?.(worker);
     worker.postMessage({ id, night, W, H, k, parts, garden: layout(W, H) });
   });
+}
+
+// Die Einzelteile der Mondnacht [{ x, y, image }], zuerst der Himmel, für js/clouds.js; at ist picture(). Auch sie bleiben im Speicher, sonst müsste jeder Start der App sie neu zeichnen: eine Datei, in der
+// ersten Zeile steht je Teil [x, y, Länge, Art], dahinter kommen die Bilder
+export async function drawParts(at) {
+  let file = await within(3000, stored(at.name, "teile")).catch(() => undefined);
+  if (!file) {
+    const { parts } = await drawPrint({ ...at, parts: true });
+    file = new Blob([`${JSON.stringify(parts.map(({ x, y, blob }) => [x, y, blob.size, blob.type]))}\n`, ...parts.map((p) => p.blob)]);
+    try { await (await caches.open(CACHE)).put(address(at.name, "teile"), new Response(file)); } catch { /* kein Speicher: beim nächsten Mal neu zeichnen */ }
+  }
+  const [head] = (await file.slice(0, 4000).text()).split("\n");
+  let from = new Blob([head]).size + 1;
+  return Promise.all(JSON.parse(head).map(async ([x, y, size, type]) => ({ x, y, image: await createImageBitmap(file.slice(from, from += size, type)) })));
 }
 
 // ---------- Zeigen ----------
