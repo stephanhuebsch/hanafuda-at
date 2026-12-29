@@ -93,6 +93,19 @@ test("Jeder Text, den ein Skript mit festem Schlüssel holt, ist da", async () =
   for (const file of modules) for (const [, key] of read(file).replace(/^\s*\/\/.*$/gm, "").matchAll(/(?<![\w.$])t\("([\w.-]+)"/g)) assert.ok(key in de, `${file}: ${key}`);
 });
 
+test("Die KI rechnet nie lange am Stück", async () => {
+  const { judge, study } = await import(`${ROOT}js/ai.js`), { now } = performance, wait = globalThis.setTimeout;
+  let clock = 0, since = 0, longest = 0;
+  performance.now = () => clock;
+  globalThis.setTimeout = (go) => { longest = Math.max(longest, clock - since); since = clock; queueMicrotask(go); };
+  try {
+    const cards = [...Array(20).keys()], options = [...Array(12).keys()]; // ein langsames Gerät: 2 ms für jede Runde
+    await judge(cards, options, () => { clock += 2; return 0; }, 10);
+    await study(cards, options, () => { clock += 2; return [0, 0, 0]; }, 10);
+  } finally { performance.now = now; globalThis.setTimeout = wait; }
+  assert.ok(longest > 0 && longest < 8, `${longest} ms`);
+});
+
 test("Was der Server aus js/ benutzt, läuft ohne Browser", async () => {
   for (const file of ["capture", "deck", "koikoi-engine", "koikoi-ai", "hachihachi-engine", "hachihachi-ai", "ai", "opponents", "merge", "record", "hidden"]) await import(`../js/${file}.js`);
 });

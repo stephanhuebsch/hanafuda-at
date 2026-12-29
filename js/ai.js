@@ -8,7 +8,9 @@ import { DECK, shuffled } from "./deck.js";
 // games: durchgespielte Verläufe je Entscheidung · slip: so oft spielt sie stattdessen nach Gefühl ·
 // fog: wie unsicher dieses Gefühl ist, gemessen am Wert der Karten
 const TIME = 1200; // Millisekunden, länger denkt sie auch auf langsamen Geräten nicht nach
-const SLICE = 6; // Millisekunden am Stück, damit die Anzeige nicht stockt
+const SLICE = 5; // Millisekunden am Stück, damit die Anzeige nicht stockt. Auf die Uhr schaut sie nach jeder Runde und nicht erst, wenn alle Möglichkeiten
+// durch sind: Das können ein Dutzend sein, und auf langsamen Geräten dauert das länger als ein ganzes Bild
+const rest = () => new Promise((go) => setTimeout(go)); // lässt den Browser zeichnen
 
 export const month = (c) => c >> 2; // vier Karten je Monat hintereinander
 
@@ -33,14 +35,15 @@ export async function judge(unknown, options, run, games) {
   let n = 0;
   while (n < games) {
     const cards = shuffled(unknown);
-    options.forEach((o, i) => { value[i] += run(o, cards); });
-    n++;
-    const now = performance.now();
-    if (now > stop) break;
-    if (now > pause) {
-      await new Promise((go) => setTimeout(go));
-      pause = performance.now() + SLICE;
+    for (let i = 0; i < options.length; i++) {
+      value[i] += run(options[i], cards);
+      if (performance.now() > pause) {
+        await rest();
+        pause = performance.now() + SLICE;
+      }
     }
+    n++;
+    if (performance.now() > stop) break;
   }
   return value.map((x) => x / n);
 }
@@ -58,20 +61,19 @@ export async function study(unknown, options, run, games, ms = STUDY) {
   let n = 0;
   while (n < games) {
     const cards = shuffled(unknown);
-    options.forEach((o, i) => {
-      const [points, ended, chance] = run(o, cards);
+    for (let i = 0; i < options.length; i++) {
+      const [points, ended, chance] = run(options[i], cards);
       all[i][n] = points;
       won[i][n] = chance;
       if (ended > 0) mine[i]++;
       else if (ended < 0) theirs[i]++;
-    });
-    n++;
-    const now = performance.now();
-    if (now > stop) break;
-    if (now > pause) {
-      await new Promise((go) => setTimeout(go));
-      pause = performance.now() + SLICE;
+      if (performance.now() > pause) {
+        await rest();
+        pause = performance.now() + SLICE;
+      }
     }
+    n++;
+    if (performance.now() > stop) break;
   }
   const mean = (of) => { let x = 0; for (let k = 0; k < n; k++) x += of(k); return x / n; };
   const measured = (of) => { // of(i, k): was Möglichkeit i im Verlauf k gebracht hat
