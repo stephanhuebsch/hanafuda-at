@@ -11,8 +11,9 @@ import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 from ausgabe import *
-from figuren import BILDER, HIER, figur, schleife
+from figuren import BILDER, HIER, figur, gedicht
 from mon import alt
+from natur import spline
 
 ROT, PINK, ORANGE, GELB, GRUEN, TUERKIS, BLAU, LILA, WEISS = "#ff2b2b", "#ff4fa3", "#ff7a1f", "#ffc53d", "#2bff88", "#2be8e0", "#3f7dff", "#a45cff", "#ffe9d2"
 #       Kanji              Farbe    Beifarbe
@@ -195,6 +196,11 @@ class Schild:
         for cx, cy, w in ((x1 - r, y1 - r, 90), (x1 - r, y0 + r, 0), (x0 + r, y0 + r, -90), (x0 + r, y1 - r, -180)):
             p += [(cx + r * math.cos(math.radians(w - i * 10)), cy + r * math.sin(math.radians(w - i * 10))) for i in range(10)]
         return self.linie(p + [((x0 + x1) / 2 - auf / 2, y1)], farbe, dick)
+
+    def zug(self, p, x, y, k, farbe, dick=7, zu=False, sp=False):
+        """Eine gebogene Röhre durch die Punkte p, um k vergrößert an x, y"""
+        q = spline(np.array(p, float), 12, zu) * k * ((-1, 1) if sp else (1, 1)) + (x, y)
+        return self.linie(list(q) + ([q[0]] if zu else []), farbe, dick)
 
     def bogen(self, x, y, r, von, bis, farbe, dick=7):
         n = 90
@@ -403,13 +409,10 @@ def male(k):
         farbe = BLAU if SCHLEIFEN[m] == "blau" else ROT
         s.kasten(300, 120, W - 300, H - 120, farbe, 9, 40)
         if SCHLEIFEN[m] == "gedicht":
-            f = schleife(k)
-            q = np.array(f).astype(int)
-            t = (q[..., 3] > 250) & (q[..., :3].max(2) < 28) & (nd.distance_transform_edt(q[..., 3] > 128) > 22)
-            ys, xs = np.where(t)
-            im = Image.fromarray((t * 255).astype(np.uint8)).crop((int(xs.min()) - 5, int(ys.min()) - 5, int(xs.max()) + 6, int(ys.max()) + 6))
+            im = Image.fromarray((gedicht(k) > .5).astype(np.uint8) * 255)
+            im = im.crop(im.getbbox())
             h = 960
-            im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
+            im = im.resize((min(270, round(im.width * h / im.height)), h), Image.LANCZOS)
             l = stutze(mittellinie(np.pad(nd.gaussian_filter(np.array(im) / 255, 2) > .5, 12)), 8)
             s.setze(l, M, 650, WEISS, 7)
             stelle(s, m, M, 1290, 220, dick=5)
@@ -440,8 +443,7 @@ def t_grasmuecke(s, m):
 def t_kuckuck(s, m):
     s.bogen(500, 860, 380, 20, 200, GELB, 9).bogen(560, 740, 330, 52, 178, GELB, 9)
     s.setze(F("kuckuck", 700, 30, 70), 520, 700, ORANGE, 8, frei=14)
-    for x, h in ((190, 330), (800, 330)):
-        stelle(s, 4, x, h, 140, dick=5)
+    stelle(s, 4, 190, 330, 140, dick=5), stelle(s, 4, 830, 235, 105, dick=5)
 
 
 def t_bruecke(s, m):
@@ -459,14 +461,40 @@ def t_falter(s, m):
 
 
 def t_eber(s, m):
-    stelle(s, 7, 650, 440, 380, dick=6)
-    s.setze(F("eber", 780, 34, 60), 490, 960, ORANGE, 8, frei=10)
+    """Eigene Zeichnung: Rüssel, Hauer und Borstenkamm, sonst ist er als Röhre nur ein Sack mit Beinen"""
+    stelle(s, 7, 690, 360, 330, dick=6)
+    x, y, k = 95, 640, 7.9
+    s.zug([(3, 53), (1, 47), (5, 44), (15, 38), (22, 28), (32, 19), (47, 13), (64, 13), (80, 19), (90, 31), (93, 46), (91, 58)], x, y, k, ORANGE, 8)  # Stirn, Rücken, Hinterteil
+    s.zug([(3, 53), (9, 57), (19, 57), (27, 62)], x, y, k, ORANGE, 8)  # Kiefer
+    for a in ([(27, 62), (28, 72), (27, 82), (35, 82), (37, 72), (41, 65)], [(41, 65), (52, 68), (65, 66)], [(65, 66), (67, 74), (66, 82), (74, 82), (77, 73), (81, 65), (91, 58)]):
+        s.zug(a, x, y, k, ORANGE, 8)
+    s.zug([(24, 29), (25, 18), (33, 13), (36, 24), (31, 32)], x, y, k, ORANGE, 7)  # Ohr
+    s.linie([(x + k * a, y + k * b) for a, b in ((9, 41), (12, 49))], ORANGE, 6)
+    s.zug([(15, 57), (12, 51), (14, 45)], x, y, k, WEISS, 7)  # Hauer
+    s.bogen(x + 20.5 * k, y + 40 * k, 9, 0, 359.9, WEISS, 5)
+    for i, (a, b) in enumerate(((41, 12), (50, 10), (59, 10), (68, 12), (77, 16))):  # Borsten
+        s.linie([(x + k * a, y + k * b), (x + k * (a + 4.5), y + k * (b - 6.5))], ROT, 6)
+    for a in ([(45, 27), (56, 24), (67, 26)], [(50, 37), (62, 35), (74, 38)], [(47, 48), (58, 47), (70, 50)]):
+        s.zug(a, x, y, k, GELB, 5)
+    s.zug([(93, 42), (99, 45), (98, 53)], x, y, k, ORANGE, 6)
     s.linie([(100, 1330), (880, 1330)], GRUEN, 7)
 
 
+def gans(s, x, y, k, hoch=True, sp=False):
+    """Wildgans aus fünf Röhren; hoch: Flügel oben, sonst unten"""
+    s.zug([(12, 43), (17, 39), (23, 41), (34, 47), (46, 45), (62, 45), (80, 49), (97, 46)], x, y, k, ORANGE, 7, sp=sp)
+    s.zug([(97, 46), (84, 58), (66, 64), (48, 62), (34, 55), (22, 49), (12, 47)], x, y, k, ORANGE, 7, sp=sp)
+    s.linie([(x + (-1 if sp else 1) * k * a, y + k * b) for a, b in ((12, 43), (2, 47), (12, 47))], ROT, 7)
+    s.bogen(x + (-1 if sp else 1) * k * 17.5, y + k * 43.4, 5, 0, 359.9, WEISS, 4)
+    f = 1 if hoch else -.72
+    m = 45 if hoch else 62
+    s.zug([(47, m), (51, m - f * 24), (62, m - f * 42), (79, m - f * 50), (79, m - f * 40), (74, m - f * 31), (76, m - f * 22), (69, m - f * 13), (68, m)], x, y, k, ORANGE, 7, sp=sp)
+    s.zug([(56, m - f * 9), (60, m - f * 24), (68, m - f * 37)], x, y, k, GELB, 5, sp=sp)
+
+
 def t_gaense(s, m):
-    for x, y, b, f in ((600, 330, 560, ORANGE), (370, 640, 560, ORANGE), (610, 950, 560, ORANGE)):
-        s.setze(F("gans2", b, 24, 60), x, y, f, 7)
+    for x, y, k, hoch in ((390, 150, 5.2, True), (100, 500, 5.0, False), (400, 850, 5.2, True)):
+        gans(s, x, y, k, hoch)
     s.bogen(M_, 1900, 640, 230, 310, WEISS, 8).bogen(M_, 1900, 540, 232, 308, BLAU, 8)
 
 
@@ -481,8 +509,8 @@ def t_schale(s, m):
 
 
 def t_hirsch(s, m):
-    stelle(s, 10, 690, 330, 360, dick=6), stelle(s, 10, 810, 640, 190, dick=5, farbe=GELB)
-    s.setze(F("hirsch", 600, 30, 60), 450, 850, ORANGE, 8, frei=10)
+    stelle(s, 10, W - 690, 330, 360, dick=6), stelle(s, 10, W - 810, 640, 190, dick=5, farbe=GELB)
+    s.setze(F("hirsch", 600, 30, 60), W - 450, 850, ORANGE, 8, sp=True, frei=10)
     s.linie([(100, 1400), (880, 1400)], GRUEN, 7)
 
 
@@ -492,9 +520,9 @@ def t_schwalbe(s, m):
 
 
 def l_kranich(s, m):
-    s.bogen(560, 520, 330, 0, 359.9, ROT, 10)
-    s.setze(F("kranich", 560, 34, 70), 440, 800, WEISS, 8, frei=14)
-    stelle(s, 1, 740, 1230, 300, dick=7)
+    s.bogen(W - 560, 520, 330, 0, 359.9, ROT, 10)
+    s.setze(F("kranich", 560, 34, 70), W - 440, 800, WEISS, 8, sp=True, frei=14)
+    stelle(s, 1, W - 740, 1230, 300, dick=7)
 
 
 def l_vorhang(s, m):

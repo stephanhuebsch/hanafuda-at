@@ -2,7 +2,7 @@
 import functools, math
 import numpy as np
 from scipy import ndimage as nd
-from figuren import karte
+from figuren import gedicht as schrift
 from papier import Bild, Bogen, Lage, Modell, Papier, S, B, T, rgb, _maske
 
 
@@ -372,29 +372,6 @@ def wolke(bild, x, y, r, von, bis, papier=ROT):
 
 
 # ---------- Schleifen ----------
-@functools.lru_cache(None)
-def schrift(k):
-    """Die Schrift der klassischen Schleife, gerade gestellt: Maske 0 … 1"""
-    im = karte(k)
-    rot = (np.abs(im - np.array((217, 31, 33))).max(2) < 40)
-    rot = nd.binary_opening(rot, iterations=20)
-    lab, n = nd.label(rot)
-    band = lab == 1 + np.argmax(nd.sum(rot, lab, range(1, n + 1)))
-    band = nd.binary_fill_holes(nd.binary_closing(np.pad(band, 60), iterations=45)[60:-60, 60:-60])
-    ys = np.flatnonzero(band.any(1))
-    ys = ys[40:-40]
-    tinte = (im.max(2) < 70) & nd.binary_erosion(band, iterations=16)
-    aus = np.zeros((len(ys), 420), np.float32)
-    mitte = np.array([np.flatnonzero(band[y]).mean() for y in ys])
-    mitte = np.polyval(np.polyfit(ys, mitte, 2), ys)
-    for i, y in enumerate(ys):
-        x = int(mitte[i]) - 210
-        a, e = max(0, x), min(im.shape[1], x + 420)
-        aus[i, a - x:e - x] = tinte[y, a:e]
-    zeilen = np.flatnonzero(aus.any(1))
-    return nd.gaussian_filter(aus[zeilen[0]:zeilen[-1] + 1], .8)
-
-
 def schleife(bild, farbe, x, y, drehen, text=None):
     """Tanzaku: ein Streifen, oben umgeschlagen, dort hängt er an einer Schnur"""
     w, h, u = 214, 960, 70
