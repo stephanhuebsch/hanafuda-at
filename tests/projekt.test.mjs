@@ -118,3 +118,25 @@ test("Wer genannt werden will, steht auch auf dem Bild eines geteilten Decks", (
     if (license) assert.ok(/ by: MANTIA /.test(line) ? license === "CC BY-SA 4.0" : line.includes(license.replace("Lizenz ", "")), `${id}: ${license}`);
   }
 });
+
+test("Kein Name in einer Schleife der Shader verdeckt ihren Zähler", async () => {
+  // Erlaubt ist das, aber mit einem continue darin zählt Safari auf Apples Geräten dann den falschen hoch und lehnt den ganzen Shader ab. So fehlte die „Jahreszeit“ bis Version 328
+  const { FRAGMENTS } = await import("../js/foil-glsl.js"), { SHADERS } = await import("../js/room-glsl.js");
+  const all = [...Object.entries(FRAGMENTS), ...Object.entries(SHADERS).flatMap(([id, s]) => ["bake", "paint", "season"].map((part) => [`Raum ${id}, ${part}`, s[part]]))];
+  const end = (s, i, open, close) => { for (let deep = 0; i < s.length; i++) { if (s[i] === open) deep++; else if (s[i] === close && !--deep) return i; } };
+  let loops = 0;
+  for (const [id, source] of all) {
+    const s = source.replace(/\/\/.*$/gm, "");
+    for (const loop of s.matchAll(/\bfor \(int (\w+)/g)) {
+      const after = end(s, loop.index + 4, "(", ")") + 1, rest = s.slice(after), brace = rest.indexOf("{"), stop = rest.indexOf(";");
+      const body = brace >= 0 && (brace < stop || /^\s*for/.test(rest)) ? rest.slice(0, end(rest, brace, "{", "}")) : rest.slice(0, stop + 1);
+      for (const [, list] of body.matchAll(/\b(?:float|int|bool|[iub]?vec[234]|mat[234])\s+(\w[^;]*);/g)) {
+        let flat = list; // ohne alles in Klammern bleiben nur die Namen zwischen den Kommas
+        for (let was; was !== flat;) { was = flat; flat = flat.replace(/\([^()]*\)|\[[^[\]]*\]/g, ""); }
+        for (const part of flat.split(",")) assert.notEqual(part.trim().match(/^\w+/)?.[0], loop[1], `${id}: ${list.slice(0, 80)}`);
+      }
+      loops++;
+    }
+  }
+  assert.ok(loops > 40, `${loops} Schleifen`);
+});

@@ -168,7 +168,7 @@ async function open(s) {
   try {
     const { openRoom } = await (roomFile ||= import("./room.js"));
     if (s.room === mine) s.room = openRoom(gl, s.look.room, s.look.card, touch.matches ? 704 : 832, falls(s));
-  } catch { roomFile = null; mine.failed = true; } // offline: Es bleibt beim Bild
+  } catch (e) { roomFile = null; mine.failed = true; note("Raum geht nicht:", e.message); } // etwa offline: Es bleibt beim Bild
 }
 function shut(s) {
   s.room?.close?.();
@@ -447,7 +447,12 @@ function ready(prog) {
   if (prog.at) return true;
   if (parallel && !gl.getProgramParameter(prog.p, parallel.COMPLETION_STATUS_KHR)) return false;
   if (!gl.getProgramParameter(prog.p, gl.LINK_STATUS)) {
-    if (!gl.isContextLost()) { prog.failed = true; console.error(gl.getProgramInfoLog(prog.p), ...gl.getAttachedShaders(prog.p).map((s) => gl.getShaderInfoLog(s))); }
+    if (!gl.isContextLost()) {
+      const why = [gl.getProgramInfoLog(prog.p), ...gl.getAttachedShaders(prog.p).map((s) => gl.getShaderInfoLog(s))].join(" ");
+      prog.failed = true;
+      console.error(why);
+      note("Shader geht nicht:", Object.keys(programs).find((id) => programs[id] === prog), why);
+    }
     return false;
   }
   prog.at = Object.fromEntries(["art", "tilt", "seed", "edge", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened", "month", "clock", "boxed", "pane", "front", "eye"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));

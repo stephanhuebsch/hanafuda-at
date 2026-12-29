@@ -291,7 +291,7 @@ vec4 drift(vec2 at, float id, float scale, float amount, float pace, float soft,
     vec2 k = c + vec2(x, y), z = hash2(k + id * 17. + 5.); if (z.x > some) continue;
     vec2 h = hash2(k + id * 31. + seed); float ph = h.x * 40.; vec2 mid = k + .24 + .52 * h; if (!rain) mid += .14 * vec2(sin(clock * (.5 + h.y * .5) + ph), .5 * cos(clock * .7 + ph));
     vec2 d = (q - mid) * size; float big = .62 + .5 * z.y, s = soft + spot * scale / big, there = 1.;
-    if (walls.x < 1. && !rain) { vec2 x = mid / scale + gone - vec2(.5, TALL * .5), r = walls - vec2(abs(x.x), x.y) - (glowing() ? .02 : .42 * big / scale); there = smoothstep(.0, .05, min(r.x, r.y)); if (there <= 0.) continue; }
+    if (walls.x < 1. && !rain) { vec2 now = mid / scale + gone - vec2(.5, TALL * .5), r = walls - vec2(abs(now.x), now.y) - (glowing() ? .02 : .42 * big / scale); there = smoothstep(.0, .05, min(r.x, r.y)); if (there <= 0.) continue; }
     float spin = clock * (h.y - .5) * 1.1 + ph, flip = cos(clock * (.6 + h.x * .7) + ph); vec2 e = turn(spin) * d / big; e.y /= .35 + .65 * abs(flip);
     vec3 col; float a, bright = .74 + .30 * abs(flip);
     if (m == 2) { e *= 1.25; a = smoothstep(s, -s, length(e) - .36); col = mix(vec3(.93, .30, .44), vec3(1., .72, .78), smoothstep(-.3, .35, e.y)); }
