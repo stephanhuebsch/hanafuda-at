@@ -49,7 +49,9 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   `gather()` danach auf einen Stapel zusammen; in den Regeln liegen sie einfach im Feld
 - **Regelvarianten für Koi-Koi** (`js/koikoi-rules.js`): Was eine Runde wert ist, rechnet nur `worth()` in `js/koikoi-engine.js`. Die KI zählt
   Kombinationen aus Tempogründen selbst (`points()` in `js/koikoi-ai.js`); eine neue Regel dort auch eintragen und beide mit
-  zufälligen Karten vergleichen. Neue Schalter sind in den Vorgaben aus; fehlt einer in einer alten Partie, gilt er als aus
+  zufälligen Karten vergleichen (`tests/regeln.test.mjs` tut es). Neue Schalter sind in den Vorgaben aus; fehlt einer in einer alten Partie, gilt er als aus.
+  Jede neue oder erweiterte Kombination führt zur Frage „Koi-Koi?“, auch wenn der Regen im selben Zug eine Schau verdirbt und die Punkte weniger werden; dafür gibt es `firm` neben `best`. Beim Austeilen kommt das Feld in den
+  Stand, und nur mit ihm gilt die neue Regel: So lassen sich ältere Partien weiter nachspielen, ohne `V` in `js/record.js` zu erhöhen
 - **Frühere Spiele** (Einstellungen, Fortschritt; `js/matches.js`): Jede zu Ende gespielte Partie wird aufgehoben, die letzten 200 und alle mit Stern, in
   einer eigenen Datenbank (IndexedDB, `js/archive.js`), nicht im Spielstand. Aufgezeichnet werden je Runde der Stand nach dem Austeilen und die
   Entscheidungen (`js/record.js`); den Rest rechnen die Regeln wieder aus. Darum gilt: Jede Entscheidung am Tisch meldet sich vorher mit `note()`, auch in einem
@@ -325,7 +327,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 
 - **`python3 tests/alle.py`** führt alle Tests aus, ein paar Minuten lang (braucht Playwright für Python und Node ab 24); `tests/alle.py schnell` nur die ohne Browser, `tests/alle.py suche konto`
   nur diese Dateien. Geht einer erst beim zweiten Mal durch, steht am Ende, woran er zuerst gescheitert ist: nachgehen, es kann ein Fehler sein, der nur manchmal auftritt. Vor jedem Push alle. Die schnellen laufen auch auf GitHub vor dem Veröffentlichen, und scheitert dort einer, geht nichts online.
-  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Räume hinter den Karten, die Hintergründe, wildes Herumklicken (`test_klicken.py`).
+  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/regeln.test.mjs` seltene Stellungen in den Regeln, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Räume hinter den Karten, die Hintergründe, wildes Herumklicken (`test_klicken.py`).
 - **Neuer Test:** Jeder bekommt einen eigenen Server mit leerer Datenbank (`tests/helfer.py`). Mit `until()` auf etwas warten, nie eine feste Zeit, außer eine Bewegung hat kein Ende, das man
   sehen kann. Wer einen Fehler behebt, schreibt zuerst den Test, der ihn zeigt.
 - Im Hauptordner `python3 -m http.server 8000` starten und `http://localhost:8000/` öffnen. Über `file://` läuft die App nicht.

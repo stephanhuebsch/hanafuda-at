@@ -46,7 +46,7 @@ export const GAMES = {
     side(s, p) {
       if (!p) return s;
       const seat = (q) => seatFor(q, p, 2);
-      return { ...s, ...Object.fromEntries(["hands", "taken", "scores", "koi", "best"].map((key) => [key, turned(s[key], p)])), turn: seat(s.turn), dealer: seat(s.dealer),
+      return { ...s, ...Object.fromEntries(["hands", "taken", "scores", "koi", "best", "firm"].filter((key) => s[key]).map((key) => [key, turned(s[key], p)])), turn: seat(s.turn), dealer: seat(s.dealer),
         result: s.result && { ...s.result, winner: seat(s.result.winner) } };
     },
     masked: (s) => ({ ...s, hands: s.hands.map((hand, q) => (q ? hidden(hand) : hand)), deck: hidden(s.deck) }),

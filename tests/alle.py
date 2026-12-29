@@ -3,7 +3,7 @@
 #     python3 tests/alle.py                 alles, ein paar Minuten
 #     python3 tests/alle.py schnell         nur die ohne Browser, ein paar Sekunden (die laufen auch vor jedem Veröffentlichen)
 #     python3 tests/alle.py suche konto     nur diese Dateien (tests/test_<name>.py)
-# Ohne Browser: der Dienst für die Konten und Duelle (server/konten/*.test.mjs) und tests/projekt.test.mjs. Braucht Node ab 24.
+# Ohne Browser: der Dienst für die Konten und Duelle (server/konten/*.test.mjs), die Regeln und das Projekt selbst (tests/*.test.mjs). Braucht Node ab 24.
 # Mit Browser: tests/test_*.py, s. tests/helfer.py. Geprüft wird die App so, wie sie auf den Server kommt (server/verkleinern.mjs), samt allem, was noch nicht
 # committet ist. Scheitert einer, läuft er noch einmal allein: Auf einem ausgelasteten Rechner reißt manche Frist. Geht er dann durch, steht am Ende trotzdem,
 # woran er zuerst gescheitert ist: Es kann auch ein Fehler sein, der nur manchmal auftritt.
@@ -43,7 +43,7 @@ def build(folder):
 def main(names):
     failed, shaky, only_fast = [], [], names == ["schnell"]
     if not names or only_fast:
-        files = sorted(glob.glob(os.path.join(ROOT, "server/konten/*.test.mjs"))) + [os.path.join(ROOT, "tests/projekt.test.mjs")]
+        files = [path for folder in ("server/konten", "tests") for path in sorted(glob.glob(os.path.join(ROOT, folder, "*.test.mjs")))]
         ok, output, seconds = run("node", "--test", *files)
         tell("ohne Browser", ok, seconds)
         if not ok: failed.append(("ohne Browser", output))

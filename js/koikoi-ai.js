@@ -39,12 +39,12 @@ function tally(cards) {
 }
 function take(n, c) { for (const k of KINDS[c]) n[k]++; }
 
-// Dieselben Punkte wie sum(yakuOf(…)), nur schneller
-export function points(n, rules) {
+// Dieselben Punkte wie sum(yakuOf(…)), nur schneller; firm: ohne die Schauen, die der Regen verderben kann
+export const points = (n, rules) => firm(n, rules) + (rules.sake && n[SAKE] && !(rules.rain && n[WILLOW]) ? (n[CURTAIN] + n[MOON]) * 5 : 0);
+function firm(n, rules) {
   let p = 0;
   if (n[DRY] === 4) p += n[RAIN] ? 10 : 8;
   else if (n[DRY] === 3) p += n[RAIN] ? 7 : 5;
-  if (rules.sake && n[SAKE] && !(rules.rain && n[WILLOW])) p += (n[CURTAIN] + n[MOON]) * 5;
   const hunt = n[HUNT] === 3, red = n[POEM] === 3, blue = n[BLUE] === 3;
   if (hunt) p += rules.extra ? n[TANE] + 2 : 5;
   if (n[TANE] >= 5 && !(hunt && rules.extra)) p += n[TANE] - 4;
@@ -79,8 +79,8 @@ function rollout(g, who, me, rules) {
   for (;;) {
     put(g, who, g.deck[g.top++], g.want);
     g.want = -1;
-    const p = points(g.count[who], rules);
-    if (p > g.best[who]) {
+    const p = points(g.count[who], rules), sure = rules.rain ? firm(g.count[who], rules) : 0;
+    if (p > g.best[who] || sure > g.firm[who]) { // s. check() in koikoi-engine.js
       const left = g.hands[who].length;
       // Mit wenig in der Hand und vielen Karten vor sich lohnt es sich weiterzuspielen
       if (!left || p >= 6 || left < 4 || g.koi[1 - who] || (rules.once && g.koi[who]) || Math.random() < .55) {
@@ -89,8 +89,9 @@ function rollout(g, who, me, rules) {
         return who === me ? total : -total;
       }
       g.koi[who]++;
-      g.best[who] = p;
-    } else g.best[who] = p; // s. check() in koikoi-engine.js
+    }
+    g.best[who] = p;
+    g.firm[who] = sure;
     who = 1 - who;
     if (!g.hands[who].length) return rules.dealerPoint ? (g.dealer === me ? 1 : -1) : 0;
     const hand = g.hands[who], i = gut(hand, g.table, VALUE), c = hand[i];
@@ -104,7 +105,7 @@ function rollout(g, who, me, rules) {
 // Was die KI von der Partie weiß; unknown sind Handkarten des Gegners und Stapel, durcheinander
 export const view = (s, me) => ({
   me, rules: s.rules, dealer: s.dealer, hand: s.hands[me], field: s.field, drawn: s.drawn, taken: s.taken, theirs: s.hands[1 - me].length,
-  unknown: unknownTo(s, me), koi: s.koi, best: s.best, base: s.base,
+  unknown: unknownTo(s, me), koi: s.koi, best: s.best, firm: s.firm ?? [Infinity, Infinity], base: s.base,
   lead: s.scores[me] - s.scores[1 - me], left: s.rounds - s.round,
 });
 
@@ -119,7 +120,7 @@ function start(v, cards) {
   const hands = [];
   hands[v.me] = [...v.hand];
   hands[1 - v.me] = cards.slice(0, v.theirs);
-  return { table: tableOf(v.field), hands, deck: cards, top: v.theirs, want: -1, count: v.taken.map(tally), koi: [...v.koi], best: [...v.best], base: v.base, dealer: v.dealer };
+  return { table: tableOf(v.field), hands, deck: cards, top: v.theirs, want: -1, count: v.taken.map(tally), koi: [...v.koi], best: [...v.best], firm: [...v.firm], base: v.base, dealer: v.dealer };
 }
 
 // Zähler eines Spielers so, wie fancy() sie braucht
@@ -147,6 +148,7 @@ const picking = (v) => (target, g) => {
 const calling = (v, p) => (_, g) => {
   g.koi[v.me]++;
   g.best[v.me] = p;
+  g.firm[v.me] = firm(g.count[v.me], v.rules);
   const other = 1 - v.me, hand = g.hands[other];
   if (!hand.length) return 0;
   put(g, other, hand.splice(gut(hand, g.table, VALUE), 1)[0]);
