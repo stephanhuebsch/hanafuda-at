@@ -50,6 +50,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
 - **Regelvarianten für Koi-Koi** (`js/koikoi-rules.js`): Was eine Runde wert ist, rechnet nur `worth()` in `js/koikoi-engine.js`. Die KI zählt
   Kombinationen aus Tempogründen selbst (`points()` in `js/koikoi-ai.js`); eine neue Regel dort auch eintragen und beide mit
   zufälligen Karten vergleichen (`tests/regeln.test.mjs` tut es). Neue Schalter sind in den Vorgaben aus; fehlt einer in einer alten Partie, gilt er als aus.
+  An ist dort nur, was Nintendo so spielt, seit Version 348 auch „Nur ein Koi-Koi je Runde“. Ändert sich eine Vorgabe, zieht `js/store.js` alle um, die sie eingestellt haben (`PRESETS`, `onlyOnce()`); sonst stünde bei ihnen „Eigene“.
+  Zum Dienst muss sie vor dem Push: Er gibt für Partien gegen Unbekannte die Regeln vor, und wessen App sie nicht von ihm übernimmt (vor Version 292), den bittet er, sich zu aktualisieren
   Jede neue oder erweiterte Kombination führt zur Frage „Koi-Koi?“, auch wenn der Regen im selben Zug eine Schau verdirbt und die Punkte weniger werden; dafür gibt es `firm` neben `best`. Beim Austeilen kommt das Feld in den
   Stand, und nur mit ihm gilt die neue Regel: So lassen sich ältere Partien weiter nachspielen, ohne `V` in `js/record.js` zu erhöhen
 - **Frühere Spiele** (Einstellungen, Fortschritt; `js/matches.js`): Jede zu Ende gespielte Partie wird aufgehoben, die letzten 200 und alle mit Stern, in

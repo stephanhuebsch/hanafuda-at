@@ -17,8 +17,8 @@ const INSTANT = 6; // Sofortpunkte
 // base multiplier“); gelesen im Dezember 2026. Wie sich alle Faktoren zusammen verhalten, sagt niemand; hier multiplizieren sie sich.
 // Einen Regen, der die Schau verdirbt, kennt Nintendo nicht. In der Anleitung der Mario-Hanafuda (My Nintendo Store) steht aber, dass jede fertige Kombination
 // die Wahl zwischen Gewinnen und „Koi-Koi“ gibt; so hält es check() auch, wenn der Regen im selben Zug mehr verdirbt, als sie bringt.
-// once: Dort und auf der Seite oben kann man je Runde nur einmal „Koi-Koi“ sagen. Hier ist das eine Wahl und anfangs aus.
-export const NINTENDO = { sake: true, extra: true, double7: true, doubleKoi: true, instant: true, dealerPoint: false, rain: false, raise: false, once: false, brights: false };
+// once: Dort und auf der Seite oben kann man je Runde nur einmal „Koi-Koi“ sagen. Bis Version 347 ging es in den Vorgaben beliebig oft, s. onlyOnce() in store.js.
+export const NINTENDO = { sake: true, extra: true, double7: true, doubleKoi: true, instant: true, dealerPoint: false, rain: false, raise: false, once: true, brights: false };
 
 const RAIN = at("11-hikari"), CURTAIN = at("03-hikari"), MOON = at("08-hikari"), SAKE = at("09-tane"), WILLOW = monthOf(RAIN);
 const BOAR_DEER = ["07-tane", "10-tane", "06-tane"].map(at);

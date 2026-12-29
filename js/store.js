@@ -68,6 +68,17 @@ function withoutGone(saved) {
   if (before.length > saved.owned.length) saved.coins = (saved.coins || 0) + (before.length - saved.owned.length) * PAID;
 }
 
+// Bis Version 347 durfte man in den Vorgaben von Koi-Koi beliebig oft „Koi-Koi“ sagen, nach Nintendo geht es nur einmal. Wer eine Vorgabe eingestellt hat, spielt
+// jetzt danach; eigene Regeln bleiben, wie sie sind. PRESETS steht bei den Einstellungen des Spiels (js/game-rules.js): Wer es danach wieder mehrmals erlaubt, behält das
+export const PRESETS = 2;
+const FORMER = { extra: true, double7: true, doubleKoi: true, instant: true, dealerPoint: false, rain: false, raise: false, once: false, brights: false }; // „Ohne Sake“ unterscheidet sich nur in sake
+function onlyOnce(saved) {
+  const { koikoi } = saved;
+  if (!koikoi || koikoi.presets >= PRESETS) return;
+  const kept = (rules) => rules && { once: false, ...rules }, preset = koikoi.rules && Object.entries(FORMER).every(([id, value]) => (koikoi.rules[id] ?? value) === value);
+  saved.koikoi = { ...koikoi, presets: PRESETS, ...(koikoi.rules && { rules: preset ? { ...koikoi.rules, once: true } : kept(koikoi.rules) }), ...(koikoi.custom && { custom: kept(koikoi.custom) }) };
+}
+
 // Bis Version 319 gab es Goldrand, Milchstraße und Kintsugi. Wer eine davon hat, bekommt die, die es jetzt für gleich viele gespielte Karten gibt, und ihren Erfolg
 const OLD_FINISHES = { gold: "perlglanz", holo: "eissplitter", kintsugi: "goldlack" };
 function withoutOldFinishes(saved) {
@@ -126,6 +137,7 @@ function read(saved) {
   creditBeaten(saved);
   creditFinished(saved);
   withoutOldFinishes(saved);
+  onlyOnce(saved);
   return { ...DEFAULTS, ...saved, rev: REV };
 }
 

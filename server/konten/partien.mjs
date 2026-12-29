@@ -77,7 +77,7 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
   const games = new Map(); // id → laufende Partie
   const past = new Map(); // id → beendete, für Zuschauer und für Geräte, die gerade keine Verbindung haben
   const queue = new Map(); // konto → { game, avatar, since, told }: sucht Gegner; told: was er zuletzt über die anderen erfuhr
-  const streams = new Map(); // konto oder gast → Menge offener Kanäle: { res, token, match: die Partie, die er zeigt, room: die Einladung, die er zeigt }
+  const streams = new Map(); // konto oder gast → Menge offener Kanäle: { res, token, match: die Partie, die er zeigt, room: die Einladung, die er zeigt, rules: ob die App die Regeln vom Server nimmt }
 
   /* ---------- Kanäle ---------- */
   const write = (stream, value) => {
@@ -94,12 +94,13 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
   // Allen am Tisch etwas sagen, jedem aus seiner Sicht
   const tellAll = (m, make) => { for (const p of playing(m)) tell(m.players[p].id, make(p)); };
 
-  // Apps vor Version 292 kennen keine eigenen Regeln: Für sie gibt es die Partien mit Freunden nicht
+  // Apps vor Version 292 kennen keine eigenen Regeln: Für sie gibt es die Partien mit Freunden nicht. Sie spielen auch nach dem, was früher für Koi-Koi voreingestellt war
+  // (mehrmals „Koi-Koi“), und können dort erst wieder suchen, wenn sie sich aktualisiert haben
   const shown = (m, query) => (m?.friends && !query.has("friends") ? null : m);
   function live(res, { id: account, token, cookie }, query) {
     const mine = streams.get(account) || streams.set(account, new Set()).get(account);
     if (mine.size >= STREAMS) [...mine][0].res.end();
-    const stream = { res, token: token.toString("hex"), match: null, room: null };
+    const stream = { res, token: token.toString("hex"), match: null, room: null, rules: query.has("friends") };
     mine.add(stream);
     res.writeHead(200, { "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no", ...(cookie && { "Set-Cookie": cookie }) });
     res.on("error", () => {});
@@ -193,6 +194,7 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
     const m = gameOf(account);
     if (m) { tell(account, viewFor(m, seat(m, account))); return {}; }
     if (isGuest(account)) refuse(401, "signedOut");
+    if (game === "koikoi" && ![...streams.get(account)].every((stream) => stream.rules)) refuse(409, "update");
     queue.set(account, { game, avatar: avatarIn(avatar), since: now() });
     pair();
     tellWaiting();

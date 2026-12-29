@@ -24,6 +24,27 @@ class Start(Browser):
         self.assertRegex(text(page, "#koikoiBtn"), "Koi-Koi")
         shot(page, "sprache")
 
+    def test_vorgabe_nach_nintendo(self):
+        """Seit Version 348 darf man nach Nintendo nur einmal „Koi-Koi“ sagen. Wer eine Vorgabe eingestellt hatte, spielt danach; eigene Regeln bleiben, und wer es danach wieder mehrmals erlaubt, behält das"""
+        old = dict(sake=True, extra=True, double7=True, doubleKoi=True, instant=True, dealerPoint=False, rain=False, raise_=False, once=False, brights=False)
+        old["raise"] = old.pop("raise_")
+        page = self.world.device("Regeln")
+        def have(koikoi):
+            if koikoi: page.evaluate("(koikoi) => localStorage.setItem('hanafuda', JSON.stringify({ ...JSON.parse(localStorage.getItem('hanafuda')), rev: 2, koikoi }))", koikoi)
+            page.reload()
+            ready(page)
+            return page.evaluate("async () => { const { koikoi: k } = await import('./js/koikoi-rules.js'); return [k.preset().id, k.rules().once, k.rounds(), k.custom()?.once ?? null]; }")
+        run(page, "store.set('hints', true)") # damit ein Stand da ist
+        self.assertEqual(have(None), ["nintendo", True, 3, None])
+        self.assertEqual(have(dict(rounds=6, rules=old)), ["nintendo", True, 6, None])
+        self.assertEqual(have(dict(rounds=6, rules={**old, "sake": False})), ["ohne-sake", True, 6, None])
+        self.assertEqual(have(dict(rounds=6, rules={**old, "rain": True}, custom={**old, "rain": True})), ["eigene", False, 6, False])
+        self.assertEqual(have(dict(rounds=6, rules={k: v for k, v in old.items() if k != "once"} | {"rain": True})), ["eigene", False, 6, None]) # von früher, als es die Wahl noch nicht gab
+        for first in (dict(rounds=6, rules=old), dict(rounds=6)):
+            have(first)
+            page.evaluate("async () => { const { koikoi: k } = await import('./js/koikoi-rules.js'); k.setRules({ ...k.rules(), once: false }); }")
+            self.assertEqual(have(None), ["eigene", False, 6, False])
+
     def test_seiten_zum_nachlesen(self):
         """Titel und Beschreibung sind in der Sprache des Besuchers, die Seiten zum Nachlesen öffnen sich auch, wenn der Service Worker läuft, und ohne Skripte steht da, was hier ist"""
         for locale, title in (("de-AT", "Hanafuda online spielen"), ("en-US", "Play Hanafuda online"), ("ja-JP", "花札オンライン")):

@@ -38,7 +38,7 @@ function visitor(name) {
     self.cookie = res.headers.get("set-cookie")?.split(";")[0] || self.cookie;
     return { status: res.status, ...await res.json() };
   };
-  self.listen = async (query = "") => {
+  self.listen = async (query = "?friends=1") => {
     self.stop = new AbortController();
     const res = await fetch(`${base}play/live${query}`, { headers: head(), signal: self.stop.signal });
     assert.equal(res.status, 200);
@@ -148,6 +148,16 @@ test("Suchen: nur angemeldet, mit Kanal, nicht gegen sich selbst", async () => {
   await until(() => { accounts.tick(); return true; });
 });
 
+test("Koi-Koi sucht nur, wer die Regeln vom Server nimmt; Apps vor Version 292 sollen sich aktualisieren", async () => {
+  const old = await player("Altmodisch");
+  await old.listen("");
+  const { status, error } = await seek(old);
+  assert.deepEqual([status, error], [409, "update"]);
+  assert.equal((await seek(old, "hachihachi")).status, 200);
+  assert.equal((await old.ask("DELETE", "play/seek")).status, 200);
+  old.stop.abort();
+});
+
 test("Eine ganze Partie", async () => {
   const [a, b] = await pairUp("Ahorn", "Birke");
   assert.deepEqual([a.view.foes, b.view.foes], [[{ name: "Birke", avatar: "mond" }], [{ name: "Ahorn", avatar: "mond" }]]);
@@ -174,7 +184,7 @@ test("Eine ganze Partie", async () => {
   await until(() => true);
   const had = a.n;
   if (b.s.turn === 0) await b.move();
-  await a.listen(`?match=${a.view.id}&after=${had}`);
+  await a.listen(`?friends=1&match=${a.view.id}&after=${had}`);
   await until(() => a.n === b.n && a.heard.at(-1).type === "status");
   // Zuschauen: nichts aus der laufenden Runde
   const open = async (k) => (await fetch(`${base}watch/round?id=${a.view.id}&k=${k}`)).json(), k = a.s.round - 1;
@@ -234,7 +244,7 @@ test("Bedenkzeit, weg und wieder da", async () => {
   accounts.tick();
   await until(() => stays.n > before, "Bot zieht für den, der weg ist");
   // Wieder da
-  await gone.listen(`?match=${gone.view.id}&after=${gone.n}`);
+  await gone.listen(`?friends=1&match=${gone.view.id}&after=${gone.n}`);
   await until(() => stays.away[1] === false && gone.n === stays.n, "zurück");
   // Beide weg: Es steht still und verfällt
   a.stop.abort(); b.stop.abort();
@@ -284,7 +294,7 @@ test("Aufgeben, Sprüche, Neustart, Konto löschen", async () => {
   const n = a.n;
   accounts.hangUp(); accounts.close();
   start();
-  await a.listen(`?match=${a.view.id}&after=${n}`);
+  await a.listen(`?friends=1&match=${a.view.id}&after=${n}`);
   await b.listen(); // die App neu geladen: der ganze Stand der Runde
   assert.equal(b.n, n);
   assert.deepEqual([b.s.field, b.s.turn], [a.s.field, 1 - a.s.turn]);
@@ -491,7 +501,7 @@ test("Hachi-Hachi: Zwei spielen weiter, wenn der dritte aufgibt", async () => {
   await c.ask("DELETE", "play/seek");
   // Neustart mittendrin
   accounts.hangUp(); accounts.close(); start();
-  await a.listen(`?match=${a.view.id}&after=${a.n}`); await b.listen();
+  await a.listen(`?friends=1&match=${a.view.id}&after=${a.n}`); await b.listen();
   await playAll([a, b]);
   const sat = a.over.foes.findIndex((f) => f.name === "Weide"), theirs = a.over.scores[sat + 1], other = a.over.scores[2 - sat];
   assert.equal(a.over.outcome, a.over.scores[0] > Math.max(theirs, other) ? "won" : other > a.over.scores[0] ? "lost" : "none");

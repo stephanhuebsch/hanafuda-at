@@ -23,7 +23,8 @@ PAPIER = {
                weg="; tippe dazu auf deine Punktetafel", haus="Hausregeln", hausText="Koi-Koi wird nicht überall gleich gespielt. Vorher ausmachen, was gelten soll:",
                hausText3="Hier steht die vereinfachte Fassung des Herstellers Nintendo. Überliefert ist manches anders; vorher ausmachen, was gelten soll:",
                karten="Kartenbilder: Louie Mantia, bearbeitet von すけじょ, Wikimedia Commons, CC BY-SA 4.0. Dieses Blatt steht unter derselben Lizenz.",
-               niemand="Hat in einer Runde niemand gewonnen, bekommt der Geber 1 Punkt und gibt noch einmal.", ohne="Kirschblütenschau und Mondschau zählen nicht."),
+               niemand="Hat in einer Runde niemand gewonnen, bekommt der Geber 1 Punkt und gibt noch einmal.", ohne="Kirschblütenschau und Mondschau zählen nicht.",
+               mehrmals="„Koi-Koi“ darf man in einer Runde beliebig oft sagen."),
     "en": dict(vor="Each player draws a card: whoever has the earliest month becomes the dealer and goes first. The dealer gives each player eight cards and lays eight face up on the table. The rest form the face-down draw pile.",
                vor3="Each player draws a card: whoever has the earliest month becomes the dealer and goes first. The dealer gives each player seven cards and lays six face up on the table. The rest form the face-down draw pile. The winner of a round deals the next one. If four cards of one month lie on the table, the cards are dealt again.",
                titel="Rules for two players", titel3="Rules for three players", monate="The twelve months", arten=["Bright", "Tane", "Ribbon", "Kasu"],
@@ -31,7 +32,8 @@ PAPIER = {
                weg="; tap your score plate to do so", haus="House rules", hausText="Koi-Koi is not played the same everywhere. Agree beforehand on what applies:",
                hausText3="This is the simplified version by the maker Nintendo. Traditional rules differ in places; agree beforehand on what applies:",
                karten="Card pictures: Louie Mantia, edited by すけじょ, Wikimedia Commons, CC BY-SA 4.0. This sheet is under the same licence.",
-               niemand="If nobody wins a round, the dealer scores 1 point and deals again.", ohne="Cherry Blossom Viewing and Moon Viewing do not count."),
+               niemand="If nobody wins a round, the dealer scores 1 point and deals again.", ohne="Cherry Blossom Viewing and Moon Viewing do not count.",
+               mehrmals="“Koi-koi” may be called any number of times in a round."),
     "ja": dict(vor="それぞれ札を1枚引き、月が一番早い人が親になります。親が先手です。親は8枚ずつ配り、場に8枚を表向きに並べます。残りは裏向きの山札にします。",
                vor3="それぞれ札を1枚引き、月が一番早い人が親になります。親が先手です。親は7枚ずつ配り、場に6枚を表向きに並べます。残りは裏向きの山札にします。局に勝った人が次の親です。場に同じ月の札が4枚あるときは、配り直します。",
                titel="二人で遊ぶときのルール", titel3="三人で遊ぶときのルール", monate="十二か月の札", arten=["光札", "タネ札", "短冊札", "カス札"],
@@ -39,7 +41,8 @@ PAPIER = {
                weg="その場合は自分の得点札をタップします。", haus="取り決め", hausText="こいこいのルールは地域や人によって違います。始める前に決めておきましょう。",
                hausText3="ここでは任天堂の簡略ルールを載せています。昔ながらのルールには違うところもあるので、始める前に決めておきましょう。",
                karten="札の絵：Louie Mantia、すけじょ改変、Wikimedia Commons、CC BY-SA 4.0。この用紙も同じライセンスです。",
-               niemand="誰も勝たなかった局では、親に1文入り、続けて親をします。", ohne="花見で一杯と月見で一杯は数えません。"),
+               niemand="誰も勝たなかった局では、親に1文入り、続けて親をします。", ohne="花見で一杯と月見で一杯は数えません。",
+               mehrmals="「こいこい」は1局に何回でもできます。"),
 }
 KARTEN = sorted(p.stem for p in (APP / "vendor/cards-mantia").glob("[01]*.svg"))
 
@@ -56,7 +59,7 @@ HOLEN = """async ([seite, spiel]) => {
   const v = document.querySelector('script[type=importmap]'), map = JSON.parse(v.textContent).imports;
   const { t } = await import(new URL(map["./js/i18n.js"], location.href).href);
   const regel = {};
-  for (const id of ["rain", "raise", "once", "brights", "boarDeer", "bothHands", "handBonus", "blowOut", "liability"]) regel[id] = [t(`rule.${id}.name`), t(`rule.${id}.note`)];
+  for (const id of ["rain", "raise", "brights", "boarDeer", "bothHands", "handBonus", "blowOut", "liability"]) regel[id] = [t(`rule.${id}.name`), t(`rule.${id}.note`)];
   return { texte, yaku, regel, monate: t("monthsShort"), pflanzen: t("plants") };
 }"""
 
@@ -168,10 +171,10 @@ liste = lambda d, art, *keys: f"<{art}>" + "".join(f'<li>{d["texte"][k]}</li>' f
 def koikoi(d, p):
     r = lambda i: f'<strong>{d["regel"][i][0]}:</strong> {d["regel"][i][1]}'
     links = (teil(d, "goal", "goalText") + teil(d, "setup", f'<p>{p["vor"]}</p>') + teil(d, "turn", liste(d, "ol", "turn1", "turn2"), "turnMatches")
-             + teil(d, "stopOrKoi", "stopOrKoiText", liste(d, "ul", "stopText", "koiText"), "double7Text", "nextDealer")
+             + teil(d, "stopOrKoi", "stopOrKoiText", liste(d, "ul", "stopText", "koiText"), "onceText", "double7Text", "nextDealer")
              + teil(d, "special", liste(d, "ul", "specialSake", "specialInstant", "specialRedeal", "specialLast"))
              )
-    unten = haus(p, p["hausText"], [p["ohne"], r("rain"), r("raise"), r("once"), r("brights"), p["niemand"]])
+    unten = haus(p, p["hausText"], [p["ohne"], r("rain"), r("raise"), p["mehrmals"], r("brights"), p["niemand"]])
     rechts = f'<section><h2>{d["texte"]["combos"]}</h2><p style="margin-bottom:1mm">{p["zaehlt"]}</p>{yaku(d["yaku"][0])}</section>'
     return p["titel"], "花札", monate(d, p), links, rechts, unten
 

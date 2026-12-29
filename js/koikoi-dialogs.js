@@ -29,7 +29,7 @@ export function askKoi(s) {
   const yaku = yakuOf(s.taken[0], s.rules), now = worthFor(s, 0, sum(yaku));
   return ask({
     title: t("koiTitle"),
-    body: [yakuList("koikoi", yaku), calculation(now, t("ifStop")), el("p", "hint", t(s.rules.doubleKoi ? "koiRiskDouble" : "koiRisk", s.hands[0].length))],
+    body: [yakuList("koikoi", yaku), calculation(now, t("ifStop")), el("p", "hint", t(s.rules.doubleKoi ? "koiRiskDouble" : "koiRisk", s.hands[0].length)), ...(s.rules.once ? [el("p", "hint", t("koiOnce"))] : [])],
     buttons: [
       { label: t("stop"), note: t("points", now.total), value: false, className: "primary", key: "s" },
       { label: t("koi"), note: s.rules.raise ? t("goOnRaise", s.koi[0] + 2) : t("goOn"), value: true, className: "red", key: "k" },

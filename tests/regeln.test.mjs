@@ -8,8 +8,8 @@ import * as koikoi from "../js/koikoi-engine.js";
 
 const ids = (...names) => names.map(at);
 // Spieler 0 hat mit der Kirschblütenschau „Koi-Koi“ gesagt und nimmt jetzt eine Weide, seine zehnte Kasu: Der Regen verdirbt die Schau, dafür sind die Zehn Kasu neu
-function rainy({ hand = [], ...more } = {}) {
-  const s = koikoi.newMatch({ ...koikoi.NINTENDO, rain: true, instant: false }, 3, 0), willow = ids("11-kasu", "11-tanzaku");
+function rainy({ hand = [], once = koikoi.NINTENDO.once, ...more } = {}) {
+  const s = koikoi.newMatch({ ...koikoi.NINTENDO, rain: true, instant: false, once }, 3, 0), willow = ids("11-kasu", "11-tanzaku");
   const taken = [...ids("03-hikari", "09-tane"), ...DECK.flatMap((c, i) => (c.type === "kasu" && ["01", "02", "04", "05"].includes(c.id.slice(0, 2)) ? [i] : []))];
   const rest = DECK.map((_, i) => i).filter((i) => ![...taken, ...willow, ...ids(...hand)].includes(i)), last = rest.find((i) => DECK[i].id === "08-hikari");
   Object.assign(s, { hands: [[willow[0], ...ids(...hand)], rest.filter((i) => DECK[i].id.startsWith("10"))], field: [willow[1]], taken: [taken, []], koi: [1, 0], best: [5, 0], firm: [0, 0], ...more });
@@ -21,7 +21,7 @@ function rainy({ hand = [], ...more } = {}) {
 }
 
 test("Verdirbt der Regen eine Schau, führt eine neue Kombination im selben Zug trotzdem zur Frage", () => {
-  const s = rainy({ hand: ["12-hikari"] });
+  const s = rainy({ hand: ["12-hikari"], once: false });
   assert.deepEqual([s.phase, s.turn], ["decide", 0]);
   koikoi.decide(s, true);
   assert.deepEqual([s.best, s.firm, s.turn], [[1, 0], [1, 0], 1]);
@@ -37,6 +37,13 @@ test("Verdirbt der Regen nur etwas, geht es ohne Frage weiter", () => {
 test("Partien von vorher laufen nach der alten Regel zu Ende", () => {
   const s = rainy({ hand: ["12-hikari"], firm: undefined });
   assert.deepEqual([s.phase, s.turn, s.best, s.firm], ["play", 1, [1, 0], undefined]);
+});
+
+test("Nach Nintendo sagt man je Runde nur einmal „Koi-Koi“, die nächste Kombination beendet sie", () => {
+  const { sake, once } = koikoi.NINTENDO;
+  assert.deepEqual([sake, once], [true, true]);
+  const s = rainy({ hand: ["12-hikari"] });
+  assert.deepEqual([s.phase, s.result?.winner], ["roundEnd", 0]); // „Koi-Koi“ hat er schon gesagt
 });
 
 test("Die KI zählt Kombinationen genauso wie die Regeln", () => {
