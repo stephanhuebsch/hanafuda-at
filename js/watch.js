@@ -132,6 +132,7 @@ export function startWatching(root, wanted, { onPlay, ...options }) {
     accessory() { table?.accessory(); },
     rename() { table?.rename(); draw(); },
     redraw() { table?.redraw(); },
+    refinish(cards) { table?.refinish(cards); },
     destroy() {
       gone = true;
       bar.hidden = true;

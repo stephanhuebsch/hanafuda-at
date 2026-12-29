@@ -305,6 +305,7 @@ export function startReplay(root, game, record, options) {
     boxes: () => [...table.boxes(), bar.getBoundingClientRect()],
     rename() { table.rename(); draw(); },
     redraw() { table.redraw(); draw(); },
+    refinish(cards) { table.refinish(cards); draw(); },
     destroy() {
       gone = true;
       keys.abort();

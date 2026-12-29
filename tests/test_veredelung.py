@@ -90,3 +90,26 @@ class Veredelung(Browser):
             else:
                 page.wait_for_timeout(1500)
                 self.assertFalse(page.evaluate(moved))
+
+    def test_hand_auf_der_startseite(self):
+        """Ändert man die Veredelung einer Handkarte, bleibt die Hand liegen: Keine Karte sinkt weg oder verschwindet, und die eine sieht gleich anders aus"""
+        page = self.world.device("Hand", **SMALL)
+        run(page, "const { DECK } = await import('./js/cards.js'); store.set('plays', Object.fromEntries(DECK.map((c) => [c.id, 200])))")
+        page.reload()
+        ready(page)
+        hand = "() => [...document.querySelectorAll('#homeHand .card')].map((c) => new DOMMatrix(c.style.transform).f)"
+        page.evaluate(f"() => {{ window.hand = {hand}; }}")
+        until(page, "() => { const now = hand().join(), rests = now === window.last; window.last = now; return rests && hand().every((y) => y < innerHeight); }")
+        page.evaluate("() => { window.lowest = -Infinity; window.bare = 0; const look = () => { lowest = Math.max(lowest, ...hand()); bare += [...document.querySelectorAll('#homeHand .body')].some((b) => ![...b.querySelectorAll('.front')].some((f) => f.style.visibility !== 'hidden')); requestAnimationFrame(look); }; look(); }")
+        start = page.evaluate("() => Math.max(...hand())")
+        card = page.locator("#homeHand .card").nth(2)
+        for _ in range(2): card.click(force=True)
+        page.wait_for_selector("#viewer[open] #viewerFinish .more")
+        page.click("#viewerFinish .more")
+        until(page, "() => document.querySelectorAll('#homeHand canvas.foil-perlglanz').length === 1")
+        until(page, "() => document.querySelectorAll('#homeHand .front').length === 5") # die alte Vorderseite ist weg
+        page.click("#viewerClose")
+        until(page, "() => !document.querySelector('#viewer').open")
+        page.wait_for_timeout(900) # so lange dauerte es, bis die Hand versunken und wieder ausgeteilt war
+        self.assertLess(page.evaluate("lowest"), start + 30)
+        self.assertEqual(page.evaluate("bare"), 0)

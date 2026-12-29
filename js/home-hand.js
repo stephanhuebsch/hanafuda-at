@@ -138,6 +138,7 @@ export function startHomeHand(root, cards, onLook) {
     },
     rename() { hand.forEach((s) => s.rename()); },
     redraw(free = Promise.resolve()) { deal(free); },
+    refinish(cards) { hand.forEach((s) => { if (cards.includes(s.card.id)) s.refinish(); }); },
     destroy() {
       run++;
       observer.disconnect();

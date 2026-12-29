@@ -437,10 +437,13 @@ for (const type of ["resize", "orientationchange", "pageshow"]) addEventListener
 visualViewport?.addEventListener("resize", settle);
 setupStatusTap();
 
-// Anderes Design oder andere Veredelung: Karten auf dem Tisch und auf der Startseite neu zeichnen
+// Anderes Design: Karten auf dem Tisch und auf der Startseite neu zeichnen. Hat nur eine Karte eine andere Veredelung, wechselt sie, wo sie liegt
 function redrawCards() {
-  if (drawn === lookOfCards()) return;
-  drawn = lookOfCards();
+  const before = drawn, now = drawn = lookOfCards(), refined = DECK.filter((_, i) => now.finishes[i] !== before.finishes[i]).map((card) => card.id);
+  if (now.deck === before.deck) {
+    if (refined.length) for (const place of [game, homeHand]) place?.refinish(refined);
+    return;
+  }
   game?.redraw();
   // Verdecken Shop oder Einstellungen die Hand, fliegen die Karten erst nach dem Schließen ein
   const covering = [$("shopDialog"), $("settingsDialog")].filter((sheet) => sheet.open && homeHand?.under(sheet.getBoundingClientRect().bottom));

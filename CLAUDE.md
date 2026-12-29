@@ -125,6 +125,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   passen sie ohne eigene Angaben auf jedes Design; neue Veredelungen sollten es auch so halten. Ein neues Kartendesign trotzdem in allen ansehen. Wer wartet, bis Karten fertig sind, nimmt `painted()`, wer
   sie kopiert, `copyFoils()`. Eine neue: Shader, `FINISHES`, `finish.<id>`, `refined.<id>`, `stat.finish` und ein Erfolg `<id>` in allen Sprachen, die Zahl in den drei README. Fällt eine weg, sagt `OLD_FINISHES` in `js/store.js`,
   welche dafür gilt; so war es in Version 320 mit Goldrand, Milchstraße (`holo`) und Kintsugi
+  Ändert sich nur die Veredelung einer Karte, wechselt sie, wo sie liegt (`refinish()` in `js/table.js`); neu ausgeteilt wird die Hand der Startseite nur bei einem anderen Design (`redrawCards()` in `js/app.js`)
 - **Jahreszeit** (Veredelung `jahreszeit`): Es fällt, was zum Monat der Karte gehört (`drift()` in `js/foil-glsl.js`), in der Großansicht immer, am Tisch reihum bei wenigen Karten (`choose()`). Dafür hat jede Karte ihre
   eigene Uhr (`clocks` in `js/foil.js`), die nur läuft, solange sie sich bewegt; mit der echten Zeit sprängen die Blüten jedes Mal, wenn eine ruhende Karte neu gemalt wird.
   Bei den Designs mit Raum fällt es in ihm, zwischen den Bögen und hinter dem Rahmen (`boxed_()` dort, `SEASON` in `js/room-glsl.js`). Auf den kleinen Bildern gibt es keine Tiefe, darum steht bei `room` in `DESIGNS`, was

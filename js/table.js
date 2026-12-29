@@ -7,7 +7,7 @@
 // Koordinaten: Kartenmitte in Pixeln, relativ zum Tisch.
 import { cardLabel } from "./cards.js";
 import { frayBack, renderBack, renderFace } from "./designs.js";
-import { lean } from "./foil.js";
+import { lean, painted } from "./foil.js";
 import { play } from "./sound.js";
 
 export const RATIO = 839 / 512; // Höhe : Breite der Kartenbilder
@@ -80,6 +80,18 @@ export class CardSprite {
     this.back = renderBack();
     this.body.replaceChildren(renderFace(this.card), this.back);
     this.foil = this.body.querySelector(".foil"); // veredelt: Licht und Folie wandern mit dem Neigen
+  }
+
+  // Nur die Veredelung ist eine andere: Die Karte bleibt, wo sie ist, und zeigt die alte, bis die neue Vorderseite gemalt ist
+  async refinish() {
+    const old = [...this.body.children].filter((side) => side !== this.back), face = renderFace(this.card);
+    face.style.visibility = "hidden";
+    this.body.prepend(face);
+    this.foil = face.querySelector(".foil");
+    this.paint();
+    await painted(this.body, 5000);
+    face.style.visibility = "";
+    old.forEach((side) => side.remove());
   }
 
   moveTo({ x, y, angle = 0, z = this.z, size = 1 }) {

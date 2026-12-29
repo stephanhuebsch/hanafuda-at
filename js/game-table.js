@@ -1195,6 +1195,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     hints() { spot = placeFor(selected); refresh(); }, // Hervorheben ein- oder ausgeschaltet
     avatar: drawPlates, // eigenes Profilbild gewechselt
     redraw() { sprites.forEach((sp) => sp.redraw()); },
+    refinish(cards) { sprites.forEach((sp) => { if (cards.includes(sp.card.id)) sp.refinish(); }); }, // cards: ids der Karten mit anderer Veredelung
     rename() { sprites.forEach((sp) => sp.rename()); refresh(); }, // nach einem Sprachwechsel
     stop() { halt(); if (link) dropAsk(); }, // vorbei, bevor zu Ende gespielt ist
     destroy() {

@@ -765,8 +765,9 @@ function markUsed(mini, design) {
   else mini.removeAttribute("aria-current");
 }
 
-// Zeigt die Karte überall in ihrer neuen Veredelung. Die große blendet über, sobald die neue gemalt ist
+// Zeigt die Karte überall in ihrer neuen Veredelung, auch schon dort, wohin sie zurückkehrt. Die große blendet über, sobald die neue gemalt ist
 function refinish(card) {
+  changed();
   const big = view.slides[view.shown].firstChild, old = [...big.querySelectorAll(":scope > :not(.back)")];
   const face = renderFace(card, undefined, true);
   big.prepend(face);
@@ -1325,8 +1326,10 @@ function onWheel(e) {
   if (goal !== heading()) scrollToCard(goal);
 }
 
-// onClose: Die Ansicht ist zu; Karten können jetzt anders aussehen
-export function setupViewer(onClose) {
+let changed = null; // s. setupViewer()
+// onLook: Karten können jetzt anders aussehen, weil eine eine andere Veredelung hat oder die Ansicht zu ist
+export function setupViewer(onLook) {
+  changed = onLook;
   const viewer = $("viewer");
   const gallery = () => view?.cards.length > 1;
   showDecks = setupDeckBar(redeck);
@@ -1441,7 +1444,7 @@ export function setupViewer(onClose) {
     for (const id of ["viewerGrid", "viewerQuiz", "quizCount", "viewerTable"]) $(id).replaceChildren();
     const then = view.onClose;
     view = null;
-    onClose();
+    changed();
     then?.();
   });
   addEventListener("keydown", (e) => {

@@ -363,7 +363,7 @@ function refine(face, card, design, big) {
   face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, room: big && design.room && deckFile(design, "raum/"), boxed: design.room }));
 }
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
-export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id, DECK.map(finishOf)]);
+export const lookOfCards = () => ({ deck: JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id]), finishes: DECK.map(finishOf) });
 
 // Abgenutzte Karten: Vorder- und Rückseite bekommen einen abgegriffenen Umriss und Spuren vom Spielen (tools/abgenutzt/abgenutzt.py),
 // zu sehen nur mit data-worn an <html>, s. style.css. Jede Karte hat vorn immer denselben Rand, sie bleibt ja dieselbe Karte.
