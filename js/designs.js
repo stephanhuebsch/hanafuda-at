@@ -67,6 +67,8 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // from: nimmt die Bilder eines anderen Decks · alive: Das Bild bewegt sich, s. js/alive.js; nur für die Karten von mantia
 // light: „glass“: In der Großansicht wandert Licht hinter den Scheiben · „thread“: Goldfäden funkeln, s. lit() in js/foil-glsl.js
 // room: Hinter der Karte liegt ein Raum, in den man in der Großansicht beim Neigen hineinsieht, s. js/room.js; die Dateien dazu in raum/
+//   Darin steht, was außer dem Rahmen vor dem Fenster hängt, in Kartenbreiten: left ein Vorhang, top ein Gitter oder Volant, gold: Der Rahmen sind goldene Wolken.
+//   Dahinter fällt auf den kleinen Bildern, was zur Veredelung „Jahreszeit“ gehört
 // by: Urheber und Lizenz, wenn sie verlangt, genannt zu werden; steht auf dem Bild eines geteilten Decks, s. js/deck-share.js
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
 const MANTIA = "Louie Mantia, すけじょ, CC BY-SA 4.0";
@@ -93,9 +95,9 @@ export const DESIGNS = [
   { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c", glow: true },
   { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1", by: MANTIA },
   { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true, by: MANTIA },
-  { id: "buehne", group: "besonders", type: "webp", edge: "#241a17", rim: .042, dark: true, painted: 2, room: true }, // dieses und die nächsten zeichnet tools/tatebanko/
-  { id: "goldwolken", group: "besonders", type: "webp", edge: "#8a5a20", rim: .042, painted: 2, room: true },
-  { id: "laterne", group: "besonders", type: "webp", edge: "#33231b", rim: .042, dark: true, painted: 2, room: true },
+  { id: "buehne", group: "besonders", type: "webp", edge: "#241a17", rim: .042, dark: true, painted: 2, room: { left: .215, top: .20 } }, // dieses und die nächsten zeichnet tools/tatebanko/
+  { id: "goldwolken", group: "besonders", type: "webp", edge: "#8a5a20", rim: .042, painted: 2, room: { gold: true } },
+  { id: "laterne", group: "besonders", type: "webp", edge: "#33231b", rim: .042, dark: true, painted: 2, room: { top: .185 } },
   { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, painted: true, inset: .06, light: "thread" }, // dieses und die nächsten zeichnet tools/kartendesigns/
   { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, painted: 2, inset: .04, light: "glass" },
   { id: "porzellan", group: "besonders", type: "webp", edge: "#1d2f7d", inset: .06 },
@@ -364,7 +366,7 @@ function refine(face, card, design, big) {
   if (!finish || (finish === "plain" && !canFoil())) return;
   if (!canFoil()) return face.append(el("i", "rim")); // Browser ohne WebGL
   const file = (big) => design.type && cardFile(card, design, big);
-  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, room: big && design.room && deckFile(design, "raum/"), edge: design.rim || .056, inset: design.inset, dark: design.dark, glow: design.glow, painted: design.painted }));
+  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, room: big && design.room && deckFile(design, "raum/"), boxed: design.room, edge: design.rim || .056, inset: design.inset, dark: design.dark, glow: design.glow, painted: design.painted }));
 }
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
 export const lookOfCards = () => JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id, DECK.map(finishOf)]);

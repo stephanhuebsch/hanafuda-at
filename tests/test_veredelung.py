@@ -22,6 +22,9 @@ PAINT = """async (design) => {
   return out;
 }"""
 
+# Jeder 397. Farbwert der großen Karte
+LOOK = "() => { const c = document.querySelector('.near canvas.foil'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return [...px].filter((_, i) => i % 397 === 0); }"
+
 
 class Veredelung(Browser):
     def test_alle(self):
@@ -35,7 +38,7 @@ class Veredelung(Browser):
 
     def test_waehlen(self):
         """Mit 500 gespielten Karten stehen fünf zur Wahl, die Pfeile führen der Reihe nach hin, und darunter steht, wie viel zur nächsten fehlt"""
-        page = self.world.device("Sammlung", **DESKTOP)
+        page = self.world.device("Sammlung", reduced_motion="reduce", **SMALL) # klein und ruhig, sonst ist der Browser ohne Grafikkarte nur mit Malen beschäftigt
         run(page, "const { DECK } = await import('./js/cards.js'); store.set('plays', { [DECK[0].id]: 500 })")
         page.click("#collectionBtn")
         page.wait_for_timeout(600)
@@ -55,16 +58,16 @@ class Veredelung(Browser):
     def test_jahreszeit(self):
         """Die Blüten fallen in der Großansicht, mit „Bewegung reduzieren“ stehen sie still"""
         for calm in ("no-preference", "reduce"):
-            page = self.world.device(calm, reduced_motion=calm, **DESKTOP)
+            page = self.world.device(calm, reduced_motion=calm, **SMALL)
             run(page, "const { DECK } = await import('./js/cards.js'), { id } = DECK.find((c) => c.month === 2); store.set('plays', { [id]: 2000 }); store.set('finish', { [id]: 'jahreszeit' })")
             page.click("#collectionBtn")
             page.wait_for_timeout(600)
             page.locator(".mini").nth(8).click()
-            until(page, "() => document.querySelector('.near canvas.foil-jahreszeit')?.width > 300", seconds=30)
-            page.wait_for_timeout(1500)
-            look = "() => { const c = document.querySelector('.near canvas.foil'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return [...px].filter((_, i) => i % 397 === 0); }"
-            before = page.evaluate(look)
-            page.wait_for_timeout(1500)
-            after = page.evaluate(look)
-            moved = sum(abs(a - b) > 40 for a, b in zip(before, after)) / len(before)
-            with self.subTest(calm=calm): (self.assertGreater if calm == "no-preference" else self.assertLess)(moved, .01)
+            until(page, "() => document.querySelector('.near canvas.foil-jahreszeit')?.width > 150", seconds=30)
+            page.evaluate("async () => { const { painted } = await import('./js/foil.js'), near = document.querySelector('.near'); await Promise.all(near.getAnimations({ subtree: true }).map((a) => a.finished)); await painted(near, 20000); }")
+            page.evaluate(f"() => {{ window.look = {LOOK}; window.before = look(); }}")
+            moved = "() => look().filter((v, i) => Math.abs(v - before[i]) > 40).length > before.length * .01"
+            if calm == "no-preference": until(page, moved, seconds=30)
+            else:
+                page.wait_for_timeout(1500)
+                self.assertFalse(page.evaluate(moved))

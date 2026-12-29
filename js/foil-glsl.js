@@ -5,6 +5,13 @@
 // Gerechnet wird in den Achsen der Karte, eine Kartenbreite ist 1. Lampe und Raum stehen still, die Karte dreht sich: Darum
 // wandern Glanz und Farben beim Neigen so wie bei einer echten Folie. Jede Veredelung ist eine Funktion design(); sie liefert
 // Farbe und Deckkraft. Das Kartenbild liegt über der Folie, die Linien der Zeichnung bleiben deshalb scharf und dunkel.
+export const EYE = 2.7; // so weit ist das Auge von der Karte weg, in Kartenbreiten
+// Wo das Auge steht, in den Achsen der Karte, wenn sie um so viel Grad geneigt ist wie in rotateX() und rotateY(). So rechnet auch der Raum
+export function eyeAt(turnX, turnY) {
+  const a = turnX * Math.PI / 180, b = turnY * Math.PI / 180;
+  return [-Math.sin(b) * Math.cos(a) * EYE, Math.sin(a) * EYE, Math.cos(b) * Math.cos(a) * EYE];
+}
+
 export const VERTEX = `#version 300 es
 in vec2 at; out vec2 uv; void main() { uv = vec2(at.x, 1. - at.y); gl_Position = vec4(at * 2. - 1., 0, 1); }`;
 
@@ -167,7 +174,7 @@ const MAIN = `
 void main() {
   p = vec2(uv.x, uv.y * TALL);
   vec3 q = vec3(p - vec2(.5, TALL * .5), 0.);
-  V = normalize(toCard(vec3(0, 0, 2.7)) - q); L = normalize(toCard(vec3(-.9, -1.7, 2.3)) - q); H = normalize(L + V);
+  V = normalize(toCard(vec3(0, 0, ${EYE})) - q); L = normalize(toCard(vec3(-.9, -1.7, 2.3)) - q); H = normalize(L + V);
   src = live(uv);
   vec4 c = design();
   if (zones > 0 || opened || lamp + thread > 0.) c = vec4(mix(lit(picture(src), src), c.rgb, c.a), 1.); // sonst sähe man durch den Goldrand das unbewegte Bild
@@ -387,8 +394,9 @@ vec4 design() {
 }`;
 
 // ---- Jahreszeit: Vor der Karte schwebt, was zum Monat gehört: Schnee, Pflaumen- und Kirschblüten, Glyzinien, Iris, Glühwürmchen, Buschklee, Mondstaub,
-// Chrysanthemen, Ahorn, Regen, wieder Schnee. Drei Ebenen; die nahe wandert beim Neigen weiter als die fernen, und alles wirft Schatten auf die Karte
-const FALLING = `${TURN}
+// Chrysanthemen, Ahorn, Regen, wieder Schnee. Drei Ebenen; die nahe wandert beim Neigen weiter als die fernen, und alles wirft Schatten auf die Karte.
+// Bei den Designs mit einem Raum dahinter fällt es in ihm, zwischen den Bögen: Dort malt es js/room-glsl.js mit derselben Funktion boxed_()
+export const FALLING = `${TURN}
 uniform int month;
 uniform float clock;        // Sekunden, in denen es gefallen ist; steht still, solange die Karte ruht
 float petal(vec2 d, float notch) { d.y += .10; float r = length(d * vec2(1.35 + .5 * d.y, 1.)); return r - .42 + notch * .16 * exp(-d.x * d.x * 90.) * step(0., d.y); }
@@ -399,16 +407,21 @@ float maple(vec2 d) {                                             // sieben Zipf
 }
 bool glowing() { return month == 6 || month == 8; }                // leuchtet selbst, statt etwas zu verdecken
 // Eine Ebene, at: Stelle darin in Kartenbreiten. id: Welche · scale: Felder je Kartenbreite, in jedem höchstens ein Blatt · amount: in wie vielen eines ist · pace: Tempo
-// soft: wie unscharf · spot: Größe eines Bildpunkts · toLight: zwischen Auge und Lampe. Liefert Farbe und Deckkraft
-vec4 drift(vec2 at, float id, float scale, float amount, float pace, float soft, float spot, vec3 toLight) {
+// soft: wie unscharf · spot: Größe eines Bildpunkts · toLight: zwischen Auge und Lampe · walls: wo links, rechts und unten Schluss ist, von der Mitte der Karte aus; kurz
+// davor vergeht ein Blatt, sonst schnitte die Wand es ab. Liefert Farbe und Deckkraft
+vec4 drift(vec2 at, float id, float scale, float amount, float pace, float soft, float spot, vec3 toLight, vec2 walls) {
   int m = month; bool rain = m == 11; vec2 size = rain ? vec2(.55, 2.6) : vec2(1.);
   float fall = clock * pace * (rain ? 1.25 : m == 1 || m == 12 ? .055 : glowing() ? -.012 : .075);
-  vec2 q = at - vec2(rain ? -.64 : .12, 1.) * fall; if (rain) q.x += q.y * -.13;
+  vec2 gone = vec2(rain ? -.64 : .12, 1.) * fall, q = at - gone; if (rain) q.x += q.y * -.13;
   q = q * scale / size; vec2 c = floor(q); vec4 o = vec4(0);
+  // Kein Blatt reicht über mehr als ein halbes Nachbarfeld, darum genügen die vier nächsten Felder; nur weiche Schatten sind größer
+  ivec2 far = soft > .08 ? ivec2(9) : ivec2(q.x - c.x < .5 ? 1 : -1, q.y - c.y < .5 ? 1 : -1); float some = amount * (rain ? 2.4 : glowing() ? 2. : 1.);
   for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
-    vec2 k = c + vec2(x, y), h = hash2(k + id * 31. + seed), z = hash2(k + id * 17. + 5.); if (z.x > amount * (rain ? 2.4 : glowing() ? 2. : 1.)) continue;
-    float ph = h.x * 40.; vec2 mid = k + .22 + .56 * h; if (!rain) mid += .16 * vec2(sin(clock * (.5 + h.y * .5) + ph), .5 * cos(clock * .7 + ph));
-    vec2 d = (q - mid) * size; float big = .62 + .5 * z.y, s = soft + spot * scale / big;
+    if (x == far.x || y == far.y) continue;
+    vec2 k = c + vec2(x, y), z = hash2(k + id * 17. + 5.); if (z.x > some) continue;
+    vec2 h = hash2(k + id * 31. + seed); float ph = h.x * 40.; vec2 mid = k + .24 + .52 * h; if (!rain) mid += .14 * vec2(sin(clock * (.5 + h.y * .5) + ph), .5 * cos(clock * .7 + ph));
+    vec2 d = (q - mid) * size; float big = .62 + .5 * z.y, s = soft + spot * scale / big, there = 1.;
+    if (walls.x < 1. && !rain) { vec2 x = mid / scale + gone - vec2(.5, TALL * .5), r = walls - vec2(abs(x.x), x.y) - (glowing() ? .02 : .42 * big / scale); there = smoothstep(.0, .05, min(r.x, r.y)); if (there <= 0.) continue; }
     float spin = clock * (h.y - .5) * 1.1 + ph, flip = cos(clock * (.6 + h.x * .7) + ph); vec2 e = turn(spin) * d / big; e.y /= .35 + .65 * abs(flip);
     vec3 col; float a, bright = .74 + .30 * abs(flip);
     if (m == 2) { e *= 1.25; a = smoothstep(s, -s, length(e) - .36); col = mix(vec3(.93, .30, .44), vec3(1., .72, .78), smoothstep(-.3, .35, e.y)); }
@@ -421,30 +434,52 @@ vec4 drift(vec2 at, float id, float scale, float amount, float pace, float soft,
     else if (rain) { float w = .012 + .010 * z.y; a = smoothstep(w + spot * scale, w * .2, abs(d.x)) * smoothstep(.95, .2, abs(d.y)) * .75; col = vec3(.80, .89, 1.); }
     else if (glowing()) {
       float r = length(d), on = pow(.5 + .5 * sin(clock * (.8 + h.x) + ph), m == 6 ? 2. : 5.);
-      a = (exp(-r * r * 170.) + .55 * exp(-r * 8.5)) * (.15 + .85 * on) * smoothstep(.75, .4, r); col = mix(m == 6 ? vec3(.80, 1., .30) : vec3(1., .97, .84), vec3(1), exp(-r * r * 420.));
+      a = (exp(-r * r * 170.) + .55 * exp(-r * 8.5)) * (.15 + .85 * on) * smoothstep(.56, .3, r); col = mix(m == 6 ? vec3(.80, 1., .30) : vec3(1., .97, .84), vec3(1), exp(-r * r * 420.));
     } else { float r = length(d) / big; a = smoothstep(.20 + s, .12 - s, r); col = vec3(.97, .985, 1.); bright = 1.; if (r < .3) a *= .72 + .28 * abs(sin(atan(e.y, e.x) * 3.)); }
     if (!rain && !glowing()) col = col * bright + vec3(1., .97, .95) * pow(max(dot(toLight, normalize(vec3(dir(spin) * flip * .5, 1.))), 0.), 30.) * .22;
-    if (a > o.a) o = vec4(col, a);
+    a *= there; if (a > o.a) o = vec4(col, a);
   }
   return o;
 }
+// Im Kasten: vier Ebenen hintereinander, die vorderste zuerst. x: wie tief sie steht · y, z: scale und amount
+const vec3 LAYER[4] = vec3[4](vec3(.075, 6.5, .13), vec3(.24, 7.4, .17), vec3(.42, 7.8, .19), vec3(.66, 8.2, .21));
+// Was man vom Auge aus in Richtung way auf Ebene i sieht; mit way ist man genau an der Karte. at: wo im Kasten, wie in js/room-glsl.js · walled: ob er Wände und
+// Boden hat; der Boden steigt nach hinten an
+vec4 boxed_(int i, vec3 eye, vec3 way, float spot, bool walled, out vec3 at) {
+  float t = 1. + LAYER[i].x / eye.z; at = eye + way * t;
+  return drift(at.xy + vec2(.5, TALL * .5), float(i) + 5., LAYER[i].y, LAYER[i].z, 1., 0., spot * t, normalize(vec3(-.22, -.35, 1.)), walled ? vec2(.458, .772 - .15 * LAYER[i].x) : vec2(9.));
+}
 `;
 const SEASON = `${UNDER}${FALLING}
+uniform bool boxed;         // Design mit Raum: Es fällt hinter dem Rahmen, auch wenn nur das fertige Bild da ist
+uniform vec3 pane;          // was außer dem Rahmen davor hängt, in Kartenbreiten: links ein Vorhang, oben ein Gitter; z: 1 = Rahmen aus goldenen Wolken
+uniform vec3 eye;           // dort steht das Auge, wie in js/room.js
+uniform float front;        // wie viel davon hier zu malen ist, 0 bis 1; den Rest hat schon der Raum
 vec4 design() {
-  vec3 c = art_(); float l = lum(c); int m = month;
+  vec3 c = art_(); int m = month;
+  if (boxed && front > 0.) {
+    vec2 at0 = p - vec2(pane.x - .046 * p.y * step(.001, pane.x), pane.y), b = min(p, vec2(1., TALL) - p); vec3 near = textureLod(art, src, .8).rgb;
+    float gilt = pane.z * smoothstep(.16, .30, near.r - near.b) * smoothstep(.12, .24, near.g - near.b) * max(step(b.x, .085), step(b.y, .22));
+    float window_ = smoothstep(edge, edge + .004, inside()) * smoothstep(.0, .008, min(at0.x, at0.y)) * (1. - gilt) * front, day = mix(.50, 1.05, smoothstep(.0, .5, lum(textureLod(art, src, 5.).rgb))); vec3 at; // nicht heller als die Karte dort
+    for (int i = 3; i >= 0; i--) { vec4 a = boxed_(i, eye, vec3(p - vec2(.5, TALL * .5), 0.) - eye, px, true, at); a.a *= window_; c = glowing() ? c + a.rgb * a.a : mix(c, a.rgb * day, a.a); }
+    c = min(c, 1.);
+  }
+  float l = lum(c);
   // Licht der Jahreszeit auf der Karte: ein breiter, weicher Schein
   vec3 tint = m == 1 || m == 12 ? vec3(.84, .91, 1.) : glowing() ? vec3(.62, .68, .86) : m == 11 ? vec3(.74, .80, .90) : m > 8 ? vec3(1., .93, .82) : vec3(1., .96, .95);
-  if (glowing()) tint = mix(tint, vec3(.90, .92, .96), .8 * smoothstep(.55, .95, l)); // Nacht, aber Mond und Weiß bleiben hell
+  if (boxed) tint = mix(tint, vec3(1.08), .7);                    // der Raum hat schon sein eigenes Licht
+  else if (glowing()) tint = mix(tint, vec3(.90, .92, .96), .8 * smoothstep(.55, .95, l)); // Nacht, aber Mond und Weiß bleiben hell
   vec3 n = normalize(vec3((vec2(noise(p * 1.4 + seed), noise(p * 1.4 + 20.)) - .5) * .5, 1.)); float r = room(n);
   c = c * tint * (.80 + .24 * r) + pastel(dot((L + V).xy, dir(.8)) * 1.6 + p.y * .4) * (.03 + .07 * l) * r;
+  if (boxed) return vec4(gloss(c), 1.);
   const vec3 DEEP = vec3(.05, .12, .24), SCALE = vec3(6.8, 4.6, 3.1), AMOUNT = vec3(.26, .20, .10); // wie weit vor der Karte
   if (m != 11 && !glowing()) {
     float shade = 0.;
-    for (int i = 0; i < 3; i++) shade = max(shade, drift(p + vec2(-.39, -.74) * DEEP[i] * .45, float(i), SCALE[i], AMOUNT[i], 1. + .35 * float(i), vec3(.10, .16, .30)[i], px, H).a * vec3(.20, .24, .22)[i]);
+    for (int i = 0; i < 3; i++) shade = max(shade, drift(p + vec2(-.39, -.74) * DEEP[i] * .45, float(i), SCALE[i], AMOUNT[i], 1. + .35 * float(i), vec3(.10, .16, .30)[i], px, H, vec2(9.)).a * vec3(.20, .24, .22)[i]);
     c *= 1. - shade * vec3(1., .92, .80);
   }
   for (int i = 0; i < 3; i++) {
-    vec4 a = drift(p + V.xy / V.z * DEEP[i] * 1.4, float(i), SCALE[i], AMOUNT[i], 1. + .35 * float(i), i == 2 ? .07 : 0., px, H); a.a *= i == 2 ? .94 : 1.;
+    vec4 a = drift(p + V.xy / V.z * DEEP[i] * 1.4, float(i), SCALE[i], AMOUNT[i], 1. + .35 * float(i), i == 2 ? .07 : 0., px, H, vec2(9.)); a.a *= i == 2 ? .94 : 1.;
     c = glowing() ? 1. - (1. - min(c, 1.)) * (1. - min(a.rgb * a.a, 1.)) : mix(c, a.rgb, a.a);
   }
   return vec4(gloss(c), 1.);

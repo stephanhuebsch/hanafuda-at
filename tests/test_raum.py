@@ -3,20 +3,27 @@ from tests.helfer import *
 
 # Ohne offenen Raum bleibt die Leinwand über einer schlichten Karte leer, 1 × 1 Punkt oder wie jede neue 300 × 150. Bemalt ist sie hoch wie die Karte
 PAINTED = "() => { const c = document.querySelector('.near canvas.foil'); return c?.height > c?.width; }"
-# Malt den Raum zu einer Karte klein und ohne die App, einmal gerade und einmal geneigt. Liefert, wie sehr sich die beiden Bilder unterscheiden (0 bis 255)
-DRAW = """async ([design, card]) => {
+# Malt den Raum zu einer Karte klein und ohne die App, einmal gerade und einmal geneigt. Liefert, wie sehr sich die beiden Bilder unterscheiden (0 bis 255).
+# season: stattdessen beide Male gerade, aber einmal mit den Blüten der Veredelung „Jahreszeit“. Liefert den größten Unterschied [am Rahmen, im Fenster]
+DRAW = """async ([design, card, season = false]) => {
   const { openRoom } = await import("./js/room.js"), [w, h] = [120, 197], canvas = Object.assign(document.createElement("canvas"), { width: w, height: h });
   const gl = canvas.getContext("webgl2", { antialias: false, depth: false });
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const room = openRoom(gl, `vendor/cards-${design}/raum/`, card, 208);
+  const room = openRoom(gl, `vendor/cards-${design}/raum/`, card, 208, season);
   while (!room.ready && !room.failed) await new Promise(requestAnimationFrame);
   if (room.failed) return "geht nicht auf";
-  const paint = (...turn) => { const px = new Uint8Array(w * h * 4); gl.viewport(0, 0, w, h); room.draw(w, h, ...turn, 0, 0); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
-  const straight = paint(0, 0), turned = paint(8, 12);
+  const falling = (much) => season ? { month: parseInt(card, 10), clock: 3, seed: 7, much } : null;
+  const paint = (turnX, turnY, much = 0) => { const px = new Uint8Array(w * h * 4); gl.viewport(0, 0, w, h); room.draw(w, h, turnX, turnY, 0, 0, 1, falling(much)); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
+  const straight = paint(0, 0), turned = season ? paint(0, 0, 1) : paint(8, 12);
   room.close();
+  if (season) {
+    const out = [0, 0], rim = w * .025;
+    straight.forEach((v, i) => { const x = (i >> 2) % w, y = Math.floor(i / 4 / w); n = +(Math.min(x, w - 1 - x, y, h - 1 - y) > rim); out[n] = Math.max(out[n], Math.abs(v - turned[i])); });
+    return out;
+  }
   return straight.reduce((sum, v, i) => sum + Math.abs(v - turned[i]), 0) / straight.length;
 }"""
 
@@ -50,6 +57,13 @@ class Raum(Browser):
     def test_buehne(self): self.looks_inside("buehne")
     def test_goldwolken(self): self.looks_inside("goldwolken")
     def test_laterne(self): self.looks_inside("laterne")
+
+    def test_jahreszeit(self):
+        """Mit der Veredelung „Jahreszeit“ fallen die Blüten im Raum, hinter dem Rahmen"""
+        page = self.world.device("Räume", **DESKTOP)
+        for design, card in (("buehne", "03-hikari"), ("goldwolken", "06-tane"), ("laterne", "11-kasu")): # Blüten, Glühwürmchen, Regen
+            rim, window = page.evaluate(DRAW, [design, card, True])
+            with self.subTest(design=design, card=card): self.assertLess(rim, 30); self.assertGreater(window, 100)
 
     def test_zu_langsam(self):
         """Schafft ein Gerät nur vier Bilder je Sekunde, bleibt es beim fertigen Kartenbild"""

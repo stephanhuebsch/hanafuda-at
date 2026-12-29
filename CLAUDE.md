@@ -124,14 +124,16 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Stelle, Goldrand und Goldstaub (`BARE`) nicht einmal die; so passen sie auf jedes Design, und neue Veredelungen sollten es auch so halten. Wer wartet, bis Karten fertig sind, nimmt `painted()`, wer
   sie kopiert, `copyFoils()`. Die Milchstraße heißt im Code und im Spielstand `holo`. Eine neue: Shader, `FINISHES`, `finish.<id>`, `refined.<id>`, `stat.finish` und ein Erfolg `<id>` in allen Sprachen, die Zahl in den drei README
 - **Jahreszeit** (Veredelung `jahreszeit`): Es fällt, was zum Monat der Karte gehört (`drift()` in `js/foil-glsl.js`), in der Großansicht immer, am Tisch reihum bei wenigen Karten (`choose()`). Dafür hat jede Karte ihre
-  eigene Uhr (`clocks` in `js/foil.js`), die nur läuft, solange sie sich bewegt; mit der echten Zeit sprängen die Blüten jedes Mal, wenn eine ruhende Karte neu gemalt wird
+  eigene Uhr (`clocks` in `js/foil.js`), die nur läuft, solange sie sich bewegt; mit der echten Zeit sprängen die Blüten jedes Mal, wenn eine ruhende Karte neu gemalt wird.
+  Bei den Designs mit Raum fällt es in ihm, zwischen den Bögen und hinter dem Rahmen (`boxed_()` dort, `SEASON` in `js/room-glsl.js`). Auf den kleinen Bildern gibt es keine Tiefe, darum steht bei `room` in `DESIGNS`, was
+  außer dem Rahmen vor dem Fenster hängt; nach einem neuen Deck dieser Art dort eintragen und beide Ansichten vergleichen
 - **Animiertes Kartendesign** (`animiert`; `alive: true` in `DESIGNS`): zeigt über `from` die Dateien von `vendor/cards-mantia/`, eigene hat es nicht. Was
   sich auf welcher Karte bewegt, steht in `js/alive.js`; der Shader (`live()` in `js/foil-glsl.js`) verbiegt damit das Bild, auch unter jeder Veredelung. In der
   Großansicht bewegt sich die Karte immer, sonst reihum höchstens drei sichtbare (`choose()` in `js/foil.js`), mit „Bewegung reduzieren“ keine. Nach Änderungen alle
   betroffenen Karten in mehreren Augenblicken ansehen: Ist ein Ausschlag größer als der weiche Rand seiner Ellipse, faltet sich das Bild und Linien verschmieren
 - **Licht im Kirchenfenster** (Kartendesign „Buntglas“; `light: "glass"` in `DESIGNS`): In der Großansicht wandert die Sonne hinter den Scheiben, mit Laub davor und farbigen Strahlen im Raum, auch
   unter jeder Veredelung (`window()` in `js/foil-glsl.js`). Der Effekt bleibt bewusst sanft, etwa 0,8- bis 1,2-mal so hell wie das Bild: Stärker wurden manche Farben grell, andere düster. Was Blei ist, erkennt sie daran, dass es dunkel ist: Neue Scheiben brauchen darum mindestens eine helle Grundfarbe
-- **Raum hinter der Karte** (Kartendesigns „Bühne“, „Goldwolken“ und „Laterne“; `room: true` in `DESIGNS`): Nur in der Großansicht ist die Karte ein Fenster in einen Guckkasten nach Art der japanischen Tatebanko, in den man beim Neigen
+- **Raum hinter der Karte** (Kartendesigns „Bühne“, „Goldwolken“ und „Laterne“; `room` in `DESIGNS`): Nur in der Großansicht ist die Karte ein Fenster in einen Guckkasten nach Art der japanischen Tatebanko, in den man beim Neigen
   hineinsieht, auch unter jeder Veredelung. Überall sonst liegt dort das fertige Bild, das kostet am Tisch nichts. `js/room.js` lädt die Bögen einer Karte (`vendor/cards-<id>/raum/`, je Karte eine Datei, dazu eine je Monat und eine
   fürs Deck mit dem, was mehrere brauchen) und kommt erst, wenn eine solche Karte groß zu sehen ist; `js/room-glsl.js` verfolgt je Bildpunkt einen Blickstrahl und ist das Aussehen von Papier und Licht. Schatten rechnet sie nur
   einmal beim Öffnen. Mit „Bewegung reduzieren“ bewegt sich nichts von selbst. Schafft ein Gerät ihn nicht, etwa ohne Grafikkarte, bleibt es beim Bild (`flatten()` in `js/foil.js`); zum Ansehen in Playwright darum die Grafikkarte

@@ -13,7 +13,7 @@
 // Ungeneigt sieht er genauso aus wie das Kartenbild darunter. Veredelt wird dann, was man in ihm sieht, statt des Bildes
 import { pose } from "./alive.js";
 import { note } from "./log.js";
-import { FRAGMENTS, VERTEX } from "./foil-glsl.js";
+import { eyeAt, FRAGMENTS, VERTEX } from "./foil-glsl.js";
 
 const RATIO = 1.63867;
 const BUDGET = 700000; // Bildpunkte je Bild; eine Karte wird immer gemalt
@@ -47,7 +47,7 @@ export function warmUp(finishes) { finishes.forEach(program); }
 // Leinwand für eine Karte. look: { id, card, src, big, edge, inset, dark, glow, painted }. Gleiche id heißt gleiches Bild, das
 // teilen sich alle · card: ihre Karte · src, big: Bilddatei klein und groß; Schriftdecks haben keine, dann malt write() die
 // Schrift ab · alive: animiertes Design · light: „glass“ für Buntglas, „thread“ für
-// Goldfäden · room: Ordner mit dem Raum dahinter · die übrigen wie bei DESIGNS in js/designs.js, edge ist dort rim
+// Goldfäden · room: Ordner mit dem Raum dahinter, nur in der Großansicht · boxed: hat das Design einen, was dort außer dem Rahmen vor dem Fenster hängt · die übrigen wie bei DESIGNS in js/designs.js, edge ist dort rim
 export function foil(finish, look) {
   const canvas = document.createElement("canvas");
   canvas.className = `foil foil-${finish}`;
@@ -95,6 +95,8 @@ export function copyFoils(from, to) {
 }
 
 const falls = (s) => s.finish === "jahreszeit";
+const opening = (s) => s.look.room && !flat && !s.room?.failed && !s.room?.ready; // Der Raum dahinter kommt erst: So lange liegt alles still
+const clockOf = (s) => (clocks.get(s.look.card) || 0) % 3600;
 const off = (s) => Math.hypot(s.lean[0] - s.drawn[0], s.lean[1] - s.drawn[1]);
 const key = (s) => `${s.finish} ${s.look.id}`;
 function request(s) { waiting.add(s); wake(); }
@@ -167,7 +169,7 @@ async function open(s) {
   note(`Raum: ${s.look.id}`);
   try {
     const { openRoom } = await (roomFile ||= import("./room.js"));
-    if (s.room === mine) s.room = openRoom(gl, s.look.room, s.look.card, touch.matches ? 704 : 832);
+    if (s.room === mine) s.room = openRoom(gl, s.look.room, s.look.card, touch.matches ? 704 : 832, falls(s));
   } catch { roomFile = null; mine.failed = true; } // offline: Es bleibt beim Bild
 }
 function shut(s) {
@@ -195,7 +197,7 @@ function flatten() {
 
 // Für veredelte Karten: malt den Raum in ein Bild, das die Folie dann statt des Kartenbilds nimmt
 let seenThrough = null;
-function through(room, w, h, ...how) {
+function through(room, w, h, how, falling) {
   if (seenThrough?.w !== w) {
     if (seenThrough) { gl.deleteTexture(seenThrough.tex); gl.deleteFramebuffer(seenThrough.target); }
     const tex = gl.createTexture(), target = gl.createFramebuffer();
@@ -210,7 +212,7 @@ function through(room, w, h, ...how) {
   gl.bindTexture(gl.TEXTURE_2D, null);
   gl.bindFramebuffer(gl.FRAMEBUFFER, seenThrough.target);
   gl.viewport(0, 0, w, h);
-  room.draw(w, h, ...how, -1);
+  room.draw(w, h, ...how, -1, falling);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   return seenThrough.tex;
 }
@@ -242,7 +244,7 @@ function tick(now) {
     if (left <= 0) break;
     if (!s.canvas.isConnected || !s.w || s.failed) { waiting.delete(s); continue; }
     if (!ready(program(s.finish))) continue;
-    const room = roomOf(s, now), alive = (s.look.alive || s.look.light || room || falls(s)) && (s === living || s.left > 0 || s.force > 0);
+    const room = roomOf(s, now), alive = (s.look.alive || s.look.light || room || (falls(s) && !opening(s))) && (s === living || s.left > 0 || s.force > 0);
     if (s.finish === "plain" && !alive) { waiting.delete(s); continue; }
     if (alive && s !== living && s.at && now - s.at < PACE) { s.passed += dt; continue; }
     let look = null;
@@ -283,7 +285,7 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
     s.shown = s.turn;
     room.since ||= t;
     const how = [...s.turn.map((a) => a * force), ...(calm.matches ? [0, 0] : [t - room.since, force])];
-    if (look) art = through(room, w, h, ...how);
+    if (look) art = through(room, w, h, how, falls(s) && { month: parseInt(s.look.card, 10), clock: clockOf(s), seed, much: force });
     else { gl.viewport(0, board.height - h, w, h); room.draw(w, h, ...how); return copy(s, w, h); }
   }
   gl.viewport(0, board.height - h, w, h);
@@ -294,7 +296,12 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
   }
   const moves = force > 0 && s.look.alive && pose(s.look.card, t, force * (s.w <= SMALL ? 1.35 : 1)); // klein sähe man es sonst kaum
   gl.uniform1f(at.lamp, s.look.light === "glass" ? force : 0); gl.uniform1f(at.thread, s.look.light === "thread" ? force : 0); gl.uniform1f(at.time, t % 3600); gl.uniform1i(at.opened, +!!room);
-  gl.uniform1i(at.month, parseInt(s.look.card, 10)); gl.uniform1f(at.clock, (clocks.get(s.look.card) || 0) % 3600);
+  if (falls(s)) {
+    gl.uniform1i(at.month, parseInt(s.look.card, 10)); gl.uniform1f(at.clock, clockOf(s));
+    const { left = 0, top = 0, gold = false } = s.look.boxed || {};
+    gl.uniform1i(at.boxed, +!!s.look.boxed); gl.uniform3f(at.pane, left, top, +gold); gl.uniform1f(at.front, room ? 1 - force : 1);
+    gl.uniform3fv(at.eye, eyeAt(...s.turn.map((a) => a * (room ? force : +!opening(s)))));
+  }
   gl.uniform1i(at.zones, moves ? moves.count : 0); gl.uniform1f(at.flash, moves ? moves.flash : 0);
   if (moves) gl.uniform4fv(at["zone[0]"], moves.zones);
   gl.uniform1i(at.art, 0); gl.uniform1i(at.info, 1);
@@ -569,7 +576,7 @@ function ready(prog) {
     if (!gl.isContextLost()) { prog.failed = true; console.error(gl.getProgramInfoLog(prog.p), ...gl.getAttachedShaders(prog.p).map((s) => gl.getShaderInfoLog(s))); }
     return false;
   }
-  prog.at = Object.fromEntries(["art", "info", "tilt", "site[0]", "seed", "edge", "dark", "glow", "painted", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened", "month", "clock"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
+  prog.at = Object.fromEntries(["art", "info", "tilt", "site[0]", "seed", "edge", "dark", "glow", "painted", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened", "month", "clock", "boxed", "pane", "front", "eye"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
   return true;
 }
 function texture(fill) {
