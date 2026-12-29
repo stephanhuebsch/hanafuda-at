@@ -50,21 +50,23 @@ export function openSheet(dialog, { modal = true, sound = "auf", fade: fading = 
   requestAnimationFrame(() => requestAnimationFrame(() => { if (fade.playState === "paused") fade.play(); }));
 }
 
+// Liefert true, wenn es sich damit schließt, und false, wenn es schon dabei war oder inzwischen wieder aufging
 export async function closeSheet(dialog) {
   const fade = fades.get(dialog);
-  if (!dialog.open || fade.playbackRate < 0) return;
+  if (!dialog.open || fade.playbackRate < 0) return false;
   left(dialog.id);
   play("zu");
   if (fade.playState === "paused") { // noch gar nicht zu sehen
     dialog.close();
     fade.cancel();
-    return;
+    return true;
   }
   fade.playbackRate = -1.4;
   fade.play(); // von da aus, wo sie gerade ist
-  try { await fade.finished; } catch { return; } // abgebrochen: inzwischen wieder geöffnet
+  try { await fade.finished; } catch { return false; } // abgebrochen: inzwischen wieder geöffnet
   dialog.close();
   fade.cancel();
+  return true;
 }
 
 // Füllt das Blatt den Bildschirm, lässt es sich an grip nach unten wegwischen: moving folgt dem Finger, und was dahinter liegt, kommt zum

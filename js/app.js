@@ -405,12 +405,16 @@ const openMatch = (id) => {
 };
 
 // left: Ein Duell ist zu Ende oder verlassen, sonst fragt es nach
-async function goHome(left = false) {
+let leaving = null; // schon unterwegs: Ein zweites „Zurück“ im Verlauf führte aus der App hinaus
+function goHome(left = false) {
   if (routed === DUEL && left !== true && !currentDuel()?.over) return leaveDuel();
+  return leaving ??= toHome().finally(() => { leaving = null; });
+}
+async function toHome() {
   await settled();
   if (history.state?.fromHome) {
     history.back();
-    await new Promise((done) => addEventListener("popstate", () => setTimeout(done), { once: true }));
+    await new Promise((done) => { addEventListener("popstate", () => setTimeout(done), { once: true }); setTimeout(done, 2000); });
   } else {
     history.replaceState(null, "", location.pathname + location.search);
     route();
@@ -527,7 +531,7 @@ for (const { id, hash } of GAMES) {
 }
 // Nach dem Lernspiel gleich eine richtige Partie
 $("realBtn").addEventListener("click", async () => {
-  await closeSheet($("winDialog"));
+  if (!await closeSheet($("winDialog"))) return; // doppelt gedrückt
   const answer = await askMatch(playing.id);
   if (answer === null) return openSheet($("winDialog"));
   if (answer === "abort") return goHome();
@@ -551,7 +555,7 @@ $("againBtn").addEventListener("click", async () => {
 });
 $("otherBtn").addEventListener("click", meetOther);
 async function meetOther() {
-  await closeSheet($("winDialog"));
+  if (!await closeSheet($("winDialog"))) return; // doppelt gedrückt: Die zweite Suche bräche die erste ab
   const { id } = playing, { rules, hash } = GAMES.find((g) => g.id === id), found = await findFoe(id);
   if (routed !== DUEL) return;
   if (!found) return goHome(true);

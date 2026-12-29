@@ -98,3 +98,47 @@ class Klicken(Browser):
         for key in ("1", "1"): page.keyboard.press(key)
         if page.evaluate("() => !!document.activeElement?.matches('.card.match, .slot')"): page.keyboard.press("Enter")
         until(page, "() => document.querySelectorAll('#table .card[aria-pressed]').length === 7")
+
+    def test_mehrmals_zurueck(self):
+        """Wer den Pfeil mehrmals drückt, landet auf der Startseite und nicht auf der Seite, von der er kam"""
+        page = self.world.device("Ungeduldig", **DESKTOP)
+        for press in (lambda: [page.mouse.click(x, y) for _ in range(4)], lambda: page.evaluate("() => { for (let i = 0; i < 4; i++) document.querySelector('#backBtn').click(); }")):
+            table(page)
+            page.wait_for_selector(".card.lot")
+            r = page.locator("#backBtn").bounding_box()
+            x, y = r["x"] + r["width"] / 2, r["y"] + r["height"] / 2
+            press()
+            page.wait_for_timeout(700)
+            self.assertEqual(page.url, self.world.url)
+            self.assertEqual(page.evaluate("document.documentElement.dataset.view"), "home")
+            page.keyboard.press("Escape")
+
+    def test_doppelt_richtig_spielen(self):
+        """Ein Doppelklick nach dem Lernspiel öffnet die Gegnerwahl, und nur sie"""
+        page = self.world.device("Doppelt", **DESKTOP)
+        run(page, UNTIL_END, 3)
+        table(page)
+        page.wait_for_selector("#gameDialog[open]")
+        page.wait_for_timeout(500)
+        page.locator("#gameButtons button").first.click()
+        page.wait_for_selector("#winDialog[open]")
+        page.wait_for_timeout(500)
+        page.evaluate("document.querySelector('#realBtn').hidden = false") # sonst nur nach dem Lernspiel
+        page.locator("#realBtn").dblclick()
+        page.wait_for_selector("#opponentDialog[open]:not(.behind)")
+        page.wait_for_timeout(1200)
+        self.assertFalse(is_open(page, "#winDialog"))
+
+    def test_doppelt_anderen_gegner(self):
+        """„Anderen Gegner suchen“ sucht auch nach einem Doppelklick, statt auf die Startseite zu führen"""
+        a, b = [self.world.player(n, **DESKTOP) for n in ("Ida", "Jan")]
+        meet(a, b)
+        a.click("#backBtn")
+        a.wait_for_selector("#duelDialog[open]")
+        answer(a, 0)
+        b.wait_for_selector("#winDialog[open]")
+        until(b, "() => !document.querySelector('#otherBtn').hidden")
+        b.wait_for_timeout(300)
+        b.locator("#otherBtn").dblclick()
+        b.wait_for_timeout(1500)
+        self.assertEqual([b.evaluate("location.hash"), is_open(b, "#duelDialog")], ["#duell", True])
