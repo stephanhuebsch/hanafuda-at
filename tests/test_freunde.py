@@ -27,6 +27,10 @@ def follow(page, link, name=None):
 def again(page): page.click("#againBtn")
 def finished(*pages):
     for page in pages: page.wait_for_selector("#winDialog[open]", timeout=20000)
+def at_new_table(*pages):
+    """Nach der Revanche: Bis der neue Tisch steht, liegt der alte noch da, darum genügt at_table() nicht"""
+    for page in pages: until(page, "async () => { const duel = (await import('./js/duel.js')).currentDuel(); return !!duel?.on.step && !duel.over && !document.querySelector('#winDialog').open; }")
+    at_table(*pages)
 RULES = "return (await import('./js/duel.js')).currentDuel().first.rules"
 
 
@@ -58,8 +62,7 @@ class Freunde(Browser):
         shot(b, "revanche-Gast")
         shot(a, "revanche-Anna")
         again(b)
-        for p in (a, b): until(p, "() => !document.querySelector('#winDialog').open")
-        at_table(a, b)
+        at_new_table(a, b)
         play([a, b], 4)
         same_table(self, a, b)
         self.assertTrue(run(b, RULES)["rain"])
@@ -166,7 +169,7 @@ class Revanche(Browser):
         again(a)
         until(b, "() => document.querySelector('#winAgain').innerText.includes('Anna möchte')")
         again(b)
-        at_table(a, b)
+        at_new_table(a, b)
         play([a, b], 2)
         same_table(self, a, b)
         # Wer zur Startseite geht, ist nicht mehr da; dann gibt es nur noch jemand anderen
@@ -179,3 +182,19 @@ class Revanche(Browser):
         self.assertEqual(text(a, "#againBtn"), "Anderen Gegner suchen")
         again(a)
         until(a, "() => document.querySelector('#duelTitle').innerText === 'Gegner suchen'")
+
+    def test_aufgegeben_bevor_der_tisch_steht(self):
+        a, b = self.world.player("Anna"), self.world.player("Bernd")
+        meet(a, b)
+        run(b, "const { currentDuel } = await import('./js/duel.js'); await currentDuel().resign();")
+        finished(a, b)
+        # Bei Anna ist das Ergebnis erst weg, als Bernd schon wieder aufgegeben hat
+        run(a, "const { on } = (await import('./js/duel.js')).currentDuel(), { next } = on; on.next = async (rematch) => { await rematch.result; next(rematch); };")
+        until(a, "() => document.querySelector('#againBtn').innerText === 'Revanche'")
+        again(a)
+        until(b, "() => document.querySelector('#winAgain').innerText.includes('Anna möchte')")
+        again(b)
+        at_new_table(b)
+        run(b, "const { currentDuel } = await import('./js/duel.js'); await currentDuel().resign();")
+        until(a, "async () => { const duel = (await import('./js/duel.js')).currentDuel(); return !!duel?.shown && duel.over.reason === 'resigned' && document.querySelector('#winDialog').open; }")
+        self.assertIn("aufgegeben", text(a, "#winText"))

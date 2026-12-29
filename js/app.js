@@ -195,6 +195,7 @@ function lastWord(s, won, lost) {
 function startDuel(duel, goOn = false) {
   Object.assign(duel.on, { renew: () => startDuel(duel, true), over: () => { game?.stop(); showDuelEnd(duel); }, again: () => renderAgain(duel), async next(rematch) { await closeSheet($("winDialog")); if (currentDuel() === rematch) startDuel(rematch); } });
   begin(duelGame(duel), false, (s) => showDuelEnd(duel, s), goOn);
+  if (duel.over) duel.on.over(); // aufgegeben, ehe der Tisch zuhörte, etwa während das vorige Ergebnis zuging
 }
 // Wer die Seite neu lädt, ist gleich wieder am Tisch
 async function enterDuel() {
