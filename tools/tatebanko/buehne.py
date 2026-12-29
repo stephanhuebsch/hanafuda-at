@@ -5,6 +5,9 @@ und Schwalben führt ein Helfer an einer dünnen schwarzen Rute (sashigane).
 
 karte(monat, art) nennt die Teile von vorn nach hinten. Bögen, die mehrere Karten gemeinsam haben, stehen nur einmal in den Dateien."""
 from bogen import *
+import haltungen
+
+stil(kirsche="schmal", rose="schale")
 
 LOOK = "stage"
 TUSCHE, PAPIER = "#1b1820", "#f4e9cf"
@@ -23,7 +26,7 @@ FARBEN = {
     "schwanz": ("#4a5670", "#232c42"), "streif": "#3a4358", "iris": ("#7a68cf", "#3b2f96"), "dom": ("#b9aef0", "#6f5fc8"), "irisader": "#2a2170", "mal": "#f6cf4a", "irisherz": ("#a596ea", "#7a6ad4"), "schwert": ("#6fa85c", "#1f5a45"), "schwert2": ("#a4cc78", "#4d8a50"),
     "rose0": ("#e8536a", "#b8233e"), "rose1": ("#ef7488", "#cf3a54"), "rose2": ("#f59aa8", "#dd5a70"), "rose3": ("#fbc4cb", "#ea8494"), "falter": ("#fbd65c", "#ee9f2c"), "falter2": ("#f5a53a", "#dd6a22"), "falterfleck": "#1f1a20", "falterauge": "#3f78c8", "fuehler": "#1f1a20", "leib": ("#3a3038", "#17131a"),
     "kleeblatt": ("#8bbb68", "#3a7a4c"), "klee": ("#f07ab0", "#c93480"), "klee2": ("#c02f78", "#861a54"), "halm": "#8f7a3c", "wedel": ("#fff6d8", "#d9bf86"), "gras": ("#8fb55c", "#3f7848"),
-    "fell": ("#a86c40", "#6e3f24"), "fell2": ("#7c4a2a", "#4c2a1a"), "huf": "#231a17", "borste": ("#5e3a24", "#2e1b14"), "ruessel": ("#e3a990", "#c07a66"), "nase": "#2a1a14", "maul": "#2a1812", "hauer": ("#fffdf0", "#eadfbf"), "ohr": ("#8f5832", "#5e3620"), "ohrinnen": ("#e8b098", "#c98670"), "strich": "#4f2d1a",
+    "fell": ("#a86c40", "#6e3f24"), "fell2": ("#7c4a2a", "#4c2a1a"), "huf": "#231a17", "borste": ("#5e3a24", "#2e1b14"), "ruessel": ("#e3a990", "#c07a66"), "nase": "#2a1a14", "rachen": "#d9483a", "maul": "#2a1812", "hauer": ("#fffdf0", "#eadfbf"), "ohr": ("#8f5832", "#5e3620"), "ohrinnen": ("#e8b098", "#c98670"), "strich": "#4f2d1a",
 }
 
 
@@ -691,7 +694,7 @@ def vogel2(s):
     zwei = ([(690, 1100), (600, 1190), (500, 1220)], [22, 15, 7])
     drei = ([(840, 1108), (860, 1010), (820, 910)], [22, 15, 7])
     zweigwerk(b, [ast_, zwei, drei], [(262, 1130, 54, 10), (356, 1040, 46, 40), (484, 1240, 56, 24), (586, 1200, 46, 60), (822, 900, 52, 15), (872, 1000, 46, 44), (760, 1180, 52, 30)], pflaume, [(214, 1080, 19, 200), (420, 1180, 18, 120), (780, 850, 18, -90), (660, 1236, 18, 90)], dick=(11, 7), fuss=False)
-    vogel = setze(grasmuecke(), 520, 1083, 1.12, -4, False, um=(290, 424))
+    vogel = setze(haltungen.grasmuecke("singt"), 560, 1086, 1.08, 4, True, um=(290, 424))
     gruen = {"koerper": ("#a3b75c", "#6d8a3e"), "bauch": ("#fbf2d6", "#e9d9a8"), "schwinge": ("#7f9a4a", "#4d6a34"), "deck0": ("#a9bc66", "#7a9446"), "deck1": ("#bfcd80", "#8fa556"), "schwanz": ("#7f9a4a", "#4d6a34"), "braue": "#fbf2d6", "schnabel": ("#c79a4a", "#8a6428"), "bein": ("#8a5a3a", "#5a3a28")}
     drucke(b, vogel, gruen, 4.6)
     b.saum(6, PAPIER)
@@ -1017,21 +1020,21 @@ def laterne4(s):
 @teil
 def mond4(s):
     d = .88
-    b = quer(d, 330, 760)
-    a, m = kreis(330, 540, 128, 120), kreis(382, 508, 112, 120)
-    from_ = [q for q in a if np.hypot(*(q - [382, 508])) > 112]
-    innen = [q for q in m if np.hypot(*(q - [330, 540])) < 128]
-    a0 = sorted(from_, key=lambda q: math.atan2(q[1] - 540, q[0] - 330) % math.tau if True else 0)
+    b = quer(d, 330, 860)
+    a, m = kreis(610, 640, 128, 120), kreis(662, 608, 112, 120)
+    from_ = [q for q in a if np.hypot(*(q - [662, 608])) > 112]
+    innen = [q for q in m if np.hypot(*(q - [610, 640])) < 128]
+    a0 = sorted(from_, key=lambda q: math.atan2(q[1] - 640, q[0] - 610) % math.tau if True else 0)
     i0 = max(range(len(a0)), key=lambda i: np.hypot(*(a0[i] - a0[i - 1])))
     aussen = a0[i0:] + a0[:i0]
-    i1 = sorted(innen, key=lambda q: math.atan2(q[1] - 508, q[0] - 382) % math.tau)
+    i1 = sorted(innen, key=lambda q: math.atan2(q[1] - 608, q[0] - 662) % math.tau)
     k0 = max(range(len(i1)), key=lambda i: np.hypot(*(i1[i] - i1[i - 1])))
     i1 = i1[k0:] + i1[:k0]
     if np.hypot(*(aussen[-1] - i1[0])) > np.hypot(*(aussen[-1] - i1[-1])):
         i1 = i1[::-1]
     k = np.array(aussen + i1)
     b.fl(k, ["#fff3c4", "#f6cf6a"], linie=TUSCHE, b=3.6)
-    for x0, x1, y, h in ((180, 420, 620, 30), (150, 330, 580, 24)):
+    for x0, x1, y, h in ((470, 710, 720, 30), (440, 620, 680, 24)):
         b.fl(wolkenband(x0, x1, y, h), ["#f3e6ee", "#cdbfe0"], linie=TUSCHE, b=3)
     b.saum(4, PAPIER)
     b.korn(1, 331)
@@ -1062,8 +1065,8 @@ def fuehrung(s, d, *p):
 @teil
 def kuckuck4(s):
     d = .38
-    b = quer(d, 460, 1390)
-    v = setze(kuckuck(), 510, 872, .78, 0, False, um=(420, 400))
+    b = quer(d, 260, 1390)
+    v = setze(haltungen.kuckuck("ruft"), 500, 900, .72, -6, True, um=(420, 400))
     drucke(b, v, {"koerper": ("#8b9ab4", "#4a5a7c"), "bauch": ("#fbf6e8", "#e6dcc6"), "schnabel": ("#d8b04a", "#8a6a28"), "auge": "#f6cf4a", "deck0": ("#8b9ab4", "#5a6a8c"), "deck1": ("#a4b1c8", "#7484a4")}, 4.4)
     b.saum(6, PAPIER)
     b.korn(.9, 341)
@@ -1160,34 +1163,35 @@ def liegend(b, x0, x1, d0, d1, hoch, drehung=0):
 
 @teil
 def steg5(s, i):
-    """Yatsuhashi: Bohlen im Zickzack über dem Wasser. Jede liegt wirklich flach im Raum, vorn darunter Kante und Pfosten"""
-    x0, x1, d0, d1, hoch = ((-.448, .16, .24, .37, .175), (.00, .452, .43, .55, .165), (-.450, .12, .68, .79, .155))[i]
+    """Yatsuhashi: Bohlen im Zickzack knapp über dem Wasser, abwechselnd quer und in die Tiefe. Jede liegt wirklich flach im Raum, vorn ihre Kante; an den Stößen stehen Pfosten heraus"""
+    x0, x1, d0, d1, hoch, tief, pfosten = ((-.448, .10, .27, .42, .062, 0, (-.36, .02)), (-.03, .16, .33, .66, .050, 1, ()), (.04, .452, .60, .72, .062, 0, (.13, .36)), (.25, .41, .66, .92, .050, 1, ()))[i]
     r = np.random.default_rng(i)
     y = UNTEN - STEIL * d0 / TIEFE - hoch
     k = W / weit(d0)
     px = lambda x: W / 2 + x * k
     py = H / 2 + y * k
     g = boden(d0)
-    b = Bogen(d0, px(x0) - 4, py - 6, px(x1) + 4, g + 8)
-    for q in ((x0 + .05, x0 + (x1 - x0) * .52, x1 - .05)):
-        x = px(q)
-        b.fl([(x - 13, py + 14), (x + 13, py + 14), (x + 13, g + 4), (x - 13, g + 4)], ["#a9774a", "#5f3d28"], ri=0, linie=TUSCHE, b=3.4)
+    b = Bogen(d0, px(x0) - 4, py - 110, px(x1) + 4, g + 12)
+    b.fl([(px(x0), py), (px(x1), py), (px(x1), py + 24), (px(x0), py + 24)], ["#c99a62", "#8a5c38"], linie=TUSCHE, b=3.6)
+    b.lin([(px(x0), py + 12), (px(x1), py + 12)], 1.6, TUSCHE, .5, False)
+    for x in map(px, pfosten):
+        b.fl([(x - 14, py - 78), (x + 14, py - 78), (x + 14, g + 6), (x - 14, g + 6)], ["#a9774a", "#5f3d28"], ri=0, linie=TUSCHE, b=3.4)
+        b.fl(kreis(x, py - 78, 15, 24, .42), ["#e8c890", "#c99a62"], linie=TUSCHE, b=3)
         for j, v in enumerate((-1, 1)):
-            b.lin([(x + v * 14, g - 4), (x + v * (34 + 8 * j), g - 1)], 3, "#eef4ee", .9, False)
-    b.fl([(px(x0), py), (px(x1), py), (px(x1), py + 26), (px(x0), py + 26)], ["#c99a62", "#8a5c38"], linie=TUSCHE, b=3.6)
-    b.lin([(px(x0), py + 13), (px(x1), py + 13)], 1.6, TUSCHE, .5, False)
+            b.lin([(x + v * 16, g + 2), (x + v * (36 + 8 * j), g + 5)], 3, "#eef4ee", .9, False)
     b.korn(1, 420 + i)
     s.dazu(b, dick=.006)
     b = Bogen(0, 0, 0, (x1 - x0) * 1400, (d1 - d0) * 1400, 1)
     w, h = b.kasten[2:]
-    for j in range(3):
-        o, u = h * j / 3, h * (j + 1) / 3
-        b.fl([(0, o), (w, o), (w, u), (0, u)], [ton("#e0b67c", "#c9975c", r.random()), ton("#d5a86c", "#b98450", r.random())], linie=TUSCHE, b=4.6)
+    for j in range(3):  # drei Bretter je Bohle, in ihrer Richtung gemasert
+        o, u = j / 3, (j + 1) / 3
+        ecke = lambda a, c: (c * w, a * h) if tief else (a * w, c * h)
+        b.fl([ecke(0, o), ecke(1, o), ecke(1, u), ecke(0, u)], [ton("#e0b67c", "#c9975c", r.random()), ton("#d5a86c", "#b98450", r.random())], linie=TUSCHE, b=4.6)
         for _ in range(6):
-            q = np.linspace(0, w, 50)
-            b.lin(np.stack([q, o + r.uniform(.12, .88) * (u - o) + 3 * np.sin(q / 90 + r.uniform(0, 6))], 1), 1.7, "#8a5a34", .5, False)
-        for q in (24, w * .52, w - 24):
-            b.fl(kreis(q, (o + u) / 2, 5, 12), TUSCHE)
+            q, m, z = np.linspace(0, 1, 50), o + r.uniform(.12, .88) * (u - o), r.uniform(0, 6)
+            b.lin([ecke(t, m + .006 * math.sin(t * 9 + z)) for t in q], 1.7, "#8a5a34", .5, False)
+        for q in (.05, .95):
+            b.fl(kreis(*ecke(q, (o + u) / 2), 5, 12), TUSCHE)
     b.korn(1, 430 + i)
     s.dazu(b, liegend(b, x0, x1, d0, d1, hoch), art=1, fein=.7)
 
@@ -1215,19 +1219,19 @@ def rosen6(s, v):
     if v == 0:  # vorn unten
         b = quer(d, g - 520, g + 4)
         b.mitte = 640
-        rosenbusch(b, [(770, g - 320, 128, 0), (560, g - 190, 104, 1), (254, g - 150, 92, 2)], [(690, g - 150, 200, 150), (850, g - 170, -10, 140), (770, g - 110, 84, 130), (640, g - 330, 215, 130), (880, g - 330, -40, 110), (470, g - 100, 190, 130), (600, g - 70, 60, 110), (200, g - 60, 170, 110), (330, g - 70, 30, 120)], g, 3)
+        rosenbusch(b, [(770, g - 320, 128, 0), (560, g - 190, 104, 1), (254, g - 150, 92, 2)], [(690, g - 150, 200, 150), (850, g - 170, -10, 140), (770, g - 110, 84, 130), (664, g - 350, 215, 120), (862, g - 360, -40, 110), (470, g - 100, 190, 130), (600, g - 70, 60, 110), (200, g - 60, 170, 110), (330, g - 70, 30, 120)], g, 3)
     elif v == 1:  # dahinter
         b = quer(d, g - 640, g + 4)
         b.mitte = 480
-        rosenbusch(b, [(290, g - 390, 90, 0), (470, g - 260, 84, 2), (720, g - 420, 92, 1)], [(230, g - 250, 190, 120), (360, g - 230, 160, 120), (380, g - 400, -30, 100), (560, g - 190, 10, 120), (640, g - 290, 200, 120), (800, g - 270, 20, 120), (720, g - 200, 92, 120), (470, g - 120, 90, 100), (290, g - 160, 100, 120), (820, g - 480, -50, 90), (220, g - 470, 230, 90)], g, 6)
+        rosenbusch(b, [(290, g - 390, 90, 0), (470, g - 260, 84, 2), (720, g - 420, 92, 1)], [(230, g - 250, 190, 120), (360, g - 230, 160, 120), (380, g - 400, -30, 100), (560, g - 190, 10, 120), (640, g - 290, 200, 120), (800, g - 270, 20, 120), (720, g - 200, 92, 120), (470, g - 120, 90, 100), (290, g - 160, 100, 120), (780, g - 466, -50, 90), (236, g - 444, 230, 90)], g, 6)
     elif v == 2:  # große Gruppe
         b = quer(d, g - 1000, g + 4)
         b.mitte = 520
-        rosenbusch(b, [(300, g - 680, 120, 1), (530, g - 830, 116, 2), (520, g - 470, 156, 0), (260, g - 330, 104, 2), (760, g - 250, 108, 1)], [(230, g - 530, 200, 130), (390, g - 590, 150, 110), (420, g - 760, 190, 110), (640, g - 730, 30, 120), (640, g - 620, -20, 110), (370, g - 420, 190, 120), (640, g - 330, 40, 130), (400, g - 250, 120, 140), (190, g - 230, 160, 110), (330, g - 170, 60, 130), (840, g - 150, 40, 110), (650, g - 180, 110, 130), (220, g - 780, 230, 100), (600, g - 930, -40, 90)], g, 9)
+        rosenbusch(b, [(300, g - 680, 120, 1), (530, g - 830, 116, 2), (520, g - 470, 156, 0), (260, g - 330, 104, 2), (760, g - 250, 108, 1)], [(230, g - 530, 200, 130), (390, g - 590, 150, 110), (420, g - 760, 190, 110), (640, g - 730, 30, 120), (640, g - 620, -20, 110), (370, g - 420, 190, 120), (640, g - 330, 40, 130), (400, g - 250, 120, 140), (190, g - 230, 160, 110), (330, g - 170, 60, 130), (840, g - 150, 40, 110), (650, g - 180, 110, 130), (244, g - 748, 230, 100), (596, g - 868, -40, 96)], g, 9)
     else:
         b = quer(d, g - 900, g + 4)
         b.mitte = 520
-        rosenbusch(b, [(276, g - 430, 116, 0), (780, g - 470, 122, 0), (440, g - 230, 122, 2), (650, g - 200, 112, 1)], [(200, g - 300, 190, 120), (370, g - 380, -20, 110), (240, g - 550, 230, 90), (700, g - 370, 200, 120), (860, g - 340, 50, 120), (800, g - 590, -60, 100), (330, g - 160, 170, 130), (540, g - 120, 90, 130), (550, g - 300, -80, 110), (770, g - 130, 40, 130), (400, g - 90, 120, 110)], g, 12)
+        rosenbusch(b, [(276, g - 430, 116, 0), (780, g - 470, 122, 0), (440, g - 230, 122, 2), (650, g - 200, 112, 1)], [(200, g - 300, 190, 120), (370, g - 380, -20, 110), (240, g - 505, 230, 90), (700, g - 370, 200, 120), (860, g - 340, 50, 120), (810, g - 545, -60, 100), (330, g - 160, 170, 130), (540, g - 120, 90, 130), (550, g - 300, -80, 110), (770, g - 130, 40, 130), (400, g - 90, 120, 110)], g, 12)
     b.saum(6, PAPIER)
     b.korn(1, 501 + v)
     s.dazu(b, dick=.008)
@@ -1405,7 +1409,7 @@ def eber7(s):
     d = .40
     g = boden(d)
     b = quer(d, g - 640, g + 10)
-    drucke(b, setze(eber(), 530, g + 4, .74, 0, False, um=(470, 664)), linie=4.8)
+    drucke(b, setze(eber(), 540, g + 4, .74, 0, True, um=(470, 664)), linie=4.8)
     for i, x in enumerate((240, 420, 610, 800)):
         grasbueschel(b, x, g + 8, 8, 58, i + 3, breit=90)
     b.saum(6, PAPIER)
@@ -1538,9 +1542,9 @@ def mond8(s):
 
 @teil
 def gans8(s, i):
-    d, x, y, k, dr, sch = ((.34, 440, 930, .60, 5, 1), (.48, 670, 690, .46, -4, 0), (.62, 400, 520, .40, 3, 1))[i]
+    d, x, y, k, dr, sch = ((.36, 420, 900, .44, 4, 0), (.50, 590, 640, .37, 0, 1), (.64, 700, 400, .30, -4, 1))[i]
     b = quer(d, y - 330, y + 330)
-    drucke(b, setze(gans(sch), x, y, k, dr, False, um=(420, 330)), {"koerper": ("#a98a68", "#6e533c"), "bauch": ("#fbf2dc", "#e4d2ae"), "hand": ("#5e4a3c", "#2f2420"), "arm": ("#7d6350", "#48362c"), "deck0": ("#a98f74", "#7d6350"), "deck1": ("#c4ac8c", "#9a7f64"), "bug": ("#cdb595", "#a1866a"), "schwanz": ("#7d6350", "#48362c"), "schnabel": ("#f0b04a", "#c8772a"), "streif": "#4a382c"}, 4.2)
+    drucke(b, setze(haltungen.gans() if sch else gans(0), x, y, k, dr, False, um=(420, 330)), {"koerper": ("#a98a68", "#6e533c"), "bauch": ("#fbf2dc", "#e4d2ae"), "hand": ("#5e4a3c", "#2f2420"), "arm": ("#7d6350", "#48362c"), "deck0": ("#a98f74", "#7d6350"), "deck1": ("#c4ac8c", "#9a7f64"), "bug": ("#cdb595", "#a1866a"), "schwanz": ("#7d6350", "#48362c"), "schnabel": ("#f0b04a", "#c8772a"), "bein": ("#f0b04a", "#c8772a"), "streif": "#4a382c"}, 4.2)
     b.saum(5, PAPIER)
     b.korn(.9, 731 + i)
     s.dazu(b, dick=.007)
@@ -1886,7 +1890,7 @@ def dichter11(s):
     d = .42
     g = boden(d)
     b = quer(d, g - 900, g + 8)
-    drucke(b, setze(dichter(), 590, g + 2, .77, 0, False, um=(330, 1026)), DICHTER, 4.4)
+    drucke(b, setze(dichter(), 480, g + 2, .77, 0, True, um=(330, 1026)), DICHTER, 4.4)
     b.saum(6, PAPIER)
     b.korn(.9, 1021)
     s.dazu(b, dick=.010)
@@ -1898,11 +1902,11 @@ def frosch11(s):
     d = .28
     g = boden(d)
     b = quer(d, g - 480, g + 4)
-    f = zittern(spline([(150, g + 6), (170, g - 44), (240, g - 76), (330, g - 66), (400, g - 28), (420, g + 6)], 14), 2, 1.6)
+    f = zittern(spline([(640, g + 6), (660, g - 28), (730, g - 66), (820, g - 76), (890, g - 44), (910, g + 6)], 14), 2, 1.6)
     b.fl(f, ["#a9b0b4", "#66768a", "#3c485c"], linie=TUSCHE, b=4.4)
-    b.fl(kreis(270, g - 66, 74, 40, .24), ["#8fae5c", "#547a48"], .95)
-    drucke(b, setze(frosch(), 276, g - 236, .60, 0, False, um=(200, 220)), {"frosch": ("#94c45c", "#4f8a3c"), "frosch2": ("#6fa04a", "#3a6e34"), "froschbauch": ("#fbf6d0", "#e0dca0"), "froschfleck": "#3f6a2c", "auge": "#17151b", "maul": "#2a3a1c"}, 4)
-    for x, q in ((860, 1), (780, 2)):
+    b.fl(kreis(770, g - 66, 74, 40, .24), ["#8fae5c", "#547a48"], .95)
+    drucke(b, setze(frosch(), 752, g - 236, .58, 0, True, um=(200, 220)), {"frosch": ("#94c45c", "#4f8a3c"), "frosch2": ("#6fa04a", "#3a6e34"), "froschbauch": ("#fbf6d0", "#e0dca0"), "froschfleck": "#3f6a2c", "auge": "#17151b", "maul": "#2a3a1c"}, 4)
+    for x, q in ((330, 1), (420, 2)):
         grasbueschel(b, x, g + 4, 8, 90, q, ("#9ab46a", "#4a6f50"), 80)
     b.saum(5, PAPIER)
     b.korn(1, 1031)
@@ -1913,7 +1917,7 @@ def frosch11(s):
 def schwalbe11(s):
     d = .36
     b = quer(d, 380, 1330)
-    drucke(b, setze(schwalbe(), 520, 860, .82, 0, False, um=(440, 380)), {"hand": ("#3a4a86", "#1a2350"), "arm": ("#44569a", "#232e64"), "deck0": ("#5a70b4", "#34448a"), "deck1": ("#7088c8", "#44569a"), "bug": ("#5a70b4", "#2c3a78"), "schwanz": ("#2f3e78", "#161d40"), "koerper": ("#3a4a86", "#1a2350"), "bauch": ("#fffaf0", "#ecdcc0"), "kehle": ("#ee5a3a", "#b82a20"), "schnabel": ("#4a4450", "#231d20")}, 4.4)
+    drucke(b, setze(schwalbe(), 512, 900, .74, 0, False, um=(440, 380)), {"hand": ("#3a4a86", "#1a2350"), "arm": ("#44569a", "#232e64"), "deck0": ("#5a70b4", "#34448a"), "deck1": ("#7088c8", "#44569a"), "bug": ("#5a70b4", "#2c3a78"), "schwanz": ("#2f3e78", "#161d40"), "koerper": ("#3a4a86", "#1a2350"), "bauch": ("#fffaf0", "#ecdcc0"), "kehle": ("#ee5a3a", "#b82a20"), "schnabel": ("#4a4450", "#231d20")}, 4.4)
     b.saum(6, PAPIER)
     b.korn(.9, 1041)
     s.dazu(b, dick=.008)
@@ -1993,7 +1997,7 @@ def kiri12(s, v):
     g = boden(d)
     b = quer(d, 190 if v else g - 640, g + 6)
     if v == 0:  # vorn unten, unter dem Phönix
-        kiristaude(b, [(790, g - 270, 330, 38), (610, g - 180, 250, 32), (250, g - 170, 240, 31)], [(690, g - 200, 120, 160), (880, g - 230, 120, 40), (790, g - 210, 150, 92), (540, g - 130, 96, 150), (650, g - 120, 96, 50), (250, g - 130, 110, 96), (180, g - 150, 80, 190), (330, g - 140, 84, 10)], [([(790, g + 6), (786, g - 120), (790, g - 250)], [56, 38, 24]), ([(620, g + 6), (612, g - 120), (610, g - 190)], [40, 28, 18]), ([(250, g + 6), (252, g - 100), (250, g - 180)], [40, 28, 18])])
+        kiristaude(b, [(790, g - 190, 250, 32), (530, g - 120, 200, 27), (250, g - 170, 240, 31)], [(700, g - 140, 104, 160), (870, g - 160, 104, 40), (790, g - 150, 126, 92), (470, g - 96, 84, 150), (580, g - 90, 84, 40), (250, g - 130, 110, 96), (180, g - 150, 80, 190), (330, g - 140, 84, 10)], [([(790, g + 6), (786, g - 90), (790, g - 180)], [52, 36, 24]), ([(530, g + 6), (526, g - 60), (530, g - 120)], [36, 26, 18]), ([(250, g + 6), (252, g - 100), (250, g - 180)], [40, 28, 18])])
     elif v == 1:
         kiristaude(b, [(500, g - 560, 470, 50), (280, g - 460, 350, 42), (740, g - 470, 370, 43)], [(330, g - 330, 170, 175), (690, g - 340, 170, 5), (400, g - 440, 150, 140), (610, g - 440, 150, 40), (500, g - 380, 210, 90), (240, g - 410, 110, 200), (800, g - 420, 110, -20)], [([(500, g + 6), (510, g - 200), (500, g - 540)], [96, 66, 30]), ([(506, g - 230), (380, g - 350), (280, g - 460)], [40, 28, 16]), ([(508, g - 240), (640, g - 350), (740, g - 460)], [40, 28, 16])])
     elif v == 2:
@@ -2098,8 +2102,8 @@ PHOENIX = {"schweif": ("#3fae9a", "#1f6a7a"), "schweif2": ("#e8563c", "#a8261e")
 def phoenix12(s):
     """Der Phönix kommt nur unter einem guten Herrscher und lässt sich nur auf Paulownien nieder"""
     d = .40
-    b = quer(d, 330, 1290)
-    drucke(b, setze(phoenix(), 500, 760, .80, 0, False, um=(480, 430)), PHOENIX, 3.8)
+    b = quer(d, 200, 1290)
+    drucke(b, setze(phoenix(), 552, 730, .63, 0, True, um=(480, 430)), PHOENIX, 3.8)
     b.saum(5, PAPIER)
     b.korn(.8, 1131)
     s.dazu(b, dick=.009)
@@ -2135,7 +2139,7 @@ def karte(m, art):
              "kasu-2": [zweige4(0), steine4(), zweige4(1), laterne4()]}[art] + [prospekt4()]
     elif m == 5:
         h = haus(5, "wasser", *WAND5)
-        t = {"tane": [iris5(4), steg5(0), steg5(1), iris5(5), steg5(2)],
+        t = {"tane": [iris5(4), steg5(0), steg5(1), iris5(5), steg5(2), steg5(3)],
              "tanzaku": [iris5(0), band("rot", None, 440), iris5(1)],
              "kasu-1": [iris5(2)],
              "kasu-2": [iris5(3)]}[art] + [prospekt5()]
@@ -2172,12 +2176,12 @@ def karte(m, art):
     elif m == 11:
         h = haus(11, "acker" if art == "kasu" else "wiese", *(WAND11B if art == "kasu" else WAND11))
         t = {"hikari": [regen(.09, "#eef4f6", 70), zweige11(0), frosch11(), dichter11(), baum11(), bach(.66, 110, "grau", 1), wiesen(.78, 130, "regen", 4)],
-             "tane": [regen(.09, "#eef4f6", 70), zweige11(0), schwalbe11(), fuehrung(.38, (540, 860), (660, 1010), (800, 1090), (960, 1120)), baum11(), bach(.66, 110, "grau", 1), wiesen(.78, 130, "regen", 4)],
+             "tane": [regen(.09, "#eef4f6", 70), zweige11(0), schwalbe11(), fuehrung(.38, (560, 900), (680, 1050), (810, 1120), (960, 1150)), baum11(), bach(.66, 110, "grau", 1), wiesen(.78, 130, "regen", 4)],
              "tanzaku": [regen(.09, "#eef4f6", 70), zweige11(0), band("rot", None, 470), zweige11(1), bach(.66, 110, "grau", 1), wiesen(.78, 130, "regen", 4)],
              "kasu": [regen(.09, "#cfd3ee", 110, .22), wolken11(0), trommel11(), wolken11(1), blitz11(), regen(.70, "#9a9cc4", 130, .22), wiesen(.78, 130, "nacht", 4)]}[art] + [prospekt11(art == "kasu")]
     else:
         h = haus(12, "herbst" if art == "kasu-1" else "wiese", *(WAND12B if art == "kasu-3" else WAND12))
-        t = {"hikari": [misu12(), kiri12(0), phoenix12(), schein12()],
+        t = {"hikari": [kiri12(0), phoenix12(), schein12()],
              "kasu-1": [kiri12(1)],
              "kasu-2": [misu12(), kiri12(2)],
              "kasu-3": [kiri12(3), wiesen(.76, 120, "abend", 3)]}[art] + [prospekt12({"hikari": 0, "kasu-1": 0, "kasu-2": 1, "kasu-3": 2}[art])]
