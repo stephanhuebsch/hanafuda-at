@@ -1083,6 +1083,11 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 .invite-ways { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 6px; }
 .invite-ways .btn { flex: 1 1 130px; }
 .invite .quiet-line strong { color: var(--ink); font-size: 1.1rem; letter-spacing: .08em; user-select: all; }
+#duelDialog .one-line { margin-top: .8rem; overflow: hidden; text-wrap: nowrap; text-overflow: ellipsis; }
+/* Ein geteiltes Deck (js/deck-share.js): alle Karten klein */
+.deck-spread { --w: calc((min(400px, 100vw - 32px) - 48px - 11 * 3px) / 12); display: grid; grid-template-columns: repeat(12, var(--w)); justify-content: center; gap: 3px; margin: .8rem 0; }
+.deck-spread > div, .deck-easel { position: relative; width: var(--w); height: calc(var(--w) * 1.63867); }
+.deck-easel { position: fixed; left: -9999px; }
 #duelDialog .field { text-align: left; }
 #duelDialog .code { letter-spacing: .12em; text-transform: uppercase; }
 .problem { margin-top: 10px; color: var(--red); }
@@ -1093,6 +1098,7 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 @media (max-height: 420px) {
   #winDialog { width: min(560px, 100vw - 32px); padding-block: 16px 14px; }
   #duelDialog { width: min(560px, 100vw - 32px); padding-block: 18px 16px; }
+  .deck-spread { --w: calc((min(560px, 100vw - 32px) - 48px - 15 * 3px) / 16); grid-template-columns: repeat(16, var(--w)); }
   #duelDialog .actions { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-top: 1rem; }
   #winDialog .actions { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: .9rem; }
   #winDialog .speech { --p: 48px; margin-block: 8px 2px; }

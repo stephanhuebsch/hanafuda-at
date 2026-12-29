@@ -25,6 +25,7 @@ import { startReplay } from "./replay.js";
 import { claim, currentDuel, letGo, resume } from "./duel.js";
 import { askLeave, avoidLines, checkDuels, findFoe, setupDuelDialog, tellError, versusLines } from "./duel-dialogs.js";
 import { openRoom } from "./friends.js";
+import { openDeck } from "./deck-share.js";
 import { duelGame } from "./game-duel.js";
 import { startWatching } from "./watch.js";
 import { setupSettings } from "./settings.js";
@@ -303,9 +304,17 @@ async function showRoom(code) {
   route();
 }
 
+// Ein Deck aus einem Link, s. js/deck-share.js. Übernommen, liegt es gleich zum Ansehen da
+async function showDeck() {
+  const here = routed, deck = await openDeck(here);
+  if (routed !== here) return;
+  await goHome(true);
+  if (deck) openViewer(DECK, { build: deck });
+}
+
 // Ansichten hängen an der Adresse (hash in games.js), damit die Zurück-Taste am Handy funktioniert
-const REPLAY = "#partie/", DUEL = "#duell", WATCH = "#zuschauen", ROOM = "#freund/";
-const place = () => (GAMES.some((g) => g.hash === location.hash) || [DUEL, WATCH].includes(location.hash) || [REPLAY, ROOM].some((x) => location.hash.startsWith(x)) ? location.hash : "");
+const REPLAY = "#partie/", DUEL = "#duell", WATCH = "#zuschauen", ROOM = "#freund/", DECK_LINK = "#deck/";
+const place = () => (GAMES.some((g) => g.hash === location.hash) || [DUEL, WATCH].includes(location.hash) || [REPLAY, ROOM, DECK_LINK].some((x) => location.hash.startsWith(x)) ? location.hash : "");
 function route() {
   const next = GAMES.find((g) => g.hash === location.hash), past = place().startsWith(REPLAY), duel = place() === DUEL, watch = place() === WATCH;
   const table = !!next || past || duel || watch, from = routed;
@@ -342,6 +351,7 @@ function route() {
     if (from === DUEL) setTimeout(lookForDuels, 900); // vielleicht nur mit „Zurück“ vom Tisch gegangen
     homeHand = first || showHome();
     if (routed.startsWith(ROOM)) showRoom(routed.slice(ROOM.length));
+    if (routed.startsWith(DECK_LINK)) showDeck();
   }
 }
 

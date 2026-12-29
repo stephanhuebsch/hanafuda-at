@@ -67,32 +67,34 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // from: nimmt die Bilder eines anderen Decks · alive: Das Bild bewegt sich, s. js/alive.js; nur für die Karten von mantia
 // light: „glass“: In der Großansicht wandert Licht hinter den Scheiben · „thread“: Goldfäden funkeln, s. lit() in js/foil-glsl.js
 // room: Hinter der Karte liegt ein Raum, in den man in der Großansicht beim Neigen hineinsieht, s. js/room.js; die Dateien dazu in raum/
+// by: Urheber und Lizenz, wenn sie verlangt, genannt zu werden; steht auf dem Bild eines geteilten Decks, s. js/deck-share.js
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
+const MANTIA = "Louie Mantia, すけじょ, CC BY-SA 4.0";
 export const DESIGNS = [
-  { id: "mantia", group: "klassisch", free: true, type: "svg", edge: "#000" },
-  { id: "rot", group: "klassisch", type: "svg", edge: "#992d17" },
-  { id: "gruen", group: "klassisch", type: "svg", edge: "#992d17" },
-  { id: "jahreszeiten", group: "klassisch", type: "svg", edge: "#000" },
+  { id: "mantia", group: "klassisch", free: true, type: "svg", edge: "#000", by: MANTIA },
+  { id: "rot", group: "klassisch", type: "svg", edge: "#992d17", by: MANTIA },
+  { id: "gruen", group: "klassisch", type: "svg", edge: "#992d17", by: "Louie Mantia, CC BY-SA 4.0" },
+  { id: "jahreszeiten", group: "klassisch", type: "svg", edge: "#000", by: "Louie Mantia, dotty-dev, CC BY-SA 4.0" },
   { id: "holzschnitt", group: "klassisch", type: "webp", edge: "#1d1b22", glow: true },
   { id: "ukiyoe", group: "klassisch", type: "webp", edge: "#8f3527", painted: 2 }, // aus alten Farbholzschnitten, tools/kartendesigns/ukiyoe.py
   { id: "edo", group: "klassisch", type: "webp", edge: "#3a2e28", painted: true },
   { id: "showa", group: "klassisch", type: "webp", edge: "#11181b", inset: .08 },
-  { id: "hwatu", group: "klassisch", type: "svg", edge: "#ef1d1e", inset: .1 },
-  { id: "hwatu-japan", group: "klassisch", type: "svg", edge: "#fc1c25" },
-  { id: "hwatu-schlicht", group: "klassisch", type: "webp", edge: "#d40000", inset: .09 },
-  { id: "lack", group: "klassisch", type: "webp", edge: "#f80201", dark: true },
-  { id: "schiefer", group: "klassisch", type: "svg", edge: "#0f1012", dark: true }, // diese drei erzeugt tools/dunkel/dunkel.py
-  { id: "nachtblau", group: "klassisch", type: "svg", edge: "#0b1020", dark: true },
-  { id: "schwarz", group: "klassisch", type: "svg", edge: "#000000", dark: true },
-  { id: "gold", group: "klassisch", type: "svg", edge: "#c69a3e", price: 25 * PER_WIN },
-  { id: "minimal", group: "modern", type: "webp", edge: "#ee4540", glow: true },
-  { id: "pop", group: "modern", type: "webp", edge: "#f2efe8" },
-  { id: "klar", group: "modern", type: "webp", edge: "#1f6b5a" }, // dieses und die nächsten zeichnet tools/kartendesigns/
-  { id: "scherenschnitt", group: "modern", type: "webp", edge: "#a8352a", inset: .1, glow: true },
-  { id: "origami", group: "modern", type: "webp", edge: "#2b2530" },
+  { id: "hwatu", group: "klassisch", type: "svg", edge: "#ef1d1e", inset: .1, by: "Spenĉjo, CC BY-SA 4.0" },
+  { id: "hwatu-japan", group: "klassisch", type: "svg", edge: "#fc1c25", by: "Mliu92, CC BY-SA 4.0" },
+  { id: "hwatu-schlicht", group: "klassisch", type: "webp", edge: "#d40000", inset: .09, by: "Pk0001, CC BY-SA 4.0" },
+  { id: "lack", group: "klassisch", type: "webp", edge: "#f80201", dark: true, by: "devrei, MIT" },
+  { id: "schiefer", group: "klassisch", type: "svg", edge: "#0f1012", dark: true, by: MANTIA }, // diese drei erzeugt tools/dunkel/dunkel.py
+  { id: "nachtblau", group: "klassisch", type: "svg", edge: "#0b1020", dark: true, by: MANTIA },
+  { id: "schwarz", group: "klassisch", type: "svg", edge: "#000000", dark: true, by: MANTIA },
+  { id: "gold", group: "klassisch", type: "svg", edge: "#c69a3e", price: 25 * PER_WIN, by: MANTIA },
+  { id: "minimal", group: "modern", type: "webp", edge: "#ee4540", glow: true, by: "Jay Lee, Sungmin Kim, CC BY-NC-SA 4.0" },
+  { id: "pop", group: "modern", type: "webp", edge: "#f2efe8", by: "rang, CC BY-NC 4.0" },
+  { id: "klar", group: "modern", type: "webp", edge: "#1f6b5a", by: MANTIA }, // dieses und die nächsten zeichnet tools/kartendesigns/
+  { id: "scherenschnitt", group: "modern", type: "webp", edge: "#a8352a", inset: .1, glow: true, by: MANTIA },
+  { id: "origami", group: "modern", type: "webp", edge: "#2b2530", by: MANTIA },
   { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c", glow: true },
-  { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1" },
-  { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true },
+  { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1", by: MANTIA },
+  { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true, by: MANTIA },
   { id: "buehne", group: "besonders", type: "webp", edge: "#241a17", rim: .042, dark: true, painted: 2, room: true }, // dieses und die nächsten zeichnet tools/tatebanko/
   { id: "goldwolken", group: "besonders", type: "webp", edge: "#8a5a20", rim: .042, painted: 2, room: true },
   { id: "laterne", group: "besonders", type: "webp", edge: "#33231b", rim: .042, dark: true, painted: 2, room: true },
@@ -103,10 +105,10 @@ export const DESIGNS = [
   { id: "panorama", group: "besonders", type: "webp", edge: "#faf7f1", rim: .078, painted: 2 },
   { id: "schrift", group: "besonders", edge: "#000", glow: true },
   { id: "schrift-schwarz", group: "besonders", edge: "#000000", dark: true },
-  { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", painted: true },
-  { id: "neon", group: "besonders", type: "webp", edge: "#1b1f33", dark: true },
+  { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", painted: true, by: "Louie Mantia, すけじょ, Gameposo, Marnanel, Mukai, CC BY-SA 4.0" },
+  { id: "neon", group: "besonders", type: "webp", edge: "#1b1f33", dark: true, by: "Louie Mantia, すけじょ, Ulrich Apel (KanjiVG), CC BY-SA 4.0" },
   { id: "poker", group: "besonders", type: "svg", edge: "#ffffff", rim: .036, glow: true }, // erzeugt tools/poker/poker.py
-  { id: "pixel", group: "besonders", type: "webp", edge: "#000000", rim: .0625 }, // erzeugt tools/pixel/pixel.py
+  { id: "pixel", group: "besonders", type: "webp", edge: "#000000", rim: .0625, by: MANTIA }, // erzeugt tools/pixel/pixel.py
 ].map(offer("design"));
 
 // Kartenhüllen: hinten bedruckt, vorn durchsichtig, s. inSleeve() und renderBack(). Bilder in backgrounds/huellen/<id>.svg, gezeichnet

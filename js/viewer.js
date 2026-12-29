@@ -10,6 +10,7 @@ import { MONTHS, cardById, cardLabel, kindLabel, monthName, plantName, shuffled,
 import { FINISHES, currentBackground, currentDesign, designOf, finishOf, finishesOf, frayLike, icon, loadDesign, openDesigns, ownDecks, playsOf, removeDeck, renderBack, renderFace, saveDeck } from "./designs.js";
 import { copyFoils, enliven, lean, painted, warmUp } from "./foil.js";
 import { setupDeckBar } from "./deck-bar.js";
+import { shareDeck } from "./deck-share.js";
 import { t } from "./i18n.js";
 import { load, note } from "./log.js";
 import { startPlayground } from "./playground.js";
@@ -564,6 +565,7 @@ function workbench() {
       button("deckRandom", "", () => fillGaps(() => shuffled(openDesigns())[0]), icon("sparkles"), make("span", "", t("fillRandom"))),
       button("deckRest", "", () => fillGaps(() => restDesign()), icon("palette"), make("span", "")),
       button("deckUse", "primary", useDeck, make("span", "", t("deckUse"))),
+      button("deckShare", "", () => shareDeck(view.build.deck), icon("own/import"), make("span", "", t("deck.shareIt"))),
       remove));
 }
 const restDesign = () => view.build.last || designOf(view.deck.findLast((c) => c.design) || {}) || openDesigns()[0];
@@ -573,7 +575,7 @@ function showProgress() {
   box.querySelector(".deck-count").textContent = left ? t("deckCount", view.deck.length - left, view.deck.length) : t("deckComplete");
   box.querySelector("#deckRest span:last-child").textContent = t("fillRest", restDesign().name);
   box.querySelector("#deckRandom").hidden = box.querySelector("#deckRest").hidden = !left;
-  box.querySelector("#deckUse").hidden = !!left;
+  box.querySelector("#deckUse").hidden = box.querySelector("#deckShare").hidden = !!left;
   box.querySelector("#deckDelete").hidden = !saved;
   $("viewerTurn").hidden = left === view.deck.length; // noch keine Karte da
 }

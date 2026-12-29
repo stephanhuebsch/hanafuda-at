@@ -56,7 +56,7 @@ border, the Milky Way or kintsugi.
 
 - **38 card designs:** classic, ukiyo-e, origami, Bauhaus, manga, neon, pixel art and more
 - **Backgrounds, card sleeves, profile pictures and accessories:** all for coins you earn by playing. Nothing costs real money
-- **Card collection:** Look at all 48 cards up close, compare the designs and build your own deck from them. On a phone or tablet, the card tilts along with your device
+- **Card collection:** Look at all 48 cards up close, compare the designs and build your own deck from them. You can share it as a link or a picture. On a phone or tablet, the card tilts along with your device
 - **Things to touch:** Drink up the matcha, finish the ramen, rake the gravel of the rock garden, or throw all 48 cards around on the playground
 - **More than 140 achievements** and detailed statistics
 

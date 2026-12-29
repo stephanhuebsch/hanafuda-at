@@ -35,7 +35,7 @@ applyIcon();
 setupTrays();
 setupGarden();
 setupClouds();
-if (!location.hash || location.hash.startsWith("#freund/")) first = showHome(); // auch hinter einer Einladung liegt die Startseite
+if (!location.hash || /^#(freund|deck)\//.test(location.hash)) first = showHome(); // auch hinter einer Einladung und einem geteilten Deck liegt die Startseite
 
 let tapped = null;
 const remember = (e) => {

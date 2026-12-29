@@ -111,18 +111,22 @@ async function join(room) {
   }
 }
 
-// Der Link zum Verschicken, mit dem Code zum Abtippen
-function linkBox(code, game) {
-  const link = linkTo(code), said = el("span", ""), copy = button(t("friends.copy"), async () => {
+// Knöpfe, um einen Link zu verschicken; words steht in der Nachricht davor. said: wo steht, was daraus wurde, say(schlüssel) schreibt dort hinein
+export function linkWays(link, words) {
+  const said = el("p", "quiet-line"), say = (key) => { said.textContent = t(key); }, copy = button(t("friends.copy"), async () => {
     let done = true;
     try { await navigator.clipboard.writeText(link); } catch { done = false; }
-    said.textContent = t(done ? "friends.copied" : "friends.copyFailed");
+    say(done ? "friends.copied" : "friends.copyFailed");
   }, "btn");
   said.setAttribute("role", "status");
-  const share = navigator.share && matchMedia("(pointer: coarse)").matches && button(t("friends.share"), () => navigator.share({ text: t("friends.shareText", game), url: link }).catch(() => {}), "btn primary", icon("own/export"));
-  const box = el("div", "invite", el("p", "invite-link", link), el("div", "invite-ways", ...(share ? [share] : []), copy), el("p", "quiet-line", t("friends.codeIs"), " ", el("strong", "", code), " ", said));
+  const share = navigator.share && matchMedia("(pointer: coarse)").matches && button(t("friends.share"), () => navigator.share({ text: words, url: link }).catch(() => {}), "btn primary", icon("own/import"));
   if (!share) copy.classList.add("primary");
-  return box;
+  return { box: el("div", "invite-ways", ...(share ? [share] : []), copy), said, say };
+}
+// Der Link zur Einladung, mit dem Code zum Abtippen
+function linkBox(code, game) {
+  const link = linkTo(code), ways = linkWays(link, t("friends.shareText", game));
+  return el("div", "invite", el("p", "invite-link", link), ways.box, el("p", "quiet-line", t("friends.codeIs"), " ", el("strong", "", code)), ways.said);
 }
 
 async function wait(room) {

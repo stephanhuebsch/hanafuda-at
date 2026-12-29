@@ -355,14 +355,14 @@ function clean(kind) {
 }
 
 // SVG-Karten haben keine feste Größe. Auf eine Leinwand gemalt, nähme der Browser 300 × 150 an und stauchte sie
-async function load(src) {
+export async function load(src, w = BIG) {
   let url = src;
   if (src.endsWith(".svg")) {
     const res = await fetch(src);
     if (!res.ok) throw new Error(`${src}: ${res.status}`);
     const svg = new DOMParser().parseFromString(await res.text(), "image/svg+xml").documentElement;
-    svg.setAttribute("width", BIG);
-    svg.setAttribute("height", Math.round(BIG * RATIO));
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", Math.round(w * RATIO));
     svg.setAttribute("preserveAspectRatio", "none");
     url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
   }
@@ -373,7 +373,7 @@ async function load(src) {
 }
 
 // Schriftdecks haben kein Bild: malt die Zeichen dorthin, wo sie auf der Karte stehen
-async function write(face, w) {
+export async function write(face, w) {
   await document.fonts.ready;
   const canvas = Object.assign(document.createElement("canvas"), { width: w, height: Math.round(w * RATIO) }), g = canvas.getContext("2d");
   const css = getComputedStyle(face), k = w / face.offsetWidth, rim = face.clientLeft * k;

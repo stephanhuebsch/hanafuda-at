@@ -96,3 +96,12 @@ test("Jeder Text, den ein Skript mit festem Schlüssel holt, ist da", async () =
 test("Was der Server aus js/ benutzt, läuft ohne Browser", async () => {
   for (const file of ["capture", "deck", "koikoi-engine", "koikoi-ai", "hachihachi-engine", "hachihachi-ai", "ai", "opponents", "merge", "record", "hidden"]) await import(`../js/${file}.js`);
 });
+
+test("Wer genannt werden will, steht auch auf dem Bild eines geteilten Decks", () => {
+  const credits = [...page.matchAll(/<li data-deck="([\w-]+)">[\s\S]*?<strong><\/strong>\s*(.*)/g)], source = read("js/designs.js");
+  assert.ok(credits.length > 30);
+  for (const [, id, text] of credits) {
+    const [license] = /CC BY[-A-Z]* \d\.\d|Lizenz MIT/.exec(text.replace(/<[^>]+>/g, "")) || [], line = source.split("\n").find((l) => l.startsWith(`  { id: "${id}", `) && /group: /.test(l));
+    if (license) assert.ok(/ by: MANTIA /.test(line) ? license === "CC BY-SA 4.0" : line.includes(license.replace("Lizenz ", "")), `${id}: ${license}`);
+  }
+});

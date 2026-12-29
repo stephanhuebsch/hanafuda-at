@@ -83,6 +83,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Gewartet wird nur auf die kleinen Bilder, die großen lädt `loadDesign()` danach im Hintergrund; die beiden Decks daneben holt `prepare()` schon vorher. Die Karten im Raster dreht `redeck()` in `js/viewer.js` als
   Welle um; während der Drehung liegt die alte Vorderseite als `.away` auf der Rückseite, und Wellen dürfen sich überholen. Beim Vergleichen eines Motivs in allen Designs
   steht auf dem Schild statt der Veredelung „Damit spielen“. Dialogblätter mit der Klasse `from-below` fahren von unten herein
+- **Eigenes Deck teilen** (`js/deck-share.js`, Knopf im Schild über einem vollständigen Deck): als Bild oder als Link `#deck/<name>/<designs>/<48 Zeichen>`, in dem das ganze Deck steckt; der Server erfährt davon nichts. Solche Links liegen in fremden
+  Nachrichten und sollen immer gelten: ids der Designs, ihre Reihenfolge im Link und die von `DECK` nie ändern; fällt ein Design weg, dort wie in `load()` auf ein anderes umstellen. Unter dem Bild steht, von wem die Karten sind (`by` in `DESIGNS`)
 - **Neigen mit dem Gerät** (Schalter unter Design, `sway` im Spielstand, seit Version 290 anfangs an; ältere Spielstände behalten, was sie haben): `js/sway.js` liest den Bewegungssensor, nur für die Großansicht in
   `js/viewer.js`; der Spieltisch bleibt davon unberührt. iOS fragt um Erlaubnis und nur nach einem Tipp, und zwar erst eine halbe Sekunde danach, sonst
   zoomt es beim Doppeltippen die Seite; wer ablehnt, bei dem schaltet sich der Schalter aus, und die App fragt nicht wieder. Ist die Großansicht trotzdem gezoomt, setzt `unzoom()` in `js/viewer.js` sie zurück; den Schalter gibt es nur an Geräten mit
@@ -267,7 +269,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
   (`js/i18n.js`), ein fehlender Text fällt also nicht auf Deutsch zurück; ob alle da sind, prüft `tests/projekt.test.mjs`.
 - **Neues Kartendesign:** `DESIGNS` in `js/designs.js` (`group` ist der Abschnitt im Shop: klassisch, modern oder
   besonders), `DECKS` in `sw.js`, Name in allen Sprachen, Ordner `vendor/cards-<id>/` mit den 48 Karten, `lichter.webp`,
-  `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`, solche mit Raum `raum/`), dazu Quelle und Lizenz auf der Seite `quellen` in `index.html`.
+  `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`, solche mit Raum `raum/`), dazu Quelle und Lizenz auf der Seite `quellen` in `index.html` und, wenn der Urheber genannt werden will, `by`.
   Reine Schriftdecks (`schrift`, `schrift-schwarz`) haben kein `type`, keinen Ordner und keinen Eintrag in `DECKS`; ihr Aussehen
   steht in `style.css` unter `.design-schrift`.
 - **Neuer Hintergrund:** eine Funktion in `SCENES` in `js/prints.js`, dazu `BACKGROUNDS` in `js/designs.js` (`color` ist die Farbe am
@@ -291,7 +293,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 
 - **`python3 tests/alle.py`** führt alle Tests aus, ein paar Minuten lang (braucht Playwright für Python und Node ab 24); `tests/alle.py schnell` nur die ohne Browser, `tests/alle.py suche konto`
   nur diese Dateien. Vor jedem Push alle. Die schnellen laufen auch auf GitHub vor dem Veröffentlichen, und scheitert dort einer, geht nichts online.
-  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, die Räume hinter den Karten.
+  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Räume hinter den Karten.
 - **Neuer Test:** Jeder bekommt einen eigenen Server mit leerer Datenbank (`tests/helfer.py`). Mit `until()` auf etwas warten, nie eine feste Zeit, außer eine Bewegung hat kein Ende, das man
   sehen kann. Wer einen Fehler behebt, schreibt zuerst den Test, der ihn zeigt.
 - Im Hauptordner `python3 -m http.server 8000` starten und `http://localhost:8000/` öffnen. Über `file://` läuft die App nicht.
