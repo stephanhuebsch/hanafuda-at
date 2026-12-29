@@ -27,7 +27,7 @@ def screens(world):
     shots = {}
     def device(name, background, **options):
         page = world.device(name, locale=LOCALES[name[-2:]], **options)
-        page.add_style_tag(content="#online { visibility: hidden; }") # hier ist ja sonst niemand
+        style(page, "#online { visibility: hidden; }") # hier ist ja sonst niemand
         page.evaluate(WEAR, background)
         until(page, WORN, background)
         return page

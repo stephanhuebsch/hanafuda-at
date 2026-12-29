@@ -12,7 +12,7 @@ FRAMES = """(() => { const ask = window.requestAnimationFrame.bind(window); let 
   window.requestAnimationFrame = (f) => ask((real) => { if (real !== next) { next = real; now += %d; } f(now); }); })()"""
 # Größter Unterschied zwischen zwei Bildschirmfotos, 0 bis 255, und wie viele Punkte sich um mehr als 12 unterscheiden
 APART = """async (shots) => {
-  const [a, b] = await Promise.all(shots.map(async (s) => { const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${s}`)).blob()), c = new OffscreenCanvas(i.width, i.height).getContext("2d"); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data; }));
+  const [a, b] = await Promise.all(shots.map(async (s) => { const i = Object.assign(new Image(), { src: `data:image/png;base64,${s}` }); await i.decode(); const c = new OffscreenCanvas(i.width, i.height).getContext("2d"); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height).data; }));
   let most = 0, many = 0;
   a.forEach((v, i) => { const d = Math.abs(v - b[i]); most = Math.max(most, d); many += d > 12; });
   return [most, many];
@@ -39,7 +39,7 @@ class Hintergrund(Browser):
         """Die Karpfen bewegen sich auf der Startseite, am Spieltisch ist es still, und zurück geht es weiter"""
         page = self.show("koiteich", frames=40, **SMALL)
         page.wait_for_selector(MOVES, state="attached")
-        page.add_style_tag(content=ONLY)
+        style(page, ONLY)
         first, moved = self.photo(page), [0, 0]
         for _ in range(20):
             page.wait_for_timeout(250)
@@ -67,10 +67,10 @@ class Hintergrund(Browser):
         page = self.show("mondnacht")
         page.wait_for_selector(MOVES, state="attached")
         self.assertGreater(page.locator(".drift canvas").count(), 2)
-        page.add_style_tag(content=ONLY)
+        style(page, ONLY)
         page.evaluate("document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; })")
         above = self.photo(page)
-        page.add_style_tag(content=".drift { display: none !important; }")
+        style(page, ".drift { display: none !important; }")
         # Einige Hundert Werte weichen immer ab, weil das ganze Bild als JPEG gespeichert ist. Lägen die Wolken auch nur zwei Pixel daneben, wären es Zehntausende
         self.assertLess(page.evaluate(APART, [above, self.photo(page)])[1], 4000, "die Wolken liegen anders als im Bild")
         page.drawn.clear()

@@ -4,12 +4,14 @@
 // Für die Tests (tests/helfer.py): DATEN ist ein anderer Ordner für die Konten, TEMPO lässt die Uhr des Dienstes so viel schneller gehen, Port 0 sucht einen freien, APP gibt einen
 // anderen Ordner mit der App aus (die verkleinerte, s. server/verkleinern.mjs),
 // und FASSUNG gibt die App unter einer anderen Versionsnummer aus, als käme ein Update.
+// Die Seiten haben denselben Schutz vor fremdem Code wie am Server (server/schutz.mjs); der Python-Server hat ihn nicht.
 // Ohne Konten genügt python3 -m http.server 8000. Anmelden geht nur über localhost oder HTTPS, das Cookie verlangt es.
 import { createReadStream, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { openAccounts } from "../../server/konten/konten.mjs";
+import { guarded } from "../../server/schutz.mjs";
 
 const ROOT = process.env.APP ? join(process.env.APP, sep) : fileURLToPath(new URL("../../", import.meta.url)), DATA = process.env.DATEN || fileURLToPath(new URL("daten/", import.meta.url));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".xml": "application/xml", ".woff2": "font/woff2", ".wav": "audio/wav", ".mp3": "audio/mpeg", ".pdf": "application/pdf", ".txt": "text/plain; charset=utf-8" };
@@ -26,7 +28,11 @@ const server = createServer((req, res) => {
   try { there = file.startsWith(ROOT) && !file.startsWith(DATA) && !file.includes(`${sep}.`) && statSync(file).isFile(); } catch { /* gibt es nicht */ }
   if (!there) return res.writeHead(404).end();
   res.writeHead(200, { "Content-Type": TYPES[extname(file)] || "application/octet-stream", "Cache-Control": "no-cache" });
-  const version = process.env.FASSUNG;
-  if (version && [join(ROOT, "index.html"), join(ROOT, "sw.js")].includes(file)) return res.end(readFileSync(file, "utf8").replace(/\?v=\d+/g, `?v=${version}`).replace(/VERSION = \d+/, `VERSION = ${version}`));
+  const version = process.env.FASSUNG, page = file.endsWith(".html");
+  if (page || (version && file === join(ROOT, "sw.js"))) {
+    let text = readFileSync(file, "utf8");
+    if (version) text = text.replace(/\?v=\d+/g, `?v=${version}`).replace(/VERSION = \d+/, `VERSION = ${version}`);
+    return res.end(page ? guarded(text) : text);
+  }
   createReadStream(file).pipe(res);
 }).listen(port, "127.0.0.1", () => console.log(`http://localhost:${server.address().port}/`));

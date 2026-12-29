@@ -3,6 +3,7 @@
 //     node --expose-internals server/verkleinern.mjs <ordner> --rasch    ohne die komprimierten, zum Testen (tests/alle.py)
 //  - Skripte, style.css und index.html verlieren Kommentare und Einrückungen. Namen und Zeilennummern bleiben, damit man Fehlermeldungen weiter zuordnen kann.
 //    Ob dabei genau dasselbe Programm herauskommt, prüft der Vergleich der Syntaxbäume; tut es das nicht, bricht alles ab.
+//  - Jede Seite bekommt ihren Schutz vor fremdem Code (schutz.mjs).
 //  - Neben jede Textdatei kommt eine mit .br am Ende, so stark komprimiert, wie es Caddy bei jedem Aufruf nicht könnte (precompressed im Caddyfile).
 // Der Parser ist acorn, das in Node steckt; darum --expose-internals. Bilder und JSON bleiben unverändert, sonst passten die Prüfsummen in sw-pictures.js nicht.
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
@@ -11,6 +12,7 @@ import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { brotliCompress, constants } from "node:zlib";
+import { guarded } from "./schutz.mjs";
 
 const TEXT = new Set([".js", ".css", ".html", ".json", ".svg", ".txt"]);
 const lines = (text) => "\n".repeat(text.split("\n").length - 1);
@@ -43,7 +45,7 @@ export const smallPage = (source) => source.split(/(<script\b[\s\S]*?<\/script>)
   .replace(/<!--[\s\S]*?-->/g, lines)
   .replace(/^[ \t]+(?=<|$)/gm, ""))).join("");
 
-const SMALLER = { ".js": smallScript, ".css": smallStyle, ".html": smallPage };
+const SMALLER = { ".js": smallScript, ".css": smallStyle, ".html": (page) => guarded(smallPage(page)) };
 
 async function main(folder, quick) {
   const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).filter((f) => TEXT.has(extname(f)) && !/\/(\.github|server|tests|tools)\//.test(f.slice(folder.length)));

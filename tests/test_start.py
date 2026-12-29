@@ -373,7 +373,7 @@ class Start(Browser):
             run(page, "store.set('owned', ['design:' + given]); store.set('design', given)", "manga")
             page.reload()
             until(page, "() => document.querySelectorAll('#homeHand .card').length === 5")
-        page.add_style_tag(content="#viewerBg { background: #fff !important; }") # hier sieht man jeden Schatten
+        style(page, "#viewerBg { background: #fff !important; }") # hier sieht man jeden Schatten
         place, flying = ("#homeHand .card", ".slide.near") if hand else ("#viewerGrid .mini", ".viewer-fly")
         at = 2 if hand else 17
         if hand:

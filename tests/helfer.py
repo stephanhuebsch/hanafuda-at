@@ -14,6 +14,8 @@ DESKTOP = dict(viewport=dict(width=1200, height=760))
 
 # Alle Pausen der App laufen n-mal so schnell. 700 ms sind ihr Abstand beim nochmaligen Schicken, und lange Fristen prüft mancher Test selbst
 HURRY = "(() => { const wait = window.setTimeout; window.setTimeout = (f, ms, ...rest) => wait(f, ms > 40 && ms < 6000 && ms !== 700 ? ms / %d : ms, ...rest); })()"
+# Was der Browser zum Schutz vor fremdem Code abweist (server/schutz.mjs), gilt als Fehler: Die App braucht es offenbar
+WATCH = "addEventListener('securitypolicyviolation', (e) => setTimeout(() => { throw new Error(`Abgewiesen (${e.violatedDirective}): ${e.blockedURI} ${e.sourceFile || ''}:${e.lineNumber || ''} ${e.sample || ''}`); }))"
 # Eine Kleinigkeit am Tisch tun, die keine Überlegung braucht. Liefert, was es war, sonst die Kopfzeile
 STEP = """() => {
   const open = document.querySelector("#gameDialog[open]"), lots = document.querySelectorAll(".card.lot");
@@ -58,6 +60,7 @@ class World:
     def device(self, name="Gerät", hurry=0, workers="block", **options):
         """Ein Browser mit eigenem Speicher, auf der Startseite. hurry: So viel schneller ist die App"""
         context = self.browser.new_context(service_workers=workers, locale=options.pop("locale", "de-AT"), **options)
+        context.add_init_script(WATCH)
         if hurry: context.add_init_script(HURRY % hurry)
         page = context.new_page()
         page.set_default_timeout(10000)
@@ -120,6 +123,9 @@ def until(page, js, given=None, seconds=12):
 def run(page, js, given=None):
     """Führt js in der Seite aus, mit store und given; der Wert steht hinter dem letzten return"""
     return page.evaluate("async (given) => { const store = await import('./js/store.js'); %s }" % js, given)
+def style(page, css):
+    """Zusätzliche Regeln für die Seite. Ein <style> darin wiese ihr Schutz vor fremdem Code ab"""
+    page.evaluate("(css) => { const sheet = new CSSStyleSheet(); sheet.replaceSync(css); document.adoptedStyleSheets.push(sheet); }", css)
 def text(page, selector): return page.locator(selector).evaluate("(e) => e.innerText").replace("\n", " ").strip()
 def is_open(page, dialog): return page.locator(dialog).evaluate("(d) => d.open")
 def shot(page, name):

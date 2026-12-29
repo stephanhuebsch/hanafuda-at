@@ -263,6 +263,9 @@ Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einr
   Neue Dateien und Ordner im Hauptordner kommen mit; was nur zur Entwicklung gehört, dort in `WEG` eintragen
 - `verkleinern.mjs`: Dabei verlieren Skripte, `style.css` und `index.html` ihre Kommentare und Einrückungen, und neben jede Textdatei kommt eine komprimierte `.br`. Im Repo bleibt alles
   lesbar, Kommentare kosten die Nutzer also nichts. Namen und Zeilennummern bleiben, eine Zeile aus dem Fehlerbericht eines Nutzers stimmt auch hier
+- `schutz.mjs`: Schutz vor fremdem Code (Content Security Policy). Der Browser führt nur aus und lädt nur, was von hanafuda.at selbst kommt. Die Regel steht in jeder Seite und wird erst beim Verkleinern eingetragen, weil
+  sie die Prüfsummen der Skripte in `index.html` enthält; im Repo sieht man sie nicht, `tools/lokal/` hat sie auch, der Python-Server nicht. Darum: keine `onclick=`, keine `style="…"` und kein `<style>` in Text, der mit
+  `innerHTML` oder als SVG in die Seite kommt (`element.style` geht), nichts von anderen Servern. Was abgewiesen wird, gilt in allen Tests als Fehler
 - `konten/`: Dienst für die Konten und die Partien gegen Menschen (`hanafuda-konten`, Node.js, Datenbank in `/var/lib/hanafuda-konten`, dort auch die täglichen Sicherungen von 14 Tagen; sie liegen nur auf
   diesem Server). Er läuft in `/usr/local/lib/hanafuda` mit einer eigenen Kopie von `js/`. Änderungen daran oder an den Regeln und Bots kommen nur mit `einrichten.sh` auf den
   Server, **und zwar vor dem Push**, wenn das Spiel sie braucht: `rsync -a --delete server js hanafuda: && ssh hanafuda sudo bash server/einrichten.sh`. Ein Neustart
@@ -327,7 +330,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 
 - **`python3 tests/alle.py`** führt alle Tests aus, ein paar Minuten lang (braucht Playwright für Python und Node ab 24); `tests/alle.py schnell` nur die ohne Browser, `tests/alle.py suche konto`
   nur diese Dateien. Geht einer erst beim zweiten Mal durch, steht am Ende, woran er zuerst gescheitert ist: nachgehen, es kann ein Fehler sein, der nur manchmal auftritt. Vor jedem Push alle. Die schnellen laufen auch auf GitHub vor dem Veröffentlichen, und scheitert dort einer, geht nichts online.
-  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/regeln.test.mjs` seltene Stellungen in den Regeln, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Räume hinter den Karten, die Hintergründe, wildes Herumklicken (`test_klicken.py`).
+  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/regeln.test.mjs` seltene Stellungen in den Regeln, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Räume hinter den Karten, die Hintergründe, wildes Herumklicken (`test_klicken.py`), der Schutz vor fremdem Code.
 - **Neuer Test:** Jeder bekommt einen eigenen Server mit leerer Datenbank (`tests/helfer.py`). Mit `until()` auf etwas warten, nie eine feste Zeit, außer eine Bewegung hat kein Ende, das man
   sehen kann. Wer einen Fehler behebt, schreibt zuerst den Test, der ihn zeigt.
 - Im Hauptordner `python3 -m http.server 8000` starten und `http://localhost:8000/` öffnen. Über `file://` läuft die App nicht.

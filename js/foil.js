@@ -373,11 +373,10 @@ export async function load(src, w = BIG) {
   if (src.endsWith(".svg")) {
     const res = await fetch(src);
     if (!res.ok) throw new Error(`${src}: ${res.status}`);
-    const svg = new DOMParser().parseFromString(await res.text(), "image/svg+xml").documentElement;
-    svg.setAttribute("width", w);
-    svg.setAttribute("height", Math.round(w * RATIO));
-    svg.setAttribute("preserveAspectRatio", "none");
-    url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
+    // Nur im Text: Als Dokument eingelesen, wiese der Schutz vor fremdem Code (server/schutz.mjs) die Stile darin ab
+    const sized = (await res.text()).replace(/<svg\b[^>]*>/, (tag) => tag.replace(/\s(width|height|preserveAspectRatio)="[^"]*"/g, "")
+      .replace("<svg", `<svg width="${w}" height="${Math.round(w * RATIO)}" preserveAspectRatio="none"`));
+    url = URL.createObjectURL(new Blob([sized], { type: "image/svg+xml" }));
   }
   const img = new Image();
   img.src = url;
