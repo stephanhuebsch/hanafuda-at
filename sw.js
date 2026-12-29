@@ -11,8 +11,8 @@
 // was die neue Version nicht mehr braucht, fliegt beim Update raus. Bilder ebenso, erkannt an ihrer Prüfsumme (sw-pictures.js).
 // Wird doch eine ausgetauscht: neuen Dateinamen vergeben oder VENDOR hochzählen.
 importScripts("sw-pictures.js"); // PICTURES: Datei → Prüfsumme
-const VERSION = 303;
-const VENDOR = 14;
+const VERSION = 304;
+const VENDOR = 15;
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`;
 const PICTURE_CACHE = "hanafuda-pictures"; // unter „Datei?h=Prüfsumme“

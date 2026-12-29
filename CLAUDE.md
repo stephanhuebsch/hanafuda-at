@@ -202,6 +202,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Manga (`manga.py`) kennt nur Tusche und Papier: Grau ist immer Raster. Die Schleifen unterscheiden sich darum durch Muster (rot gerastert, blau schwarz mit Glanz,
   mit Gedicht beschriftet). Lautmalerei steht nur auf wenigen Karten und nur, wo sie nichts vom Motiv verdeckt
   Stickerei, Buntglas, Porzellan, Tusche und Panorama haben keine Vorlage in den klassischen Karten, alles daran ist eigen (Apache 2.0). Die Formen der Pflanzen, Tiere und Schleifen stehen in `natur.py`, Hilfen fürs Rechnen in `werkstoff.py`;
+  Damit sie sich trotzdem unterscheiden, wählt jedes Skript oben mit `stil()` seine eigenen Blütenformen (`STIL` in `natur.py`), und die Tiere stehen in verschiedenen Haltungen (`haltungen.py`, auch gespiegelt). So bleiben: Was ein Design schon hat,
+  bekommt das nächste nicht noch einmal. `python tools/kartendesigns/haltungen.py ORDNER` und `natur.py ORDNER` zeigen alle Formen auf einem Bild
   das Bild jeder Karte und wie es gemacht ist (jeder Faden einzeln gezogen, jede Scheibe in Blei gefasst) stehen im Skript selbst. Zur Probe nur einzelne Karten oder Monate: `python tools/kartendesigns/stickerei.py ORDNER 01 05-tane`
   Porzellan kennt nur Kobaltblau, Eisenrot, Gold und das Weiß des Scherbens, alles andere ist verdünnt
   Tusche kommt mit wenigen Strichen aus Schwarz, Zinnober und etwas Indigo aus. Der Kranich dort ist nur eine Linie, durch ihn scheint die Sonne: So will es Stephan, nie wieder weiß ausmalen. Alle anderen

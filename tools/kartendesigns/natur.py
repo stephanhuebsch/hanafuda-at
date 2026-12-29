@@ -4,6 +4,8 @@ Eigene Zeichnungen, nicht nach den klassischen Karten. Alles besteht aus Teilen 
 art sagt, was es ist (daraus macht jedes Design seine Farbe), p sind die Punkte, ri die Wuchsrichtung in Grad (0 nach rechts,
 90 nach unten), der ein Faden, ein Pinsel oder eine Maserung folgt. Mit breite ist es eine Linie, sonst eine Fläche.
 Wie ein Teil aussieht, entscheidet allein das Design; hier stehen nur Formen. Maße in Bildpunkten der Karte, 976 × 1600.
+Damit sich die Designs unterscheiden, gibt es viele Blüten in mehreren Formen: stil(pflaume="gefuellt", …) am Anfang eines Skripts wählt sie aus (s. STIL).
+Andere Haltungen der Tiere stehen in haltungen.py.
 
     python tools/kartendesigns/natur.py ORDNER   zeichnet alle Formen zur Ansicht
 """
@@ -108,6 +110,21 @@ def neig(w, f):
 
 
 # ---------------------------------------------------------------- Pflanzen
+STIL = {  # gewählte Form je Pflanze und was es sonst noch gibt
+    "pflaume": "rund",  # gefuellt: zwei Kränze · korin: fünf Scheiben mit wenigen Staubfäden, nach Ogata Kōrin
+    "kirsche": "kerbe",  # gefuellt: drei Kränze · schmal: schlanke, tief gekerbte Blätter
+    "rose": "rosette",  # schale: von der Seite, die vorderen Blätter bilden einen Kelch
+    "kiku": "loeffel",  # strahl: zwei Kränze schmaler Blätter um eine große Mitte · ball: dichte, eingerollte Kugel · spinne: lange, geschwungene Fäden · korin: runde Scheiben mit Wellenrand
+    "iris": "breit",  # schmal: die schlankere Sumpf-Schwertlilie mit hohen Domblättern
+    "ahorn": "zahn",  # glatt: fünf breite Lappen ohne Zähne · fein: neun schmale, tief geschlitzte Lappen
+}
+
+
+def stil(**k):
+    assert set(k) <= set(STIL)
+    STIL.update(k)
+
+
 def polster(x, y, b, h, n=11, bogen=5):
     """Kiefernpolster: oben bucklig wie eine Wolke, unten flach, darin die Nadeln als Strahlen"""
     p = []
@@ -124,6 +141,23 @@ def polster(x, y, b, h, n=11, bogen=5):
 
 
 def pflaumenbluete(x, y, r, dreh=0, sicht=None):
+    w0 = math.radians(dreh - 90)
+    if STIL["pflaume"] == "korin":
+        out = [Teil("pflaume", kreis(x + r * .54 * math.cos(w0 + i * math.tau / 5), y + r * .54 * math.sin(w0 + i * math.tau / 5), r * .45, 26), dreh + i * 72 - 90) for i in (1, 3, 0, 2, 4)]
+        for i in range(5):
+            a = w0 + (i + .5) * math.tau / 5
+            e = np.array([x + r * .40 * math.cos(a), y + r * .40 * math.sin(a)])
+            out += [Teil("faden", np.array([(x, y), e]), math.degrees(a), max(r * .05, 2.2)), Teil("staub", kreis(*e, r * .085, 14), 0)]
+        out.append(Teil("kern", kreis(x, y, r * .15, 20), 0))
+        return schief(out, sicht, (x, y)) if sicht is not None else out
+    if STIL["pflaume"] == "gefuellt":
+        out = [Teil("pflaume", rund(x, y, w, r * l, r * b, grund=.3), w) for l, b, d in ((1, .98, 0), (.70, .72, 36)) for w in (dreh + d + i * 72 - 90 for i in (1, 3, 0, 2, 4))]
+        for i in range(10):
+            w = dreh + i * 36
+            e = np.array([x + r * .36 * math.cos(math.radians(w)), y + r * .36 * math.sin(math.radians(w))])
+            out += [Teil("faden", np.array([(x, y), e]), w, max(r * .022, 1.6)), Teil("staub", kreis(*e, r * .050, 12), w)]
+        out.append(Teil("kern", kreis(x, y, r * .12, 20), 0))
+        return schief(out, sicht, (x, y)) if sicht is not None else out
     out = [Teil("pflaume", rund(x, y, dreh + i * 72 - 90, r, r * 1.08, grund=.3), dreh + i * 72 - 90) for i in (1, 3, 0, 2, 4)]
     for i in range(15):
         w = dreh + i * 24 + 6
@@ -145,7 +179,15 @@ def knospe(x, y, r, w, art="pflaume"):
 
 
 def kirschbluete(x, y, r, dreh=0, sicht=None):
-    out = [Teil("kirsche", rund(x, y, dreh + i * 72 - 90, r, r * .98, .17, .12), dreh + i * 72 - 90) for i in (1, 3, 0, 2, 4)]
+    kraenze = {"kerbe": ((1, .98, .17, 0),), "schmal": ((1, .72, .25, 0),), "gefuellt": ((1, .92, .16, 0), (.76, .78, .15, 36), (.53, .60, .14, 4))}[STIL["kirsche"]]
+    out = [Teil("kirsche", rund(x, y, w, r * l, r * b, k, .12), w) for l, b, k, d in kraenze for w in (dreh + d + i * 72 - 90 for i in (1, 3, 0, 2, 4))]
+    if STIL["kirsche"] == "gefuellt":
+        for i in range(8):
+            w = dreh + i * 45
+            e = np.array([x + r * .22 * math.cos(math.radians(w)), y + r * .22 * math.sin(math.radians(w))])
+            out += [Teil("faden", np.array([(x, y), e]), w, max(r * .02, 1.5)), Teil("staub", kreis(*e, r * .040, 12), w)]
+        out.append(Teil("kern", kreis(x, y, r * .085, 16), 0))
+        return schief(out, sicht, (x, y)) if sicht is not None else out
     out.append(Teil("herz", stern(x, y, r * .34, r * .13, 5, dreh - 90), 0))
     for i in range(10):
         w = dreh + i * 36 + 18 - 90
@@ -253,6 +295,19 @@ def irisbluete(x, y, r, dreh=0, k=1.0):
     seit = [(0, -.10), (.34, -.34), (.74, -.36), (1.06, -.10), (1.16, .32), (.98, .66), (.74, .60), (.55, .30), (.22, .08)]
     mitte = [(-.09, -.06), (-.32, .24), (-.48, .62), (-.28, .98), (0, 1.10), (.28, .98), (.48, .62), (.32, .24), (.09, -.06)]
     dom = [(-.07, .02), (-.25, -.46), (-.21, -.94), (0, -1.18), (.21, -.94), (.25, -.46), (.07, .02)]
+    if STIL["iris"] == "schmal":
+        seit = [(0, -.08), (.24, -.30), (.52, -.34), (.80, -.10), (.96, .40), (.90, .92), (.70, .94), (.56, .46), (.20, .08)]
+        mitte = [(-.07, -.06), (-.20, .26), (-.36, .72), (-.24, 1.18), (0, 1.32), (.24, 1.18), (.36, .72), (.20, .26), (.07, -.06)]
+        dom = [(-.06, .02), (-.17, -.50), (-.19, -1.05), (0, -1.42), (.19, -1.05), (.17, -.50), (.06, .02)]
+        out = [Teil("dom", drehe(spline(np.array(dom) * r * [1, .94], 8, True), s * 24), -90 + s * 24) for s in (-1, 1)]
+        out += [bl(dom, "dom", -90), bl(q(seit), "iris", 130), bl(seit, "iris", 50), bl(mitte, "iris", 90)]
+        for s in (-1, 1):
+            out.append(Teil("mal", spline(np.array([(s * .12, -.08), (s * .34, -.18), (s * .60, -.06), (s * .74, .36), (s * .60, .10), (s * .32, -.05)]) * r, 6, True), 90 - s * 40))
+            out.append(Teil("irisader", spline(np.array([(s * .62, .02), (s * .80, .36), (s * .82, .74)]) * r, 6), 90 - s * 30, max(r * .016, 1.5)))
+            out.append(Teil("irisader", spline(np.array([(s * .10, .52), (s * .19, .80), (s * .13, 1.08)]) * r, 6), 90, max(r * .016, 1.5)))
+        out.append(Teil("mal", spline(np.array([(-.05, .0), (-.07, .34), (0, .78), (.07, .34), (.05, .0)]) * r, 6, True), 90))
+        out.append(Teil("irisherz", spline(np.array([(-.13, -.02), (-.12, -.24), (0, -.32), (.12, -.24), (.13, -.02), (0, .07)]) * r, 6, True), 90))
+        return setze(out, x, y, k, dreh)
     out = [Teil("dom", drehe(spline(np.array(dom) * r * [.86, .92], 8, True), s * 36), -90 + s * 36) for s in (-1, 1)]
     out.append(bl(dom, "dom", -90))
     out += [bl(q(seit), "iris", 160), bl(seit, "iris", 20), bl(mitte, "iris", 90)]
@@ -304,6 +359,23 @@ def pfingstrose(x, y, r, dreh=0, sicht=None, seed=1):
         q = np.array([(a * l * math.cos(u * h), a * l * math.sin(u * h)) for a, u in p])
         return Teil(art, drehe(spline(q, 5, True), w) + [x, y], w)
 
+    if STIL["rose"] == "schale":
+        def lege(px, py, w, l, b, art):
+            t = blatt(w, l * r, b, art)
+            out.append(Teil(art, t.p + [px * r, py * r], w))
+        for w, l in ((-90, 1.0), (-128, .96), (-52, .96), (-166, .88), (-14, .88)):  # hinten
+            lege(0, .16, dreh + w, l, 62, "rose1")
+        for w, l in ((-108, .80), (-72, .80)):
+            lege(0, .16, dreh + w, l, 60, "rose2")
+        for i in range(9):
+            w = math.radians(dreh - 90 + (i - 4) * 15)
+            e = (x + r * (.40 + .05 * (i % 2)) * math.cos(w), y + r * .16 + r * (.40 + .05 * (i % 2)) * math.sin(w))
+            out.append(Teil("staub", kreis(*e, r * .034, 12), 0))
+        for w, l in ((158, .92), (22, .92), (122, .80), (58, .80), (90, .74)):  # unten hängend
+            lege(0, .06, dreh + w, l, 58, "rose0")
+        for px, py, w, l, b, a in ((-.02, .60, -128, .78, 60, "rose1"), (.02, .60, -52, .78, 60, "rose1"), (0, .64, -90, .70, 72, "rose2"), (0, .62, -100, .44, 64, "rose3")):  # der Kelch vorn
+            lege(px, py, dreh + w, l, b, a)
+        return schief(out, sicht, (x, y)) if sicht is not None else out
     herz = Teil("rose3", kreis(x, y, r * .2, 24), 0)
     for ring, (n, l, b) in enumerate(((7, 1.0, 70), (6, .79, 78), (5, .57, 90), (4, .36, 112))):
         reihe = list(range(0, n, 2)) + list(range(1, n, 2))
@@ -389,6 +461,31 @@ def gras(x, y, w, l, b, bieg=.3):
 
 def chrysantheme(x, y, r, dreh=0, sicht=None):
     out = []
+    art = STIL["kiku"]
+    if art != "loeffel":
+        lage = lambda n: list(range(0, n, 2)) + list(range(1, n, 2))
+        if art == "strahl":
+            for ring, (n, l, b) in enumerate(((16, 1.0, .25), (16, .70, .19))):
+                out += [Teil(f"kiku{ring * 2}", rund(x, y, w, r * l, r * b, grund=.22), w) for w in (dreh + (i + ring * .5) * 360 / n for i in lage(n))]
+            out.append(Teil("kern", kreis(x, y, r * .23, 30), 0))
+            out += [Teil("staub", kreis(x + r * .15 * math.cos(i * math.tau / 9), y + r * .15 * math.sin(i * math.tau / 9), r * .030, 10), 0) for i in range(9)] + [Teil("staub", kreis(x, y, r * .05, 12), 0)]
+        elif art == "ball":
+            for ring, (n, l, b, v) in enumerate(((13, 1.0, .46, .0), (11, .82, .44, .06), (9, .63, .40, .10), (6, .45, .36, .10), (3, .28, .30, .06))):
+                for i in range(n):
+                    w = dreh + (i + ring * .5) * 360 / n
+                    c = math.radians(w)
+                    out.append(Teil(f"kiku{min(ring, 3)}", rund(x + r * v * math.cos(c), y + r * v * math.sin(c), w + 9, r * l - r * v, r * b, grund=.5), w))
+        elif art == "spinne":
+            for ring, (n, l, b, g) in enumerate(((15, 1.0, .13, .34), (13, .82, .13, .30), (10, .60, .13, .24), (7, .38, .13, .16))):
+                out += [Teil(f"kiku{ring}", feder(x, y, w - 16, r * l, r * b, g, 1.15), w) for w in (dreh + (i + ring * .4) * 360 / n for i in lage(n))]
+            out.append(Teil("kern", kreis(x, y, r * .10, 20), 0))
+        else:  # korin
+            for ring, (n, l) in enumerate(((18, 1.0), (14, .74), (10, .47))):
+                a = np.linspace(0, math.tau, n * 12, endpoint=False)
+                k = r * l * (.90 + .10 * np.abs(np.sin(a * n / 2)) ** .7)
+                out.append(Teil(f"kiku{ring}", np.stack([x + k * np.cos(a + math.radians(dreh)), y + k * np.sin(a + math.radians(dreh))], 1), 0))
+            out.append(Teil("kern", kreis(x, y, r * .17, 24), 0))
+        return schief(out, sicht, (x, y)) if sicht is not None else out
     for ring, (n, l, b) in enumerate(((20, 1.0, .215), (17, .80, .20), (13, .59, .18), (9, .38, .16))):
         for i in list(range(0, n, 2)) + list(range(1, n, 2)):
             w = dreh + (i + ring * .5) * 360 / n
@@ -427,6 +524,25 @@ def kikulaub(x, y, w, l):
 def ahornblatt(x, y, r, dreh=-90, art="ahorn", stiel=True):
     """Fächerahorn: sieben spitze Lappen mit feinen Zähnen, dreh: wohin der mittlere zeigt"""
     lappen = ((-126, .46), (-83, .74), (-41, .94), (0, 1.0), (41, .94), (83, .74), (126, .46))
+    if STIL["ahorn"] != "zahn":
+        glatt = STIL["ahorn"] == "glatt"
+        lappen = ((-104, .66), (-50, .92), (0, 1.0), (50, .92), (104, .66)) if glatt else ((-142, .38), (-106, .62), (-70, .82), (-34, .95), (0, 1.0), (34, .95), (70, .82), (106, .62), (142, .38))
+        tief, dick = (.34, .150) if glatt else (.17, .078)
+        p = [(-.10, -.02)]
+        for i, (w, l) in enumerate(lappen):
+            a = math.radians(w)
+            q = lambda u, v: (l * u * math.cos(a) - v * math.sin(a), l * u * math.sin(a) + v * math.cos(a))
+            p += [q(.42, -dick * .92), q(.60, -dick), q(.80, -dick * .60), q(.93, -dick * .18), q(1.0, 0), q(.93, dick * .18), q(.80, dick * .60), q(.60, dick), q(.42, dick * .92)]
+            if i < len(lappen) - 1:
+                v = math.radians((w + lappen[i + 1][0]) / 2)
+                p.append((tief * math.cos(v), tief * math.sin(v)))
+        p.append((-.10, .02))
+        out = [Teil("stiel", drehe(spline([(0, 0), (-.30, .03), (-.62, .14)], 8) * r, dreh) + [x, y], dreh, max(r * .035, 2.5))] if stiel else []
+        out.append(Teil(art, drehe(np.array(p) * r, dreh) + [x, y], dreh))
+        for w, l in lappen:
+            a = math.radians(w)
+            out.append(Teil("rippe", drehe(np.array([(0, 0), (l * .84 * math.cos(a), l * .84 * math.sin(a))]) * r, dreh) + [x, y], dreh + w, max(r * .016, 1.5)))
+        return out
     p = [(-.10, -.015)]
     for i, (w, l) in enumerate(lappen):
         def q(u, s):
@@ -1022,3 +1138,10 @@ if __name__ == "__main__":
     z = pathlib.Path(sys.argv[1])
     tafel_tiere().save(z / "natur-tiere.png")
     tafel_pflanzen().save(z / "natur-pflanzen.png")
+    formen = []
+    for j, (k, w, f) in enumerate((("pflaume", ("rund", "gefuellt", "korin"), pflaumenbluete), ("kirsche", ("kerbe", "gefuellt", "schmal"), kirschbluete), ("rose", ("rosette", "schale"), pfingstrose),
+                                   ("kiku", ("loeffel", "strahl", "ball", "spinne", "korin"), chrysantheme), ("iris", ("breit", "schmal"), irisbluete), ("ahorn", ("zahn", "glatt", "fein"), ahornblatt))):
+        for i, a in enumerate(w):
+            stil(**{k: a})
+            formen += f(150 + i * 270, 150 + j * 270, 110)
+    male_flach(formen, 1400, 1650).save(z / "natur-formen.png")
