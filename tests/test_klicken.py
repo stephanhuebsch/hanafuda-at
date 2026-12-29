@@ -231,3 +231,27 @@ class Klicken(Browser):
         b.locator("#otherBtn").dblclick()
         b.wait_for_timeout(1500)
         self.assertEqual([b.evaluate("location.hash"), is_open(b, "#duelDialog")], ["#duell", True])
+
+    def test_doppelt_auf_die_tischkarte(self):
+        """Wer die passende Karte am Tisch doppelt antippt, spielt sie, und sie geht nicht auch noch groß auf. Später zeigt ein Tipp sie wieder groß"""
+        page = self.world.device("Doppeltipper", **PHONE)
+        run(page, """const E = await import('./js/koikoi-engine.js'), C = await import('./js/capture.js'), once = (s) => C.matches(s.field, s.hands[0][0]).length === 1;
+          let s; do s = Object.assign(E.newMatch(E.NINTENDO, 3, 0), { foes: ['leicht'] }); while (s.phase !== 'play' || !once(s)); store.setMatch('koikoi', s);""")
+        table(page)
+        my_turn(page)
+        page.wait_for_timeout(400)
+        for x, y in page.evaluate(HAND):
+            page.touchscreen.tap(x, y)
+            page.wait_for_timeout(200)
+            if page.locator(".card.match").count(): break
+            page.keyboard.press("Escape")
+        r = page.locator(".card.match").first.bounding_box()
+        spot = (r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)
+        page.touchscreen.tap(*spot)
+        page.touchscreen.tap(*spot)
+        page.wait_for_timeout(900)
+        self.assertEqual([page.locator("#table .card[aria-pressed]").count(), is_open(page, "#viewer")], [7, False])
+        my_turn(page)
+        r = page.locator("#table .card.placed").first.bounding_box()
+        page.touchscreen.tap(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)
+        page.wait_for_selector("#viewer[open]")

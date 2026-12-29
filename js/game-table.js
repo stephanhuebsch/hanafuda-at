@@ -36,6 +36,7 @@ import * as store from "./store.js";
 const TYPE_ORDER = ["hikari", "tane", "tanzaku", "kasu"];
 const ME = 0;
 const SPREAD = 7; // so viele verdeckte Karten liegen da, wenn gezogen wird, wer gibt
+const AGAIN = 500; // So kurz nach einem Zug (ms) gehört ein Tipp auf eine Karte noch zu ihm und öffnet nichts
 
 // Gespeicherte Partie, falls sie sich fortsetzen lässt
 export function savedMatch(game) {
@@ -133,6 +134,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     return [key, sign];
   }));
   const piles = new Map(); // Schlüssel → { x, y, n }: wo das Schild steht und wie viele Karten dort liegen, s. layout()
+  let acted = -Infinity; // wann der Mensch zuletzt eine Karte gespielt oder gewählt hat
   let pointed = null, tapped = null; // worauf die Maus zeigt und was zuletzt angetippt wurde
   const emotes = link && createEmotes(root, link);
   const log = document.createElement("p"); // Züge zum Vorlesen
@@ -190,6 +192,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
         if (canPlay() && cellOf(c) !== undefined) sound("gehtnicht"); // passt nicht zur gewählten
         return select(null);
       }
+      if (!byKeyboard && performance.now() - acted < AGAIN) return; // doppelt getippt: Der erste hat die Karte eben gespielt
       const pile = shown.taken.find((cards) => cards.includes(c));
       if (pile) {
         if (!seen && !byKeyboard) return tapPile(key); // mit dem Finger zeigt erst der zweite Tap die Karten groß; unter der Maus steht das Schild schon
@@ -499,6 +502,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     if (said === "again") return;
     if (shown.cells !== cells) cell = null; // inzwischen gedreht: Der Platz ist vielleicht nicht mehr frei
     selected = hovered = spot = dragged = null;
+    acted = performance.now();
     navigator.vibrate?.(10);
     onCard(DECK[c], thrown);
     link?.did(target === null ? [c] : [c, target]);
@@ -512,6 +516,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     const said = lesson && await advice(shown.drawn, target);
     if (said === "again") return;
     busy = true;
+    acted = performance.now();
     link?.did(target);
     await takePicked(target);
     await said?.show();
