@@ -11,6 +11,7 @@ selben Commit angepasst.
 - Jede abgeschlossene Änderung ist ein eigener Commit, nie mehrere gesammelt. Commit-Nachrichten englisch: „bereich: was sich für wen ändert; version 121“
 - **Ein Push auf `main` ist sofort bei allen Nutzern.** Größeres darum auf einem anderen Branch, und gepusht wird erst, wenn der Betreiber es sagt. Dasselbe gilt für Änderungen am Server
 - Mit dem Betreiber deutsch, in einfachen Worten; in der README keine Gedankenstriche, das klingt nach KI
+- **Nach jeder inhaltlichen Änderung wird die README angepasst**, im selben Commit: Kommt etwas dazu, was man in der App tun oder sehen kann, ändert es sich oder fällt es weg, muss sie es auch so sagen
 - Die README ist englisch (`README.md`), `README.de.md` und `README.ja.md` sagen dasselbe: Änderungen immer in alle drei. Den Spieltisch darin macht `tools/bildschirmfotos/` in allen Sprachen, die Banner der Kapitel `banner.py` dort, für alle Sprachen dieselben (ein besonders schönes neues Design in `banner.js` bei „sammeln“ aufnehmen)
 - Das Repo ist öffentlich: keine Passwörter, privaten Adressen oder Namen von Nutzern hinein, auch nicht in Commit-Nachrichten
 
