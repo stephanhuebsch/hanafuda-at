@@ -252,6 +252,7 @@ export class Table {
       this.letGo(); // Der erste ist längst weg, nur das Loslassen kam nie an: Sonst hörte der Tisch auf nichts mehr
     }
     this.kind = e.pointerType;
+    if (this.look?.pointer === e.pointerId) this.look = null; // neben dem Tisch losgelassen
     const s = this.spriteAt(e);
     if (!s) return;
     if (!this.on.canGrab(s)) {

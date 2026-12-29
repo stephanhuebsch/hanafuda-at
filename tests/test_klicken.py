@@ -99,6 +99,40 @@ class Klicken(Browser):
         if page.evaluate("() => !!document.activeElement?.matches('.card.match, .slot')"): page.keyboard.press("Enter")
         until(page, "() => document.querySelectorAll('#table .card[aria-pressed]').length === 7")
 
+    def test_kopfzeile_nach_dem_zuruecklegen(self):
+        """Wer eine Karte wählt und dann doch wieder in die Hand zurücklegt, dem sagt die Kopfzeile nicht mehr, er solle eine markierte nehmen"""
+        page = self.world.device("Zögerer", **DESKTOP)
+        table(page)
+        lots(page)
+        my_turn(page)
+        page.wait_for_timeout(300)
+        x, y = page.evaluate(HAND)[2]
+        page.mouse.click(x, y)
+        until(page, "() => document.querySelector('#statusText').textContent !== 'Du bist am Zug'")
+        page.mouse.down()
+        page.mouse.move(x + 30, y + 5, steps=4)
+        page.wait_for_timeout(100)
+        page.mouse.up()
+        page.wait_for_timeout(200)
+        self.assertEqual([page.locator(".card[aria-pressed=true]").count(), text(page, "#statusText")], [0, "Du bist am Zug"])
+
+    def test_neben_dem_tisch_losgelassen(self):
+        """Drückt man auf eine Karte am Tisch und lässt erst über der Kopfzeile los, klebt die nächste Handkarte nicht am Zeiger"""
+        page = self.world.device("Abrutscher", **DESKTOP)
+        table(page)
+        lots(page)
+        my_turn(page)
+        page.wait_for_timeout(300)
+        r = page.locator("#table .card.placed").first.bounding_box()
+        page.mouse.move(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2)
+        page.mouse.down()
+        page.mouse.move(600, 4, steps=5)
+        page.mouse.up()
+        page.mouse.click(*page.evaluate(HAND)[0])
+        page.wait_for_timeout(400)
+        self.assertEqual(page.locator(".card.held").count(), 0)
+        self.assertEqual(page.locator(".card[aria-pressed=true]").count(), 1)
+
     def test_mehrmals_zurueck(self):
         """Wer den Pfeil mehrmals drückt, landet auf der Startseite und nicht auf der Seite, von der er kam"""
         page = self.world.device("Ungeduldig", **DESKTOP)

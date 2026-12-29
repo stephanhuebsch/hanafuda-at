@@ -156,7 +156,9 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
       const at = { x: sp.x.value, y: sp.y.value };
       spot = hints() && canPlay() && c !== shown.drawn && !matches(s.field, c).length && inside(at) ? freeCell(at) : null;
       if (c !== shown.drawn && sp.y.value > L.handTop) reorder(c, sp.x.value);
-      if ([dragged, selected, spot, shown.hands[ME]].some((x, i) => x !== before[i])) layout(); // kommt in jedem Bild
+      if ([dragged, selected, spot, shown.hands[ME]].every((x, i) => x === before[i])) return; // kommt in jedem Bild
+      layout();
+      status();
     },
     onDrop(sp, at) {
       const c = number(sp);
