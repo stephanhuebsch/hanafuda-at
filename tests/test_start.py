@@ -311,3 +311,16 @@ class Start(Browser):
         chosen(1)
         self.assertFalse(is_open(page, "#gameDialog"))
         self.assertTrue(page.evaluate(saved))
+
+    def test_rand_im_cover_flow(self):
+        """Am Handy gehen die Karten links und rechts bis an den Rand, nur am Computer blenden sie aus. Quer liegt der weiche Rand links unter der Tafel"""
+        soft = {}
+        for name, look in (("hoch", PHONE), ("quer", WIDE_PHONE), ("computer", DESKTOP)):
+            page = self.world.device(name, **look)
+            page.click("#collectionBtn")
+            page.locator(".mini").nth(8).click()
+            page.wait_for_selector(".near .big-card .face")
+            soft[name] = page.locator("#viewerTrack").evaluate("(e) => getComputedStyle(e).maskImage")
+        self.assertEqual(soft["hoch"], "none")
+        self.assertRegex(soft["quer"], r"rgb\(0, 0, 0\)\)$")
+        self.assertRegex(soft["computer"], r"rgba\(0, 0, 0, 0\)\)$")
