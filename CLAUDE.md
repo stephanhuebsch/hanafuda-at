@@ -196,7 +196,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Ein „Absturz“ kann auch heißen, dass jemand die App im App-Umschalter weggewischt hat, denn das meldet iOS nicht: Steht im Lauf danach „Start: navigate“, war es eher das, bei „reload“ hat iOS sie neu geladen
 - **`tools/`:** Skripte, die Kartendesigns, Kartenhüllen, die Shoji-Türen, die gerissene Papierkante der Gegnerwahl, die Profilbilder der Gegner, die Vorlagen für „Zwölf Monate“, „Große Welle“ und „Neonwand“ und die Vorschauen der Hintergründe erzeugen; der Aufruf steht jeweils oben in der Datei
   Gold (`tools/gold/gold.py`) ist Goldschmiedearbeit: Aus den Farben der klassischen Karten wird eine Höhenkarte, und das Licht darauf macht Gold, Email, Blattgold und Perlmutt. Das Papier bleibt durchsichtig, darunter schillert die Folie aus `style.css` (`.design-gold`)
-  Gold, Poker und 8-bit haben je ein Skript in `tools/gold/`, `tools/poker/` und `tools/pixel/`, Tiefschwarz seines in `tools/dunkel/`.
+  8-bit (`tools/pixel/pixel.py`) ist von Hand gesetzte Pixelkunst ohne Vorlage (Apache 2.0): 40 × 66 Pixel, feste Palette, die Figuren stehen als Text im Skript. Nie wieder eine Vorlage verkleinern, das gibt Matsch
+  Poker hat sein Skript in `tools/poker/`, Tiefschwarz seines in `tools/dunkel/`.
   Klar, Scherenschnitt, Origami, Mon, Bauhaus, Neon und Manga zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
   als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle gleich aus.
   Origami besteht aus Papierlagen mit Knicken (`papier.py`): Licht, Schatten und die helle Rückseite an umgeschlagenen Ecken ergeben sich daraus von selbst

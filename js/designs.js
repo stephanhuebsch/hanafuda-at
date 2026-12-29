@@ -56,7 +56,7 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // Mit type: Bilder aus vendor/cards-<id>/ (Quellen dort in SOURCES.txt), edge ist die Farbe von Rand und Rückseite.
 // Ohne type: nur Schriftzeichen, Aussehen in style.css unter .design-schrift.
 // rim: Breite eines Goldrands in Kartenbreiten, wenn nicht .056. Poker braucht den Platz für die Zeichen in den Ecken, bei
-// 8-Bit sind es zwei von 32 Pixeln wie beim Rand darunter.
+// 8-Bit sind es zwei von 40 Pixeln wie beim Rand darunter.
 // inset: So weit innen beginnt das Bild, wenn der Rahmen breiter ist als rim · glow: Dunkle Schrift und Linien leuchten vor der
 // Milchstraße, sonst wären sie dort nicht zu sehen; nicht für Decks mit Umrissen · painted: Gemälde ohne Umrisse und freien Hintergrund,
 // 2: heller Druck, der auch vor der Milchstraße gut zu sehen bleibt
@@ -106,7 +106,7 @@ export const DESIGNS = [
   { id: "mon", group: "besonders", type: "webp", edge: "#1c1a24", painted: true, by: "Louie Mantia, すけじょ, Gameposo, Marnanel, Mukai, CC BY-SA 4.0" },
   { id: "neon", group: "besonders", type: "webp", edge: "#1b1f33", dark: true, by: "Louie Mantia, すけじょ, Ulrich Apel (KanjiVG), CC BY-SA 4.0" },
   { id: "poker", group: "besonders", type: "svg", edge: "#ffffff", rim: .036, glow: true }, // erzeugt tools/poker/poker.py
-  { id: "pixel", group: "besonders", type: "webp", edge: "#000000", rim: .0625, by: MANTIA }, // erzeugt tools/pixel/pixel.py
+  { id: "pixel", group: "besonders", type: "webp", edge: "#1c1428", rim: .05, painted: 2 }, // erzeugt tools/pixel/pixel.py
 ].map(offer("design"));
 
 // Kartenhüllen: hinten bedruckt, vorn durchsichtig, s. inSleeve() und renderBack(). Bilder in backgrounds/huellen/<id>.svg, gezeichnet
