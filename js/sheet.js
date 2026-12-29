@@ -30,9 +30,21 @@ export function fill(group, buttons) {
   (now?.matches("button") ? now : now?.querySelector("button"))?.focus();
 }
 
+// Geht ein Fenster gerade dort auf, wo jemand klickt, wäre der nächste Klick schon eine Antwort. Darum zählt darin erst einer, wenn man es
+// gesehen haben kann, nach ms Millisekunden
+const SEEN = 200, READ = 400;
+const unseen = new WeakMap(); // Dialogblatt → läuft ab, sobald Klicks zählen; undefined, wenn es so weit ist
+function guard(dialog, ms) {
+  if (!unseen.has(dialog)) dialog.addEventListener("click", (e) => { if (unseen.get(dialog)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  clearTimeout(unseen.get(dialog));
+  unseen.set(dialog, setTimeout(() => unseen.set(dialog, undefined), ms));
+}
+
 // Dialogblätter blenden ein und wachsen dabei ein kleines Stück; beim Schließen läuft das rückwärts, etwas schneller
-// modal: false lässt die Seite dahinter benutzbar · sound: Klang dazu, null für keinen · fade: false steht sofort da
-export function openSheet(dialog, { modal = true, sound = "auf", fade: fading = true } = {}) {
+// modal: false lässt die Seite dahinter benutzbar · sound: Klang dazu, null für keinen · fade: false steht sofort da ·
+// weighty: Ein verirrter Klick darin hätte Folgen, etwa bei einer Frage am Tisch
+export function openSheet(dialog, { modal = true, sound = "auf", fade: fading = true, weighty = false } = {}) {
+  if (fading) guard(dialog, weighty ? READ : SEEN);
   if (sound) play(sound);
   fades.get(dialog)?.cancel();
   if (dialog.open) dialog.close(); // schloss sich gerade noch

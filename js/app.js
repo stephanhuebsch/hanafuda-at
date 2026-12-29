@@ -114,7 +114,7 @@ function showLesson() {
   $("otherBtn").hidden = true;
   $("realBtn").hidden = false;
   $("reviewBtn").hidden = true;
-  openSheet($("winDialog"));
+  openSheet($("winDialog"), { weighty: true });
 }
 
 function showEnd(s) {
@@ -172,7 +172,7 @@ function openEnd(fresh, coins, result, below = []) {
     p.append(item.sign || icon(item.icon), item.label);
     return p;
   }));
-  openSheet($("winDialog"), { sound: null });
+  openSheet($("winDialog"), { sound: null, weighty: true });
   if (result !== "tied") play(result === "won" ? "siegpartie" : "niederlagepartie");
   const music = result === "won" ? 1500 : 2300; // Münzen und Erfolge klingen, wenn das Klavier ausklingt
   if (coins) play("muenzen", { delay: result === "tied" ? 200 : music });

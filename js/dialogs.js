@@ -48,7 +48,7 @@ export function ask({ title, body, buttons, modal = false, note = false, sound =
       b.addEventListener("click", () => close(value), { once: true });
       return b;
     }));
-    openSheet(dialog, { modal, sound });
+    openSheet(dialog, { modal, sound, weighty: !modal && !note }); // mitten im Spiel klickt man noch auf Karten
     $("gameButtons").firstChild.focus({ preventScroll: true });
     $("gameBody").scrollTop = 0;
   });
@@ -86,6 +86,7 @@ export function setupGameDialogs() {
   const dialog = $("gameDialog");
   setupSheet($("combosDialog"), []);
   dialog.addEventListener("click", (e) => { if (e.target === dialog) dismiss?.(); });
+  dialog.addEventListener("keydown", (e) => { if (e.repeat && (e.key === "Enter" || e.key === " ")) e.preventDefault(); }); // noch vom Ablegen der Karte gedrückt
   dialog.addEventListener("cancel", (e) => { e.preventDefault(); dismiss?.(); });
   $("peekBtn").addEventListener("click", () => {
     const away = dialog.classList.toggle("peek");

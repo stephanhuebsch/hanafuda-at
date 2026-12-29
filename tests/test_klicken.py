@@ -129,6 +129,26 @@ class Klicken(Browser):
         page.wait_for_timeout(1200)
         self.assertFalse(is_open(page, "#winDialog"))
 
+    def test_verirrte_klicks_antworten_nicht(self):
+        """Geht unter dem Zeiger ein Fenster auf, zählt ein Klick erst, wenn man es gesehen haben kann: weder für „Aufhören“ noch für die Knöpfe unter dem Ergebnis"""
+        page = self.world.device("Eilig", **DESKTOP)
+        run(page, UNTIL_END, 3)
+        table(page)
+        page.wait_for_selector("#gameDialog[open]")
+        page.wait_for_timeout(600)
+        page.locator("#gameButtons button").first.dblclick()
+        page.wait_for_timeout(900)
+        self.assertEqual([is_open(page, "#winDialog"), run(page, "return store.gameStats('koikoi').played")], [True, 1])
+        # Eine Frage am Tisch, und schon im selben Augenblick ein Druck auf ihren ersten Knopf; später zählt er
+        for wait, there in ((0, True), (150, True), (600, False)):
+            page.evaluate("""async (wait) => {
+              const { ask } = await import("./js/dialogs.js");
+              ask({ title: "?", body: [], buttons: [{ label: "Aufhören", value: false }, { label: "Koi-Koi", value: true }] });
+              setTimeout(() => document.querySelector("#gameButtons button").click(), wait);
+            }""", wait)
+            page.wait_for_timeout(wait + 250)
+            self.assertEqual(is_open(page, "#gameDialog"), there, wait)
+
     def test_doppelt_anderen_gegner(self):
         """„Anderen Gegner suchen“ sucht auch nach einem Doppelklick, statt auf die Startseite zu führen"""
         a, b = [self.world.player(n, **DESKTOP) for n in ("Ida", "Jan")]
