@@ -170,7 +170,8 @@ def kiefer(hoehe, breit, n=9, seed=0, knospe=True):
         aus.append(Lage([[(0, y - h, 0), (-w, y + h * .10 + s * w, 0), (-w * .62, y + h * .02, 5), (0, y - h * .10, 22)], [(0, y - h, 0), (w, y + h * .10 - s * w, 0), (w * .62, y + h * .02, 5), (0, y - h * .10, 22)]], TANNE if i % 2 else Papier("#305d48", "#a8bf86"), 1, None, 1.7))
     m = Modell(aus)
     if knospe:
-        m = drachen(GELB, hoehe * .115, breit * .15).bei(0, -hoehe * .985) + m
+        oben = hoehe * (.80 + 2.05 / n)  # Spitze der obersten Lage, darauf steckt die Knospe
+        m = drachen(GELB, hoehe * .115, breit * .15).bei(0, -oben + hoehe * .034) + m
     return m
 
 
@@ -265,7 +266,7 @@ def paeonie(r, seed=0):
             aus.append(Lage(f, ROT if (i + ring) % 3 else Papier("#b32a2a", "#eeb4a8"), 1, None, 1.7))
             s = 1 if (i + ring) % 2 else -1
             aus.append(Lage([[pol(a + s * w * .42, q * .99), pol(a + s * w * .9, q * .80), pol(a + s * w * .40, q * .84)]], ROT, -1, None, .6))
-    return Modell(aus) + vieleck(GELB, r * .12, 6, 6)
+    return vieleck(ROT, r * .5, 12) + Modell(aus) + vieleck(GELB, r * .12, 6, 6)
 
 
 def laub(papier, lang, breit=None):
@@ -317,8 +318,8 @@ def stern(papier, r):
     return Modell([Lage([[(0, 0, 7), (*pol(72 * i + s * 36, r * .42), 0), (*pol(72 * i, r), 5)] for i in range(5) for s in (-1, 1)], papier)]) + vieleck(GELB, r * .16, 5, 4)
 
 
-def rispe(bild, x, y, h, seed=0, neigung=0):
-    """Aufrechte Paulownienblüten auf einem Stängel"""
+def rispe(bild, x, y, h, seed=0, neigung=0, offen=.22):
+    """Aufrechte Paulownienblüten auf einem Stängel; offen: wo darauf die offene Blüte sitzt, sie soll über den Blättern stehen"""
     p = kurve([(x, y), (x + neigung * .3, y - h * .5), (x + neigung, y - h)])
     bild.faden(p, 5, "#66603c")
     for t, s in ((.42, -1), (.55, 1), (.74, -1), (.84, 1)):
@@ -326,7 +327,7 @@ def rispe(bild, x, y, h, seed=0, neigung=0):
         bild.lege(drachen(FLIEDER if s > 0 else LILA, h * .22, h * .11).bei(*o, 1, w + s * 52), 3)
     o, w = an(p, 1)
     bild.lege(drachen(LILA, h * .24, h * .12).bei(*o, 1, w), 3)
-    o, _ = an(p, .22)
+    o, _ = an(p, offen)
     bild.lege(stern(LILA, h * .20).bei(*o, 1, seed * 23), 6)
 
 
@@ -334,8 +335,8 @@ def huegel(bild, hoch, papier=None, mitte=488, halme=True, seed=0):
     """Hügel: ein großer Fächer, davor ein zweiter; aus den Falten wachsen Halme"""
     p1, p2 = Papier("#33383a", "#8b8f86"), Papier("#262a2e", "#8b8f86")
     r = 900
-    bild.lege(Modell([faecher(p1, r, -48, 48, 26, .12, 20, mitte=(mitte + 150, 1600 - hoch * .90 + r))]), 8)
-    bild.lege(Modell([faecher(p2, r, -52, 52, 28, .12, 20, mitte=(mitte - 170, 1600 - hoch * .72 + r))]), 9)
+    bild.lege(Modell([faecher(p1, r, -78, 78, 42, .12, 20, mitte=(mitte + 150, 1600 - hoch * .90 + r))]), 8)
+    bild.lege(Modell([faecher(p2, r, -80, 80, 42, .12, 20, mitte=(mitte - 170, 1600 - hoch * .72 + r))]), 9)
     if halme:
         z = np.random.default_rng(seed)
         for i in range(9):

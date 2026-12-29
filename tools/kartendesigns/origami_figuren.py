@@ -185,15 +185,14 @@ def dichter(bild):
     """Ono no Tōfū mit Schirm: Rumpf wie eine Papierpuppe (hina), 11-hikari"""
     rot = Papier("#b92f2c", "#f3e6dc", wellen(30, 2.2), rgb("#e3a34c"))
     lila = Papier("#5f4d96", "#d9d0ea")
-    bild.faden([(716, 850), (690, 700), (640, 520)], 7, "#4a3b30", 4)
-    bild.lege(Modell([faecher(Papier("#35323a", "#8d8890"), 215, -82, 82, 16, .0, 13)]).bei(640, 540, 1, 7), 8)
-    bild.lege(Modell([faecher(Papier("#e2b445", "#f8ecc4"), 158, -82, 82, 16, .0, 11)]).bei(640, 541, 1, 7), 3)
+    schirm(bild, 640, 560, 300, 10)
     m = Modell()
     f = []
     for i in range(6):  # Hakama
         xa, xb = 430 + 210 * i / 6, 430 + 210 * (i + 1) / 6
         ya, yb = (420 + 236 * i / 6), (420 + 236 * (i + 1) / 6)
         f.append([(xa, 1090, 0 if i % 2 else 14), (xb, 1090, 14 if i % 2 else 0), (yb, 1300, 14 if i % 2 else 0), (ya, 1300, 0 if i % 2 else 14)])
+    m += Modell([Lage([[(x - 34, 1290, 0), (x + 34, 1290, 0), (x + 40, 1322, 5), (x - 40, 1322, 5)]], WEISS, 1, None, .8) for x in (482, 594)] + [Lage([[(x - 48, 1318, 0), (x + 48, 1318, 0), (x + 44, 1342, 8), (x - 44, 1342, 8)]], SCHWARZ, 1, None, .9) for x in (482, 594)])  # Tabi und Geta
     m += Modell([Lage(f, lila)])
     m += ding(rot, {"a": (470, 750), "b": (550, 750), "s": (706, 852), "t": (728, 1020), "u": (590, 1010), "v": (580, 900, 14)}, "b s v, s t v, t u v", hoch=1.6)  # rechter Ärmel
     m += ding(rot, {"a": (450, 742), "b": (570, 742), "r": (640, 1150), "l": (330, 1130), "c": (508, 900, 30), "k": (412, 850)}, "a c k, k c l, a b c, b r c, l c r", hoch=1.8)
@@ -204,13 +203,33 @@ def dichter(bild):
     m += ding(SCHWARZ, {"a": (454, 648), "b": (570, 648), "c": (560, 600), "d": (546, 508), "e": (478, 520), "f": (464, 600), "m": (512, 600, 14)}, "a f m, f e m, e d m, d c m, c b m, a m b", hoch=1.4)
     m += Modell([Lage([[(484, 682), (500, 680), (500, 685), (484, 687)], [(524, 680), (540, 682), (540, 687), (524, 685)]], SCHWARZ, 1, None, .1), Lage([[(506, 716), (518, 716), (512, 723)]], ROT, 1, None, .1)])
     bild.lege(m, 9)
+    bild.lege(ding(Papier("#f7ecd9"), {"a": (694, 902), "b": (722, 890), "c": (744, 912), "d": (738, 944), "e": (706, 948), "m": (720, 920, 12)}, "a b m, b c m, c d m, d e m, e a m", hoch=1.2), 5)  # Hand am Stiel
+
+
+def schirm(bild, x, y, r, drehen):
+    """Wagasa von der Seite: ein flaches Dach aus gefalteten Bahnen, am Rand gezackt, in der Mitte die Kappe, darunter der Stiel"""
+    a = lambda u, v: tuple(np.array((x, y)) + (u * math.cos(math.radians(drehen)) - v * math.sin(math.radians(drehen)), u * math.sin(math.radians(drehen)) + v * math.cos(math.radians(drehen))))
+    bild.faden([a(0, -r * .50), a(0, r * .3), a(0, r * 1.62)], 11, "#4a3b30", 5)
+    n = 10
+    rand = [(-math.cos(math.pi * i / n) * r, -math.sin(math.pi * i / n) * r * .10) for i in range(n + 1)]  # die Rippen enden auf einem flachen Bogen
+    dunkel, gelb = Papier("#35323a", "#8d8890"), Papier("#e2b445", "#f8ecc4")
+    def bahn(i, papier, von, bis):
+        p = []
+        for j, q in ((i, von), (i, bis), (i + 1, bis), (i + 1, von)):
+            u, v = rand[j]
+            wolbung = math.sin(math.pi / 2 * q)  # das Dach fällt außen steiler
+            p.append((*a(u * wolbung, -r * .52 * (1 - q ** 1.8) + (v + r * .05) * q), 0 if j % 2 else 15 * q))
+        return p
+    bild.lege(Modell([Lage([bahn(i, gelb, 0.02, .74) for i in range(n)], gelb)]), 9)
+    bild.lege(Modell([Lage([bahn(i, dunkel, .72, 1) for i in range(n)], dunkel)]), 4)
+    bild.lege(Modell([Lage([[(*a(-26, -r * .50), 0), (*a(0, -r * .60), 12), (*a(26, -r * .50), 0), (*a(0, -r * .455), 12)]], dunkel)]), 3)
 
 
 def frosch(papier=Papier("#d98a35", "#f6e4c4")):
     """Der Springfrosch; schaut nach oben, etwa 230 hoch, Ursprung in der Mitte"""
     m = Modell()
     for s in (-1, 1):
-        m += Modell([grat(papier, (s * 96, -98), (s * 10, -24), [(s * 40, -80, 0)], [(s * 60, -34, 0)], 9), Lage([[(s * 96, -98, 0), (s * 66, -88, 0), (s * 84, -66, 5)]], papier, -1, None, .7)])
+        m += Modell([grat(papier, (s * 96, -98), (s * 10, -24), [(s * 40, -80, 0)], [(s * 60, -34, 0)], 9), Lage([[(s * 96, -98, 0), (s * 66, -88, 0), (s * 84, -66, 5)]], papier, 1, None, .7)])
         m += Modell([Lage([[(s * 10, 40, 0), (s * 112, 28, 0), (s * 60, 66, 12)], [(s * 112, 28, 0), (s * 74, 120, 0), (s * 60, 66, 12)]], papier, 1, None, 1.3), Lage([[(s * 74, 120, 0), (s * 122, 122, 0), (s * 88, 84, 5)]], papier, 1, None, 1.1)])
     m += Modell([Lage([[(0, -120, 0), (-62, -46, 0), (0, -40, 24)], [(0, -120, 0), (62, -46, 0), (0, -40, 24)], [(-62, -46, 0), (-44, 84, 0), (0, -40, 24)], [(62, -46, 0), (44, 84, 0), (0, -40, 24)], [(-44, 84, 0), (44, 84, 0), (0, -40, 24)]], papier, 1, None, 2)])
     m += Modell([Lage([[(-44, 84, 0), (44, 84, 0), (34, 46, 6), (-34, 46, 6)]], papier, -1, None, .9)])
