@@ -5,9 +5,11 @@
 #  - hell, wo sie frei auf dem Papier stehen (Stiele, Ranken, Punkte, Beine des Kranichs),
 #  - dunkel, wo sie auf einer farbigen Fläche liegen (Zeichnung in Blüten und Blättern, Schrift auf den Bändern).
 # Dazwischen hat jede Fläche einen Saum in der Farbe des Papiers, der die hellen Linien an ihrem Rand verdeckt.
+# Wo eine Umrisslinie der Vorlage breiter ist als dieser Saum, schaute außen ein haarfeiner heller Rest hervor: Solche Reste findet
+# slivers() im fertigen Bild (Chromium über Playwright, dazu numpy und scipy) und deckt sie zu.
 # Was in der Vorlage nur durchscheinendes Papier ist und trotzdem hell sein muss (Mond, Kranich, Gesicht …), steht als
 # Pfad in hell.json. Alles landet in vendor/cards-schwarz.
-import json, os, re, sys
+import io, json, os, re, sys
 import xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -81,7 +83,8 @@ def subpaths(d):
         part[1].append(x); part[2].append(y)
     return [(p, max(max(a) - min(a), max(b) - min(b))) for p, a, b in out]
 
-def card(name, k):
+def card(name, k, cover="", probe=False):
+    # cover: Pfad über den hellen Resten; probe: nur die hellen Linien und der Saum, beides in Reinfarben, für slivers()
     month = int(name[:2])
     items = parts(name)
     storm = name == "11-kasu" # Gewitter: Der Grund ist rot, das Dunkelgrau eine Wolke
@@ -101,7 +104,7 @@ def card(name, k):
         if c in SMALL.get(month, {}):
             limit = SMALL[month][c]
             both = subpaths(d)
-            tiny = "".join(p for p, size in both if size < limit)
+            tiny = "".join(p for p, size in both if 40 < size < limit) # was noch kleiner ist, schaut nur hinter etwas hervor
             d = "".join(p for p, size in both if size >= limit)
             if tiny: add(small, tiny, color)
         if d: add(solid, d, color)
@@ -113,6 +116,10 @@ def card(name, k):
     defs.append(f'<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="{W}" height="{H}">{halo(solid, "#fff")}</mask>')
     fill = lambda shapes: "".join(use(i, f' fill="{c}"') for i, c in shapes)
     light = use("l", f' fill="{k["line"]}"')
+    if probe:
+        body = "" if storm else use("l", ' fill="#f00"') + halo(solid, "#00f")
+        return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}"><defs>{"".join(defs)}</defs><g clip-path="url(#p)">{body}</g></svg>'
+    if cover: light += f'<path fill="none" stroke="{k["paper"]}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="{cover}"/>'
     dark = f'<g mask="url(#m)">{use("l", f""" fill="{k["ink"]}" """.rstrip())}</g>'
     body = "" if storm else fill(below) + light
     body += halo(solid, k["paper"]) + fill(solid) + dark
@@ -124,14 +131,52 @@ def card(name, k):
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><defs>{"".join(defs)}</defs>{frame}'
             f'<g clip-path="url(#p)">{body}</g>{rim}</svg>\n')
 
+def slivers(names, k):
+    # Je Karte ein Pfad über alles, was von hellen Linien neben dem Saum schmaler als acht Punkte oder nur noch ein Krümel übrig ist
+    import numpy as np
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+    from scipy import ndimage as nd
+    disc = np.hypot(*np.mgrid[-4:5, -4:5]) <= 3.9
+    found = {}
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page(viewport={"width": W, "height": H})
+        for name in names:
+            page.set_content(f'<body style="margin:0;background:#fff">{card(name, k, probe=True)}')
+            img = np.asarray(Image.open(io.BytesIO(page.screenshot())).convert("RGB")).astype(int)
+            halo = (img[..., 2] > 200) & (img[..., 0] < 60)
+            line = (img[..., 1] < 170) & (img[..., 0] > 90)
+            near = nd.distance_transform_edt(~halo) < 12
+            rest = line & near & ~nd.binary_dilation(nd.binary_opening(line, disc), disc)
+            lab, n = nd.label(line, np.ones((3, 3))) # Krümel: kleine Stücke, die ganz am Saum liegen
+            size = nd.sum(line, lab, range(1, n + 1)); away = nd.maximum(nd.distance_transform_edt(~halo), lab, range(1, n + 1))
+            rest |= np.isin(lab, [i + 1 for i in range(n) if size[i] < 420 and away[i] < 16])
+            lab, n = nd.label(rest, np.ones((3, 3)))
+            d = []
+            for i, box in enumerate(nd.find_objects(lab)):
+                part = lab[box] == i + 1
+                if part.sum() < 4: continue
+                # entlang der längeren Seite alle zwei Punkte die Mitte des Rests
+                y0, x0 = box[0].start, box[1].start
+                ys, xs = np.nonzero(part)
+                along, across = (xs, ys) if part.shape[1] >= part.shape[0] else (ys, xs)
+                pts = [(a, across[along == a].mean()) for a in range(0, along.max() + 1, 2) if (along == a).any()]
+                pts = [(x0 + a, y0 + b) if part.shape[1] >= part.shape[0] else (x0 + b, y0 + a) for a, b in pts]
+                d.append("M" + "L".join(f"{x:.0f} {y:.0f}" for x, y in pts) + ("h.1" if len(pts) == 1 else ""))
+            found[name] = "".join(d)
+        browser.close()
+    return found
+
 def main():
     names = sorted(f[:-4] for f in os.listdir(SRC) if f.endswith(".svg"))
     assert len(names) == 48, len(names)
     for deck, k in DECKS.items():
         out = os.path.join(APP, "vendor", f"cards-{deck}")
         os.makedirs(out, exist_ok=True)
+        rest = slivers(names, k)
         for n in names:
-            with open(os.path.join(out, f"{n}.svg"), "w", encoding="utf-8", newline="\n") as f: f.write(card(n, k))
+            with open(os.path.join(out, f"{n}.svg"), "w", encoding="utf-8", newline="\n") as f: f.write(card(n, k, rest[n]))
         print(deck, sum(os.path.getsize(os.path.join(out, f"{n}.svg")) for n in names) // 1024, "KB")
 
 if __name__ == "__main__":
