@@ -250,8 +250,8 @@ Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einr
 
 ## Impressum und Datenschutz
 
-Seite `impressum` in `index.html`, mit zwei Tipps erreichbar: Einstellungen, dort ganz unten (und unter „Über die App“). Weiter weg soll es nicht rücken, § 25 MedienG verlangt „ständig leicht und unmittelbar auffindbar“. Einen
-Knopf auf der Startseite will Stephan nicht. Speichert, überträgt oder protokolliert die App oder der Server
+Seite `impressum` in `index.html`, erreichbar über Einstellungen, „Über die App“; dort steht „Impressum“ schon in der Zeile darunter (`aboutNote`). Weiter weg soll es nicht rücken, § 25 MedienG verlangt „ständig leicht und unmittelbar auffindbar“. Einen
+Knopf auf der Startseite und einen eigenen Link unten in den Einstellungen will Stephan nicht. Speichert, überträgt oder protokolliert die App oder der Server
 künftig mehr (freier Text, Statistik, fremde Anbieter), vorher den Text in allen drei Sprachen anpassen. `cards-minimal` und `cards-pop` und die knappe Offenlegung setzen
 voraus, dass das Spiel kostenlos und ohne Werbung bleibt.
 
