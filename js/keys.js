@@ -21,7 +21,7 @@ export function toward(from, list, [dx, dy]) {
 }
 
 const HOME = { k: "koikoiBtn", h: "hachihachiBtn", c: "collectionBtn", s: "shopBtn", a: "achievementsBtn" };
-const shown = (node) => node.offsetParent !== null && !node.disabled;
+const shown = (node) => node.offsetParent !== null && !node.disabled && getComputedStyle(node).visibility === "visible"; // das Raster liegt manchmal unsichtbar da
 const typing = (node) => !!node?.matches?.("textarea, select, [contenteditable], input:not([type=checkbox], [type=radio])");
 
 // table(): der Spieltisch oder null · help(): schlägt die Übersicht auf · settings(): öffnet die Einstellungen · music(): Musik an oder aus

@@ -1253,6 +1253,10 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 .viewer-row .mini { transition: transform .15s; }
 @media (hover: hover) { .viewer-row .mini:hover { transform: scale(1.05); } }
 .as-grid .viewer-grid { display: grid; }
+/* In den anderen Ansichten liegt es unsichtbar darunter, schon fertig angeordnet: Baute es sich erst auf, wenn man eine Karte dorthin zurückwischt,
+   stockte sie beim Losfliegen (s. flyToGrid() in js/viewer.js) */
+.viewer:not(.as-grid) .viewer-grid:not(:empty) { display: grid; }
+.viewer:not(.as-grid) .viewer-grid, .viewer-grid.waiting { visibility: hidden; }
 /* Auf großen Bildschirmen sind die Karten so groß, dass alle zwölf Monate gerade in die Höhe passen (--card), oder so breit, wie es geht.
    Kleiner als sonst werden sie dadurch nie, dann scrollt man eben. --line ist die Höhe einer Überschrift */
 @media (min-width: 1240px) and (min-height: 700px) {

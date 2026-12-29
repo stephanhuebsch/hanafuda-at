@@ -810,12 +810,20 @@ function flyToGrid(vy = 0) {
   const index = view.seen, big = view.slides[Math.max(0, view.shown)].firstChild;
   const from = big.getBoundingClientRect();
   const turned = view.flips.get(view.shown)?.value || 0;
+  // Alle Karten des Rasters zu zeichnen dauert am Handy mehrere Bilder lang. Darum bleibt es noch unsichtbar, bis die Karte unterwegs ist
+  const grid = $("viewerGrid");
+  grid.classList.add("waiting");
   setMode("grid", index);
-  $("viewerGrid").animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 220, easing: "ease-out" });
   flyInto(index, from, turned, vy);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    grid.classList.remove("waiting");
+    if (isGrid()) grid.animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 220, easing: "ease-out" });
+  }));
 }
 
-// Eine Karte fliegt von from (Rechteck am Bildschirm) auf ihren Platz im Raster; turned: so weit ist sie umgedreht
+// Eine Karte fliegt von from (Rechteck am Bildschirm) auf ihren Platz im Raster; turned: so weit ist sie umgedreht. Der ganze Flug wird
+// vorher ausgerechnet und läuft als Animation: Das Gerät führt ihn weiter, auch wenn die Seite noch mit dem Raster beschäftigt ist
+const BEAT = 1 / 60; // so viele Sekunden liegen zwischen zwei ausgerechneten Stellen
 function flyInto(index, from, turned = 0, vy = 0) {
   const mini = $("viewerGrid").querySelectorAll(".mini")[index], leaf = mini.firstChild;
   const el = document.createElement("div");
@@ -827,36 +835,53 @@ function flyInto(index, from, turned = 0, vy = 0) {
   const w = el.offsetWidth, h = el.offsetHeight; // nicht die der großen Karte: Im Quiz ist sie kleiner als im Cover-Flow
   leaf.style.opacity = 0;
   const x = new Spring(from.left + from.width / 2, 170, 17), y = new Spring(from.top + from.height / 2, 170, 17);
-  const size = new Spring(from.width / w, 200, 21), flip = new Spring(turned, 160, 20);
+  const size = new Spring(from.width / w, 200, 21), flip = new Spring(turned, 160, 20), springs = [x, y, size, flip];
   y.velocity = vy;
   flip.to = !facedown() ? 0 : turned < 0 ? -180 : 180; // wie die anderen im Raster, auf dem kürzeren Weg
+  const aim = (to) => { x.to = to.left + to.width / 2; y.to = to.top + to.height / 2; size.to = to.width / w; };
+  const move = (dt) => { const steps = Math.ceil(dt / .004); for (const s of springs) for (let i = 0; i < steps; i++) s.step(dt / steps); };
+  const there = () => x.resting(.3) && y.resting(.3) && size.resting(.002) && flip.resting(.3);
+  const turns = turned || flip.to; // sonst reicht die einfachere Form
+  const pose = (left = 0, top = 0) => `translate(${(x.value - w / 2 - left).toFixed(1)}px, ${(y.value - h / 2 - top).toFixed(1)}px)${turns ? ` perspective(1200px) rotateY(${flip.value.toFixed(2)}deg)` : ""} scale(${size.value.toFixed(4)})`;
+
+  let home = mini.getBoundingClientRect(); // ihr Platz im letzten Bild
+  aim(home);
+  const path = [], marks = []; // Stelle für Stelle: wie sie aussieht, und wie es um die Federn steht
+  const mark = () => { path.push(pose()); marks.push(springs.map((s) => [s.value, s.velocity])); };
+  mark();
+  do { move(BEAT); mark(); } while (!there() && path.length < 240);
+  const run = el.animate({ transform: path }, { duration: (path.length - 1) * BEAT * 1000, fill: "forwards" });
   const fly = view.fly = { el, leaf };
-  let last = performance.now(), home = mini.getBoundingClientRect(), riding = false; // home: ihr Platz im letzten Bild
+  run.finished.then(() => { if (view?.fly === fly) land(); }, () => {}); // abgebrochen: s. unten
+
+  // Scrollt man inzwischen, fährt die Karte mit dem Raster mit. Ab da rechnen wieder die Federn, und sie hängt an ihrem Platz: iOS scrollt
+  // der Seite voraus, und sie zitterte sonst hinterher
+  let last = 0, riding = false;
   requestAnimationFrame(function step(now) {
     if (view?.fly !== fly) return;
-    const dt = Math.min(.05, Math.max(.001, (now - last) / 1000));
-    last = now;
-    // Scrollt man inzwischen, fährt die Karte mit dem Raster mit. Liefe nur das Ziel davon, jagte die Feder ihm nach und schwänge auf und
-    // ab. Ab da hängt sie an ihrem Platz: iOS scrollt der Seite voraus, und sie zitterte sonst hinterher
-    const to = mini.getBoundingClientRect(), moved = to.top - home.top;
-    x.value += to.left - home.left;
-    y.value += moved;
-    home = to;
-    if (moved && !riding) {
+    const to = mini.getBoundingClientRect(), moved = [to.left - home.left, to.top - home.top];
+    if (!riding && (moved[0] || moved[1])) {
       riding = true;
+      last = now - 1;
+      const at = marks[Math.min(marks.length - 1, Math.round((run.currentTime || 0) / 1000 / BEAT))];
+      springs.forEach((s, i) => { [s.value, s.velocity] = at[i]; });
       el.style.setProperty("--w", `${w}px`);
       mini.classList.add("landing");
       mini.append(el);
+      run.cancel();
     }
-    x.to = to.left + to.width / 2;
-    y.to = to.top + to.height / 2;
-    size.to = to.width / w;
-    const springs = [x, y, size, flip], steps = Math.ceil(dt / .004);
-    for (const s of springs) for (let i = 0; i < steps; i++) s.step(dt / steps);
-    const [left, top] = riding ? [to.left, to.top] : [0, 0];
-    el.style.transform = `translate(${(x.value - w / 2 - left).toFixed(1)}px, ${(y.value - h / 2 - top).toFixed(1)}px) perspective(1200px) rotateY(${flip.value.toFixed(2)}deg) scale(${size.value.toFixed(4)})`;
-    if (x.resting(.3) && y.resting(.3) && size.resting(.002) && flip.resting(.3)) land();
-    else requestAnimationFrame(step);
+    if (riding) {
+      // Liefe nur das Ziel davon, jagte die Feder ihm nach und schwänge auf und ab
+      x.value += moved[0];
+      y.value += moved[1];
+      home = to;
+      aim(to);
+      move(Math.min(.05, Math.max(.001, (now - last) / 1000)));
+      last = now;
+      el.style.transform = pose(to.left, to.top);
+      if (there()) return land();
+    }
+    requestAnimationFrame(step);
   });
 }
 

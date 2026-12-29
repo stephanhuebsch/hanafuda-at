@@ -265,6 +265,58 @@ class Start(Browser):
         self.assertTrue(raised and all(raised)) # und jede davon trägt ein Bild
         self.assertEqual(page.locator(".near .big-card").evaluate("(b) => getComputedStyle(b).visibility"), "visible")
 
+    def test_flug_ins_raster(self):
+        """Wischt man die große Karte nach oben, fliegt sie sofort von dort los, wo der Finger sie losgelassen hat, und zwar als Animation, die
+        auch weiterläuft, während die Seite das Raster zeichnet. Früher stand sie so lange still und ruckelte dann los"""
+        page = self.world.device(**PHONE)
+        page.click("#collectionBtn")
+        page.wait_for_selector("#viewer[open].as-grid .mini")
+        page.wait_for_timeout(1500) # die Welle, mit der sich alle umdrehen
+        cdp = page.context.new_cdp_session(page)
+        def swipe():
+            page.evaluate("document.querySelectorAll('#viewerGrid .mini')[17].click()")
+            page.wait_for_selector("#viewer:not(.as-grid) .slide.near .big-card > *")
+            page.wait_for_timeout(600)
+            page.evaluate("""() => {
+              const center = (e) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2; };
+              window.seen = null;
+              const look = new MutationObserver(() => {
+                const fly = document.querySelector(".viewer-fly");
+                if (!fly || window.seen) return;
+                window.seen = { from: window.left, at: center(fly), runs: fly.getAnimations().length, grid: getComputedStyle(document.querySelector("#viewerGrid")).visibility };
+              });
+              look.observe(document.querySelector("#viewer"), { childList: true });
+              document.querySelector("#viewer").addEventListener("pointerup", () => { window.left = center(document.querySelector(".slide.near .big-card")); }, { capture: true, once: true });
+            }""")
+            touch = lambda kind, y=0: cdp.send("Input.dispatchTouchEvent", {"type": kind, "touchPoints": [] if kind == "touchEnd" else [{"x": 195, "y": y}]})
+            touch("touchStart", 480)
+            for i in range(1, 13): touch("touchMove", 480 - 16 * i); page.wait_for_timeout(12)
+            touch("touchEnd")
+            until(page, "() => window.seen")
+            return page.evaluate("window.seen")
+        seen = swipe()
+        self.assertEqual(seen["runs"], 1)
+        self.assertEqual(seen["grid"], "hidden") # das Raster kommt erst, wenn sie unterwegs ist
+        self.assertLess(abs(seen["at"] - seen["from"]), 4, seen)
+        landed = "() => !document.querySelector('.viewer-fly') && getComputedStyle(document.querySelector('#viewerGrid')).visibility === 'visible' && document.querySelectorAll('#viewerGrid .mini')[17].firstChild.style.opacity === ''"
+        until(page, landed)
+        # Scrollt man, während sie fliegt, bleibt sie bei ihrem Platz und kommt trotzdem an
+        swipe()
+        page.wait_for_timeout(80)
+        page.evaluate("document.querySelector('#viewerGrid').scrollBy(0, 60)")
+        page.wait_for_selector(".mini.landing > .viewer-fly")
+        until(page, landed)
+
+    def test_pfeiltasten_im_quiz(self):
+        """Das Raster liegt in den anderen Ansichten unsichtbar darunter. Die Pfeiltasten gehen trotzdem nur zu dem, was man sieht"""
+        page = self.world.device()
+        page.click("#collectionBtn")
+        page.wait_for_selector("#viewer[open].as-grid .mini")
+        page.click("#viewerModes [data-mode=quiz]")
+        page.wait_for_selector("#viewer.as-quiz #viewerQuiz button")
+        page.keyboard.press("ArrowDown")
+        self.assertTrue(page.evaluate("!!document.activeElement.closest('#viewerQuiz')"))
+
     def test_erfolge_nach_und_nach(self):
         """Beim Öffnen kommt gleich nur, was man zuerst sieht, der Rest je Bild ein Abschnitt. Alle auf einmal hielten schwache Geräte sichtbar an"""
         page = self.world.device(**PHONE)
