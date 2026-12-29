@@ -4,6 +4,7 @@
 // weiter, auch wenn die Seite gerade mit etwas anderem beschäftigt ist.
 //
 // Es fliegt ein Element (mover), in dessen Mitte die große Karte steckt (.big-card): in js/viewer.js ihr Platz im Streifen oder .viewer-fly.
+import { copyFoils } from "./foil.js";
 import { Spring } from "./table.js";
 
 const OUT = 380; // Millisekunden für den Hinflug
@@ -42,13 +43,28 @@ function shades(mover, place, zoom, angle, share, timing) {
     small.className = "shadow";
     small.style.translate = `${2 * Math.sin(rad) * zoom}px ${2 * Math.cos(rad) * zoom}px`;
   } else {
-    const face = place.querySelector(".face:not([data-worn] *)"); // ihr feiner Rand; bei abgenutzten Karten schneidet ihn die Maske weg
-    const own = [place.firstChild, face].map((e) => (e ? getComputedStyle(e).boxShadow : "none")).filter((shadow) => shadow !== "none");
-    small.style.boxShadow = own.join().replace(/(-?[\d.]+)px/g, (_, n) => `${n * zoom}px`) || "none";
+    small.style.boxShadow = getComputedStyle(place.firstChild).boxShadow.replace(/(-?[\d.]+)px/g, (_, n) => `${n * zoom}px`);
   }
   mover.append(small, large);
   mover.classList.add("flying");
   return { nodes: [small, large], runs: [small.animate({ opacity: share.map((v) => v * strength) }, timing), large.animate({ opacity: share.map((v) => 1 - v) }, timing)] };
+}
+
+// Groß trägt eine Karte auch ein viel feineres Bild als an ihrem Platz. Auf ein Viertel verkleinert flimmert es am Handy (Streifen, gleißende Ränder),
+// und beim Tausch spränge es um. Darum liegt über ihr eine Kopie der Karte von ihrem Platz, in deren Größe gemalt und so weit vergrößert, wie die
+// große noch schrumpft: Am Platz ist sie Punkt für Punkt dieselbe. opacity: wie weit sie die große verdeckt · pose: s. flyHome()
+function likeness(mover, place, zoom, opacity, timing, pose = ["", ""]) {
+  const node = document.createElement("div"), own = place.body || place.firstChild, copy = own.cloneNode(true);
+  for (const img of copy.querySelectorAll("img")) img.decoding = "sync"; // sonst fehlt das Bild kurz
+  copyFoils(own, copy);
+  copy.classList.remove("up", "under"); // umgedreht sieht man beide Seiten
+  copy.style.opacity = "";
+  node.className = "likeness";
+  node.style.setProperty("--w", `${parseFloat(getComputedStyle(cardIn(mover)).width) / zoom}px`);
+  node.append(copy);
+  mover.append(node);
+  // Die Vergrößerung steht nur in der Animation: Bei einem festen Wert dürfte der Browser die Kopie gleich so groß malen, dann flimmerte sie ebenso
+  return { node, runs: [node.animate({ opacity }, timing), copy.animate({ transform: pose.map((at) => `${at} scale(${zoom})`) }, timing)] };
 }
 
 // Kein Flug mehr: Die Karte steht, wo sie ohne ihn stünde
@@ -65,9 +81,10 @@ function clear(mover) {
 export function flyOut(mover, place) {
   clear(mover);
   const { rest } = stance(mover), from = spot(place), duration = calm.matches ? 0 : OUT;
-  const { nodes, runs } = shades(mover, place, rest.w / from.w, from.angle, [1, 0], { duration, easing: "ease-out", fill: "forwards" });
+  const zoom = rest.w / from.w, timing = { duration, easing: "ease-out", fill: "forwards" };
+  const { nodes, runs } = shades(mover, place, zoom, from.angle, [1, 0], timing), like = likeness(mover, place, zoom, [1, 0], { ...timing, duration: duration * .4 });
   const run = mover.animate({ transform: [css(from, rest), "none"] }, { duration, easing: "cubic-bezier(.2, 1.12, .35, 1)" });
-  const flight = { run, runs: [run, ...runs], nodes };
+  const flight = { run, runs: [run, ...runs, ...like.runs], nodes: [...nodes, like.node] };
   flights.set(mover, flight);
   run.finished.then(() => { if (flights.get(mover) === flight) clear(mover); }, () => {}); // abgebrochen: Sie fliegt schon wieder zurück
   return flight;
@@ -106,11 +123,14 @@ export function flyHome(mover, place, { from = stance(mover), vy = 0, tilt = [0,
   mark();
 
   const timing = { duration: calm.matches ? 0 : (path.length - 1) * BEAT * 1000, fill: "both" };
-  const { nodes, runs } = shades(mover, place, rest.w / home.w, home.angle, share, timing);
+  const zoom = rest.w / home.w, turned = flip || side || Math.hypot(...tilt) > .05;
+  const { nodes, runs } = shades(mover, place, zoom, home.angle, share, timing);
+  const alike = share.map((v) => Math.min(1, Math.max(0, (v - .4) / .4))), like = likeness(mover, place, zoom, alike, timing, turned ? pose : undefined);
+  runs.push(...like.runs, card.animate({ visibility: alike.map((v) => (v === 1 ? "hidden" : "visible")) }, timing)); // ganz verdeckt sähe ihr Rand noch hervor. Nie über die Deckkraft: Damit wäre sie flach, und man sähe beim Umdrehen die Vorderseite von hinten
   mover.classList.toggle("turns", !!(flip || side)); // ohne das sähe man die Vorderseite spiegelverkehrt durch
-  if (flip || side || Math.hypot(...tilt) > .05) for (const node of [card, ...nodes]) runs.push(node.animate({ transform: pose }, timing));
+  if (turned) for (const node of [card, ...nodes]) runs.push(node.animate({ transform: pose }, timing));
   const run = mover.animate({ transform: path }, timing);
-  const flight = { run, runs: [run, ...runs], nodes };
+  const flight = { run, runs: [run, ...runs], nodes: [...nodes, like.node] };
   flights.set(mover, flight);
   flight.landed = new Promise((done) => {
     run.finished.then(done, () => {}); // abgebrochen: s. unten

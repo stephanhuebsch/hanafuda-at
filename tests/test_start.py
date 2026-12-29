@@ -363,33 +363,49 @@ class Start(Browser):
         for k in range(1, 20): self.assertAlmostEqual(home[k], grid_home[k], delta=.03, msg=f"Bild {k}")
         self.assertLess(thrown[3], home[3] - .02) # nach oben geworfen, kehrt sie später um
 
-    def landing(self, turned):
-        """Eine Karte fliegt aus dem Cover-Flow ins Raster. Vergleicht den letzten Augenblick des Flugs mit dem danach: der stärkste Unterschied
-        rund um die Karte (0 bis 255) und welcher Teil ihrer Fläche deutlich anders aussieht (0 bis 1)"""
-        page = self.world.device(str(turned), device_scale_factor=2, **PHONE)
+    def landing(self, turned=False, hand=False, red=False):
+        """Eine Karte fliegt aus dem Cover-Flow ins Raster oder auf die Hand. Vergleicht den letzten Augenblick des Flugs mit dem danach: der stärkste
+        Unterschied rund um die Karte (0 bis 255) und welcher Teil ihrer Fläche deutlich anders aussieht (0 bis 1). red: Die kleinen Bilder sind
+        nur rot, dann sieht man, welches die fliegende Karte trägt"""
+        page = self.world.device(f"{turned} {hand} {red}", device_scale_factor=2, **PHONE)
+        if red:
+            page.route("**/cards-manga/klein/*", lambda route: route.fulfill(content_type="image/svg+xml", body='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="656"><path fill="red" d="M0 0h400v656H0z"/></svg>'))
+            run(page, "store.set('owned', ['design:' + given]); store.set('design', given)", "manga")
+            page.reload()
+            until(page, "() => document.querySelectorAll('#homeHand .card').length === 5")
         page.add_style_tag(content="#viewerBg { background: #fff !important; }") # hier sieht man jeden Schatten
-        page.click("#collectionBtn")
-        page.wait_for_selector("#viewer[open].as-grid .mini")
-        page.wait_for_timeout(1500) # die Welle, mit der sich alle umdrehen
-        if turned:
-            page.click("#viewerTurn")
-            page.wait_for_timeout(1500)
-        page.evaluate("document.querySelectorAll('#viewerGrid .mini')[17].click()")
+        place, flying = ("#homeHand .card", ".slide.near") if hand else ("#viewerGrid .mini", ".viewer-fly")
+        at = 2 if hand else 17
+        if hand:
+            page.wait_for_timeout(1500) # die Hand fächert sich auf
+            box = page.locator(place).nth(at).bounding_box()
+            for _ in range(2): page.touchscreen.tap(box["x"] + box["width"] * .4, box["y"] + box["height"] * .35); page.wait_for_timeout(500) # der erste Tipp hebt sie nur an
+            until(page, "([i, y]) => Math.abs(document.querySelectorAll('#homeHand .card')[i].getBoundingClientRect().y - y) < .2", [at, box["y"]]) # ihr Platz sinkt zurück
+        else:
+            page.click("#collectionBtn")
+            page.wait_for_selector("#viewer[open].as-grid .mini")
+            page.wait_for_timeout(1500) # die Welle, mit der sich alle umdrehen
+            if turned:
+                page.click("#viewerTurn")
+                page.wait_for_timeout(1500)
+            page.evaluate("document.querySelectorAll('#viewerGrid .mini')[17].click()")
         page.wait_for_timeout(900)
-        page.click("#viewerModes [data-mode=grid]")
-        until(page, "() => document.querySelector('.viewer-fly')?.getAnimations().length")
-        clip = page.evaluate("""() => {
-          window.runs = document.querySelector(".viewer-fly").getAnimations({ subtree: true });
+        clip = page.evaluate("""async ([place, flying, at, button]) => {
+          document.querySelector(button).click();
+          const flight = () => (document.querySelector(flying)?.getAnimations() || []).length;
+          while (!flight()) await new Promise(requestAnimationFrame);
+          window.runs = document.querySelector(flying).getAnimations({ subtree: true });
           for (const a of runs) { a.pause(); a.currentTime = a.effect.getComputedTiming().endTime - .5; }
-          const r = document.querySelectorAll("#viewerGrid .mini")[17].getBoundingClientRect();
-          return { x: r.x - 12, y: r.y - 12, width: r.width + 24, height: r.height + 24 };
-        }""")
-        until(page, "() => getComputedStyle(document.querySelector('#viewerGrid')).visibility === 'visible' && document.querySelector('#viewerGrid').getAnimations().every((a) => a.playState === 'finished')")
+          const r = document.querySelectorAll(place)[at].getBoundingClientRect();
+          return { x: r.x - 12, y: r.y - 12, width: r.width + 24, height: Math.min(innerHeight - 1, r.bottom + 12) - r.y + 12 };
+        }""", [place, flying, at, "#viewerClose" if hand else "#viewerModes [data-mode=grid]"])
+        if hand: page.wait_for_timeout(500) # alles andere blendet aus
+        else: until(page, "() => getComputedStyle(document.querySelector('#viewerGrid')).visibility === 'visible' && document.querySelector('#viewerGrid').getAnimations().every((a) => a.playState === 'finished')")
         page.evaluate("document.querySelector('.notice')?.remove()")
         look = lambda: list(page.screenshot(clip=clip))
         before = look()
         page.evaluate("runs.forEach((a) => a.play())")
-        until(page, "() => !document.querySelector('.viewer-fly')")
+        until(page, "() => !document.querySelector('.viewer-fly, #viewer[open] .flying')")
         return page.evaluate("""async (shots) => {
           const [a, b] = await Promise.all(shots.map(async (bytes) => {
             const img = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: "image/png" })), c = new OffscreenCanvas(img.width, img.height), g = c.getContext("2d");
@@ -405,13 +421,43 @@ class Start(Browser):
           return [ring, other / all];
         }""", [before, look()])
 
+    def test_bild_beim_landen(self):
+        """Groß trägt eine Karte ein viel feineres Bild als an ihrem Platz. Verkleinert zeigt es am iPhone Streifen und gleißende Ränder, und beim
+        Landen sprang es auf das andere um. Darum nimmt sie das kleine noch im Flug an, in der Hand wie im Raster"""
+        self.assertLess(self.landing(hand=True, red=True)[1], .02)
+
+    def test_bild_beim_landen_im_raster(self):
+        """Dasselbe wie eben, vom Cover-Flow zurück ins Raster"""
+        self.assertLess(self.landing(red=True)[1], .02)
+
     def test_verdeckt_ins_raster(self):
         """Sind die Karten umgedreht, fliegt auch die große mit dem Rücken nach oben zurück. Sie zeigte dabei ihre Vorderseite, spiegelverkehrt"""
-        self.assertLess(self.landing(True)[1], .02)
+        self.assertLess(self.landing(turned=True)[1], .02)
+        page = self.world.devices[-1] # dasselbe noch einmal, diesmal mitten im Flug, wenn sie sich eben umgedreht hat
+        page.evaluate("document.querySelectorAll('#viewerGrid .mini')[17].click()")
+        page.wait_for_timeout(900)
+        clip = page.evaluate("""async () => {
+          document.querySelector("#viewerModes [data-mode=grid]").click();
+          const card = () => document.querySelector(".viewer-fly .big-card"), turned = () => new DOMMatrix(getComputedStyle(card()).transform).m11 < -.3;
+          while (!card()?.getAnimations().length) await new Promise(requestAnimationFrame);
+          const runs = document.querySelector(".viewer-fly").getAnimations({ subtree: true });
+          let t = 0;
+          for (const a of runs) a.pause();
+          do for (const a of runs) a.currentTime = t; while (!turned() && (t += 4) < 2000);
+          const r = card().getBoundingClientRect();
+          return { x: r.x + r.width * .3, y: r.y + r.height * .3, width: r.width * .4, height: r.height * .4 };
+        }""")
+        light = page.evaluate("""async (bytes) => {
+          const img = await createImageBitmap(new Blob([new Uint8Array(bytes)], { type: "image/png" })), c = new OffscreenCanvas(img.width, img.height), g = c.getContext("2d");
+          g.drawImage(img, 0, 0);
+          const { data } = g.getImageData(0, 0, img.width, img.height);
+          return data.reduce((sum, v, i) => sum + (i % 4 < 3 ? v : 0), 0) / data.length * 4 / 3; // so hell ist sie im Mittel
+        }""", list(page.screenshot(clip=clip)))
+        self.assertLess(light, 60, "Durch den Rücken scheint die Vorderseite") # der Rücken ist fast schwarz, die Vorderseite fast weiß
 
     def test_schatten_beim_landen(self):
         """Der Schatten der fliegenden Karte geht in den über, den sie im Raster wirft, statt beim Landen umzuspringen"""
-        self.assertLess(self.landing(False)[0], 10)
+        self.assertLess(self.landing()[0], 10)
 
     def test_pfeiltasten_im_quiz(self):
         """Das Raster liegt in den anderen Ansichten unsichtbar darunter. Die Pfeiltasten gehen trotzdem nur zu dem, was man sieht"""

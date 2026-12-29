@@ -84,7 +84,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Am Desktop füllt das Raster die Höhe: `--card` in `style.css` rechnet die Kartengröße so aus, dass alle zwölf Monate ohne Scrollen zu sehen sind
 - **Eine Karte wird groß und fliegt zurück** (`js/flight.js`), überall gleich: von der Hand auf der Startseite und am Spieltisch (ihr Platz ist ein `CardSprite`) und aus dem Raster (eine `.mini`). Hinaus fliegt sie mit `flyOut()`,
   zurück mit `flyHome()`: Federn, die den Schwung des Wischens mitnehmen, vorher ausgerechnet und als Animation abgespielt, damit nichts ruckelt, solange die Seite noch rechnet. Groß, im Raster und am Tisch wirft sie verschiedene Schatten,
-  `shades()` lässt sie ineinander übergehen, sonst spränge der Schatten beim Landen. Was am Flug zu ändern ist, dort ändern, nie an einer der drei Stellen allein. In `js/viewer.js` steht nur, was drumherum geschieht: zurück in die Hand
+  `shades()` lässt sie ineinander übergehen, sonst spränge der Schatten beim Landen. Ebenso das Bild: Groß ist es viel feiner, und am iPhone zeigt es verkleinert Streifen und gleißende
+  Ränder; `likeness()` legt darum noch im Flug eine Kopie der kleinen Karte darüber. Was am Flug zu ändern ist, dort ändern, nie an einer der drei Stellen allein. In `js/viewer.js` steht nur, was drumherum geschieht: zurück in die Hand
   liegen Kopien der Nachbarkarten darüber (`cover()`), im Raster fliegt eine Kopie, weil es den Streifen da schon nicht mehr gibt (`flyInto()`)
 - **Deck wechseln in der Sammlung** (`js/deck-bar.js`): Leiste unten im Raster mit Pfeilen und einer Auswahl aller Decks, die man hat, nur beim Öffnen von der Startseite
   und nur mit mindestens zwei. Es ist dieselbe Einstellung `design` wie unter Design, gilt also auch am Tisch.
