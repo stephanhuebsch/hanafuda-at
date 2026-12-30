@@ -52,6 +52,7 @@ export default {
   "design.goldwolken.name": "Golden Clouds",
   "design.laterne.name": "Lantern",
   "design.nebuta.name": "Nebuta",
+  "design.blech.name": "Tin Toy",
   "design.stickerei.name": "Embroidery",
   "design.buntglas.name": "Stained Glass",
   "design.porzellan.name": "Porcelain",

@@ -1,0 +1,5 @@
+Kartendesign „Blech“: 48 WebP-Dateien (dazu klein/), bedrucktes Blechspielzeug auf Federn
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, in der Art japanischer Buriki-Spielzeuge um 1950
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/leap/karten.py aus hanafuda/js/leap-blech.js; in der Großansicht malt die App sie damit selbst

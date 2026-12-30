@@ -68,6 +68,8 @@ class Heraus(Browser):
 
     def test_nebuta(self): self.leaps_out("nebuta", "01-hikari", "07-tane", "11-kasu")
 
+    def test_blech(self): self.leaps_out("blech", "03-hikari", "08-tane", "12-kasu-1")
+
     def test_alle_karten(self):
         """Jede Karte jedes solchen Designs lässt sich zeichnen"""
         page = self.world.device("Zeichnen", **DESKTOP)

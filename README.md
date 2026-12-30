@@ -51,13 +51,13 @@ game, have your matches reviewed and find out which move cost you the win.
 The points you score earn you coins, and in the shop you can spend them on a new look for your table. Many of the card designs were made
 just for this app, such as Embroidery, Stained Glass and Ink Painting. Behind every card of Paper Stage, Golden Clouds and Lantern there is
 a real little room made of paper, as in the Japanese peep boxes called tatebanko: tilt the card in the large view and you look inside. With
-Nebuta it is the other way round: glowing figures like those on the festival floats of Aomori leap out of the card towards you. In
-Panorama, One Line, Poster, Mist and Rinpa, the four cards of a month form one picture when you lay them side by side. In the ukiyo-e deck,
+Nebuta it is the other way round: glowing figures like those on the festival floats of Aomori leap out of the card towards you. With
+Tin Toy everything sits on springs like an old Japanese tin toy and keeps wobbling. In Panorama, One Line, Poster, Mist and Rinpa, the four cards of a month form one picture when you lay them side by side. In the ukiyo-e deck,
 every card is a detail from a real Japanese woodblock print. And cards you have played often enough can be given one of five finishes: pearl
 sheen, gold dust, cracked ice, gold lacquer and, the rarest of them, the season of the card, with cherry blossoms falling in March and maple
 leaves in October.
 
-- **41 card designs:** classic, ukiyo-e, origami, Bauhaus, manga, neon, pixel art and more
+- **42 card designs:** classic, ukiyo-e, origami, Bauhaus, manga, neon, pixel art and more
 - **Backgrounds, card sleeves, profile pictures and accessories:** all for coins you earn by playing. Nothing costs real money. Some backgrounds move ever so slightly on the home page: Clouds drift by, lanterns sway and koi fan their fins
 - **Card collection:** Look at all 48 cards up close, compare the designs and build your own deck from them. You can share it as a link or a picture. On a phone or tablet, the card tilts along with your device
 - **Things to touch:** Drink up the matcha, finish the ramen, rake the gravel of the rock garden, or throw all 48 cards around on the playground
