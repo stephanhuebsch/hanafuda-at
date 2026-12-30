@@ -66,15 +66,15 @@ const BANNERS = {
     card("03-hikari", 712, 162, 66, 13);
   },
 
-  // Der Kranich in vielen Designs. Ganz zu sehen ist nur die mittlere Reihe, dorthin gehören die schönsten
+  // Der Kranich in vielen Designs. Ganz zu sehen ist nur die mittlere Reihe, dorthin gehören die schönsten; ähnliche nie nebeneinander
   sammeln() {
     const w = 280, gap = 22;
     stage.style.background = NIGHT;
     const wall = plane(.35, 18, -6, 2);
     [
       ["klar", "mantia", "panorama", "holzschnitt", "edo", "lack", "porzellan", "minimal", "bauhaus", "buehne", "mon"],
-      ["showa", "rinpa", "ukiyoe", "strich", "stickerei", "buntglas", "neon", "nebel", "tusche", "plakat", "origami"],
-      ["goldwolken", "schwarz", "rot", "manga", "scherenschnitt", "pixel", "pop", "gold", "gruen", "schrift", "schrift-schwarz"],
+      ["showa", "rinpa", "ukiyoe", "strich", "buntglas", "nebel", "stickerei", "tusche", "neon", "plakat", "origami"],
+      ["goldwolken", "schwarz", "rot", "manga", "scherenschnitt", "pixel", "gold", "pop", "gruen", "schrift", "schrift-schwarz"],
     ].forEach((row, j) => row.forEach((id, i) => card("01-hikari", (i - (j === 1 ? 5 : 4.5)) * (w + gap), (j - 1) * (w * TALL + gap), w, 0, wall, "", id)));
     edges();
   },
