@@ -38,8 +38,12 @@ uniform vec3 eye, night, sun; uniform vec4 win; uniform float winR, gloss, glow,
 const float FRONT = LIGHTZ;                                         // so viel Licht bekommt, was genau nach vorn sieht
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-// Wohin die Fläche schaut. Welche Seite man sieht, sagt das Dreieck: Nach der gerundeten Richtung vn gerechnet, klappte sie an gewölbten Rändern um, und dort stünden dunkle Punkte
-vec3 facing(vec3 v) { vec3 n = normalize(vn), g = cross(dFdx(w), dFdy(w)); if (dot(n, g) * dot(g, v) < 0.) n = -n; return normalize(n - v * min(dot(n, v), 0.)); }
+// Wohin die Fläche schaut. Zeigt die gerundete Richtung vn vom Auge weg, sagt das Dreieck, ob man wirklich die Rückseite sieht: An gewölbten Rändern sieht man noch die
+// Vorderseite, und klappte die Richtung dort um, stünden dunkle Punkte
+vec3 facing(vec3 v) {
+  vec3 n = normalize(vn), g = cross(dFdx(w), dFdy(w)); float d = dot(n, v);
+  return d >= 0. ? n : dot(n, g) * dot(g, v) < 0. ? -n : normalize(n - v * d);
+}
 float grain(vec2 p) { vec2 k = fwidth(p); return (noise(p) - .5) * smoothstep(.55, .22, max(k.x, k.y)); } // −.5 bis .5, und nichts mehr, wo es zu fein würde
 // Wie viel Licht ankommt: Je weiter weg das ist, was im Weg steht, desto weicher sein Schatten. Dafür gibt es den Blick der Lampe dreimal: fein für scharfe Ränder, grob
 // für weiche, in denen beim feinen zwischen den Stützpunkten Stufen stehen blieben, und ganz grob dafür, wie weit weg es ist
@@ -56,20 +60,23 @@ float light(vec3 x, vec3 n) {
 }
 // Was hinter der Karte liegt, sieht man nur durch ihr Fenster
 float through() {
-  if (!windowed || w.z >= 0.) return fade;
+  if (!windowed) return fade;
   vec3 q = eye + (w - eye) * eye.z / (eye.z - w.z); vec2 k = abs(q.xy - (win.xy + win.zw) * .5) - (win.zw - win.xy) * .5 + winR;
-  float d = length(max(k, 0.)) + min(max(k.x, k.y), 0.) - winR; return fade * clamp(.5 - d / fwidth(d), 0., 1.);
+  float d = length(max(k, 0.)) + min(max(k.x, k.y), 0.) - winR, sharp = clamp(.5 - d / max(fwidth(d), 1e-5), 0., 1.); return w.z >= 0. ? fade : fade * sharp;
 }
 void done(vec3 o, float a) { result = vec4(clamp(o, 0., 1.) * a, a); }
 `;
-// Was fast jeder Stoff braucht: l zur Lampe, v zum Auge, s Licht oder Schatten, away: wie sehr die Fläche wegsieht, tight: wie eng sie gekrümmt ist (0 flach, 1 zu fein für Glanz)
+// Was mit den Nachbarpunkten vergleicht (fwidth, dFdx), steht in SIGHT, vor jedem discard und jeder Verzweigung: Danach ist es undefiniert, und es blieben gepunktete Linien.
+// v zum Auge, n: wohin die Fläche schaut, tight: wie eng sie gekrümmt ist (0 flach, 1 zu fein für Glanz)
+const SIGHT = `
+  vec3 v = normalize(eye - w), n = facing(v); float tight = smoothstep(.12, .75, length(fwidth(n)));`;
+// Was fast jeder Stoff braucht: l zur Lampe, s Licht oder Schatten, away: wie sehr die Fläche wegsieht
 const PLACE = `
-  vec3 l = sunny[2], v = normalize(eye - w), n = facing(v);
-  float s = light(w, n), lam = clamp(dot(n, l), 0., 1.), away = 1. - clamp(dot(n, v), 0., 1.), tight = smoothstep(.12, .75, length(fwidth(n)));
+  vec3 l = sunny[2];
+  float s = light(w, n), lam = clamp(dot(n, l), 0., 1.), away = 1. - clamp(dot(n, v), 0., 1.);
   vec3 h = normalize(l + v), ref = turn * reflect(-v, n);`;
-const INK = `
-  vec4 c = hasTex ? texture(tex, at) : vec4(1); if (c.a < .004) discard;
-  float seen = through(); if (seen < .003) discard;
+const INK = `${SIGHT}
+  vec4 c = hasTex ? texture(tex, at) : vec4(1); float seen = through(); if (c.a < .004 || seen < .003) discard;
   vec3 base = c.rgb / c.a * col.rgb;`;
 
 const KINDS = {
@@ -80,7 +87,7 @@ const KINDS = {
   done(o, c.a * seen * col.a);
 }`,
   // Seide: glänzt quer zum Faden, Schatten bleiben satt. ext.y: wie sehr es ein gefaltetes Blatt ist, das zur Blütenmitte hin dunkler wird
-  silk: `void main() {${PLACE}
+  silk: `void main() {${SIGHT}${PLACE}
   vec3 base = pow(col.rgb, vec3(2.2)); float wrap = clamp((dot(n, l) + .35) / 1.35, 0., 1.), ao = 1.;
   if (ext.y > 0.) { ao = mix(.40, 1., smoothstep(.0, .62, at.x)) * mix(.68, 1., smoothstep(.0, .9, abs(at.y) * 1.6 + at.x * .35)); ao *= 1. - .42 * smoothstep(.045, .0, abs(at.y)) * smoothstep(.72, .30, at.x); ao = mix(1., ao, ext.y); }
   vec3 t = normalize(cross(n, vec3(.3, 1., .1))); float th = dot(t, h), sheen = (pow(max(1. - th * th, 0.), 16.) * .22 + pow(away, 2.6) * .34 * (1. - .6 * ext.y)) * (1. - tight); // am Rand gefalteter Blätter wenig Glanz, sonst steht dort eine helle Linie neben der dunklen Fuge
