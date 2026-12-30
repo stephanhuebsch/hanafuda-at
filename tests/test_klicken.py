@@ -8,7 +8,7 @@ STATE = "const s = store.match(given), E = await import(`./js/${given}-engine.js
 UNTIL_END = """const E = await import('./js/koikoi-engine.js'), C = await import('./js/capture.js');
   let s;
   do {
-    s = Object.assign(E.newMatch(E.NINTENDO, 3, 0), { foes: ['leicht'] });
+    s = Object.assign(E.newMatch({ ...E.NINTENDO, instant: false }, 3, 0), { foes: ['leicht'] });
     for (;;) {
       if (s.phase === 'play') { const c = s.hands[s.turn][0]; C.play(s, c, C.matches(s.field, c)[0] ?? null); }
       else if (s.phase === 'draw') E.draw(s);
@@ -17,12 +17,13 @@ UNTIL_END = """const E = await import('./js/koikoi-engine.js'), C = await import
       else if (s.round < given) E.nextRound(s);
       else break;
     }
-  } while (s.result.instant || s.hands[0].length < 2);
+  } while (s.hands[0].length < 2);
   store.setMatch('koikoi', s);"""
 
 
 def table(page, game="koikoi"):
-    """Von der Startseite an den Tisch, gegen den zuletzt gewählten Gegner"""
+    """Von der Startseite an den Tisch, gegen den zuletzt gewählten Gegner. Ohne Sofortpunkte: Damit wäre jede hundertste Runde nach dem Austeilen zu Ende, und niemand käme an den Zug"""
+    run(page, "store.set('koikoi', { ...store.get('koikoi'), rules: { ...store.get('koikoi')?.rules, instant: false } })")
     page.evaluate("(hash) => { history.pushState({ fromHome: true }, '', hash); dispatchEvent(new PopStateEvent('popstate')); }", "#koi-koi" if game == "koikoi" else "#hachi-hachi")
 def lots(page):
     page.wait_for_selector(".card.lot")
@@ -52,7 +53,7 @@ class Klicken(Browser):
         page.mouse.move(last[0] + 60, last[1], steps=6)
         page.wait_for_timeout(120)
         page.mouse.up()
-        until(page, "() => /Zug$/.test(document.querySelector('#statusText').textContent) || !!document.querySelector('#gameDialog[open]')", seconds=20) # selten gibt es Sofortpunkte, und die Runde ist gleich zu Ende
+        until(page, "() => /Zug$/.test(document.querySelector('#statusText').textContent)", seconds=20)
         state = run(page, STATE, "koikoi")
         self.assertTrue(state["valid"], state)
         self.assertEqual(state["hands"][0], 8)
@@ -245,7 +246,7 @@ class Klicken(Browser):
         # Die erste Karte passt zu genau einer; danach gibt es nichts zu wählen, und ohne die Schale, die man selbst hat, kann noch niemand gewinnen
         card = run(page, """const E = await import('./js/koikoi-engine.js'), { matches } = await import('./js/capture.js'), { DECK, cardLabel } = await import('./js/cards.js'), cup = DECK.findIndex((c) => c.id === '09-tane');
           const good = (s, c) => { const [take, ...more] = matches(s.field, c); return c !== cup && take !== undefined && !more.length && matches(s.field.filter((x) => x !== take), s.deck.at(-1)).length !== 2; };
-          let s, c; do { s = Object.assign(E.newMatch(E.NINTENDO, 3, 0), { foes: ['leicht'] }); c = s.hands[0].find((x) => good(s, x)); } while (s.phase !== 'play' || !s.hands[0].includes(cup) || c === undefined);
+          let s, c; do { s = Object.assign(E.newMatch({ ...E.NINTENDO, instant: false }, 3, 0), { foes: ['leicht'] }); c = s.hands[0].find((x) => good(s, x)); } while (s.phase !== 'play' || !s.hands[0].includes(cup) || c === undefined);
           store.setMatch('koikoi', s); return cardLabel(DECK[c]);""")
         table(page)
         my_turn(page)
