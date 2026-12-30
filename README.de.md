@@ -46,7 +46,7 @@ Und wer das Spiel schon kann, lässt seine Partien auswerten und sieht, welcher 
 
 ## Sammeln und gestalten
 
-![Die Kranichkarte in vielen der Kartendesigns, darunter Ukiyo-e, Stickerei, Buntglas, Neon und Tusche](.github/screenshots/banner-sammeln.webp)
+![Die Kranichkarte in vielen der Kartendesigns, darunter Ukiyo-e, Stickerei, Buntglas, gefaltete Seide und Tusche](.github/screenshots/banner-sammeln.webp)
 
 Deine Punkte bringen dir Münzen, und mit ihnen richtest du dir im Shop deinen Tisch neu ein. Viele Kartendesigns sind eigens für diese App
 entstanden, etwa Stickerei, Buntglas und Tusche. Bei Bühne, Goldwolken und Laterne steht hinter jeder Karte ein kleiner Raum aus Papier, wie
