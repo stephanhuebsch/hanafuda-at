@@ -59,7 +59,7 @@ def januar(s):
 
 
 def februar(s):
-    """Pflaume: links rot, rechts weiß, dazwischen ein dunkler Bach mit Wirbeln wie auf Kōrins Schirm"""
+    """Pflaume: zwei Bäume, dazwischen ein dunkler Bach mit Wirbeln wie auf Kōrins Schirm. Dort ist der rechte weiß; hier blühen beide rot, daran erkennt man den Monat"""
     links = spline([(2700, -40), (2560, 260), (2700, 560), (2560, 900), (2100, 1240), (1960, 1640)], 40)
     rechts = spline([(2960, -40), (2900, 220), (3130, 520), (3180, 880), (3420, 1200), (3440, 1640)], 40)
     s.flaeche(np.concatenate([links, rechts[::-1]]), "#2b3a4c")
@@ -78,7 +78,8 @@ def februar(s):
     for p, b in (([(-80, 1330), (240, 1180), (520, 1110), (860, 960), (1080, 640), (1330, 330), (1700, 250), (2120, 420)], [150, 120, 100, 84, 64, 48, 34, 10]), ([(980, 800), (1100, 960), (1180, 1200)], [50, 34, 8]), ([(1240, 420), (1180, 240), (1210, 90)], [40, 26, 8]), ([(1840, 280), (2000, 160), (2230, 130)], [28, 20, 6]), ([(1960, 340), (2080, 560), (2240, 700)], [26, 18, 5]),
                  ([(4000, 1180), (3840, 960), (3700, 640), (3560, 400), (3340, 250)], [150, 110, 76, 48, 10]), ([(3780, 830), (3620, 860), (3500, 990)], [54, 34, 8]), ([(3640, 520), (3740, 330), (3730, 130)], [44, 28, 8]), ([(3560, 400), (3420, 440), (3320, 560)], [36, 22, 6])):
         s.r(p, b, HOLZ)
-    def ume(x, y, g, f, kern, w):
+    def ume(x, y, g, w):
+        f, kern = ROT, "#f3cf7c"
         for i in range(5):
             s.kreis(*pol(g * .56, w + 72 * i, x, y), g * .47, f)
         s.kreis(x, y, g * .5, f)
@@ -88,9 +89,9 @@ def februar(s):
         s.kreis(x, y, g * .13, kern)
     r = np.random.default_rng(4)
     for x, y, g in ((1130, 560, 96), (1050, 400, 70), (1210, 120, 82), (1330, 250, 104), (1180, 1190, 88), (1070, 960, 62), (1800, 190, 96), (2190, 130, 92), (2010, 300, 70), (2140, 460, 108), (2240, 690, 96), (2060, 610, 66), (170, 1270, 96), (30, 1180, 70), (860, 1080, 60)):
-        s.kreis(x, y, 0, ROT); ume(x, y, g, ROT, "#f3cf7c", r.uniform(0, 72))
+        ume(x, y, g, r.uniform(0, 72))
     for x, y, g in ((3340, 250, 110), (3500, 330, 74), (3730, 140, 100), (3790, 330, 72), (3320, 570, 92), (3610, 560, 104), (3500, 990, 104), (3640, 860, 76), (3830, 760, 98), (3700, 1080, 58), (3860, 1000, 70)):
-        ume(x, y, g, WEISS, "#c8932e", r.uniform(0, 72))
+        ume(x, y, g, r.uniform(0, 72))
     s.band(1530, 280, ROT, "akayoroshi")
     # Buschsänger beugt sich kopfüber zur Blüte
     oliv, dunkel, hell = "#77803a", "#4b5426", "#f2e6c3"
