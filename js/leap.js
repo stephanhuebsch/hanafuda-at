@@ -178,30 +178,37 @@ function load(gl, kit, it) {
 // Große, flache Teile haben zu wenige Ecken für weiche Schatten und bekommen ein kleines Bild davon, s. LAMP in js/leap-glsl.js. Liefert, wo es im Raum liegt: Ecke O, Kanten A und B,
 // frame: wo die uv darauf beginnen und wie weit sie reichen, size: wie viele Punkte es braucht. null: Es geht ohne
 const flats = new WeakMap(); // je Form; dieselben kommen immer wieder
-function flatten({ p, uv, idx }) {
-  const at = (i) => [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]], sub = (a, b) => a.map((x, k) => x - b[k]);
-  let long = 0, best = 0, face = null;
+function flatten({ p, uv, idx }) { // läuft beim Öffnen über jede Ecke, darum ohne Listen
+  let long = 0, best = 0, at = 0;
   for (let i = 0; i < idx.length; i += 3) {
-    const [a, b, c] = [idx[i], idx[i + 1], idx[i + 2]], u = [uv[b * 2] - uv[a * 2], uv[b * 2 + 1] - uv[a * 2 + 1]], v = [uv[c * 2] - uv[a * 2], uv[c * 2 + 1] - uv[a * 2 + 1]], size = u[0] * v[1] - u[1] * v[0];
-    for (const [d, e] of [[a, b], [b, c], [c, a]]) long = Math.max(long, Math.hypot(...sub(at(d), at(e))));
-    if (Math.abs(size) > Math.abs(best)) { best = size; face = [a, b, c, u, v]; }
+    const a = idx[i], b = idx[i + 1], c = idx[i + 2], size = (uv[b * 2] - uv[a * 2]) * (uv[c * 2 + 1] - uv[a * 2 + 1]) - (uv[b * 2 + 1] - uv[a * 2 + 1]) * (uv[c * 2] - uv[a * 2]);
+    long = Math.max(long, apart(p, a, b), apart(p, b, c), apart(p, c, a));
+    if (Math.abs(size) > Math.abs(best)) { best = size; at = i; }
   }
-  if (long < .02 || !face) return { long };
-  const [a, b, c, u, v] = face, x = sub(at(b), at(a)), y = sub(at(c), at(a)), A = x.map((d, k) => (d * v[1] - y[k] * u[1]) / best), B = x.map((d, k) => (y[k] * u[0] - d * v[0]) / best), zero = at(a).map((d, k) => d - A[k] * uv[a * 2] - B[k] * uv[a * 2 + 1]);
+  long = Math.sqrt(long);
+  if (long < .02 || !best) return { long };
+  const [a, b, c] = [idx[at], idx[at + 1], idx[at + 2]], [s0, t0] = [uv[a * 2], uv[a * 2 + 1]], [s1, t1, s2, t2] = [uv[b * 2] - s0, uv[b * 2 + 1] - t0, uv[c * 2] - s0, uv[c * 2 + 1] - t0], O = [], A = [], B = [];
+  for (let k = 0; k < 3; k++) {
+    const o = p[a * 3 + k], x = p[b * 3 + k] - o, y = p[c * 3 + k] - o;
+    A[k] = (x * t2 - y * t1) / best; B[k] = (y * s1 - x * s2) / best; O[k] = o - A[k] * s0 - B[k] * t0;
+  }
   let u0 = 1e9, v0 = 1e9, u1 = -1e9, v1 = -1e9;
   for (let i = 0; i < p.length / 3; i++) {
-    const [s, t] = [uv[i * 2], uv[i * 2 + 1]];
-    if (Math.hypot(...at(i).map((d, k) => d - zero[k] - A[k] * s - B[k] * t)) > .04) return { long }; // gewölbt
+    const s = uv[i * 2], t = uv[i * 2 + 1], x = p[i * 3] - O[0] - A[0] * s - B[0] * t, y = p[i * 3 + 1] - O[1] - A[1] * s - B[1] * t, z = p[i * 3 + 2] - O[2] - A[2] * s - B[2] * t;
+    if (x * x + y * y + z * z > .04 * .04) return { long }; // gewölbt
     u0 = Math.min(u0, s); v0 = Math.min(v0, t); u1 = Math.max(u1, s); v1 = Math.max(v1, t);
   }
-  return { long, O: zero.map((d, k) => d + A[k] * u0 + B[k] * v0), A: A.map((d) => d * (u1 - u0)), B: B.map((d) => d * (v1 - v0)), frame: [u0, v0, u1 - u0, v1 - v0] };
+  return { long, O: O.map((d, k) => d + A[k] * u0 + B[k] * v0), A: A.map((d) => d * (u1 - u0)), B: B.map((d) => d * (v1 - v0)), frame: [u0, v0, u1 - u0, v1 - v0] };
 }
+const apart = (p, a, b) => { const x = p[a * 3] - p[b * 3], y = p[a * 3 + 1] - p[b * 3 + 1], z = p[a * 3 + 2] - p[b * 3 + 2]; return x * x + y * y + z * z; }; // Abstand zum Quadrat
 function chart({ mesh, rows, count }) {
+  if (count > CELLS * CELLS) return null;
   if (!flats.has(mesh.idx)) flats.set(mesh.idx, flatten(mesh));
   const flat = flats.get(mesh.idx);
+  if (!flat.O) return null;
   let large = 0;
   for (let i = 0; i < rows.length; i += 12) for (let c = 0; c < 3; c++) large = Math.max(large, Math.hypot(rows[i + c], rows[i + 4 + c], rows[i + 8 + c]));
-  return flat.O && flat.long * large > .07 && count <= CELLS * CELLS ? { ...flat, size: [flat.A, flat.B].map((e) => Math.min(Math.max(Math.ceil(Math.hypot(...e) * large / .0175) + 1, 4), CELL)) } : null;
+  return flat.long * large > .07 ? { ...flat, size: [flat.A, flat.B].map((e) => Math.min(Math.max(Math.ceil(Math.hypot(...e) * large / .0175) + 1, 4), CELL)) } : null;
 }
 // Was nirgends durchsichtig ist, zuerst und von vorn nach hinten: Dann muss die Grafikkarte nicht ausrechnen, was ohnehin verdeckt ist
 // Nur an halb Durchsichtigem, das nichts verdeckt, kommt es nicht vorbei, außer an Tisch und Grund, den ersten beiden
