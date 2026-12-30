@@ -1,4 +1,4 @@
-// Kartendesigns, aus denen etwas heraustritt („Nebuta“, „Blech“ und „Kanzashi“): In der Großansicht ist die Karte ein Fenster, hinter dem es in die Tiefe geht, und davor stehen
+// Kartendesigns, aus denen etwas heraustritt („Nebuta“, „Blech“, „Kanzashi“ und „Wolle“): In der Großansicht ist die Karte ein Fenster, hinter dem es in die Tiefe geht, und davor stehen
 // echte Körper. Neigt man sie, kommen sie einem entgegen und schwingen nach. Wie die Stoffe aussehen, steht in js/leap-glsl.js, was auf den Karten ist, in js/leap-<design>.js,
 // gezeichnet mit js/leap-draw.js. js/foil.js lädt all das erst, wenn eine solche Karte groß zu sehen ist; überall sonst liegen fertige Bilder. Auch die malt dieses Skript, in
 // tools/leap/karten.py.

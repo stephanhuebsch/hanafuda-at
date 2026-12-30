@@ -52,6 +52,7 @@ export default {
   "design.nebuta.name": "ねぶた",
   "design.blech.name": "ブリキ",
   "design.kanzashi.name": "かんざし",
+  "design.wolle.name": "毛糸",
   "design.stickerei.name": "刺繍",
   "design.buntglas.name": "ステンドグラス",
   "design.porzellan.name": "磁器",

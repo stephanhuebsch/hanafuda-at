@@ -1,4 +1,4 @@
-"""Malt die fertigen Bilder der Kartendesigns „Nebuta“, „Blech“ und „Kanzashi“, aus denen in der Großansicht etwas heraustritt.
+"""Malt die fertigen Bilder der Kartendesigns „Nebuta“, „Blech“, „Kanzashi“ und „Wolle“, aus denen in der Großansicht etwas heraustritt.
 
     python tools/leap/karten.py nebuta                      alle 48 Karten nach vendor/cards-nebuta/, dazu klein/, lichter.webp und tane.webp
     python tools/leap/karten.py nebuta 03 05-tane           nur diese Monate oder Karten

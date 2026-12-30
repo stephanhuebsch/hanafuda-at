@@ -116,6 +116,30 @@ const KINDS = {
   vec3 o = mix(base * base * .46, base, smoothstep(.0, .75, band)) + vec3(1., .95, .82) * pow(smoothstep(.62, 1.02, band), 2.) * .55;
   done(o * mix(.42, 1., s * .9 + .1), c.a * seen * col.a);
 }`,
+  // Wolle. at.x: Länge im Faden in seinen Dicken, at.y: wie weit um ihn herum, vorn 0, bis ±.5 zur Seite; je 4 mehr heißt ein Achtel mehr von der zweiten Farbe ext.yzw. Drei
+  // Fäden sind verzwirnt, dazwischen und unten zwischen den Maschen ist es dunkel; am Rand scheint das Licht durch die Härchen. gloss: wie deutlich der Zwirn ist
+  wool: `void main() {${SIGHT}
+  float part = floor((at.y + 2.) / 4.), round_ = at.y - part * 4., ply = round_ * 1.5 + at.x * .62, fine = smoothstep(.55, .18, fwidth(ply)), hair = grain(vec2(ply * 4., at.x * 1.4 - round_)) + .7 * grain(vec2(ply * 9., at.x * 2.6 - round_ * 2.)), mottled = grain(w.xy * 26.);
+  ${PLACE}
+  vec3 base = pow(mix(col.rgb, ext.yzw, part / 8.), vec3(2.2)); float turn_ = 6.28318 * ply, strand = .5 + .5 * cos(turn_), low = smoothstep(.02, .34, .5 - abs(round_));
+  float wrap = clamp((dot(n, l) + .5 + .30 * sin(turn_) * fine) / 1.62, 0., 1.), ao = mix(.34, 1., low) * mix(.86, mix(.52, 1.04, pow(strand, .55)), fine);
+  vec3 o = base * (pow(sun, vec3(2.2)) * (s * .86 + .14) * wrap * 1.24 + pow(night, vec3(2.2)) * (.84 + .22 * n.y)) * ao * (1. + .55 * hair + .16 * mottled);
+  o += (base * .60 + .030) * pow(away, 1.8) * .40 * (.35 + .65 * s) * mix(.5, 1., low) + base * glow * ao;
+  done(pow(clamp(o, 0., 1.), vec3(1. / 2.2)), 1.);
+}`,
+  // Lose Härchen an der Wolle: halb durchsichtig, sonst flimmerten sie
+  fluff: `void main() {
+  vec3 n = normalize(vn); float s = light(w, vec3(0, 0, 1));
+  done(pow(pow(col.rgb, vec3(2.2)) * (pow(sun, vec3(2.2)) * (s * .8 + .2) * (.75 + .25 * dot(n, sunny[2])) + pow(night, vec3(2.2)) * .8), vec3(1. / 2.2)), col.a);
+}`,
+  // Filz: matt und fleckig, aus wirren Härchen. at: Ort in Maßen der Karte durch 100
+  felt: `void main() {${INK}
+  float fleck = grain(at * .9) * .10 + grain(at * 2.6 + 7.) * .12, hair = grain(vec2(at.x + at.y * .6, at.y - at.x * .6) * vec2(5., 22.)) * .13 + grain(vec2(at.x - at.y * .9, at.y + at.x * .9) * vec2(17., 4.6) + 3.) * .13;
+  ${PLACE}
+  base = pow(base, vec3(2.2)) * (1. + (fleck + hair) * 1.5); float wrap = clamp((dot(n, l) + .4) / 1.4, 0., 1.);
+  vec3 o = base * (pow(sun, vec3(2.2)) * (s * .92 + .08) * wrap * 1.02 + pow(night, vec3(2.2)) * .66) + (base * .6 + .03) * pow(away, 2.) * .35 * s;
+  done(pow(clamp(o, 0., 1.), vec3(1. / 2.2)), c.a * seen * col.a);
+}`,
   // Reines Licht, wird addiert
   glow: `void main() {${INK}
   result = vec4(base * c.a * seen * col.a, 0.);

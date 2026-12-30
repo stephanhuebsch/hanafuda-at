@@ -54,6 +54,7 @@ export default {
   "design.nebuta.name": "Nebuta",
   "design.blech.name": "Blech",
   "design.kanzashi.name": "Kanzashi",
+  "design.wolle.name": "Wolle",
   "design.stickerei.name": "Stickerei",
   "design.buntglas.name": "Buntglas",
   "design.porzellan.name": "Porzellan",
