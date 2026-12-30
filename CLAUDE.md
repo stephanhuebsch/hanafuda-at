@@ -230,11 +230,12 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Gold (`tools/gold/gold.py`) ist Goldschmiedearbeit: Aus den Farben der klassischen Karten wird eine Höhenkarte, und das Licht darauf macht Gold, Email, Blattgold und Perlmutt. Das Papier bleibt durchsichtig, darunter schillert die Folie aus `style.css` (`.design-gold`)
   8-bit (`tools/pixel/pixel.py`) ist von Hand gesetzte Pixelkunst ohne Vorlage (Apache 2.0): 40 × 66 Pixel, feste Palette, die Figuren stehen als Text im Skript. Nie wieder eine Vorlage verkleinern, das gibt Matsch
   Poker hat sein Skript in `tools/poker/`, Tiefschwarz seines in `tools/dunkel/`.
-  Klar, Scherenschnitt, Origami, Mon, Bauhaus, Neon und Manga zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
+  Klar, Scherenschnitt, Origami, Mon, Bauhaus und Neon zeichnet je ein Skript in `tools/kartendesigns/`. Jedes hat bewusst seine eigene Formensprache und eine echte Technik
   als Vorbild (Faltschnitt, Schablonenfärberei, Leuchtröhren …); eine gemeinsame Bibliothek von Formen gab es früher, damit sahen alle gleich aus.
   Origami besteht aus Papierlagen mit Knicken (`papier.py`): Licht, Schatten und die helle Rückseite an umgeschlagenen Ecken ergeben sich daraus von selbst
-  Manga (`manga.py`) kennt nur Tusche und Papier: Grau ist immer Raster. Die Schleifen unterscheiden sich darum durch Muster (rot gerastert, blau schwarz mit Glanz,
-  mit Gedicht beschriftet). Lautmalerei steht nur auf wenigen Karten und nur, wo sie nichts vom Motiv verdeckt
+  Manga (`manga.py`) ist ganz eigen (Apache 2.0) und kennt nur Tusche und Papier: Grau ist immer Raster. Die vier Karten eines Monats erzählen in der Reihenfolge der Sammlung (`REIHE`) eine kleine Geschichte wie ein Yonkoma, mit Panels,
+  Tempolinien, Sprechblasen und Lautmalerei. **Menschen kommen dort nicht vor**, das will Stephan so: Große Augen haben die Tiere und die Schleifen, den Dichter im November spielt ein Frosch. Die Schleifen unterscheiden sich durch Muster (rot gerastert,
+  blau schwarz mit Glanz, mit Gedicht beschriftet). Werkzeug in `rasterfolie.py`, Gesichter in `manga_augen.py`, Pflanzen und Tiere in `manga_pflanzen.py` und `manga_tiere.py`. `python tools/kartendesigns/manga.py ORDNER 07` zeigt einen Monat groß und klein
   Stickerei, Buntglas, Porzellan, Tusche und Panorama haben keine Vorlage in den klassischen Karten, alles daran ist eigen (Apache 2.0). Die Formen der Pflanzen, Tiere und Schleifen stehen in `natur.py`, Hilfen fürs Rechnen in `werkstoff.py`;
   Damit sie sich trotzdem unterscheiden, wählt jedes Skript oben mit `stil()` seine eigenen Blütenformen (`STIL` in `natur.py`), und die Tiere stehen in verschiedenen Haltungen (`haltungen.py`, auch gespiegelt). So bleiben: Was ein Design schon hat,
   bekommt das nächste nicht noch einmal. `python tools/kartendesigns/haltungen.py ORDNER` und `natur.py ORDNER` zeigen alle Formen auf einem Bild

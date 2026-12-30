@@ -88,7 +88,7 @@ export const DESIGNS = [
   { id: "scherenschnitt", group: "modern", type: "webp", edge: "#a8352a", by: MANTIA },
   { id: "origami", group: "modern", type: "webp", edge: "#2b2530", by: MANTIA },
   { id: "bauhaus", group: "modern", type: "svg", edge: "#e0a41c" },
-  { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1", by: MANTIA },
+  { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1" },
   { id: "strich", group: "modern", type: "webp", edge: "#2f625d" }, // dieses und das nächste zeichnet tools/kartendesigns/ mit linien.py
   { id: "plakat", group: "modern", type: "webp", edge: "#e23d28" },
   { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true, by: MANTIA },

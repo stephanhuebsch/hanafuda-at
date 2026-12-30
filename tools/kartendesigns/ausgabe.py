@@ -48,22 +48,24 @@ def _streifen(ordner, namen, ziel):
 
 
 def _eine(auftrag):
-    k, male, ordner, wie = auftrag
+    k, male, ordner, wie, klein = auftrag
     im = male(k)
     if im.mode != "RGBA":  # nur „Stickerei“ braucht die Deckkraft
         im = im.convert("RGB")
     im.save(ordner / f"{k}.webp", "WEBP", method=6, **wie)
-    im.resize((400, 656), Image.LANCZOS).save(ordner / "klein" / f"{k}.webp", "WEBP", method=6, **wie)
+    im.resize((400, 656), Image.LANCZOS).save(ordner / "klein" / f"{k}.webp", "WEBP", method=6, **klein)
 
 
-def schreibe(id, male, quellen, guete=84, flach=False):
-    """male(karte) → Bild in 976 × 1600; flach: große Flächen in kräftigen Farben, deren Kanten beim Verkleinern nicht ausfransen sollen"""
-    wie = {"quality": 90, "use_sharp_yuv": True} if flach else {"quality": guete}
+def schreibe(id, male, quellen, guete=84, flach=False, verlustfrei=False):
+    """male(karte) → Bild in 976 × 1600; flach: große Flächen in kräftigen Farben, deren Kanten beim Verkleinern nicht ausfransen sollen;
+    verlustfrei: für reines Schwarz auf Weiß, das wird so sogar nur halb so groß (die kleinen Bilder nicht, sie haben viele Grautöne)"""
+    klein = {"quality": 90, "use_sharp_yuv": True} if flach else {"quality": guete}
+    wie = {"lossless": True, "quality": 80} if verlustfrei else klein
     rastern()
     ordner = VENDOR / f"cards-{id}"
     (ordner / "klein").mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(6) as p:
-        list(p.map(_eine, [(k, male, ordner, wie) for k in KARTEN], chunksize=4))  # die vier Karten eines Monats teilen sich oft ein Bild
+        list(p.map(_eine, [(k, male, ordner, wie, klein) for k in KARTEN], chunksize=4))  # die vier Karten eines Monats teilen sich oft ein Bild
     _streifen(ordner, [k for k in KARTEN if k.endswith("hikari")], "lichter")
     _streifen(ordner, [k for k in KARTEN if k.endswith("tane")], "tane")
     (ordner / "SOURCES.txt").write_text(quellen, encoding="utf-8")
