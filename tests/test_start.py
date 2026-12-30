@@ -596,7 +596,7 @@ class Start(Browser):
         self.assertTrue(page.evaluate(saved))
 
     def test_rand_im_cover_flow(self):
-        """Am Handy gehen die Karten links und rechts bis an den Rand, nur am Computer blenden sie aus. Quer liegt der weiche Rand links unter der Tafel"""
+        """Die Karten gehen links und rechts bis an den Rand, nichts blendet aus. Nur quer am Handy liegt links ein weicher Rand, unter der Tafel"""
         soft = {}
         for name, look in (("hoch", PHONE), ("quer", WIDE_PHONE), ("computer", DESKTOP)):
             page = self.world.device(name, **look)
@@ -605,6 +605,5 @@ class Start(Browser):
             page.wait_for_selector(".near .big-card .face")
             until(page, "() => !document.querySelector('.flying, .loose')") # solange die Karte heranfliegt, hat der Streifen keinen Rand, sonst schnitte er sie an
             soft[name] = page.locator("#viewerTrack").evaluate("(e) => getComputedStyle(e).maskImage")
-        self.assertEqual(soft["hoch"], "none")
-        self.assertRegex(soft["quer"], r"rgb\(0, 0, 0\)\)$")
-        self.assertRegex(soft["computer"], r"rgba\(0, 0, 0, 0\)\)$")
+        self.assertEqual((soft["hoch"], soft["computer"]), ("none", "none"))
+        self.assertRegex(soft["quer"], r"^linear-gradient\(90deg, rgba\(0, 0, 0, 0\), rgb\(0, 0, 0\) [\d.]+px\)$") # rechts deckend
