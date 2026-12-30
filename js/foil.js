@@ -24,7 +24,7 @@ const STEP = .012; // Neigung in Bogenmaß, ab der es sich zu malen lohnt
 const SMALL = 400, BIG = 1000; // Breite des Kartenbilds am Tisch und in der Großansicht
 const LEAP = [1440, 1200]; // größte Breite einer Leinwand mit PAD, am Computer und an Geräten mit Touchscreen
 const KEEP = { small: 56, big: 6 }; // so viele bleiben im Speicher der Grafikkarte, s. clean()
-const AT_ONCE = 3, PACE = 30, SLOW = 50; // so viele kleine Karten bewegen sich gleichzeitig, und so viele ms liegen zwischen ihren Bildern; SLOW: s. pace()
+const AT_ONCE = 3, PACE = 30, SLOW = 50, IDLE = 28; // so viele kleine Karten bewegen sich gleichzeitig, und so viele ms liegen zwischen ihren Bildern; SLOW: s. pace(), IDLE: s. resting()
 const EASE = 800; // ms, bis eine Bewegung voll da ist oder wieder ruht
 const REST = [.10, -.08]; // So liegt eine Karte, die niemand neigt
 const BARE = "goldstaub"; // liegt nur auf Teilen der Karte und braucht ihr Bild nicht
@@ -99,6 +99,8 @@ export function copyFoils(from, to) {
 const falls = (s) => s.finish === "jahreszeit";
 // Klein sinken Blüten, Laub und Schnee nur ein paar Bildpunkte in der Sekunde: Öfter zu malen sähe niemand. Regen ist schnell
 const pace = (s) => (falls(s) && !s.look.alive && !s.look.light && parseInt(s.look.card, 10) !== 11 ? SLOW : PACE);
+// Hält man eine Karte ruhig, aus der etwas heraustritt, wiegt es sich nur noch ganz langsam: Dafür genügt jedes zweite Bild, und das Handy bleibt kühl. Heiß gelaufen, würde es langsamer
+const resting = (s, room) => s.look.leap && room?.idle && s.force === 1 && !falls(s) && s.shown?.every((a, i) => Math.abs(a - s.turn[i]) < .04);
 const deep = (s) => s.look.room || s.look.leap;
 const padOf = (s) => (s.look.leap ? [PAD, PAD / RATIO] : [0, 0]);
 const ratioOf = (s) => RATIO * (1 + 2 * padOf(s)[1]) / (1 + 2 * padOf(s)[0]);
@@ -259,7 +261,7 @@ function tick(now) {
     if (!ready(program(s.finish)) || (falls(s) && !ready(program("leaves")) && !program("leaves").failed)) continue;
     const room = roomOf(s, now), alive = (s.look.alive || s.look.light || room || (falls(s) && !opening(s))) && (s === living || s.left > 0 || s.force > 0);
     if (s.finish === "plain" && !alive) { waiting.delete(s); continue; }
-    if (alive && s !== living && s.at && now - s.at < pace(s)) { s.passed += dt; continue; }
+    if (alive && s.at && now - s.at < (s !== living ? pace(s) : resting(s, room) ? IDLE : 0)) { s.passed = (s.passed || 0) + dt; continue; }
     let look = null;
     if ((s.finish !== BARE || alive) && !(room && s.finish === "plain")) {
       look = lookOf(s);

@@ -33,6 +33,18 @@ DRAW = """async ([design, card]) => {
   return [differ / n, beside, apart / n];
 }"""
 
+# Wie viele Dreiecke die Grafikkarte für ein Bild einer Karte bekommt
+COUNT = """async ([design, card]) => {
+  const { openLeap } = await import("./js/leap.js"), gl = document.createElement("canvas").getContext("webgl2", { antialias: false, depth: false }), draw = gl.drawElementsInstanced.bind(gl), leap = openLeap(gl, design, card);
+  let n = 0;
+  gl.drawElementsInstanced = (mode, count, type, from, many) => { n += count / 3 * many; draw(mode, count, type, from, many); };
+  while (!leap.ready && !leap.failed) await new Promise(requestAnimationFrame);
+  if (leap.failed) throw new Error(leap.why);
+  leap.draw(144, 208, 8, 12, 0, 1);
+  leap.close();
+  return n;
+}"""
+
 
 class Heraus(Browser):
     def look(self, design, **options):
@@ -73,6 +85,12 @@ class Heraus(Browser):
     def test_kanzashi(self): self.leaps_out("kanzashi", "01-hikari", "07-tane", "11-hikari")
 
     def test_wolle(self): self.leaps_out("wolle", "01-hikari", "07-tane", "11-hikari")
+
+    def test_fluessig(self):
+        """Auch die aufwendigsten Karten kommen je Bild mit einer halben Million Dreiecke aus, samt denen für die Schatten: Sonst ruckelt es am Handy"""
+        page = self.world.device("Zählen", **DESKTOP)
+        for design, card in (("wolle", "07-tane"), ("wolle", "12-hikari"), ("kanzashi", "09-tane"), ("nebuta", "07-tane"), ("blech", "11-hikari")):
+            with self.subTest(design=design, card=card): self.assertLess(page.evaluate(COUNT, [design, card]), 500_000)
 
     def test_alle_karten(self):
         """Jede Karte jedes solchen Designs lässt sich zeichnen"""

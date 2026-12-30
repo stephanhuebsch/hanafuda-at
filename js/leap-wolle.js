@@ -3,7 +3,7 @@
 //
 // Gerechnet wird überall in Maßen der Karte (976 × 1600), auch in die Tiefe; erst to() macht Kartenbreiten daraus. Eine Masche ist ein kleiner Körper für sich, gemalt werden
 // alle gleichen in einem Zug. Damit am iPhone nichts flimmert, ist kein Faden dünner als 7 und keine Masche schmaler als 26
-import { clamp, cross, grid, H, lettering, mix, norm, normals, ort, place, random, rgb, smooth, sphere, spline, W } from "./leap-draw.js";
+import { cells, clamp, cross, front, grid, H, lettering, mix, norm, normals, ort, place, random, rgb, smooth, sphere, spline, W } from "./leap-draw.js";
 const DEG = Math.PI / 180, LOOK = { night: [.50, .47, .60], sun: [1, .985, .95], win: [0, 0, W, H], winR: 50, soft: 1.25 };
 const to = ([x, y, z = 0]) => [(x - W / 2) / W, (H / 2 - y) / W, z / W];
 const add = (a, b, k = 1) => a.map((x, i) => x + b[i] * k), sub = (a, b) => a.map((x, i) => x - b[i]);
@@ -15,7 +15,7 @@ const curve = (q) => (t) => { const s = clamp(t) * (q.length - 1), i = Math.min(
 // ---- Garn
 // Fäden als eine Form. Je Faden: p Punkte · r Dicke, Zahl oder r(t) · part: 0 bis 8, wie sehr zweite Farbe · full: rundum, sonst nur die Seite zum Auge · n, m: wie fein
 function yarn(list) {
-  const p = [], uv = [], idx = [];
+  const p = [], uv = [], idx = [], few = [];
   for (const { p: points, r, part = 0, n = 6, m = 5, full = false } of list) {
     const at = points.length > 2 ? curve(points) : (t) => points[0].map((x, k) => mix(x, points[1][k], t)), first = p.length / 3; let s = 0, old = at(0);
     for (let i = 0; i <= n; i++) {
@@ -23,12 +23,12 @@ function yarn(list) {
       s += Math.hypot(...sub(c, old)) / (2 * R); old = c;
       for (let j = 0; j <= m; j++) { const a = full ? (j / m * 2 - .5) * Math.PI : mix(-.12, 1.12, j / m) * Math.PI; for (let k = 0; k < 3; k++) p.push(c[k] + (side[k] * Math.cos(a) + out[k] * Math.sin(a)) * R); uv.push(s, a / Math.PI - .5 + 4 * part); }
     }
-    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = first + i * (m + 1) + j, b = a + m + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+    cells(n, m, false, { idx, few, first });
   }
-  return normals({ p: new Float32Array(p), uv: new Float32Array(uv), idx: new Uint32Array(idx) });
+  return normals({ p: new Float32Array(p), uv: new Float32Array(uv), idx: new Uint32Array(idx), few: new Uint32Array(few) });
 }
 const swell = (...r) => (t) => curve(r.map((x) => [x]))(t)[0];
-const LEG = (m) => ({ p: [[m * .06, -.70, -.10], [m * .15, -.30, .20], [m * .27, .16, .30], [m * .40, .64, .00]], r: swell(.17, .285, .31, .19), n: 8, m: 7 });
+const LEG = (m) => ({ p: [[m * .06, -.70, -.10], [m * .15, -.30, .20], [m * .27, .16, .30], [m * .40, .64, .00]], r: swell(.17, .285, .31, .19), n: 6, m: 5 });
 const STITCH = yarn([LEG(-1), LEG(1)]);       // eine Masche: zwei Schenkel wie ein V, eine Masche breit, eine Reihe hoch
 const TUFT = yarn([{ p: [[0, 0, 0], [.45, .02, .03], [.8, .02, .02], [1, 0, 0]], r: swell(.11, .135, .12, .03), n: 4, m: 6, full: true }]); // Fadenende eines Pompons, nach x
 const DASH = yarn([{ p: [[-.5, 0, -.10], [-.30, 0, .10], [.30, 0, .10], [.5, 0, -.10]], r: swell(.10, .13, .13, .10), n: 8, m: 5 }]);  // ein Stich auf Filz
@@ -82,7 +82,7 @@ class Basket {
     const of = (u, v) => { const [x, y, z] = F(u, v); return typeof color === "function" ? color({ x, y, z, u, v, i: 0, j: 0, n: 9 }) || "" : color; }, skin = (d) => grid(20, 22, (u, v) => { const p = F(u, v), du = sub(F(u + .01, v), F(u - .01, v)), dv = sub(F(u, v + .01), F(u, v - .01)), q = norm(cross(du, dv)).map((x, _, z) => !closed && z[2] < 0 ? -x : x); return to(Number.isFinite(q[0]) ? add(p, q, d) : p); }, true);
     // darunter dunkler Stoff, je Farbe ein Stück; was weich herabhängt (flow), in Streifen, damit er mitschwingt
     if (core) { const mesh = skin(-w * .10), parts = new Map(), bend = this.moves.at(-1)?.flex ? cols > 9 ? 10 : 20 : 1; for (let q = 0; q < mesh.idx.length; q += 6) { const a = mesh.idx[q], band = Math.floor(mesh.uv[a * 2] * bend + 1e-4), c = of(Math.min(mesh.uv[a * 2] + .02, .98), mesh.uv[a * 2 + 1] + .015); if (!c) continue; const key = `${band} ${c}`; if (!parts.has(key)) parts.set(key, { band, c, idx: [] }); parts.get(key).idx.push(...mesh.idx.subarray(q, q + 6)); }
-      for (const { band, c, idx } of parts.values()) this.add({ ...mesh, idx: new Uint32Array(idx) }, "felt", place([0, 0, 0]), shade(c, -.42), { t: bend > 1 ? (band + .5) / bend : 0 }); }
+      for (const { band, c, idx } of parts.values()) this.add({ ...mesh, idx: new Uint32Array(idx), few: null }, "felt", place([0, 0, 0]), shade(c, -.42), { t: bend > 1 ? (band + .5) / bend : 0 }); }
     return this;
   }
   // Praller Leib um eine Mittellinie [x, y, z, Dicke], an den Enden rund
@@ -113,6 +113,7 @@ class Basket {
   *items() {
     const all = [...this.sets.values()].flatMap((k) => Object.values(k)).sort((a, b) => b.solid - a.solid);
     for (const { groups, ts, ...o } of all) {
+      front(o.rows, [o.rows, o.cols, o.more, groups, ts]);
       const base = new Float32Array(o.rows.flat()), moving = groups.some((g) => this.moves[g]), moves = this.moves;
       const set = (to_, v) => { const M = moves.map((m) => m && !m.flex ? m(v) : null); for (let i = 0; i < groups.length; i++) { const g = groups[i], m = M[g], k = i * 12;
         if (m) for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) to_[k + r * 4 + c] = m[r * 4] * base[k + c] + m[r * 4 + 1] * base[k + 4 + c] + m[r * 4 + 2] * base[k + 8 + c] + (c === 3 ? m[r * 4 + 3] : 0);
@@ -157,8 +158,9 @@ const flow = ({ much = 1, phase = 0, out = .10 } = {}) => ({ flex: (v, t) => { c
 
 // ---- Der Grund: Filz mit Schlingstich
 function box(x0, y0, x1, y1, r, k = 7) { const p = []; for (const [cx, cy, a] of [[x1 - r, y0 + r, -90], [x1 - r, y1 - r, 0], [x0 + r, y1 - r, 90], [x0 + r, y0 + r, 180]]) for (let i = 0; i <= k; i++) { const w = (a + i * 90 / k) * DEG; p.push([cx + Math.cos(w) * r, cy + Math.sin(w) * r]); } return p; }
+let soil = null; // für alle Karten derselbe
 function ground(b, color, edge) {
-  b.group(null); b.felt(box(5, 5, W - 5, H - 5, 46), -8, color, { thick: 8 });
+  b.group(null).add(soil ||= slab(turnRight(box(5, 5, W - 5, H - 5, 46)), -8, 8), "felt", place([0, 0, 0]), color);
   const p = box(15, 15, W - 15, H - 15, 38), line = even([...p, p[0]]); b.cord([...Array(163)].map((_, i) => [...line.at((i / 160) % 1), 8]), 11, edge, { n: 420, m: 7 });
   const teeth = 78; for (let i = 0; i < teeth; i++) { const s = (i + .5) / teeth, [x, y] = line.at(s), [a, c] = line.at(s + .001), [d, e] = line.at(s - .001), w = Math.atan2(c - e, a - d) + Math.PI / 2; b.add(DASH, "wool", place(to([x + Math.cos(w) * 24, y + Math.sin(w) * 24, 7]), [52 / W, 74 / W, 74 / W], -w), edge); }
   return b;

@@ -2,7 +2,7 @@
 // hier ein eigener kleiner Körper; alles sitzt auf Draht oder hängt in Strängen und schwingt beim Neigen nach. Grund ist Seidenkrepp mit einer Kordel ringsum.
 //
 // Damit am iPhone nichts flimmert, bleibt alles groß: keine Fäden, keine Perlen unter 5 Tausendsteln der Kartenbreite, keine eng gedrehten Kordeln
-import { circle, clamp, cross, grid, H, lettering, mix, norm, normals, ort, place, random, regrid, rgb, rgba, Sheet, smooth, sphere, spline, turned, W } from "./leap-draw.js";
+import { cells, circle, clamp, cross, front, grid, H, lettering, mix, norm, normals, ort, place, random, regrid, rgb, rgba, Sheet, smooth, sphere, spline, turned, W } from "./leap-draw.js";
 const DEG = Math.PI / 180, GOLD = [.98, .76, .32, 1], SILVER = [.90, .92, .97, 1];
 const shade = (c, k) => `#${rgb(c).map((x) => Math.round(255 * clamp(k < 0 ? x * (1 + k) : x + (1 - x) * k)).toString(16).padStart(2, "0")).join("")}`;
 const LOOK = { night: [.52, .47, .58], sun: [1, .985, .95], win: [0, 0, W, H], winR: 50, soft: 1.2 };
@@ -11,11 +11,10 @@ const times = (A, B) => { const o = new Array(12); for (let r = 0; r < 3; r++) f
 // ---- Formen
 // Ein Blatt, Länge und Breite 1, Spitze zur Blütenmitte: innen eine Schale, ringsum ein Wulst, außen fällt es zum Grund ab. outline(Winkel) → [x, y, Höhe]
 function petal(outline, high, fold = .30, A = 24, B = 10) {
-  const p = [], uv = [], idx = [], inner = B - 4;
+  const p = [], uv = [], { idx } = cells(A, B, true), inner = B - 4;
   for (let a = 0; a <= A; a++) { const w = a / A * 2 * Math.PI, [X, Y, m] = outline(w); for (let b = 0; b <= B; b++) { const r = b <= inner ? b / inner : 1, t = b <= inner ? 0 : (b - inner) / 4, x = .54 + (X - .54) * (r + .055 * Math.sin(t * Math.PI)), y = Y * (r + .10 * Math.sin(t * Math.PI));
     let z = b <= inner ? mix(.20, m, Math.pow(r, 2.3)) : m * Math.cos(t * Math.PI / 2); if (b <= inner) z -= fold * Math.exp(-((y / .07) ** 2)) * smooth(.70, .20, x) * r * .8; p.push(x, y, z * high); uv.push(x, y); } }
-  for (let a = 0; a < A; a++) for (let b = 0; b < B; b++) { const c = a * (B + 1) + b, d = c + B + 1; idx.push(c, c + 1, d, c + 1, d + 1, d); }
-  return normals({ p: new Float32Array(p), uv: new Float32Array(uv), idx: new Uint32Array(idx) });
+  return normals({ p: new Float32Array(p), uv: new Float32Array(uv), idx: new Uint32Array(idx) }); // ohne few: In ihrer Mulde läge sonst ein schmutziger Schatten
 }
 const round = (w) => { const c = Math.cos(w), s = Math.sin(w); return c > 0 ? [.58 + .42 * c, .5 * s, mix(.92, 1, c)] : [.58 + .58 * c, .5 * s * (1 - .42 * -c), mix(.92, .55, -c)]; }, pointed = (w) => { const c = Math.cos(w), s = Math.sin(w); return [.5 + .5 * c, .5 * s * Math.pow(Math.abs(s), .45), .55 + .45 * Math.abs(s)]; };
 const notched = (w) => { const c = Math.cos(w), s = Math.sin(w), k = Math.exp(-(((w > Math.PI ? w - 2 * Math.PI : w) / .24) ** 2)); return c > 0 ? [.58 + .42 * c - .15 * k, .5 * s, mix(.90, 1, c) - .22 * k] : [.58 + .58 * c, .5 * s * (1 - .36 * -c), mix(.90, .5, -c)]; };
@@ -60,7 +59,9 @@ class Bunch {
         this.add(mesh, "silk", [d[0] * k / W, y[0] * m / W, z[0] * k * .45 / W, pos[0], d[1] * k / W, y[1] * m / W, z[1] * k * .45 / W, pos[1], d[2] * k / W, y[2] * m / W, z[2] * k * .45 / W, pos[2]], color(u, q, i, j), [up, .55, 0, 0]); } }
     return this;
   }
-  items() { const still = { swing: [0, 0], time: 0, pop: .3 }; return [...this.kinds.values()].flatMap((f) => [...f.values()]).map(({ groups, ...o }) => { const base = o.rows, rows = (v) => { const g = this.moves.map((m) => m && m(v)); return base.map((r, i) => g[groups[i]] ? times(g[groups[i]], r) : r); }; return { ...o, rows: rows(still), ...groups.some((g) => this.moves[g]) && { move(it, v) { it.rows.set(rows(v).flat()); it.changed = true; } } }; }); }
+  items() { const still = { swing: [0, 0], time: 0, pop: .3 }; return [...this.kinds.values()].flatMap((f) => [...f.values()]).map(({ groups, ...o }) => { front(o.rows, [o.rows, o.cols, o.more, groups]); const base = new Float32Array(o.rows.flat()), moves = this.moves, set = (to, v) => { // schreibt gleich an Ort und Stelle: Das geschieht für jedes Bild, und wer dabei Speicher verbraucht, muss ihn aufräumen, dann stockt es
+      const g = moves.map((m) => m && m(v)); for (let i = 0; i < groups.length; i++) { const m = g[groups[i]], k = i * 12; for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) to[k + r * 4 + c] = m ? m[r * 4] * base[k + c] + m[r * 4 + 1] * base[k + 4 + c] + m[r * 4 + 2] * base[k + 8 + c] + (c === 3 ? m[r * 4 + 3] : 0) : base[k + r * 4 + c]; } };
+    const now = base.slice(); set(now, still); return { ...o, rows: Array.from(groups, (_, i) => [...now.subarray(i * 12, i * 12 + 12)]), ...groups.some((g) => this.moves[g]) && { move(it, v) { set(it.rows, v); it.changed = true; } } }; }); }
 }
 
 // ---- Der Grund: Seidenkrepp mit eingewebtem Muster, ringsum eine Kordel
@@ -270,7 +271,7 @@ const stems = (list) => list.map(([p, r = 15]) => solid(rope(p, r, 40, 10), "#3f
 function* bridge() {
   yield ground(["#f6d98a", "#ecc264", "#d9a244"], streams("#fff3cc", .6), "#3c2a7c");
   const wood = (a) => { const b = new Sheet(0, 0, 512, 128, 1); b.fill([[0, 0], [512, 0], [512, 128], [0, 128]], ["#b0684a", "#a05c42", "#bc7452"][a % 3]); for (const y of [30, 66, 98]) b.brush([[0, y], [170, y - 6], [340, y + 7], [512, y]], [5, 8, 7, 5], "#7c4230", .6); return b.canvas; };
-  const plank = ([x, y, z], l, wide, w, tilt, i) => { const m = grid(2, 16, (u, v) => { const a = v * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), f = (q) => Math.sign(q) * Math.pow(Math.abs(q), .28); return [(u - .5) * l / W, f(c) * wide / 2 / W, f(s) * .017]; }, true); for (let k = 0; k < m.uv.length; k += 2) m.uv[k + 1] = Math.abs((m.uv[k + 1] * 2) % 2 - 1); return { mesh: m, canvas: wood(i), kind: "cloth", solid: true, free: true, rows: [times(place([...ort(x, y), z], 1, -w * DEG), place([0, 0, 0], 1, 0, tilt))] }; };
+  const plank = ([x, y, z], l, wide, w, tilt, i) => { const m = grid(14, 16, (u, v) => { const a = v * 2 * Math.PI, c = Math.cos(a), s = Math.sin(a), f = (q) => Math.sign(q) * Math.pow(Math.abs(q), .28); return [(u - .5) * l / W, f(c) * wide / 2 / W, f(s) * .017]; }, true); for (let k = 0; k < m.uv.length; k += 2) m.uv[k + 1] = Math.abs((m.uv[k + 1] * 2) % 2 - 1); return { mesh: m, canvas: wood(i), kind: "cloth", solid: true, free: true, rows: [times(place([...ort(x, y), z], 1, -w * DEG), place([0, 0, 0], 1, 0, tilt))] }; };
   const corner = [[1090, 560, .02], [330, 700, .045], [760, 860, .075], [190, 1040, .11], [830, 1240, .145], [330, 1420, .18]], posts = [];
   for (const [i, a] of corner.slice(0, -1).entries()) { const b = corner[i + 1], w = Math.atan2(b[1] - a[1], b[0] - a[0]) / DEG, l = Math.hypot(b[0] - a[0], b[1] - a[1]) + 70, wide = 50 + i * 7, up = w > 90 ? w - 180 : w < -90 ? w + 180 : w; for (const k of [.12, .88]) { const px = mix(a[0], b[0], k), py = mix(a[1], b[1], k); posts.push(solid(rope([[px, py - 20, a[2] - .014], [px, py + 118 + i * 8, a[2] - .022]], 17 + i, 4, 12), "#6e3c30")); } for (const d of [-1, 1]) yield plank([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + d * wide * .53, a[2] + .006 * i + (d + 1) * .002], l, wide * 1.12, up, -.35, i + (d + 1) / 2); } yield posts;
   yield stems([[[[180, 800, .03], [170, 520, .05], [190, 350, .06]]], [[[480, 640, .02], [500, 420, .04], [470, 260, .05]]], [[[830, 560, .02], [800, 400, .04], [810, 260, .05]]], [[[830, 1600, .20], [840, 1450, .22], [830, 1330, .22]]], [[[110, 1600, .19], [120, 1500, .20], [120, 1400, .20]]], [[[900, 1080, .08], [880, 960, .10], [890, 860, .11]]]]);

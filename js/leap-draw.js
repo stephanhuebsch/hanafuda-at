@@ -108,16 +108,29 @@ export function normals(m) {
   for (let i = 0; i < n.length; i += 3) { const l = Math.hypot(n[i], n[i + 1], n[i + 2]) || 1; n[i] /= l; n[i + 1] /= l; n[i + 2] /= l; }
   return m;
 }
+// Dreiecke eines Gitters aus (nu + 1) × (nv + 1) Punkten, ab dem Punkt first. few: dieselbe Form mit einem Viertel davon für ihren Schatten, dem sieht man es nicht an
+const every = (n, k) => Array.from({ length: Math.ceil(n / k) + 1 }, (_, i) => Math.round(i * n / Math.ceil(n / k)));
+export function cells(nu, nv, flip, { idx = [], few = [], first = 0 } = {}) {
+  for (const [out, U, V] of [[idx, every(nu, 1), every(nv, 1)], [few, every(nu, 2), every(nv, 2)]]) for (let i = 1; i < U.length; i++) for (let j = 1; j < V.length; j++) {
+    const at = (u, v) => first + u * (nv + 1) + v, a = at(U[i - 1], V[j - 1]), b = at(U[i], V[j - 1]), c = at(U[i - 1], V[j]), d = at(U[i], V[j]);
+    out.push(...(flip ? [a, c, b, c, d, b] : [a, b, c, c, b, d]));
+  }
+  return { idx, few };
+}
 // Gitter aus f(u, v) → [x, y, z], u und v von 0 bis 1
 export function grid(nu, nv, f, flip = false) {
-  const p = [], uv = [], idx = [];
+  const p = [], uv = [], { idx, few } = cells(nu, nv, flip);
   for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { p.push(...f(i / nu, j / nv)); uv.push(i / nu, j / nv); }
-  for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i * (nv + 1) + j, b = a + nv + 1; idx.push(...(flip ? [a, a + 1, b, a + 1, b + 1, b] : [a, b, a + 1, a + 1, b, b + 1])); }
-  return normals({ p: new Float32Array(p), uv: new Float32Array(uv), idx: new Uint32Array(idx) });
+  return normals({ p: new Float32Array(p), uv: new Float32Array(uv), idx: new Uint32Array(idx), few: new Uint32Array(few) });
 }
 export function regrid(m, nu, nv, f) { let k = 0; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { const q = f(i / nu, j / nv); m.p[k++] = q[0]; m.p[k++] = q[1]; m.p[k++] = q[2]; } normals(m); m.changed = true; }
 export function sphere(k = 12) { return grid(k, k * 2, (u, v) => { const a = u * Math.PI, b = v * Math.PI * 2; return [Math.sin(a) * Math.cos(b), Math.cos(a), Math.sin(a) * Math.sin(b)]; }); }
 
+// Ordnet gleiche Stücke von vorn nach hinten: Dann erspart sich die Grafikkarte, was dahinter verschwindet. lists: was je Stück dazugehört, alles in derselben Reihenfolge
+export function front(rows, lists) {
+  const first = rows.map((r, i) => [r[11], i]).sort((a, b) => b[0] - a[0]);
+  for (const list of lists.map((l) => [l, l.slice()])) first.forEach(([, i], k) => { list[0][k] = list[1][i]; });
+}
 // Lage im Raum als drei Zeilen: erst Größe, dann Drehung um x, y, z, dann Ort
 export function place([x, y, z], s = 1, rz = 0, rx = 0, ry = 0) {
   const [sx, sy, sz] = Array.isArray(s) ? s : [s, s, s], a = Math.cos(rx), b = Math.sin(rx), c = Math.cos(ry), d = Math.sin(ry), e = Math.cos(rz), f = Math.sin(rz);
