@@ -45,6 +45,23 @@ COUNT = """async ([design, card]) => {
   return n;
 }"""
 
+# Wohin die Ecken aller Körper einer Karte kommen, wenn sie gerade so schwingt: je Teil { kind, corners, [Mitte, Ecken] je Stück }
+SWUNG = """async ([design, card, swing]) => {
+  const { default: deck } = await import(`./js/leap-${design}.js`), out = [];
+  for (const it of [...deck[card]()].flat()) {
+    const o = { ...it, rows: Float32Array.from((it.rows || [[1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]]).flat()) }; o.move?.(o, { swing, time: 0, pop: 1 });
+    const { p } = o.mesh, pieces = [];
+    for (let i = 0; i < o.rows.length; i += 12) { const m = o.rows.subarray(i, i + 12), lift = o.more?.[i / 12]?.[0] || 0, at = (x, y, z) => [0, 4, 8].map((r) => m[r] * x + m[r + 1] * y + m[r + 2] * z + m[r + 3] + (r === 8 ? lift : 0)), all = []; for (let k = 0; k < p.length; k += 3) all.push(at(p[k], p[k + 1], p[k + 2])); pieces.push([at(0, 0, 0), all]); }
+    out.push({ kind: o.kind, corners: p.length / 3, pieces });
+  }
+"""
+# Wie weit der Stoff unter den Maschen seitlich neben ihnen herausschaut, in Kartenbreiten
+LINING = SWUNG + """  const rows = {}, row = (y) => Math.round(y / .03); let most = 0;
+  for (const { kind, pieces } of out) if (kind === "wool") for (const [[x, y]] of pieces) { const r = rows[row(y)] ||= [9, -9]; r[0] = Math.min(r[0], x); r[1] = Math.max(r[1], x); }
+  for (const { kind, corners, pieces } of out) if (kind === "felt" && corners === 21 * 23) for (const [, all] of pieces) for (const [x, y] of all) { const r = rows[row(y)]; if (r) most = Math.max(most, r[0] - x, x - r[1]); }
+  return most;
+}"""
+
 
 class Heraus(Browser):
     def look(self, design, **options):
@@ -91,6 +108,14 @@ class Heraus(Browser):
         page = self.world.device("Zählen", **DESKTOP)
         for design, card in (("wolle", "07-tane"), ("wolle", "12-hikari"), ("kanzashi", "09-tane"), ("nebuta", "07-tane"), ("blech", "11-hikari")):
             with self.subTest(design=design, card=card): self.assertLess(page.evaluate(COUNT, [design, card]), 500_000)
+
+    def test_stoff(self):
+        """Schwingt etwas Gestricktes, schwingt der dunkle Stoff unter den Maschen mit und schaut nicht daneben heraus"""
+        page = self.world.device("Schwingen", **DESKTOP)
+        for card in ("03-hikari", "03-tanzaku", "10-tanzaku"):
+            still = page.evaluate(LINING, ["wolle", card, [0, 0]]) # auch Äste haben solchen Stoff, sie schwingen aber nicht
+            for swing in ([-.32, .1], [.32, -.1]):
+                with self.subTest(card=card, swing=swing): self.assertLess(page.evaluate(LINING, ["wolle", card, swing]) - still, .04)
 
     def test_alle_karten(self):
         """Jede Karte jedes solchen Designs lässt sich zeichnen"""

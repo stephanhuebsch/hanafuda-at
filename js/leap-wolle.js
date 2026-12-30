@@ -63,8 +63,8 @@ class Basket {
   group(move, lift = 0) { const Z = this.zoom; this.moves.push(!Z || move?.flex ? move : move ? (v) => times(Z, move(v)) : () => Z); this.lifts.push(out(lift)); return this; }
   // Alle Gruppen danach k-mal so groß, vom Punkt x, y aus
   grow(k, x = 0, y = 0) { const p = to([x, y]); this.zoom = k === 1 ? null : [k, 0, 0, p[0] * (1 - k), 0, k, 0, p[1] * (1 - k), 0, 0, k, 0]; return this; }
-  add(mesh, kind, row, color, { two = [0, 0, 0], a = 1, t = 0, solid = true, gloss, glow } = {}) {
-    const kinds = this.sets.get(mesh) || this.sets.set(mesh, {}).get(mesh), o = kinds[kind] ||= { mesh, kind, rows: [], cols: [], more: [], groups: [], ts: [], solid, free: true, gloss, glow, cast: solid }, g = this.moves.length - 1; o.rows.push(row); o.cols.push([...(typeof color === "string" ? rgb(color) : color), a]); o.more.push([this.lifts[g], ...(typeof two === "string" ? rgb(two) : two)]); o.groups.push(g); o.ts.push(t); return this;
+  add(mesh, kind, row, color, { two = [0, 0, 0], a = 1, t = 0, solid = true, gloss, glow, bend } = {}) {
+    const kinds = this.sets.get(mesh) || this.sets.set(mesh, {}).get(mesh), o = kinds[kind] ||= { mesh, kind, rows: [], cols: [], more: [], groups: [], ts: [], solid, free: true, gloss, glow, bend, cast: solid }, g = this.moves.length - 1; o.rows.push(row); o.cols.push([...(typeof color === "string" ? rgb(color) : color), a]); o.more.push([this.lifts[g], ...(typeof two === "string" ? rgb(two) : two)]); o.groups.push(g); o.ts.push(t); return this;
   }
   // Härchen, die von der Wolle abstehen, meist am Rand. p: Ort, q: nach außen
   hair(p, q, color, l = 40, t = 0) { const r = this.rand, d = norm(q.map((x) => x + (r() - .5) * 1.7)), e = norm(cross(d, [r() - .5, r() - .5, r() - .5])), f = cross(d, e), [a, b, c] = to(p), k = l * (.45 + r() * .6) / W; return this.add(HAIR, "fluff", [d[0] * k, e[0] * k, f[0] * k, a, -d[1] * k, -e[1] * k, -f[1] * k, b, d[2] * k, e[2] * k, f[2] * k, c], shade(color, .22), { a: .36, solid: false, t }); }
@@ -80,9 +80,9 @@ class Basket {
         const D = w * deep, [a, b, c] = to(p); this.add(STITCH, "wool", [X[0] / W, Y[0] / W, N1[0] * D / W, a, -X[1] / W, -Y[1] / W, -N1[1] * D / W, b, X[2] / W, Y[2] / W, N1[2] * D / W, c], this.tint(col), { t: t || u }); if (soft && this.rand() < (N1[2] < .45 ? 1 : .3)) this.hair(add(p, N1, w * .42), N1, col, w * .95, t || u); }
     }
     const of = (u, v) => { const [x, y, z] = F(u, v); return typeof color === "function" ? color({ x, y, z, u, v, i: 0, j: 0, n: 9 }) || "" : color; }, skin = (d) => grid(20, 22, (u, v) => { const p = F(u, v), du = sub(F(u + .01, v), F(u - .01, v)), dv = sub(F(u, v + .01), F(u, v - .01)), q = norm(cross(du, dv)).map((x, _, z) => !closed && z[2] < 0 ? -x : x); return to(Number.isFinite(q[0]) ? add(p, q, d) : p); }, true);
-    // darunter dunkler Stoff, je Farbe ein Stück; was weich herabhängt (flow), in Streifen, damit er mitschwingt
-    if (core) { const mesh = skin(-w * .10), parts = new Map(), bend = this.moves.at(-1)?.flex ? cols > 9 ? 10 : 20 : 1; for (let q = 0; q < mesh.idx.length; q += 6) { const a = mesh.idx[q], band = Math.floor(mesh.uv[a * 2] * bend + 1e-4), c = of(Math.min(mesh.uv[a * 2] + .02, .98), mesh.uv[a * 2 + 1] + .015); if (!c) continue; const key = `${band} ${c}`; if (!parts.has(key)) parts.set(key, { band, c, idx: [] }); parts.get(key).idx.push(...mesh.idx.subarray(q, q + 6)); }
-      for (const { band, c, idx } of parts.values()) this.add({ ...mesh, idx: new Uint32Array(idx), few: null }, "felt", place([0, 0, 0]), shade(c, -.42), { t: bend > 1 ? (band + .5) / bend : 0 }); }
+    // darunter dunkler Stoff, je Farbe ein Stück; was weich herabhängt (flow), biegt sich mit den Maschen, s. items()
+    if (core) { const mesh = skin(-w * .10), bend = this.moves.at(-1)?.flex, parts = new Map(); for (let q = 0; q < mesh.idx.length; q += 6) { const a = mesh.idx[q], c = of(Math.min(mesh.uv[a * 2] + .02, .98), mesh.uv[a * 2 + 1] + .015); if (!c) continue; if (!parts.has(c)) parts.set(c, []); parts.get(c).push(...mesh.idx.subarray(q, q + 6)); }
+      for (const [c, idx] of parts) this.add({ ...mesh, idx: new Uint32Array(idx), few: null }, "felt", place([0, 0, 0]), shade(c, -.42), { bend }); }
     return this;
   }
   // Praller Leib um eine Mittellinie [x, y, z, Dicke], an den Enden rund
@@ -113,6 +113,7 @@ class Basket {
   *items() {
     const all = [...this.sets.values()].flatMap((k) => Object.values(k)).sort((a, b) => b.solid - a.solid);
     for (const { groups, ts, ...o } of all) {
+      if (o.bend) { const { mesh } = o, rest = mesh.p; yield { ...o, mesh: { ...mesh, p: rest.slice() }, move({ mesh: m }, v) { for (let i = 0; i < rest.length; i += 3) { const [dx, dz] = o.bend(v, m.uv[i / 3 * 2]); m.p[i] = rest[i] + dx; m.p[i + 2] = rest[i + 2] + dz; } m.changed = true; } }; continue; }
       front(o.rows, [o.rows, o.cols, o.more, groups, ts]);
       const base = new Float32Array(o.rows.flat()), moving = groups.some((g) => this.moves[g]), moves = this.moves;
       const set = (to_, v) => { const M = moves.map((m) => m && !m.flex ? m(v) : null); for (let i = 0; i < groups.length; i++) { const g = groups[i], m = M[g], k = i * 12;
@@ -368,7 +369,7 @@ function* peonyScarf() { const b = new Basket(); ground(b, "#cdbdee", "#2f56b4")
 function* peonyGrand() { const b = new Basket(); ground(b, "#cdbdee", "#fff4dc"); foliage(b, [[300, 480, 215, 330], [680, 470, -35, 330], [220, 900, 180, 260], [760, 900, 0, 260], [300, 1240, 140, 360], [680, 1240, 42, 360], [488, 1300, 90, 300], [488, 420, -90, 270]]); yield []; peonies(b, [[488, 830, 50, 440, 0, RED]]); yield* b.items(); }
 function* peonyBasket() { // im gehäkelten Körbchen
   const b = new Basket(); ground(b, "#8fc9a0", "#ee7c9c"); foliage(b, [[180, 760, 200, 220], [800, 760, -20, 220], [360, 480, -125, 230], [620, 480, -55, 230]]); yield []; b.group(wobble([488, 1480, 60], { much: .5 }), .04); b.vessel([488, 1080, 80], (u) => [mix(312, 236, u * u), u * 380], ({ i }) => i % 5 === 1 ? "#fbf0d6" : i % 5 === 2 ? "#e6a94c" : "#c98f5a", { w: 44, deep: .5, tilt: .14 }); yield [];
-  foliage(b, [[230, 1010, 150, 210, 100], [750, 1010, 30, 210, 100]]); peonies(b, [[290, 850, 120, 220, 0, WHITEP], [690, 850, 120, 220, 20, RED], [488, 640, 100, 230, 40], [488, 980, 180, 214, 10]]); yield* b.items();
+  foliage(b, [[230, 1010, 150, 210, 100], [750, 1010, 30, 210, 100]]); peonies(b, [[488, 625, 70, 214, 40], [272, 850, 140, 206, 0, WHITEP], [704, 850, 140, 206, 20, RED], [488, 985, 220, 206, 10]]); yield* b.items();
 }
 
 // ---- Juli: Buschklee und Wildschwein
