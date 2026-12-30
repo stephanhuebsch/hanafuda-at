@@ -46,7 +46,7 @@ game, have your matches reviewed and find out which move cost you the win.
 
 ## Collect and customise
 
-![The crane card in many of the card designs, among them ukiyo-e, embroidery, stained glass, folded silk and ink painting](.github/screenshots/banner-sammeln.webp)
+![The crane card in many of the card designs, among them ukiyo-e, embroidery, stained glass, folded silk, wool and ink painting](.github/screenshots/banner-sammeln.webp)
 
 The points you score earn you coins, and in the shop you can spend them on a new look for your table. Many of the card designs were made
 just for this app, such as Embroidery, Stained Glass and Ink Painting. Behind every card of Paper Stage, Golden Clouds and Lantern there is
