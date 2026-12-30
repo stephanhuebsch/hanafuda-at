@@ -1248,6 +1248,7 @@ export default {
     cards: "絵柄",
     designsClassic: "伝統",
     designsModern: "モダン",
+    designs3d: "立体",
     designsUnusual: "個性派",
     designsOwn: "自作デッキ",
     boughtWhere: "持っているものは「設定」の「デザイン」で選べます。",

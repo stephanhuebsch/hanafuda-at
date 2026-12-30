@@ -332,8 +332,8 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 - **Texte:** Skripte holen sie mit `t("schlüssel")`. Neue Texte immer in allen drei Sprachen: `js/lang/de.js`, `en.js`, `ja.js`.
   Text, der fest auf der Seite steht, steht deutsch in `index.html` (mit `data-t`) und nur übersetzt in `en.js` und `ja.js`. Geladen wird nur die gewählte Sprache
   (`js/i18n.js`), ein fehlender Text fällt also nicht auf Deutsch zurück; ob alle da sind, prüft `tests/projekt.test.mjs`.
-- **Neues Kartendesign:** `DESIGNS` in `js/designs.js` (`group` ist der Abschnitt im Shop: klassisch, modern oder
-  besonders), `DECKS` in `sw.js`, Name in allen Sprachen, Ordner `vendor/cards-<id>/` mit den 48 Karten, `lichter.webp`,
+- **Neues Kartendesign:** `DESIGNS` in `js/designs.js` (`group` ist der Abschnitt im Shop: klassisch, modern, 3d für alle mit
+  `room` oder `leap`, oder besonders; in der Liste stehen sie je Abschnitt beisammen, in derselben Reihenfolge wie im Shop), `DECKS` in `sw.js`, Name in allen Sprachen, Ordner `vendor/cards-<id>/` mit den 48 Karten, `lichter.webp`,
   `tane.webp` und `SOURCES.txt` (Bild-Decks zusätzlich `klein/`, solche mit Raum `raum/`), dazu Quelle und Lizenz auf der Seite `quellen` in `index.html` und, wenn der Urheber genannt werden will, `by`.
   Reine Schriftdecks (`schrift`, `schrift-schwarz`) haben kein `type`, keinen Ordner und keinen Eintrag in `DECKS`; ihr Aussehen
   steht in `style.css` unter `.design-schrift`.

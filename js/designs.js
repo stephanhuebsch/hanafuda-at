@@ -57,8 +57,8 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // Ohne type: nur Schriftzeichen, Aussehen in style.css unter .design-schrift.
 // dark: hat selbst dunkles Papier und wird im dunklen Erscheinungsbild nicht gedämpft.
 // group: Abschnitt im Shop (data-group in index.html). Klassisch sind die überlieferten Motive, auch in anderen
-// Farben, modern neu gezeichnete, besonders alles, was aus der Reihe fällt. Die Reihenfolge gilt auch für „in allen Designs“;
-// das erste Design ist die Vorgabe.
+// Farben, modern neu gezeichnete, 3d alle mit room oder leap, besonders alles, was sonst aus der Reihe fällt. Die Reihenfolge gilt auch
+// für „in allen Designs“; das erste Design ist die Vorgabe.
 // from: nimmt die Bilder eines anderen Decks · alive: Das Bild bewegt sich, s. js/alive.js; nur für die Karten von mantia
 // light: „glass“: In der Großansicht wandert Licht hinter den Scheiben · „thread“: Goldfäden funkeln, s. lit() in js/foil-glsl.js
 // room: Hinter der Karte liegt ein Raum, in den man in der Großansicht beim Neigen hineinsieht, s. js/room.js; die Dateien dazu in raum/
@@ -92,14 +92,14 @@ export const DESIGNS = [
   { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1" },
   { id: "strich", group: "modern", type: "webp", edge: "#2f625d" }, // dieses und das nächste zeichnet tools/kartendesigns/ mit linien.py
   { id: "plakat", group: "modern", type: "webp", edge: "#e23d28" },
+  { id: "buehne", group: "3d", type: "webp", edge: "#241a17", dark: true, room: { rim: .042, left: .215, top: .20 } }, // dieses und die nächsten zeichnet tools/tatebanko/
+  { id: "goldwolken", group: "3d", type: "webp", edge: "#8a5a20", room: { rim: .042, gold: true } },
+  { id: "laterne", group: "3d", type: "webp", edge: "#33231b", dark: true, room: { rim: .042, top: .185 } },
+  { id: "nebuta", group: "3d", type: "webp", edge: "#17122b", dark: true, leap: true }, // dieses und die nächsten zeichnet tools/leap/ mit js/leap.js
+  { id: "blech", group: "3d", type: "webp", edge: "#c8452e", leap: true },
+  { id: "kanzashi", group: "3d", type: "webp", edge: "#7a1f2b", leap: true },
+  { id: "wolle", group: "3d", type: "webp", edge: "#c8323a", leap: true },
   { id: "animiert", from: "mantia", group: "besonders", type: "svg", edge: "#000", alive: true, by: MANTIA },
-  { id: "buehne", group: "besonders", type: "webp", edge: "#241a17", dark: true, room: { rim: .042, left: .215, top: .20 } }, // dieses und die nächsten zeichnet tools/tatebanko/
-  { id: "goldwolken", group: "besonders", type: "webp", edge: "#8a5a20", room: { rim: .042, gold: true } },
-  { id: "laterne", group: "besonders", type: "webp", edge: "#33231b", dark: true, room: { rim: .042, top: .185 } },
-  { id: "nebuta", group: "besonders", type: "webp", edge: "#17122b", dark: true, leap: true }, // dieses und die nächsten zeichnet tools/leap/ mit js/leap.js
-  { id: "blech", group: "besonders", type: "webp", edge: "#c8452e", leap: true },
-  { id: "kanzashi", group: "besonders", type: "webp", edge: "#7a1f2b", leap: true },
-  { id: "wolle", group: "besonders", type: "webp", edge: "#c8323a", leap: true },
   { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, light: "thread" }, // dieses und die nächsten zeichnet tools/kartendesigns/
   { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, light: "glass" },
   { id: "porzellan", group: "besonders", type: "webp", edge: "#1d2f7d" },

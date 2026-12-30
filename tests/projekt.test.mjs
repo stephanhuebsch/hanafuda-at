@@ -119,6 +119,16 @@ test("Wer genannt werden will, steht auch auf dem Bild eines geteilten Decks", (
   }
 });
 
+test("Jedes Kartendesign hat im Shop seinen Abschnitt, die mit Tiefe den eigenen", () => {
+  const sections = [...page.matchAll(/data-group="([\w-]+)"/g)].map((m) => m[1]);
+  const designs = [.../export const DESIGNS = \[([\s\S]*?)\n\]/.exec(read("js/designs.js"))[1].matchAll(/\{ id: "([\w-]+)",.* group: "([\w-]+)"(.*)/g)].map(([, id, group, rest]) => ({ id, group, deep: /\b(room|leap): /.test(rest) }));
+  assert.deepEqual(sections, ["klassisch", "modern", "3d", "besonders"]);
+  assert.equal(designs.length, read("js/designs.js").match(/^  \{ id: .* group: /gm).length);
+  for (const { id, group, deep } of designs) assert.equal(group === "3d", deep, id);
+  assert.deepEqual([...new Set(designs.map((d) => d.group))], sections); // auch jedes in einem, den es gibt
+  assert.deepEqual(designs.map((d) => sections.indexOf(d.group)), designs.map((d) => sections.indexOf(d.group)).sort()); // und in der Liste beisammen
+});
+
 test("Bei der „Jahreszeit“ sucht kein Bildpunkt der Karte nach Blättern", async () => {
   // Jedes Blatt hat ein eigenes Viereck. Alle Felder abzufragen kostete die Grafikkarte ein Mehrfaches, das darf nur der Raum hinter der Karte
   const { FRAGMENTS, LEAVES, sheets } = await import("../js/foil-glsl.js"), { SHADERS } = await import("../js/room-glsl.js");

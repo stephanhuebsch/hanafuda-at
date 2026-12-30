@@ -1250,6 +1250,7 @@ export default {
     cards: "Cards",
     designsClassic: "Classic",
     designsModern: "Modern",
+    designs3d: "3D",
     designsUnusual: "Unusual",
     designsOwn: "Your own decks",
     boughtWhere: "What you own, you choose under Settings, Design.",
