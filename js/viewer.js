@@ -340,6 +340,7 @@ function setMode(mode, index) {
   $("viewer").classList.toggle("with-finish", choice || use);
   if (choice && !use) warmUp(new Set(view.deck.flatMap(finishesOf).map((f) => f.id)));
   $("viewer").classList.toggle("gallery", !single && view.deck.length > 1);
+  $("viewer").classList.toggle("leaping", view.deck.some((c) => (view.outer ? c.design : designOf(c))?.leap));
   markStory();
   view.cards = single ? [view.deck[index]] : view.deck;
   view.slides = single ? [place()] : view.places;

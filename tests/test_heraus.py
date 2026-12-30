@@ -1,0 +1,97 @@
+# Kartendesigns, aus denen etwas heraustritt (js/leap.js): In der Großansicht steht es über den Rand der Karte hinaus, überall sonst liegt nur das fertige Bild.
+from tests.helfer import *
+
+PAINTED = "() => { const c = document.querySelector('.near canvas.foil'); return c?.height > c?.width; }"
+# Malt eine Karte klein und ohne die App. Liefert, wie sehr sie geneigt anders aussieht als gerade (0 bis 255), wie viele Punkte neben der Karte dabei
+# bedeckt sind und wie sehr sie gerade vom fertigen Bild abweicht
+DRAW = """async ([design, card]) => {
+  const { openLeap } = await import("./js/leap.js"), [w, h] = [288, 416], [x0, y0, cw, ch] = [44, 44, 200, 328], gl = document.createElement("canvas").getContext("webgl2", { antialias: false, depth: false });
+  const leap = openLeap(gl, design, card), into = gl.createFramebuffer();
+  while (!leap.ready && !leap.failed) await new Promise(requestAnimationFrame);
+  if (leap.failed) return leap.why;
+  const paint = (x, y, force) => {
+    const px = new Uint8ClampedArray(w * h * 4), picture = leap.draw(w, h, x, y, 0, force);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, into);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    return px;
+  };
+  const straight = paint(0, 0, 0), turned = paint(8, 12, 1);
+  leap.close();
+  const image = Object.assign(new Image(), { src: `vendor/cards-${design}/klein/${card}.webp` });
+  await image.decode();
+  const g = Object.assign(document.createElement("canvas"), { width: w, height: h }).getContext("2d");
+  g.drawImage(image, x0, y0, cw, ch);
+  const finished = g.getImageData(0, 0, w, h).data;
+  let differ = 0, beside = 0, apart = 0, n = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4;
+    if (x < x0 - 2 || y < y0 - 2 || x > x0 + cw + 2 || y > y0 + ch + 2) { beside += turned[i + 3] > 200; continue; }
+    if (x < x0 + 8 || y < y0 + 8 || x > x0 + cw - 8 || y > y0 + ch - 8) continue;
+    for (const k of [0, 1, 2]) { differ += Math.abs(straight[i + k] - turned[i + k]); apart += Math.abs(straight[i + k] - finished[i + k]); n++; }
+  }
+  return [differ / n, beside, apart / n];
+}"""
+
+
+class Heraus(Browser):
+    def look(self, design, **options):
+        page = self.world.device("Sammlung", **{**DESKTOP, **options})
+        page.loaded = []
+        page.on("request", lambda r: page.loaded.append(r.url) if "js/leap" in r.url else None)
+        run(page, "store.set('owned', ['design:' + given]); store.set('design', given)", design)
+        page.reload()
+        ready(page)
+        return page
+
+    def big(self, page):
+        """Öffnet die Kartensammlung und dort die erste Karte groß"""
+        page.click("#collectionBtn")
+        page.wait_for_selector(".mini")
+        page.wait_for_timeout(600)
+        self.assertEqual(page.loaded, []) # bis hierher kostet es nichts
+        page.locator(".mini").first.click()
+        until(page, PAINTED, seconds=30)
+
+    def leaps_out(self, design, *cards):
+        """Die Leinwand ist größer als die Karte, geneigt tritt etwas über ihren Rand, und gerade gleicht sie dem fertigen Bild"""
+        page = self.look(design, reduced_motion="reduce") # so bewegt sich nichts von selbst
+        self.big(page)
+        wide, card = page.evaluate("() => ['canvas.foil', 'img'].map((q) => document.querySelector(`.near .big-card ${q}`).offsetWidth)")
+        self.assertAlmostEqual(wide / card, 1.44, delta=.02)
+        for card in cards:
+            with self.subTest(card=card):
+                differ, beside, apart = page.evaluate(DRAW, [design, card])
+                self.assertGreater(differ, 8)
+                self.assertGreater(beside, 100)
+                self.assertLess(apart, 9)
+
+    def test_nebuta(self): self.leaps_out("nebuta", "01-hikari", "07-tane", "11-kasu")
+
+    def test_alle_karten(self):
+        """Jede Karte jedes solchen Designs lässt sich zeichnen"""
+        page = self.world.device("Zeichnen", **DESKTOP)
+        missing = page.evaluate("""async () => {
+          const { DESIGNS } = await import("./js/designs.js"), { DECK } = await import("./js/cards.js"), out = [];
+          for (const { id } of DESIGNS.filter((d) => d.leap)) { const deck = (await import(`./js/leap-${id}.js`)).default; for (const c of DECK) if (!deck[c.id]) out.push(`${id} ${c.id}`); }
+          return out;
+        }""")
+        self.assertEqual(missing, [])
+
+    def test_zu_langsam(self):
+        """Schafft ein Gerät nur vier Bilder je Sekunde, bleibt es beim fertigen Kartenbild"""
+        page = self.look("nebuta")
+        page.evaluate("() => { window.requestAnimationFrame = (f) => setTimeout(() => f(performance.now()), 250); }")
+        self.big(page)
+        until(page, "() => document.querySelector('.near canvas.foil').width === 1", seconds=30)
+        self.assertIn("zu langsam", page.evaluate("async () => (await import('./js/log.js')).report()"))
+
+    def test_ohne_server(self):
+        """Wer ein solches Design gewählt hat, kann es auch ohne Netz groß ansehen"""
+        page = self.look("nebuta", workers="allow")
+        until(page, """async () => navigator.serviceWorker.controller && (await Promise.all((await caches.keys()).map(async (n) => (await (await caches.open(n)).keys())
+          .filter((r) => r.url.includes("/cards-nebuta/")).length))).some((n) => n >= 48 * 2)""", seconds=60)
+        page.context.set_offline(True)
+        page.reload()
+        ready(page)
+        self.big(page)

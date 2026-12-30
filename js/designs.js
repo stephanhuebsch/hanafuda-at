@@ -64,6 +64,7 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // room: Hinter der Karte liegt ein Raum, in den man in der Großansicht beim Neigen hineinsieht, s. js/room.js; die Dateien dazu in raum/
 //   Darin steht, was vor dem Fenster ist, in Kartenbreiten: rim der Rahmen, left ein Vorhang, top ein Gitter oder Volant, gold: Der Rahmen sind goldene Wolken.
 //   Dahinter fällt auf den kleinen Bildern, was zur Veredelung „Jahreszeit“ gehört
+// leap: In der Großansicht tritt beim Neigen etwas aus der Karte heraus, auch über ihren Rand, s. js/leap.js
 // by: Urheber und Lizenz, wenn sie verlangt, genannt zu werden; steht auf dem Bild eines geteilten Decks, s. js/deck-share.js
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
 const MANTIA = "Louie Mantia, すけじょ, CC BY-SA 4.0";
@@ -95,6 +96,7 @@ export const DESIGNS = [
   { id: "buehne", group: "besonders", type: "webp", edge: "#241a17", dark: true, room: { rim: .042, left: .215, top: .20 } }, // dieses und die nächsten zeichnet tools/tatebanko/
   { id: "goldwolken", group: "besonders", type: "webp", edge: "#8a5a20", room: { rim: .042, gold: true } },
   { id: "laterne", group: "besonders", type: "webp", edge: "#33231b", dark: true, room: { rim: .042, top: .185 } },
+  { id: "nebuta", group: "besonders", type: "webp", edge: "#17122b", dark: true, leap: true }, // dieses und die nächsten zeichnet tools/leap/ mit js/leap.js
   { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, light: "thread" }, // dieses und die nächsten zeichnet tools/kartendesigns/
   { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, light: "glass" },
   { id: "porzellan", group: "besonders", type: "webp", edge: "#1d2f7d" },
@@ -360,11 +362,11 @@ export const playsOf = (card) => store.get("plays")[card.id] || 0;
 export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (testing() && store.get("testOpen")));
 export const finishOf = (card) => finishesOf(card).find((f) => f.id === store.get("finish")[card.id])?.id;
 function refine(face, card, design, big) {
-  const finish = finishOf(card) || ((design.alive || (design.room && big) || (design.light && (big || design.light === "thread"))) && "plain");
+  const finish = finishOf(card) || ((design.alive || ((design.room || design.leap) && big) || (design.light && (big || design.light === "thread"))) && "plain");
   if (!finish || (finish === "plain" && !canFoil())) return;
   if (!canFoil()) return face.append(el("i", "rim")); // Browser ohne WebGL
   const file = (big) => design.type && cardFile(card, design, big);
-  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, room: big && design.room && deckFile(design, "raum/"), boxed: design.room }));
+  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, room: big && design.room && deckFile(design, "raum/"), leap: big && design.leap && design.id, boxed: design.room }));
 }
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
 export const lookOfCards = () => ({ deck: JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id]), finishes: DECK.map(finishOf) });
@@ -415,6 +417,7 @@ export function renderFace(card, only, big = false, sleeve = only || card.design
   face.style.setProperty("--month", MONTHS[card.month][design.dark ? "bright" : "color"]);
   face.classList.toggle("dunkel", !!design.dark);
   face.classList.toggle("with-room", !!design.room);
+  face.classList.toggle("leaps", !!design.leap && big);
   if (design.type) {
     face.classList.add("design-bild");
     face.style.setProperty("--edge", design.edge);

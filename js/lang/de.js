@@ -51,6 +51,7 @@ export default {
   "design.buehne.name": "Bühne",
   "design.goldwolken.name": "Goldwolken",
   "design.laterne.name": "Laterne",
+  "design.nebuta.name": "Nebuta",
   "design.stickerei.name": "Stickerei",
   "design.buntglas.name": "Buntglas",
   "design.porzellan.name": "Porzellan",

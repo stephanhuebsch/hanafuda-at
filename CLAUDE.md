@@ -165,6 +165,12 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   einmal beim Öffnen. Mit „Bewegung reduzieren“ bewegt sich nichts von selbst. Schafft ein Gerät ihn nicht, etwa ohne Grafikkarte, bleibt es beim Bild (`flatten()` in `js/foil.js`); zum Ansehen in Playwright darum die Grafikkarte
   einschalten (`--use-angle=gl-egl --ignore-gpu-blocklist --enable-gpu`). Bei „Laterne“ steht das Licht selbst im Kasten (Art 3 in `js/room-glsl.js`): Sonne, Mond, Blitz oder ein Schein, und alles
   spiegelt sich im Wasser. Ein neues Deck dieser Art gehört auch in `ROOMS` in `sw.js`, sonst fehlt der Raum offline
+- **Was aus der Karte heraustritt** (Kartendesign „Nebuta“; `leap` in `DESIGNS`): das Gegenstück zum Raum dahinter. In der Großansicht stehen echte Körper vor der Karte, kommen einem beim Neigen entgegen, auch über
+  den Rand, und schwingen nach. `js/leap.js` malt sie und kommt erst, wenn eine solche Karte groß zu sehen ist; `js/leap-glsl.js` ist das Aussehen der Stoffe, `js/leap-draw.js` das Werkzeug zum Zeichnen, `js/leap-<id>.js` das Deck. Es gibt
+  dafür keine Dateien außer den fertigen Bildern: Jede Karte wird beim Öffnen gezeichnet, in 50 bis 250 ms am Computer. Die Leinwand ist dort um `PAD` (`js/foil-glsl.js`, `.leaps` in `style.css`) größer als die Karte; was weiter
+  hinaussteht, wird hart abgeschnitten, darum neue Karten immer nach allen Seiten geneigt ansehen. Was aus dem Bild herauswächst (Äste, Halme), beginnt mit `grown()` hinter dem Rahmen, sonst endet es abgeschnitten in der Luft.
+  Für `js/foil.js` ist es ein Raum wie jeder andere, Veredelungen, `flatten()` und „Bewegung reduzieren“ gelten also auch hier. Damit am iPhone nichts flimmert: keine Muster und Striche, die in der Großansicht feiner als ein Punkt
+  werden, Schatten ohne Zufall. Vollmond gibt es bei „Nebuta“ nur im August und beim Kuckuck, die Sonne nur beim Kranich, damit man die Monate auch klein erkennt
 - **Funkelnde Goldfäden** (Kartendesign „Stickerei“; `light: "thread"` in `DESIGNS`): Wo Goldfaden liegt, ist das Bild um einen Hauch durchsichtig (`SPUR` in `stickerei.py`), sonst sähe
   die App ihn nicht von gelber Seide unterschieden. `threads()` in `js/foil-glsl.js` lässt genau diese Stellen aufblitzen, in der Großansicht immer, am Tisch reihum bei wenigen Karten
 - **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss und ein halb durchsichtiges Bild mit
@@ -259,6 +265,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Bögen auf welcher Karte stehen; `bogen.py` ist das gemeinsame Werkzeug, `karten.py` baut: `python tools/tatebanko/karten.py ORDNER buehne 03 --schau` zeigt den März gerade und geneigt, ohne Monat und ohne `--schau` entsteht
   das fertige Deck. Nur so ein vollständiger Lauf darf nach `vendor/`: Ein Lauf mit einzelnen Monaten schreibt auch die gemeinsamen Dateien in `raum/` neu, und dann fehlt den anderen Karten etwas. Das Bild einer Karte malt derselbe
   Shader wie den Raum, darum gehen sie beim Öffnen ohne Sprung ineinander über. An Wänden endet jede Kulisse, und was hinter etwas weitergeht, muss weit genug gezeichnet sein, sonst sieht man beim Neigen sein Ende. Höchstens 24 Bögen je Karte
+- **Was heraustritt** (`tools/leap/karten.py`) malt die fertigen Bilder dieser Kartendesigns mit demselben Skript wie die App: `python tools/leap/karten.py nebuta 07 --schau BILD.png` zeigt den Juli gerade, geneigt und klein, ohne
+  `--schau` landen die Bilder in `vendor/`. Nach jeder Änderung an `js/leap*.js` neu ausführen, sonst springt das Bild beim Öffnen; `tests/test_heraus.py` vergleicht einzelne Karten. Die Figuren zeichnet jedes Deck selbst, wie überall
 
 ## Server und Veröffentlichen
 
@@ -339,7 +347,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 
 - **`python3 tests/alle.py`** führt alle Tests aus, ein paar Minuten lang (braucht Playwright für Python und Node ab 24); `tests/alle.py schnell` nur die ohne Browser, `tests/alle.py suche konto`
   nur diese Dateien. Geht einer erst beim zweiten Mal durch, steht am Ende, woran er zuerst gescheitert ist: nachgehen, es kann ein Fehler sein, der nur manchmal auftritt. Vor jedem Push alle. Die schnellen laufen auch auf GitHub vor dem Veröffentlichen, und scheitert dort einer, geht nichts online.
-  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/regeln.test.mjs` seltene Stellungen in den Regeln, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Räume hinter den Karten, die Hintergründe, wildes Herumklicken (`test_klicken.py`), der Schutz vor fremdem Code.
+  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/regeln.test.mjs` seltene Stellungen in den Regeln, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Räume hinter den Karten, was aus ihnen heraustritt, die Hintergründe, wildes Herumklicken (`test_klicken.py`), der Schutz vor fremdem Code.
 - **Neuer Test:** Jeder bekommt einen eigenen Server mit leerer Datenbank (`tests/helfer.py`). Mit `until()` auf etwas warten, nie eine feste Zeit, außer eine Bewegung hat kein Ende, das man
   sehen kann. Wer einen Fehler behebt, schreibt zuerst den Test, der ihn zeigt.
 - Im Hauptordner `python3 -m http.server 8000` starten und `http://localhost:8000/` öffnen. Über `file://` läuft die App nicht.

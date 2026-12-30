@@ -51,6 +51,7 @@ export default {
   "design.buehne.name": "Paper Stage",
   "design.goldwolken.name": "Golden Clouds",
   "design.laterne.name": "Lantern",
+  "design.nebuta.name": "Nebuta",
   "design.stickerei.name": "Embroidery",
   "design.buntglas.name": "Stained Glass",
   "design.porzellan.name": "Porcelain",

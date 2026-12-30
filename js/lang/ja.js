@@ -49,6 +49,7 @@ export default {
   "design.buehne.name": "舞台",
   "design.goldwolken.name": "金雲",
   "design.laterne.name": "行灯",
+  "design.nebuta.name": "ねぶた",
   "design.stickerei.name": "刺繍",
   "design.buntglas.name": "ステンドグラス",
   "design.porzellan.name": "磁器",

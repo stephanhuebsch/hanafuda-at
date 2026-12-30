@@ -6,6 +6,7 @@
 // wandern Glanz und Farben beim Neigen so wie bei einer echten Folie. Jede Veredelung ist eine Funktion design(); sie liefert
 // Farbe und Deckkraft. Das Kartenbild liegt über der Folie, die Linien der Zeichnung bleiben deshalb scharf und dunkel.
 export const EYE = 2.7; // so weit ist das Auge von der Karte weg, in Kartenbreiten
+export const PAD = .22; // so weit darf bei den Designs mit leap etwas über die Karte ragen, ringsum, in Kartenbreiten. Dieselbe Zahl steht bei .leaps in style.css
 // Wo das Auge steht, in den Achsen der Karte, wenn sie um so viel Grad geneigt ist wie in rotateX() und rotateY(). So rechnet auch der Raum
 export function eyeAt(turnX, turnY) {
   const a = turnX * Math.PI / 180, b = turnY * Math.PI / 180;
@@ -13,16 +14,18 @@ export function eyeAt(turnX, turnY) {
 }
 
 export const VERTEX = `#version 300 es
-in vec2 at; out vec2 uv; void main() { uv = vec2(at.x, 1. - at.y); gl_Position = vec4(at * 2. - 1., 0, 1); }`;
+in vec2 at; out vec2 uv; uniform vec2 pad; void main() { uv = vec2(at.x, 1. - at.y) * (1. + 2. * pad) - pad; gl_Position = vec4(at * 2. - 1., 0, 1); }`;
 
 const COMMON = `#version 300 es
 precision highp float; precision highp int;
-in vec2 uv;                 // 0..1, y nach unten
+in vec2 uv;                 // auf der Karte 0..1, y nach unten; tritt etwas aus ihr heraus (js/leap.js), auch darüber hinaus
 out vec4 result;
 uniform sampler2D art;      // das Kartenbild
 uniform vec2 tilt;          // Neigung im Bogenmaß: nach rechts, nach unten
 uniform float seed;         // je Karte anders
-uniform bool opened;         // das Bild zeigt den Raum hinter der Karte (js/room.js)
+uniform bool opened;         // das Bild zeigt den Raum hinter der Karte (js/room.js) oder was aus ihr heraustritt (js/leap.js)
+uniform vec2 pad, held;     // so weit reicht das, was gemalt wird, und das Bild art über die Karte hinaus
+uniform float outside;      // wie viel man davon neben der Karte sieht, 0 bis 1
 uniform float px;           // Größe eines Bildpunkts
 uniform vec4 zone[64];      // Bewegungen im animierten Design, je vier Vektoren, s. pose() in js/alive.js
 uniform int zones;          // wie viele
@@ -38,6 +41,8 @@ float hash(vec2 q) { q = fract(q * vec2(123.34, 456.21)); q += dot(q, q + 45.32)
 vec2 hash2(vec2 q) { return vec2(hash(q), hash(q + 17.17)); }
 float noise(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 vec2 dir(float a) { return vec2(cos(a), sin(a)); }
+vec2 onArt(vec2 at) { return (at + held) / (1. + 2. * held); }
+float inCard(vec2 at) { vec2 q = abs(vec2(at.x - .5, (at.y - .5) * TALL)) - vec2(.45, TALL * .5 - .05); float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .05; return clamp(.5 - d / fwidth(d), 0., 1.); }
 
 // Welche Stelle des Bildes hier zu sehen ist: macht die Bewegungen rückwärts, die äußerste zuerst. Am Rahmen steht alles still
 vec2 live(vec2 at) {
@@ -68,7 +73,7 @@ vec2 live(vec2 at) {
   return vec2(c.x, c.y / TALL);
 }
 vec3 picture(vec2 at) {
-  vec3 c = texture(art, at).rgb;
+  vec4 k = texture(art, onArt(at)); vec3 c = held.x > 0. ? k.rgb / max(k.a, .004) : k.rgb;
   return flash > 0. ? mix(c, vec3(1., .95, .62), flash * .8 * smoothstep(.25, .6, c.r - c.b)) : c;
 }
 
@@ -166,7 +171,10 @@ const MAIN = `
 void main() {${PLACE}
   vec4 c = design();
   if (zones > 0 || opened || lamp + thread > 0.) c = vec4(mix(lit(picture(src), src), c.rgb, c.a), 1.); // sonst sähe man zwischen dem Goldstaub das unbewegte Bild
-  c.rgb = clamp(c.rgb, 0., 1.); result = vec4(c.rgb * c.a, c.a);
+  c.rgb = clamp(c.rgb, 0., 1.);
+  if (held.x > 0.) { float a = texture(art, onArt(src)).a; c.rgb = mix(picture(src), c.rgb, smoothstep(.5, .9, a)); c.a *= a; } // Schatten neben der Karte bleiben Schatten
+  if (pad.x > 0.) c.a *= mix(outside, 1., inCard(uv));
+  result = vec4(c.rgb * c.a, c.a);
 }`;
 // Ein Hauch Lack über der ganzen Karte
 const GLOSS = "vec3 gloss(vec3 c) { return mix(c, vec3(1), .10 * pow(max(dot(reflect(-L, vec3(0, 0, 1)), V), 0.), 30.)); }\n";
@@ -244,7 +252,7 @@ vec4 design() {
 
 // ---- Goldlack: Blasses wird Blattgold, Kräftiges bleibt als Email stehen, Dunkles wird Lack, wie beim Maki-e
 const LACQUER = `${UNDER}
-float light(vec2 at, float lod) { return lum(textureLod(art, at, lod).rgb); }
+float light(vec2 at, float lod) { return lum(textureLod(art, onArt(at), lod).rgb); }
 vec2 slope(vec2 at, float r, float lod) { return vec2(light(at + vec2(r, 0), lod) - light(at - vec2(r, 0), lod), light(at + vec2(0, r / TALL), lod) - light(at - vec2(0, r / TALL), lod)); }
 vec4 design() {
   vec3 c = art_(); float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), sat = (hi - lo) / max(hi, .2), l = lum(c);
@@ -411,11 +419,11 @@ void main() {${PLACE}
   if (kind == 0) { result = vec4(vec3(1., .92, .80) * a.a * vec3(.20, .24, .22)[which], 0.); return; }
   if (kind == 1) { a.a *= which == 2 ? .94 : 1.; if (!glowing()) a.rgb = gloss(a.rgb); }
   else {
-    vec2 at0 = p - vec2(pane.x - .046 * p.y * step(.001, pane.x), pane.y), b = min(p, vec2(1., TALL) - p); vec3 near = textureLod(art, src, .8).rgb;
+    vec2 at0 = p - vec2(pane.x - .046 * p.y * step(.001, pane.x), pane.y), b = min(p, vec2(1., TALL) - p); vec3 near = textureLod(art, onArt(src), .8).rgb;
     float gilt = pane.z * smoothstep(.16, .30, near.r - near.b) * smoothstep(.12, .24, near.g - near.b) * max(step(b.x, .085), step(b.y, .22));
     a.a *= smoothstep(edge, edge + .004, inside()) * smoothstep(.0, .008, min(at0.x, at0.y)) * (1. - gilt) * front;
     if (glowing()) a.rgb = season(a.rgb) - season(vec3(0));
-    else a.rgb = gloss(season(a.rgb * mix(.50, 1.05, smoothstep(.0, .5, lum(textureLod(art, src, 5.).rgb))))); // nicht heller als die Karte dort
+    else a.rgb = gloss(season(a.rgb * mix(.50, 1.05, smoothstep(.0, .5, lum(textureLod(art, onArt(src), 5.).rgb))))); // nicht heller als die Karte dort
   }
   result = vec4(clamp(a.rgb, 0., 1.) * a.a, a.a);
 }`;

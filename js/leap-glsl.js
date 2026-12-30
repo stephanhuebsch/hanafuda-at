@@ -1,0 +1,121 @@
+// Woraus die Körper bestehen, die in der Großansicht aus der Karte heraustreten (js/leap.js), als Shader (GLSL): Papier mit Lampe dahinter, Seide, Krepp, Blech, Gold.
+//
+// Gerechnet wird in den Achsen der Karte, eine Kartenbreite ist 1: Ursprung in ihrer Mitte, x nach rechts, y nach oben, z zum Auge. Gemalt wird alles so, wie
+// man es vom Auge aus durch die Ebene der Karte sieht; das Neigen der Ebene selbst macht der Browser. Die Lampe steht im Raum still.
+//
+// Damit beim Neigen nichts flimmert: Kein Muster ist feiner als ein Bildpunkt. Was feiner wird, blendet aus (fwidth), auch Glanz auf engen Rundungen, und
+// Schatten haben überall dieselben Stützpunkte statt Zufall
+import { EYE } from "./foil-glsl.js";
+export { EYE };
+export const REACH = 1.36, DEEP = 1.6; // so weit reicht der Schattenwurf seitlich und in die Tiefe
+const f = (n) => n.toFixed(4);
+
+export const VERTEX = `#version 300 es
+layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv;
+layout(location=3) in vec4 r0; layout(location=4) in vec4 r1; layout(location=5) in vec4 r2; layout(location=6) in vec4 tint; layout(location=7) in vec4 more;
+uniform mat3 turn, sunny; uniform vec3 eye; uniform vec2 half_; uniform float rise, pop; uniform int pass; // 0: malen, 1: Schatten werfen, 2: der Tisch
+out vec3 w, vn; out vec2 at; out vec4 col, ext;
+void main() {
+  at = uv; col = tint; ext = more;
+  vec4 q = vec4(p, 1.); w = vec3(dot(r0, q), dot(r1, q), dot(r2, q)); vn = vec3(dot(r0.xyz, n), dot(r1.xyz, n), dot(r2.xyz, n));
+  if (pass == 2) { w = w * turn; vn = vec3(0, 0, 1) * turn; }      // der Tisch neigt sich nicht mit
+  else { if (w.z > 0.) w.z *= rise; vn.z /= max(rise, .05); w.z += more.x * pop; w.xy *= (${f(EYE)} - w.z) / ${f(EYE)}; } // ungeneigt sitzt alles dort, wo es gezeichnet wurde
+  if (pass == 1) { vec3 s = w * sunny; gl_Position = vec4(s.xy / ${f(REACH)}, -s.z / ${f(DEEP)}, 1.); return; }
+  float d = eye.z - w.z; vec2 at0 = (w.xy * eye.z - eye.xy * w.z) / half_;
+  gl_Position = vec4(at0.x, -at0.y, 5.6 / 3.6 * d - 2. * 4.6 / 3.6, d);
+}`;
+
+export const SHADE = `#version 300 es
+precision highp float; in vec2 at; in vec3 w; uniform sampler2D tex; uniform bool hasTex; out vec4 o;
+void main() { if (w.z < 0. && (abs(w.x) > .47 || abs(w.y) > .79)) discard; // neben dem Fenster: Dahinter wirft nichts Schatten auf den Tisch
+  if (hasTex && texture(tex, at).a < .5) discard; o = vec4(1); }`;
+
+const COMMON = `#version 300 es
+precision highp float; precision highp int; precision highp sampler2DShadow;
+in vec3 w, vn; in vec2 at; in vec4 col, ext; out vec4 result;
+uniform mat3 turn, sunny; uniform bool hasTex, windowed; uniform sampler2D tex; uniform sampler2DShadow open, broad, rough;
+uniform vec3 eye, night, sun; uniform vec4 win; uniform float winR, gloss, glow, fade, soft;
+const float FRONT = LIGHTZ;                                         // so viel Licht bekommt, was genau nach vorn sieht
+float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+float grain(vec2 p) { vec2 k = fwidth(p); return (noise(p) - .5) * smoothstep(.55, .22, max(k.x, k.y)); } // −.5 bis .5, und nichts mehr, wo es zu fein würde
+// Wie viel Licht ankommt: Je weiter weg das ist, was im Weg steht, desto weicher sein Schatten. Dafür gibt es den Blick der Lampe dreimal: fein für scharfe Ränder, grob
+// für weiche, in denen beim feinen zwischen den Stützpunkten Stufen stehen blieben, und ganz grob dafür, wie weit weg es ist
+float covered(vec2 c, float z) { // wie viel ringsum näher an der Lampe ist als z
+  float o = texture(rough, vec3(c, z)); for (int i = 0; i < 4; i++) { float t = float(i) * 1.5708 + .6; o += texture(rough, vec3(c + .026 * vec2(cos(t), sin(t)), z)); } return 1. - o * .2;
+}
+float light(vec3 x, vec3 n) {
+  vec3 s = (x + n * .007) * sunny; vec2 c = s.xy / ${f(REACH)} * .5 + .5; float z = -s.z / ${f(DEEP)} * .5 + .5 - .0010, k = covered(c, z - .010);
+  if (k < .004) return 1.;
+  float gap = .010 + (covered(c, z - .036) * .030 + covered(c, z - .080) * .050 + covered(c, z - .140) * .070) / k, wide = clamp(gap * .20 * soft, .0011, .034), o = 0., far = smoothstep(.004, .011, wide);
+  if (far < 1.) { float a = 0.; for (int i = 0; i < 9; i++) { float r = sqrt((float(i) + .5) / 9.) * min(wide, .010), t = float(i) * 2.39996 + 1.; a += texture(open, vec3(c + r * vec2(cos(t), sin(t)), z)); } o += a / 9. * (1. - far); }
+  if (far > 0.) { float a = 0.; for (int i = 0; i < TAPS; i++) { float r = sqrt((float(i) + .5) / float(TAPS)) * max(wide, .008), t = float(i) * 2.39996 + 1.; a += texture(broad, vec3(c + r * vec2(cos(t), sin(t)), z - gap * .4)); } o += a / float(TAPS) * far; }
+  return mix(1., o, smoothstep(.004, .03, k));
+}
+// Was hinter der Karte liegt, sieht man nur durch ihr Fenster
+float through() {
+  if (!windowed || w.z >= 0.) return fade;
+  vec3 q = eye + (w - eye) * eye.z / (eye.z - w.z); vec2 k = abs(q.xy - (win.xy + win.zw) * .5) - (win.zw - win.xy) * .5 + winR;
+  float d = length(max(k, 0.)) + min(max(k.x, k.y), 0.) - winR; return fade * clamp(.5 - d / fwidth(d), 0., 1.);
+}
+void done(vec3 o, float a) { result = vec4(clamp(o, 0., 1.) * a, a); }
+`;
+// Was fast jeder Stoff braucht: l zur Lampe, v zum Auge, s Licht oder Schatten, away: wie sehr die Fläche wegsieht, tight: wie eng sie gekrümmt ist (0 flach, 1 zu fein für Glanz)
+const PLACE = `
+  vec3 l = sunny[2], v = normalize(eye - w), n = normalize(vn); if (dot(n, v) < 0.) n = -n;
+  float s = light(w, n), lam = clamp(dot(n, l), 0., 1.), away = 1. - clamp(dot(n, v), 0., 1.), tight = smoothstep(.12, .75, length(fwidth(n)));
+  vec3 h = normalize(l + v), ref = turn * reflect(-v, n);`;
+const INK = `
+  vec4 c = hasTex ? texture(tex, at) : vec4(1); if (c.a < .004) discard;
+  float seen = through(); if (seen < .003) discard;
+  vec3 base = c.rgb / c.a * col.rgb;`;
+
+const KINDS = {
+  // Gemalt: von vorn und im Licht genau die Farbe, die aufgetragen wurde; glow: Sie leuchtet selbst
+  paint: `void main() {${INK}${PLACE}
+  vec3 o = base * mix(night, sun, s * min(lam / FRONT, 1.16)) + base * glow;
+  o += gloss * vec3(1., .96, .9) * (pow(smoothstep(.30, .0, abs(ref.x * .62 + ref.y * .78 - .10)), 2.) * .55 + pow(max(dot(n, h), 0.), 60.) * .5) * s * (1. - tight);
+  done(o, c.a * seen * col.a);
+}`,
+  // Seide: glänzt quer zum Faden, Schatten bleiben satt. ext.y: ein gefaltetes Blatt, dann ist es zur Blütenmitte hin dunkler
+  silk: `void main() {${PLACE}
+  vec3 base = pow(col.rgb, vec3(2.2)); float wrap = clamp((dot(n, l) + .35) / 1.35, 0., 1.), ao = 1.;
+  if (ext.y > 0.) { ao = mix(.30, 1., smoothstep(.0, .62, at.x)) * mix(.62, 1., smoothstep(.0, .9, abs(at.y) * 1.6 + at.x * .35)); ao *= 1. - .42 * smoothstep(.045, .0, abs(at.y)) * smoothstep(.72, .30, at.x); }
+  vec3 t = normalize(cross(n, vec3(.3, 1., .1))); float th = dot(t, h), sheen = (pow(max(1. - th * th, 0.), 16.) * .22 + pow(away, 2.6) * .34) * (1. - tight);
+  float weave = 1. + .10 * grain(at * vec2(46., 150.)) * step(.5, ext.y);
+  vec3 o = base * (pow(sun, vec3(2.2)) * 1.02 * s * wrap / .86 + pow(night, vec3(2.2)) * (.82 + .19 * n.y)) * ao * weave + (base * .55 + .11) * sheen * (s * .85 + .15) * ao;
+  done(pow(clamp(o, 0., 1.), vec3(1. / 2.2)), 1.);
+}`,
+  // Krepp, bedruckt: matt, mit feinen Knitterfalten
+  cloth: `void main() {${INK}${PLACE}
+  base = pow(base, vec3(2.2)); float crepe = 1. + gloss * (.16 * grain(at * vec2(150., 120.)) + .12 * grain(at * vec2(64., 60.) + 9.));
+  float lit = pow(clamp((dot(n, l) + .10) / 1.10, 0., 1.) / .80, 1.5) * crepe; vec3 t = normalize(cross(n, vec3(1., .2, .0))); float th = dot(t, h);
+  vec3 o = base * (pow(sun, vec3(2.2)) * s * lit * .84 + pow(night, vec3(2.2)) * .62) + (base * .5 + .05) * (pow(max(1. - th * th, 0.), 20.) * .16 * s + pow(away, 3.) * .3 * (1. - tight));
+  done(pow(clamp(o, 0., 1.), vec3(1. / 2.2)), c.a * seen * col.a);
+}`,
+  // Lackiertes Blech: weicher Schimmer von einer großen, matten Lampe, keine harten Spiegelungen. ext.y: blankes Metall
+  tin: `void main() {${INK}${PLACE}
+  vec2 k = (ref.xy - vec2(-.30, .40)) / vec2(.46, .40); float lamp = exp(-dot(k, k) * 1.5) * (1. - .8 * tight), fres = .03 + .42 * pow(away, 3.2) * (1. - tight);
+  vec3 room = mix(vec3(.66, .72, .78), vec3(.32, .26, .24), smoothstep(.35, -.75, ref.y));
+  vec3 o = base * mix(night, sun, s * clamp(lam / FRONT, 0., 1.2)) * (1. - fres * .5) + room * fres * (.45 + .55 * s) + vec3(1., .97, .92) * lamp * .17 * gloss * (.35 + .65 * s);
+  if (ext.y > 0.) o = mix(o, (mix(base * .34, base * 1.10, smoothstep(-.55, .80, ref.y - ref.x * .3)) + room * .14 + lamp * .42) * (.45 + .55 * s), ext.y);
+  done(o + base * glow, c.a * seen * col.a);
+}`,
+  // Gold: hat keine eigene Farbe, es färbt, was sich darin spiegelt
+  gold: `void main() {${INK}${PLACE}
+  float a = ref.x * .8 + ref.y * .9 + ext.y, k = fwidth(a), band = .46 + .34 * sin(a * 5.2) * exp(-k * k * 14.) + .20 * sin(a * 11. + 1.3) * exp(-k * k * 60.);
+  vec3 o = mix(base * base * .46, base, smoothstep(.0, .75, band)) + vec3(1., .95, .82) * pow(smoothstep(.62, 1.02, band), 2.) * .55;
+  done(o * mix(.42, 1., s * .9 + .1), c.a * seen * col.a);
+}`,
+  // Reines Licht, wird addiert
+  glow: `void main() {${INK}
+  result = vec4(base * c.a * seen * col.a, 0.);
+}`,
+  // Der Schatten auf dem Tisch, nur neben der Karte
+  table: `void main() {
+  vec3 q = eye + (w - eye) * eye.z / (eye.z - w.z); if (abs(q.x) < .485 && abs(q.y) < .80) discard;
+  float s = light(w, normalize(vn)), far = max(abs(q.x) / .72, abs(q.y) / 1.03); result = vec4(0., 0., 0., (1. - s) * .46 * smoothstep(1., .62, far) * fade);
+}`,
+};
+// taps: so viele Stützpunkte hat ein Schatten · front: LIGHT[2] in js/leap.js
+export const fragment = (kind, taps, front) => COMMON.replace("LIGHTZ", f(front)).replaceAll("TAPS", String(taps)) + KINDS[kind];

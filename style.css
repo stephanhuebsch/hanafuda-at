@@ -425,6 +425,11 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .foil { width: 100%; height: 100%; }
 .design-schrift:has(> :is(.foil, .rim)) { overflow: visible; } /* sie haben selbst einen Rand, die Folie liegt darüber */
 .design-schrift > .foil { inset: calc(var(--w) * -.055); width: var(--w); height: calc(100% + var(--w) * .11); }
+/* Aus diesen Karten tritt in der Großansicht etwas heraus, auch über ihren Rand (js/leap.js): Die Leinwand ist ringsum um PAD aus js/foil-glsl.js größer. Abgenutzt sind sie dort
+   ohne den abgegriffenen Umriss, er schnitte alles ab, was heraussteht */
+.leaps { overflow: visible; }
+.leaps img { border-radius: inherit; }
+.leaps > .foil { inset: calc(var(--w) * -.22); width: calc(var(--w) * 1.44); height: calc(var(--w) * 2.07867); border-radius: 0; }
 .rim { border: calc(var(--w) * .056) solid; border-image: linear-gradient(128deg, #a87423, #f7e09a 14%, #c08a2c 30%, #fff6cf 46%, #cf9c3b 58%, #8f5f18 74%, #f3d684 88%, #a87423) 1; }
 .design-schrift > .rim { inset: calc(var(--w) * -.055); }
 .back-gold { background: url("vendor/cards-gold/rueckseite.webp") center / 100% 100%, var(--edge); }
@@ -439,6 +444,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Abgenutzte Karten (Schalter in den Einstellungen, s. fray() in js/designs.js): --worn ist der abgegriffene Umriss, --marks alles,
    was man auf der Karte sieht: Abrieb, Schmutz, Kratzer, Knicke; --flip spiegelt es passend zum Umriss */
 [data-worn] .face { overflow: visible; -webkit-mask: var(--worn) 0 0 / 100% 100%; mask: var(--worn) 0 0 / 100% 100%; }
+[data-worn] .leaps { -webkit-mask: none; mask: none; }
 [data-worn] .face::after { content: ""; position: absolute; inset: 0; scale: var(--flip, 1); border-radius: 0; background: linear-gradient(var(--dim, transparent) 0 0), var(--marks) 0 0 / 100% 100%; pointer-events: none; }
 [data-worn] :is(.design-schrift, .back-schrift-schwarz)::after { inset: calc(var(--w) * -.055); } /* auch über ihren Rand */
 /* Schatten und Markierung richten sich nach dem Rechteck der Karte: an den abgestoßenen Ecken etwas runder */
@@ -1111,8 +1117,10 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 
 /* ---------- Großansicht und Galerie ---------- */
 /* --w: so groß, dass X, Karte und Beschriftung untereinander passen; --label ist die Höhe der Beschriftung */
-.viewer { --more: 0px; --label: 158px; --most: 460px; --w: min(84vw, var(--most), (100dvh - var(--safe-t) - var(--safe-b) - 80px - var(--label) - var(--more)) / 1.63867); --foot: calc(var(--safe-b) + var(--label) + var(--more)); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--light); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.viewer { --more: 0px; --label: 158px; --most: 460px; --widest: 84vw; --w: min(var(--widest), var(--most), (100dvh - var(--safe-t) - var(--safe-b) - 80px - var(--label) - var(--more)) / 1.63867); --foot: calc(var(--safe-b) + var(--label) + var(--more)); position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: var(--light); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .viewer.with-finish { --more: 44px; }
+.viewer.leaping { --widest: 76vw; } /* links und rechts Platz für das, was aus der Karte heraustritt */
+.viewer.leaping .slide.near { position: relative; z-index: 1; } /* und über den Nachbarkarten */
 .viewer[open] { display: grid; grid-template: calc(var(--safe-t) + 60px) minmax(0, 1fr) var(--foot) / 100%; }
 .viewer-bg { position: fixed; inset: 0; }
 .viewer-close { position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); right: calc(var(--safe-r) + 8px); }
@@ -1128,6 +1136,7 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 .big-card.turning, .turns > .big-card { transform-style: preserve-3d; }
 .big-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at var(--shine-x, 50%) var(--shine-y, 50%), rgb(255 255 255 / .38), transparent 60%); box-shadow: var(--soft-edge); opacity: var(--shine, 0); will-change: opacity; }
 .big-card:has(.with-room)::after { opacity: calc(var(--shine, 0) * .4); } /* sonst läge Dunst vor dem Raum hinter der Karte */
+.big-card:has(.leaps)::after { content: none; } /* hier glänzt, was heraussteht, selbst */
 .viewer-cover { position: fixed; z-index: 1; pointer-events: none; }
 .viewer-fly { position: fixed; z-index: 1; top: 0; left: 0; pointer-events: none; } /* fliegt vom Cover-Flow zurück ins Raster, s. flyToGrid() */
 /* Im Flug hat die Karte zwei Schatten, den großen und den von ihrem Platz (am Tisch ein Bild), s. shades() in js/flight.js */
