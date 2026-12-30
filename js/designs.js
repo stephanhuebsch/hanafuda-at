@@ -96,8 +96,9 @@ export const DESIGNS = [
   { id: "buehne", group: "besonders", type: "webp", edge: "#241a17", dark: true, room: { rim: .042, left: .215, top: .20 } }, // dieses und die nächsten zeichnet tools/tatebanko/
   { id: "goldwolken", group: "besonders", type: "webp", edge: "#8a5a20", room: { rim: .042, gold: true } },
   { id: "laterne", group: "besonders", type: "webp", edge: "#33231b", dark: true, room: { rim: .042, top: .185 } },
-  { id: "nebuta", group: "besonders", type: "webp", edge: "#17122b", dark: true, leap: true },
-  { id: "blech", group: "besonders", type: "webp", edge: "#c8452e", leap: true }, // dieses und die nächsten zeichnet tools/leap/ mit js/leap.js
+  { id: "nebuta", group: "besonders", type: "webp", edge: "#17122b", dark: true, leap: true }, // dieses und die nächsten zeichnet tools/leap/ mit js/leap.js
+  { id: "blech", group: "besonders", type: "webp", edge: "#c8452e", leap: true },
+  { id: "kanzashi", group: "besonders", type: "webp", edge: "#7a1f2b", leap: true },
   { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, light: "thread" }, // dieses und die nächsten zeichnet tools/kartendesigns/
   { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, light: "glass" },
   { id: "porzellan", group: "besonders", type: "webp", edge: "#1d2f7d" },

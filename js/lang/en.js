@@ -53,6 +53,7 @@ export default {
   "design.laterne.name": "Lantern",
   "design.nebuta.name": "Nebuta",
   "design.blech.name": "Tin Toy",
+  "design.kanzashi.name": "Kanzashi",
   "design.stickerei.name": "Embroidery",
   "design.buntglas.name": "Stained Glass",
   "design.porzellan.name": "Porcelain",

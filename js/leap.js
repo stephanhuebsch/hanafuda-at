@@ -11,7 +11,7 @@
 // Zurück gibt sie { night, sun, win, winR, soft }: Farbe von Schatten und Licht, das Fenster in Zeichenmaßen, seine runden Ecken, wie weich Schatten sind.
 import { cross, H, norm, ort, place, TALL, W } from "./leap-draw.js";
 import { eyeAt, PAD } from "./foil-glsl.js";
-import { fragment, SHADE, VERTEX } from "./leap-glsl.js";
+import { fragment, SHADE, VERTEX, MILD } from "./leap-glsl.js";
 
 export const REST = .30;       // so weit steht alles schon heraus, wenn die Karte gerade liegt; so zeigen es auch die fertigen Bilder
 const MOST = 14;               // Grad Neigung, bei denen alles ganz heraustritt, s. TILT in js/viewer.js
@@ -46,7 +46,7 @@ function kitOf(gl) {
 function program(gl, kit, id) {
   if (kit.programs.has(id)) return kit.programs.get(id);
   const p = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, id === "shade" ? SHADE : fragment(id, 14, LIGHT[2])]]) {
+  for (const [type, source] of [[gl.VERTEX_SHADER, id === "mild" ? MILD[0] : VERTEX], [gl.FRAGMENT_SHADER, id === "mild" ? MILD[1] : id === "shade" ? SHADE : fragment(id, 14, LIGHT[2])]]) {
     const s = gl.createShader(type);
     gl.shaderSource(s, source);
     gl.compileShader(s);
@@ -80,11 +80,32 @@ function surface(gl, kit, w, h) {
   for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, wrap, gl.CLAMP_TO_EDGE);
   gl.bindFramebuffer(gl.FRAMEBUFFER, kit.one);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, kit.picture, 0);
+  Object.assign(kit, { mild: gl.createFramebuffer(), smoothed: null });
+}
+// Dasselbe Bild noch einmal, um far Bildpunkte geglättet
+function mild(gl, kit, w, h, far) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, kit.mild);
+  if (!kit.smoothed) {
+    kit.smoothed = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, kit.smoothed);
+    gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    for (const wrap of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, wrap, gl.CLAMP_TO_EDGE);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, kit.smoothed, 0);
+  }
+  const { p, at } = kit.programs.get("mild");
+  gl.useProgram(p);
+  gl.bindTexture(gl.TEXTURE_2D, kit.picture);
+  gl.uniform1i(at.tex, 0); gl.uniform2f(at.far, far / w, far / h);
+  gl.viewport(0, 0, w, h);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  return kit.smoothed;
 }
 function drop(gl, kit) {
   if (!kit.w) return;
   kit.buffers.forEach((b) => gl.deleteRenderbuffer(b));
-  gl.deleteFramebuffer(kit.many); gl.deleteFramebuffer(kit.one); gl.deleteTexture(kit.picture);
+  for (const f of [kit.many, kit.one, kit.mild]) gl.deleteFramebuffer(f);
+  gl.deleteTexture(kit.picture); gl.deleteTexture(kit.smoothed);
   kit.w = kit.h = 0;
 }
 
@@ -156,7 +177,7 @@ export function openLeap(gl, design, card) {
   };
   (async () => {
     const { default: deck } = await import(`./leap-${design}.js`);
-    const wait = [program(gl, kit, "shade"), program(gl, kit, "table")]; // fangen schon an zu übersetzen
+    const wait = [program(gl, kit, "shade"), program(gl, kit, "table"), program(gl, kit, "mild")]; // fangen schon an zu übersetzen
     const make = deck[card]();
     let start = performance.now();
     for (;;) {
@@ -233,6 +254,7 @@ function paint(gl, kit, look, items, { w, h, turnX, turnY, pop, time, swing }) {
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, kit.many); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, kit.one);
   gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
   gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.DEPTH_ATTACHMENT]);
+  const far = Math.min(Math.max((w - 650) / 700, 0), .5), picture = far ? mild(gl, kit, w, h, far) : kit.picture; // grobe Bildschirme bleiben scharf
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  return kit.picture;
+  return picture;
 }

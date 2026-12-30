@@ -51,6 +51,7 @@ export default {
   "design.laterne.name": "行灯",
   "design.nebuta.name": "ねぶた",
   "design.blech.name": "ブリキ",
+  "design.kanzashi.name": "かんざし",
   "design.stickerei.name": "刺繍",
   "design.buntglas.name": "ステンドグラス",
   "design.porzellan.name": "磁器",

@@ -38,6 +38,8 @@ uniform vec3 eye, night, sun; uniform vec4 win; uniform float winR, gloss, glow,
 const float FRONT = LIGHTZ;                                         // so viel Licht bekommt, was genau nach vorn sieht
 float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
 float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+// Wohin die Fläche schaut. Welche Seite man sieht, sagt das Dreieck: Nach der gerundeten Richtung vn gerechnet, klappte sie an gewölbten Rändern um, und dort stünden dunkle Punkte
+vec3 facing(vec3 v) { vec3 n = normalize(vn), g = cross(dFdx(w), dFdy(w)); if (dot(n, g) * dot(g, v) < 0.) n = -n; return normalize(n - v * min(dot(n, v), 0.)); }
 float grain(vec2 p) { vec2 k = fwidth(p); return (noise(p) - .5) * smoothstep(.55, .22, max(k.x, k.y)); } // −.5 bis .5, und nichts mehr, wo es zu fein würde
 // Wie viel Licht ankommt: Je weiter weg das ist, was im Weg steht, desto weicher sein Schatten. Dafür gibt es den Blick der Lampe dreimal: fein für scharfe Ränder, grob
 // für weiche, in denen beim feinen zwischen den Stützpunkten Stufen stehen blieben, und ganz grob dafür, wie weit weg es ist
@@ -62,7 +64,7 @@ void done(vec3 o, float a) { result = vec4(clamp(o, 0., 1.) * a, a); }
 `;
 // Was fast jeder Stoff braucht: l zur Lampe, v zum Auge, s Licht oder Schatten, away: wie sehr die Fläche wegsieht, tight: wie eng sie gekrümmt ist (0 flach, 1 zu fein für Glanz)
 const PLACE = `
-  vec3 l = sunny[2], v = normalize(eye - w), n = normalize(vn); if (dot(n, v) < 0.) n = -n;
+  vec3 l = sunny[2], v = normalize(eye - w), n = facing(v);
   float s = light(w, n), lam = clamp(dot(n, l), 0., 1.), away = 1. - clamp(dot(n, v), 0., 1.), tight = smoothstep(.12, .75, length(fwidth(n)));
   vec3 h = normalize(l + v), ref = turn * reflect(-v, n);`;
 const INK = `
@@ -77,11 +79,11 @@ const KINDS = {
   o += gloss * vec3(1., .96, .9) * (pow(smoothstep(.30, .0, abs(ref.x * .62 + ref.y * .78 - .10)), 2.) * .55 + pow(max(dot(n, h), 0.), 60.) * .5) * s * (1. - tight);
   done(o, c.a * seen * col.a);
 }`,
-  // Seide: glänzt quer zum Faden, Schatten bleiben satt. ext.y: ein gefaltetes Blatt, dann ist es zur Blütenmitte hin dunkler
+  // Seide: glänzt quer zum Faden, Schatten bleiben satt. ext.y: wie sehr es ein gefaltetes Blatt ist, das zur Blütenmitte hin dunkler wird
   silk: `void main() {${PLACE}
   vec3 base = pow(col.rgb, vec3(2.2)); float wrap = clamp((dot(n, l) + .35) / 1.35, 0., 1.), ao = 1.;
-  if (ext.y > 0.) { ao = mix(.30, 1., smoothstep(.0, .62, at.x)) * mix(.62, 1., smoothstep(.0, .9, abs(at.y) * 1.6 + at.x * .35)); ao *= 1. - .42 * smoothstep(.045, .0, abs(at.y)) * smoothstep(.72, .30, at.x); }
-  vec3 t = normalize(cross(n, vec3(.3, 1., .1))); float th = dot(t, h), sheen = (pow(max(1. - th * th, 0.), 16.) * .22 + pow(away, 2.6) * .34) * (1. - tight);
+  if (ext.y > 0.) { ao = mix(.40, 1., smoothstep(.0, .62, at.x)) * mix(.68, 1., smoothstep(.0, .9, abs(at.y) * 1.6 + at.x * .35)); ao *= 1. - .42 * smoothstep(.045, .0, abs(at.y)) * smoothstep(.72, .30, at.x); ao = mix(1., ao, ext.y); }
+  vec3 t = normalize(cross(n, vec3(.3, 1., .1))); float th = dot(t, h), sheen = (pow(max(1. - th * th, 0.), 16.) * .22 + pow(away, 2.6) * .34 * (1. - .6 * ext.y)) * (1. - tight); // am Rand gefalteter Blätter wenig Glanz, sonst steht dort eine helle Linie neben der dunklen Fuge
   float weave = 1. + .10 * grain(at * vec2(46., 150.)) * step(.5, ext.y);
   vec3 o = base * (pow(sun, vec3(2.2)) * 1.02 * s * wrap / .86 + pow(night, vec3(2.2)) * (.82 + .19 * n.y)) * ao * weave + (base * .55 + .11) * sheen * (s * .85 + .15) * ao;
   done(pow(clamp(o, 0., 1.), vec3(1. / 2.2)), 1.);
@@ -101,9 +103,9 @@ const KINDS = {
   if (ext.y > 0.) o = mix(o, (mix(base * .34, base * 1.10, smoothstep(-.55, .80, ref.y - ref.x * .3)) + room * .14 + lamp * .42) * (.45 + .55 * s), ext.y);
   done(o + base * glow, c.a * seen * col.a);
 }`,
-  // Gold: hat keine eigene Farbe, es färbt, was sich darin spiegelt
+  // Gold: hat keine eigene Farbe, es färbt, was sich darin spiegelt. Auf engen Rundungen bleibt nur ein breiter, weicher Schein: Schmale Streifen flimmern dort
   gold: `void main() {${INK}${PLACE}
-  float a = ref.x * .8 + ref.y * .9 + ext.y, k = fwidth(a), band = .46 + .34 * sin(a * 5.2) * exp(-k * k * 14.) + .20 * sin(a * 11. + 1.3) * exp(-k * k * 60.);
+  float a = ref.x * .8 + ref.y * .9 + ext.y, k = fwidth(a), wide = smoothstep(.30, .06, k), band = mix(.42 + .30 * dot(n, normalize(l + v * .6)), .46 + .34 * sin(a * 5.2) + .20 * sin(a * 11. + 1.3) * smoothstep(.10, .02, k), wide);
   vec3 o = mix(base * base * .46, base, smoothstep(.0, .75, band)) + vec3(1., .95, .82) * pow(smoothstep(.62, 1.02, band), 2.) * .55;
   done(o * mix(.42, 1., s * .9 + .1), c.a * seen * col.a);
 }`,
@@ -117,5 +119,10 @@ const KINDS = {
   float s = light(w, normalize(vn)), far = max(abs(q.x) / .72, abs(q.y) / 1.03); result = vec4(0., 0., 0., (1. - s) * .46 * smoothstep(1., .62, far) * fade);
 }`,
 };
+// Glättet das fertige Bild um einen Hauch: Auf dichten Displays sieht man das nicht, aber die Ränder vieler kleiner Blätter zittern beim Neigen dann nicht mehr
+export const MILD = [`#version 300 es
+void main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }`, `#version 300 es
+precision highp float; uniform sampler2D tex; uniform vec2 far; out vec4 o;
+void main() { vec2 p = gl_FragCoord.xy / vec2(textureSize(tex, 0)); o = .25 * (texture(tex, p + far) + texture(tex, p - far) + texture(tex, p + vec2(far.x, -far.y)) + texture(tex, p + vec2(-far.x, far.y))); }`];
 // taps: so viele Stützpunkte hat ein Schatten · front: LIGHT[2] in js/leap.js
 export const fragment = (kind, taps, front) => COMMON.replace("LIGHTZ", f(front)).replaceAll("TAPS", String(taps)) + KINDS[kind];
