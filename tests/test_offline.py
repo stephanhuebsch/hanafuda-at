@@ -74,6 +74,32 @@ class Offline(Browser):
         self.assertEqual(len(after["hanafuda-app-v9999"]), len([v for k, v in before.items() if k.startswith("hanafuda-app")][0]))
         self.assertIn("noch da", page.evaluate("async () => (await fetch('backgrounds/huellen/karte.svg')).text()"))
 
+    def test_update_kartendesigns(self):
+        """Von den Karten lädt eine neue Version nur Designs, deren Bilder sich geändert haben. Alles andere behält sie, auch aus Versionen, die dafür noch keine Prüfsummen hatten"""
+        page = self.visit("Karten", **DESKTOP)
+        page.evaluate("""async () => { // so sah es bis Version 367 aus
+          const [name] = (await caches.keys()).filter((n) => n.startsWith("hanafuda-vendor")), now = await caches.open(name), all = await Promise.all((await now.keys()).map(async (r) => [r.url.split("?")[0], await now.match(r)]));
+          await caches.delete(name);
+          const old = await caches.open("hanafuda-vendor-v32");
+          for (const [url, res] of all) await old.put(url, /cards-(gold|nebuta)\\/lichter|sounds\\/auf/.test(url) ? new Response("von früher") : res);
+        }""")
+        self.world.stop()
+        self.world.start(version=9999)
+        page.reload()
+        until(page, "async () => { const r = await navigator.serviceWorker.getRegistration(); return (await caches.keys()).includes('hanafuda-app-v9999') && !r.installing; }", seconds=40)
+        page.goto("about:blank")
+        page.wait_for_timeout(1000)
+        page.goto(self.world.url)
+        ready(page)
+        until(page, "async () => (await caches.keys()).filter((n) => /-(app|vendor)-/.test(n)).length === 2")
+        page.wait_for_timeout(300)
+        text = lambda file: page.evaluate("async (file) => (await fetch(file)).text()", f"vendor/{file}")
+        self.assertEqual(text("cards-gold/lichter.webp"), "von früher")
+        self.assertEqual(text("sounds/auf.wav"), "von früher")
+        self.assertNotEqual(text("cards-nebuta/lichter.webp"), "von früher")
+        stored = [f.split("?")[0] for name, files in page.evaluate(STORED).items() if "vendor" in name for f in files]
+        self.assertEqual(len(stored), len(set(stored))) # vom Alten bleibt nichts liegen
+
     def test_abgenutzt(self):
         """Die Bilder für abgenutzte Karten kommen erst, wenn man sie einschaltet"""
         page = self.visit("Alt", **DESKTOP)

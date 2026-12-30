@@ -1,7 +1,7 @@
 """Der Klang, wenn die Maus auf der Startseite über einen Knopf fährt (js/sound.js, „ueber“). Sechs Fassungen, alle kurz und viel
 leiser als der Klang beim Drücken; eine davon liegt als vendor/sounds/ueber.wav in der App.
 
-    python tools/klaenge/ueberfahren.py karte          schreibt vendor/sounds/ueber.wav; danach VENDOR in sw.js hochzählen
+    python tools/klaenge/ueberfahren.py karte          schreibt vendor/sounds/ueber.wav; danach node tools/bilderliste/bilderliste.mjs
     python tools/klaenge/ueberfahren.py alle ordner    schreibt alle zum Anhören in einen Ordner
 
 karte ist aus greifen.wav geschnitten (Kenney, CC0), die übrigen sind gerechnet. Braucht numpy und scipy.
