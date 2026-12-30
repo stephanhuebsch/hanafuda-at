@@ -211,10 +211,11 @@ vec4 flakes(float scale, float size, float density, float rough) {
   vec2 q = p * scale, c = floor(q); vec4 o = vec4(0);
   for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
     vec2 k = c + vec2(x, y), h = hash2(k + scale + seed), at0 = k + .15 + .7 * h, where = at0 / scale;
+    float s = size * (.45 + .75 * hash(k + 3.1)), reach = 1.4143 * (s * (1. + .5 * rough) + px * scale); if (dot(q - at0, q - at0) > reach * reach) continue; // reicht nie bis hierher, wie bei den meisten
     float e = min(min(where.x, 1. - where.x), min(where.y, TALL - where.y));
     float mist = smoothstep(.50, .74, noise(where * vec2(1.6, 4.6) + seed * 1.7) * .7 + .3 * noise(where * 9. + seed));
     float want = density * (1.25 * exp(-e * 10.) + .50 * mist * smoothstep(.62, .20, e) + .015); if (hash(k + 7.7 + seed) > want) continue;
-    vec2 d = turn(h.x * 6.3) * (q - at0); float s = size * (.45 + .75 * hash(k + 3.1)); d.y *= 1. + .7 * h.y;
+    vec2 d = turn(h.x * 6.3) * (q - at0); d.y *= 1. + .7 * h.y;
     float r = max(abs(d.x), abs(d.y)) + (noise(d * 6. / size + k) - .5) * rough * s, m = smoothstep(s + px * scale, s - px * scale, r); if (m <= o.a) continue;
     vec2 t = hash2(k + 19.) - .5; vec3 n = normalize(vec3(t * .62 + (vec2(noise(q * 3.), noise(q * 3. + 8.)) - .5) * .20, 1.));
     o = vec4(gold(n) + vec3(1., .92, .70) * shine(n, 120.) * 1.2, m);
@@ -232,15 +233,15 @@ const ICE = `${UNDER}
 // Folie unter der Farbe: Helles lässt sie ganz durch, Dunkles kaum
 vec3 under(vec3 c, vec3 foil) { return c * foil + max(foil - 1., 0.) * (.10 + .25 * lum(c)); }
 vec4 crack(vec2 g, float salt) {                                  // Kennung, Abstand zur Fuge, Mitte
-  vec2 c = floor(g), cell = c, mid = c; float near = 9.;
-  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = c + vec2(x, y), s = o + .06 + .88 * hash2(o + seed + salt); float d = distance(g, s); if (d < near) { near = d; cell = o; mid = s; } }
-  float gap = 9.; for (int y = -2; y < 3; y++) for (int x = -2; x < 3; x++) { vec2 o = cell + vec2(x, y), s = o + .06 + .88 * hash2(o + seed + salt); if (o != cell) gap = min(gap, dot(.5 * (s + mid) - g, normalize(s - mid))); }
-  return vec4(cell, gap, near);
+  vec2 c = floor(g), cell = c, mid = c; float near = 9., next = 9.;
+  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = c + vec2(x, y), s = o + .06 + .88 * hash2(o + seed + salt); float d = distance(g, s); if (d < near) { next = near; near = d; cell = o; mid = s; } else next = min(next, d); }
+  float gap = 9.; if (next - near < .102 + px * 51.) for (int y = -2; y < 3; y++) for (int x = -2; x < 3; x++) { vec2 o = cell + vec2(x, y), s = o + .06 + .88 * hash2(o + seed + salt); if (o != cell) gap = min(gap, dot(.5 * (s + mid) - g, normalize(s - mid))); }
+  return vec4(cell, gap, near);                                    // weit weg von jeder Fuge ist gap 9: Genau braucht man ihn nur, wo man sie sieht
 }
 vec4 design() {
   vec3 c = art_(); vec2 w = p + .012 * (vec2(noise(p * 5. + seed), noise(p * 5. + 30.)) - .5);
-  vec4 a = crack(w * vec2(3.7, 3.3), 0.), b = crack(w * 8.4, 50.);
-  vec2 h = hash2(a.xy + 5.5) - .5, k = hash2(b.xy + 1.5) - .5; float fine = step(.42, hash(a.xy + 8.)); // manche Stücke sind noch einmal zersprungen
+  vec4 a = crack(w * vec2(3.7, 3.3), 0.); float fine = step(.42, hash(a.xy + 8.)); // manche Stücke sind noch einmal zersprungen
+  vec4 b = fine > 0. ? crack(w * 8.4, 50.) : vec4(0); vec2 h = hash2(a.xy + 5.5) - .5, k = hash2(b.xy + 1.5) - .5;
   vec3 n = normalize(vec3(h * .62 + k * .42 * fine, 1.)); float s = shine(n, 24.);
   vec3 rainbow = diffract(dot((L + V).xy + n.xy * 1.5, dir(h.x * 6.3 + k.y * 2. * fine)) + dot(p, dir(h.y * 9.)) * .55, 2.3);
   vec3 foil = vec3(.70 + .20 * room(n) + .26 * s) + rainbow * (.20 + .50 * s);
