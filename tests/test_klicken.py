@@ -52,7 +52,7 @@ class Klicken(Browser):
         page.mouse.move(last[0] + 60, last[1], steps=6)
         page.wait_for_timeout(120)
         page.mouse.up()
-        until(page, "() => /Zug$/.test(document.querySelector('#statusText').textContent)", seconds=20)
+        until(page, "() => /Zug$/.test(document.querySelector('#statusText').textContent) || !!document.querySelector('#gameDialog[open]')", seconds=20) # selten gibt es Sofortpunkte, und die Runde ist gleich zu Ende
         state = run(page, STATE, "koikoi")
         self.assertTrue(state["valid"], state)
         self.assertEqual(state["hands"][0], 8)
