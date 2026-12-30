@@ -362,6 +362,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
   `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/regeln.test.mjs` seltene Stellungen in den Regeln, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Räume hinter den Karten, was aus ihnen heraustritt, die Hintergründe, wildes Herumklicken (`test_klicken.py`), der Schutz vor fremdem Code.
 - **Neuer Test:** Jeder bekommt einen eigenen Server mit leerer Datenbank (`tests/helfer.py`). Mit `until()` auf etwas warten, nie eine feste Zeit, außer eine Bewegung hat kein Ende, das man
   sehen kann. Wer einen Fehler behebt, schreibt zuerst den Test, der ihn zeigt.
+  Playwright hängt sich an Service Worker: Öffnet man die Seite, während der neue den alten ablöst, bleibt sie dort manchmal leer, in einem Browser ohne Werkzeug nicht. Tests mit Update nehmen darum `reopen()` in `tests/test_offline.py`
 - Im Hauptordner `python3 -m http.server 8000` starten und `http://localhost:8000/` öffnen. Über `file://` läuft die App nicht.
 - Mit Konten: `node tools/lokal/lokal.mjs` statt des Python-Servers (Node ab 24). Änderungen am Abgleich zusätzlich mit zwei Browserprofilen ausprobieren, eines davon zwischendurch offline
 - Der Service Worker liefert Dateien aus dem Speicher. Ändert sich eine Datei, ohne dass die Version steigt, sieht man weiter die

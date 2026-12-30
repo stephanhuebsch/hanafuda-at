@@ -1,4 +1,5 @@
 # Der Service Worker (sw.js): Nach dem ersten Besuch geht alles ohne Server, und bei einem Update lädt er nur, was sich geändert hat.
+from playwright.sync_api import TimeoutError
 from tests.helfer import *
 
 # Was gespeichert ist: { Speicher: [Dateien] }, die Bilder ohne Prüfsumme
@@ -13,6 +14,26 @@ class Offline(Browser):
         until(page, "async () => (await (await caches.open('hanafuda-pictures')).keys()).some((r) => r.url.includes('/shoji/')) && !!navigator.serviceWorker.controller", seconds=40)
         page.wait_for_timeout(500)
         return page
+
+    def reopen(self, page):
+        """Nach einem Update schließen und wieder öffnen; dazwischen übernimmt der neue Worker.
+        Playwright hängt sich an die Worker, und dann geht der Aufruf, der die Übergabe auslöst, manchmal verloren: Die Seite kommt nie. Ohne Werkzeug, das sich so anhängt,
+        geschieht das nicht, auch wenn man es darauf anlegt. Darum löst sie hier ein anderes Fenster aus, und die App geht erst auf, wenn der neue Worker aktiv ist"""
+        page.goto("about:blank")
+        browser, states = page.context.new_cdp_session(page), {}
+        browser.on("ServiceWorker.workerVersionUpdated", lambda e: states.update({v["versionId"]: v["status"] for v in e["versions"]}))
+        browser.send("ServiceWorker.enable")
+        other = page.context.new_page()
+        try: other.goto(f"{self.world.url}llms.txt", wait_until="commit", timeout=2000)
+        except TimeoutError: pass # eben der verlorene
+        end = time.time() + 20
+        while not states or {"installed", "activating"} & set(states.values()):
+            self.assertLess(time.time(), end, f"Der neue Worker übernimmt nicht: {states}")
+            page.wait_for_timeout(100)
+        other.close()
+        browser.detach()
+        page.goto(self.world.url)
+        ready(page)
 
     def test_ohne_server(self):
         """Am Handy: nur die eigenen Türen gespeichert, und ohne Server spielen, die Sprache wechseln, alles öffnen"""
@@ -62,10 +83,7 @@ class Offline(Browser):
         self.assertEqual(page.evaluate("async (v) => (await fetch(`js/lang/ja.js?v=${v}`)).status", old), 200)
         self.world.start(version=9999)
         # Schließen und wieder öffnen. Neu laden reichte meistens auch, aber manchmal übergibt der Browser erst, wenn keine Seite mehr offen ist
-        page.goto("about:blank")
-        page.wait_for_timeout(1000)
-        page.goto(self.world.url)
-        ready(page)
+        self.reopen(page)
         until(page, "async () => (await caches.keys()).filter((n) => n.startsWith('hanafuda-app')).join() === 'hanafuda-app-v9999'")
         page.wait_for_timeout(300)
         self.assertIn("?v=9999", page.locator("script[type=module]").get_attribute("src"))
@@ -87,10 +105,7 @@ class Offline(Browser):
         self.world.start(version=9999)
         page.reload()
         until(page, "async () => { const r = await navigator.serviceWorker.getRegistration(); return (await caches.keys()).includes('hanafuda-app-v9999') && !r.installing; }", seconds=40)
-        page.goto("about:blank")
-        page.wait_for_timeout(1000)
-        page.goto(self.world.url)
-        ready(page)
+        self.reopen(page)
         until(page, "async () => (await caches.keys()).filter((n) => /-(app|vendor)-/.test(n)).length === 2")
         page.wait_for_timeout(300)
         text = lambda file: page.evaluate("async (file) => (await fetch(file)).text()", f"vendor/{file}")
