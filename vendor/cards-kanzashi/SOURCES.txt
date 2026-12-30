@@ -1,0 +1,5 @@
+Kartendesign „Kanzashi“: 48 WebP-Dateien (dazu klein/), Blüten, Vögel und Bänder aus gefalteter Seide
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, in der Art des Haarschmucks der Maiko in Kyōto (Tsumami-Kanzashi)
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/leap/karten.py aus hanafuda/js/leap-kanzashi.js; in der Großansicht malt die App sie damit selbst

@@ -1,0 +1,5 @@
+Kartendesign „Wolle“: 48 WebP-Dateien (dazu klein/), alles gestrickt, gehäkelt oder aus Filz
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, in der Art gehäkelter Kuscheltiere (Amigurumi)
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/leap/karten.py aus hanafuda/js/leap-wolle.js; in der Großansicht malt die App sie damit selbst

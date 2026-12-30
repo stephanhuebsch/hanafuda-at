@@ -21,11 +21,13 @@ Card designs:
   vendor/cards-*/         see SOURCES.txt in each folder; mostly CC BY-SA 4.0,
                           some public domain, CC0 or MIT. Only cards-bauhaus,
                           cards-pixel, cards-buehne, cards-goldwolken,
-                          cards-laterne, cards-stickerei, cards-buntglas,
-                          cards-porzellan, cards-tusche, cards-panorama,
-                          cards-strich, cards-plakat, cards-nebel, cards-rinpa
-                          and cards-manga were made entirely for this app and
-                          are covered by the Apache License.
+                          cards-laterne, cards-nebuta, cards-blech,
+                          cards-kanzashi, cards-wolle, cards-stickerei,
+                          cards-buntglas, cards-porzellan, cards-tusche,
+                          cards-panorama, cards-strich, cards-plakat,
+                          cards-nebel, cards-rinpa and cards-manga were made
+                          entirely for this app and are covered by the Apache
+                          License.
 
 Based on the cards by Louie Mantia, edited by すけじょ (Sukejo), CC BY-SA 4.0,
 https://commons.wikimedia.org/wiki/Category:Hanafuda
