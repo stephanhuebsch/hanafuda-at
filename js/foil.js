@@ -366,7 +366,7 @@ function lookOf(s) {
   if (look) looks.delete(id); // wandert ans Ende: zuletzt gebraucht
   else {
     look = { ...s.look, kind };
-    (s.look.src ? load(kind === "big" ? s.look.big : s.look.src) : write(s.canvas.parentElement, BIG)).then((picture) => { look.picture = picture; }, () => { look.failed = true; looks.delete(id); });
+    (s.look.src ? (kind === "big" ? loadBig(s.look) : load(s.look.src)) : write(s.canvas.parentElement, BIG)).then((picture) => { look.picture = picture; }, () => { look.failed = true; looks.delete(id); });
     clean(kind);
   }
   looks.set(id, look);
@@ -385,6 +385,27 @@ function clean(kind) {
     over--;
   }
 }
+
+// Große Bilder entpackt ein Worker (js/unpack.js). SVG kann er nicht, und wo es ihn nicht gibt, etwa in Safari vor 16.4, geht es wie bei den kleinen
+let unpacker;
+const jobs = new Map(); // Bilddatei → wer darauf wartet
+function loadBig({ big, light }) {
+  if (unpacker === undefined) {
+    const give = (src, pixels) => { jobs.get(src)?.forEach((done) => done(pixels)); jobs.delete(src); };
+    try {
+      unpacker = new Worker(import.meta.resolve("./unpack.js")); // resolve: samt ?v= aus der Import Map
+      unpacker.onmessage = ({ data: { src, pixels } }) => give(src, pixels);
+      unpacker.onerror = (e) => { e.preventDefault(); unpacker = null; for (const src of [...jobs.keys()]) give(src, null); };
+    } catch { unpacker = null; }
+  }
+  if (!unpacker || big.endsWith(".svg")) return load(big);
+  return new Promise((done) => {
+    if (jobs.has(big)) { jobs.get(big).push(done); return; }
+    jobs.set(big, [done]);
+    unpacker.postMessage({ src: big, w: BIG, h: Math.round(BIG * RATIO), paper: paperOf(light) });
+  }).then((pixels) => pixels || load(big));
+}
+const paperOf = (light) => (light === "thread" ? null : "#f7f3ea"); // durchsichtiges Papier im Deck „Gold“; bei Goldfäden sagt die Deckkraft, wo sie sind
 
 // SVG-Karten haben keine feste Größe. Auf eine Leinwand gemalt, nähme der Browser 300 × 150 an und stauchte sie
 export async function load(src, w = BIG) {
@@ -422,11 +443,15 @@ export async function write(face, w) {
 }
 
 function prepare(look) {
-  const w = look.kind === "big" ? BIG : SMALL, art = Object.assign(document.createElement("canvas"), { width: w, height: Math.round(w * RATIO) }), g = art.getContext("2d");
-  if (look.light !== "thread") { g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, w, art.height); } // durchsichtiges Papier im Deck „Gold“; bei Goldfäden sagt die Deckkraft, wo sie sind
-  g.imageSmoothingQuality = "high";
-  g.drawImage(look.picture, 0, 0, w, art.height);
-  look.art = texture(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, art));
+  const w = look.kind === "big" ? BIG : SMALL, h = Math.round(w * RATIO), fill = (...from) => { look.art = texture(() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, ...from)); };
+  if (look.picture.buffer) fill(w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, look.picture); // fertig aus dem Worker
+  else {
+    const art = Object.assign(document.createElement("canvas"), { width: w, height: h }), g = art.getContext("2d"), paper = paperOf(look.light);
+    if (paper) { g.fillStyle = paper; g.fillRect(0, 0, w, h); }
+    g.imageSmoothingQuality = "high";
+    g.drawImage(look.picture, 0, 0, w, h);
+    fill(gl.RGBA, gl.UNSIGNED_BYTE, art);
+  }
   look.picture = null; // braucht viel Speicher
 }
 

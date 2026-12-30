@@ -55,6 +55,26 @@ class Veredelung(Browser):
         done = run(page, "return store.get('marks').done")
         for finish in ("perlglanz", "goldstaub", "eissplitter"): self.assertIn(finish, done)
 
+    def test_grosse_bilder(self):
+        """Große Kartenbilder entpackt ein Worker, sonst hinge das Blättern bei jeder Karte. Geht er nicht, geht es wie früher, und beides sieht gleich aus"""
+        looks = []
+        for blocked in (False, True):
+            page = self.world.device(f"Goldfäden {blocked}", reduced_motion="reduce", device_scale_factor=2, **PHONE)
+            if blocked: page.route("**/js/unpack.js*", lambda r: r.abort())
+            run(page, "const { DECK } = await import('./js/cards.js'); store.set('owned', ['design:stickerei']); store.set('design', 'stickerei'); store.set('plays', { [DECK[0].id]: 100 }); store.set('finish', { [DECK[0].id]: 'perlglanz' })")
+            page.add_init_script("window.drawn = 0; { const f = WebGL2RenderingContext.prototype.texImage2D; WebGL2RenderingContext.prototype.texImage2D = function (...a) { if (a.at(-1)?.width === 1000) window.drawn++; return f.apply(this, a); }; }")
+            page.reload()
+            ready(page)
+            page.click("#collectionBtn")
+            page.wait_for_timeout(600)
+            page.locator(".mini").first.click()
+            until(page, "() => document.querySelector('.near canvas.foil-perlglanz')?.width > 150", seconds=30)
+            page.evaluate("async () => { const { painted } = await import('./js/foil.js'), near = document.querySelector('.near'); await Promise.all(near.getAnimations({ subtree: true }).map((a) => a.finished)); await painted(near, 20000); }")
+            self.assertEqual(page.evaluate("drawn") > 0, blocked)
+            looks.append(page.evaluate(LOOK))
+        self.assertEqual(len(looks[0]), len(looks[1]))
+        self.assertLess(sum(abs(a - b) > 6 for a, b in zip(*looks)), len(looks[0]) * .01)
+
     def test_alte_staende(self):
         """Wer Goldrand, Milchstraße oder Kintsugi hatte, hat jetzt die Veredelung mit derselben Schwelle und ihren Erfolg, und wird damit nicht begrüßt wie mit etwas Neuem"""
         page = self.world.device("Alt", **SMALL)

@@ -145,6 +145,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   passen sie ohne eigene Angaben auf jedes Design; neue Veredelungen sollten es auch so halten. Ein neues Kartendesign trotzdem in allen ansehen. Wer wartet, bis Karten fertig sind, nimmt `painted()`, wer
   sie kopiert, `copyFoils()`. Eine neue: Shader, `FINISHES`, `finish.<id>`, `refined.<id>`, `stat.finish` und ein Erfolg `<id>` in allen Sprachen, die Zahl in den drei README. Fällt eine weg, sagt `OLD_FINISHES` in `js/store.js`,
   welche dafür gilt; so war es in Version 320 mit Goldrand, Milchstraße (`holo`) und Kintsugi
+  Große Kartenbilder entpackt dafür ein Worker (`js/unpack.js`), sonst hängt das Blättern bei jeder Karte; SVG und ältere Geräte gehen den Weg über eine Leinwand (`prepare()` in `js/foil.js`), und beides muss gleich aussehen
   Safari übersetzt Shader für Apples Geräte auf eigene Weise und lehnt manches ab, was hier läuft: einen neuen oder geänderten am iPhone ansehen, bevor er online geht. Geht einer nicht, steht der Grund im Protokoll („Shader geht nicht“)
   Ändert sich nur die Veredelung einer Karte, wechselt sie, wo sie liegt (`refinish()` in `js/table.js`); neu ausgeteilt wird die Hand der Startseite nur bei einem anderen Design (`redrawCards()` in `js/app.js`)
 - **Jahreszeit** (Veredelung `jahreszeit`): Es fällt, was zum Monat der Karte gehört (`look_()` in `js/foil-glsl.js`, ein Blatt je Aufruf), in der Großansicht immer, am Tisch reihum bei wenigen Karten (`choose()`). Dafür hat jede Karte ihre
