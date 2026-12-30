@@ -340,19 +340,15 @@ def august(s):
     s.zug(huegel, TINTE, D)
     boden = lambda x: float(np.interp(x, huegel[:, 0], huegel[:, 1]))
 
-    def gras(x, h, neig, wedel=True, l=1.):
+    def gras(x, h, neig, l):
         c = spline([(x, boden(x)), (x + neig * .12, boden(x) - h * .5), (x + neig * .5, boden(x) - h * .88), (x + neig, boden(x) - h)], 30)
         s.zug(c, TINTE, D)
-        if not wedel:
-            return
-        v = 1 if neig > 0 else -1
         for i in range(7):  # Rispe: Zweiglein für Zweiglein, alle fallen zur selben Seite
             e = c[int((len(c) - 1) * (.76 + .04 * i))]
             k = l * (150 + 34 * i)
-            s.kurve(e, e + [v * k * .34, -k * .20], e + [v * k * .74, -k * .06], e + [v * k * 1.04, k * .34])
+            s.kurve(e, e + [k * .34, -k * .20], e + [k * .74, -k * .06], e + [k * 1.04, k * .34])
 
-
-    for q in ((2070, 620, 120, True, .8), (2290, 900, 130, True, 1.05), (2590, 500, 130, True, .8), (3020, 880, 130, True, 1.), (3330, 500, 140, True, .8), (3500, 800, 90, True, .95), (890, 150, 60, False)):
+    for q in ((2070, 620, 120, .8), (2290, 900, 130, 1.05), (2590, 500, 130, .8), (3020, 880, 130, 1.), (3330, 500, 140, .8), (3500, 800, 90, .95)):
         gras(*q)
 
     def gans(x, y, g, dreh=0):
