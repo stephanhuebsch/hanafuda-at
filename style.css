@@ -163,7 +163,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .btn.red { --stamp-color: var(--stamp-red); }
 .btn.primary, .segment[aria-pressed="true"] { --shape: var(--stamp); --stamp-color: var(--stamp-red); }
 .btn.quiet { --shape: var(--stamp); --stamp-color: var(--plate); }
-.btn.primary::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: var(--frame) 0 0 / 100% 100%; mask: var(--frame) 0 0 / 100% 100%; }
+.btn.primary::after, [data-theme="dark"] .btn.quiet::after { content: ""; position: absolute; inset: 4px; background: var(--light); opacity: .85; -webkit-mask: var(--frame) 0 0 / 100% 100%; mask: var(--frame) 0 0 / 100% 100%; }
+/* Die kleinen Knöpfe der Startseite sind im Dunkeln fast so dunkel wie der Hintergrund: Erst diese Linie zeigt, wo sie anfangen */
+[data-theme="dark"] .btn.quiet { color: var(--light); }
+[data-theme="dark"] .btn.quiet::after { inset: 3px; opacity: .6; }
 .btn.big::after { inset: 6px; }
 /* Farben blenden kurz über, sonst springt der Hover-Effekt */
 .btn, .segment, .icon-btn, .nav-item, .choice { transition: color .18s, background-color .18s, border-color .18s, transform .12s; }
