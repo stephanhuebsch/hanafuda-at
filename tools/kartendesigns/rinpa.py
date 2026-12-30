@@ -4,12 +4,13 @@
     python tools/kartendesigns/rinpa.py ORDNER [MONAT …]   zeichnet nur einen Probebogen dorthin
 
 Regeln: Kein Umriss, kein Verlauf, kein Schatten. In jedem Monat läuft ein Ding durch alle vier Karten: ein Ast, ein Bach, Hügel, eine Ranke, ein Steg. Der Grund ist
-Gold, nur im August Silber. Die Farben sind die der alten Schirme: Malachit, Azurit, Muschelweiß, Zinnober und Tusche. Streifen hängen an einer Schnur.
+Gold, nur im August Silber, und zwar ganz glatt: Die Stöße der Goldblätter, die es anfangs gab, sahen wie ein Raster aus. Die Farben sind die der alten Schirme:
+Malachit, Azurit, Muschelweiß, Zinnober und Tusche. Streifen hängen an einer Schnur.
 """
 from linien import *
 from natur import schrift as pinselschrift
 
-GOLD, FUGE, SILBER, FUGE2 = "#dcb768", "#d3ab59", "#b4bcc0", "#a9b1b6"
+GOLD, SILBER = "#dcb768", "#b4bcc0"
 GRUEN, HELLG, HOLZ, ROT, WEISS, TUSCHE = "#23563f", "#4d8257", "#3a2a25", "#c8372a", "#fbf6ea", "#201c1c"
 BLAU, HELLB, ROSA, TIEFROT, STREIFEN = "#263f86", "#4a6cb8", "#e59a94", "#8f1f1a", "#2f5bb5"
 
@@ -17,11 +18,6 @@ BLAU, HELLB, ROSA, TIEFROT, STREIFEN = "#263f86", "#4a6cb8", "#e59a94", "#8f1f1a
 class Rinpa(Blatt):
     def __init__(self, m):
         super().__init__(SILBER if m == 8 else GOLD)
-        f = FUGE2 if m == 8 else FUGE
-        for x in range(0, B, 488):   # Blattgold: kaum sichtbare Stöße der quadratischen Blätter
-            self.rechteck(x, 0, 5, H, f)
-        for y in range(200, H, 488):
-            self.rechteck(0, y, B, 5, f)
 
     def band(self, x, ast, f, schrift=None, oben=470, b=246, h=830):
         self.zug([(x, ast), (x, oben)], HOLZ, 9)
