@@ -292,6 +292,6 @@ const PICTURES = {
 const CHANGED = {
   "cards-nebuta": "4a453185",
   "cards-blech": "9afe5d34",
-  "cards-kanzashi": "9de0712b",
+  "cards-kanzashi": "82cf2abd",
   "cards-wolle": "5b842a9d",
 };

@@ -61,6 +61,12 @@ LINING = SWUNG + """  const rows = {}, row = (y) => Math.round(y / .03); let mos
   for (const { kind, corners, pieces } of out) if (kind === "felt" && corners === 21 * 23) for (const [, all] of pieces) for (const [x, y] of all) { const r = rows[row(y)]; if (r) most = Math.max(most, r[0] - x, x - r[1]); }
   return most;
 }"""
+# Wie viele Stellen es gibt, an denen von zwei Blüten die hintere vor der vorderen liegt
+PIERCED = SWUNG + """  const blossoms = [];
+  for (const { kind, pieces } of out) if (kind === "silk") for (const [c, all] of pieces) { if (pieces.length < 20) continue; let b = blossoms.find((q) => Math.hypot(q.c[0] - c[0], q.c[1] - c[1]) < .035); if (!b) blossoms.push(b = { c, high: new Map() }); for (const [x, y, z] of all) { const k = Math.round(x / .012) + 1000 * Math.round(y / .012); b.high.set(k, Math.max(b.high.get(k) ?? -9, z)); } }
+  let n = 0; blossoms.forEach((a, i) => blossoms.slice(0, i).forEach((b) => { let before = 0, behind = 0; for (const [k, z] of a.high) if (b.high.has(k)) z > b.high.get(k) ? before++ : behind++; n += Math.min(before, behind); }));
+  return n;
+}"""
 
 
 class Heraus(Browser):
@@ -116,6 +122,13 @@ class Heraus(Browser):
             still = page.evaluate(LINING, ["wolle", card, [0, 0]]) # auch Äste haben solchen Stoff, sie schwingen aber nicht
             for swing in ([-.32, .1], [.32, -.1]):
                 with self.subTest(card=card, swing=swing): self.assertLess(page.evaluate(LINING, ["wolle", card, swing]) - still, .04)
+
+    def test_blueten(self):
+        """Blüten, die sich überschneiden, liegen übereinander: Auch beim Schwingen sticht keine durch die andere"""
+        page = self.world.device("Blüten", **DESKTOP)
+        for card in ("03-hikari", "03-kasu-1"):
+            for swing in ([0, 0], [-.3, .1], [.1, .3]):
+                with self.subTest(card=card, swing=swing): self.assertLess(page.evaluate(PIERCED, ["kanzashi", card, swing]), 30)
 
     def test_alle_karten(self):
         """Jede Karte jedes solchen Designs lässt sich zeichnen"""

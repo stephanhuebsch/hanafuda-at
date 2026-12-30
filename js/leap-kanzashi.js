@@ -22,7 +22,6 @@ const ROUND = petal(round, .34, .30, 20, 8), CHERRY = petal(notched, .30, .30, 2
 const BLADE = petal((w) => { const c = Math.cos(w), s = Math.sin(w); return c > -.5 ? [.5 + .5 * c, .5 * s * Math.pow(1 - Math.max(0, c), .35) * Math.pow(Math.abs(s), .2), .8] : [.02 + .04 * c + .23 * Math.abs(s), .40 * Math.sign(s) * Math.min(1, Math.abs(s) * 1.6), .8]; }, .34, .42, 32); // Halm, unten breit
 // Kurve durch Punkte [x, y, z] (Maße der Karte, z in Kartenbreiten), Ergebnis in Kartenbreiten
 const curve = (points) => { const q = points.map(([x, y, z = 0]) => [...ort(x, y), z]); return (t) => { const s = clamp(t) * (q.length - 1), i = Math.min(Math.floor(s), q.length - 2), u = s - i, g = (k) => q[clamp(k, 0, q.length - 1)], [a, b, c, d] = [g(i - 1), g(i), g(i + 1), g(i + 2)]; return [0, 1, 2].map((k) => .5 * (2 * b[k] + (c[k] - a[k]) * u + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u ** 3)); }; };
-const even = (at, n = 900) => { const s = [0]; for (let i = 1, a = at(0); i <= n; i++) { const b = at(i / n); s.push(s[i - 1] + Math.hypot(...b.map((x, k) => x - a[k]))); a = b; } return (t) => { const L = clamp(t) * s[n]; let a = 0, b = n; while (b - a > 1) { const m = (a + b) >> 1; if (s[m] <= L) a = m; else b = m; } return at((a + (L - s[a]) / (s[b] - s[a] || 1)) / n); }; }; // gleichmäßig schnell
 const heading = (at, u) => norm(at(Math.min(u + .004, 1)).map((x, k) => x - at(Math.max(u - .004, 0))[k]));
 function rope(points, r, n = 60, m = 10, { turns = 0, deep = 0, flat = 1 } = {}) { // Schnur, Ast oder Leib: r als Zahl oder r(u), Maße der Karte. turns: gedreht wie eine Kordel
   const at = curve(points); return grid(n, m, (u, v) => { const p = at(u), t = heading(at, u), e = norm([t[1], -t[0], 0]), f = cross(t, e), w = v * 2 * Math.PI, R = (typeof r === "function" ? r(u) : r) / W * (1 + deep * Math.cos(3 * (w - u * turns))); return [0, 1, 2].map((k) => p[k] + (e[k] * Math.cos(w) + f[k] * Math.sin(w) * flat) * R); }, true);
@@ -30,7 +29,7 @@ function rope(points, r, n = 60, m = 10, { turns = 0, deep = 0, flat = 1 } = {})
 const solid = (mesh, color, kind = "silk", opt = {}) => ({ mesh, kind, col: Array.isArray(color) ? color : rgba(color), solid: true, free: true, ...opt });
 
 // ---- Sträuße: gleiche Körper werden in einem Zug gemalt, jede Gruppe schwingt um ihren Ansatz
-const nod = ([x, y, z], { much = 1, phase = x * .013 + y * .007, speed = 1.6, tilt = 1 } = {}) => { const [a, b] = ort(x, y), back = place([-a, -b, -z]); return (v) => { const sx = (v.swing[0] * .16 + Math.sin(v.time * speed + phase) * .0035) * much, sy = (v.swing[1] * .16 + Math.cos(v.time * speed * .8 + phase) * .003) * much; return times(place([a + sx, b + sy, z], 1, -sx * 1.4 * tilt, -sy * 4 * tilt, sx * 4 * tilt), back); }; };
+const nod = ([x, y, z], { much = 1, phase = x * .013 + y * .007, speed = 1.6, tilt = .3 } = {}) => { const [a, b] = ort(x, y), back = place([-a, -b, -z]); return (v) => { const sx = (v.swing[0] * .16 + Math.sin(v.time * speed + phase) * .0035) * much, sy = (v.swing[1] * .16 + Math.cos(v.time * speed * .8 + phase) * .003) * much; return times(place([a + sx, b + sy, z], 1, -sx * 1.4 * tilt, -sy * 4 * tilt, sx * 4 * tilt), back); }; };
 const hinge = ([x, y, z], { much = 1, phase = 0, speed = 1.3 } = {}) => { const [a, b] = ort(x, y), back = place([-a, -b, -z]); return (v) => times(place([a, b, z], 1, (v.swing[0] * .7 + Math.sin(v.time * speed + phase) * .02) * much, v.swing[1] * .5 * much, 0), back); }; // hängt an einem Faden
 class Bunch {
   constructor(move = null) { this.kinds = new Map(); this.moves = [move]; }
@@ -68,8 +67,10 @@ class Bunch {
 function ground(colors, pattern, cord, { gold = 0, seed = 1 } = {}) {
   const b = new Sheet(0, 0, W, H, 1.3), g = b.g, r = new Path2D(); r.roundRect(10, 10, W - 20, H - 20, 46); g.save(); g.clip(r); b.fill([[0, 0], [W, 0], [W, H], [0, H]], colors, { ri: 78 }); pattern(b);
   const q = random(seed); for (let i = 0; i < gold; i++) { const x = q() * W, y = q() * H, s = 9 + q() * 12; if (Math.abs(x / W - .5) + Math.abs(y / H - .5) < .5 + q() * .25) continue; b.fill(turned([[-s, -s * .8], [s * .8, -s], [s, s * .7], [-s * .7, s]], q() * 180, [x, y]), q() > .5 ? "#e9c05a" : "#c8963a", { a: .8 }); } g.restore();
-  const p = [], R = 48, e = 14, at = (x, y) => p.push([x, y, .006]); for (const [cx, cy, a] of [[W - R - e, R + e, -90], [W - R - e, H - R - e, 0], [R + e, H - R - e, 90], [R + e, R + e, 180]]) for (let k = 0; k <= 5; k++) { const w = (a + k * 18) * DEG, lx = cx + Math.cos(w) * R, ly = cy + Math.sin(w) * R; at(lx, ly); if (k === 5) { const [nx, ny] = [[W - e, H / 2], [W / 2, H - e], [e, H / 2], [W / 2, e]][a / 90 + 1]; for (const t of [.33, .66, 1, 1.34, 1.67]) at(mix(lx, nx, t), mix(ly, ny, t)); } } p.push(p[0]);
-  const c = new Sheet(0, 0, 2048, 32, 1), at2 = even(curve(p)); c.fill([[0, 0], [2048, 0], [2048, 32], [0, 32]], cord); for (let i = -1; i < 92; i++) c.brush([[i * 22.5, 34], [i * 22.5 + 22, -2]], [9, 9], shade(cord, -.30), .5);
+  // Verlauf der Kordel: Geraden [x, y, Richtung, Länge] im Uhrzeigersinn, nach jeder eine Ecke; Anfang und Ende treffen sich oben in der Mitte
+  const e = 14, R = 48, k = e + R, sides = [[W / 2, e, 0, W / 2 - k], [W - e, k, 90, H - 2 * k], [W - k, H - e, 180, W - 2 * k], [e, H - k, 270, H - 2 * k], [k, e, 0, W / 2 - k]], turn = R * Math.PI / 2, long = sides.reduce((l, q) => l + q[3], turn * 4);
+  const at2 = (u) => { let l = u * long; for (const [x, y, w, side] of sides) { const c = Math.cos(w * DEG), d = Math.sin(w * DEG), t = Math.min(l, side); if (l <= side + turn || x === k) { const a = Math.max(0, l - side) / R; return [...ort(x + c * t + R * (c * Math.sin(a) - d * (1 - Math.cos(a))), y + d * t + R * (d * Math.sin(a) + c * (1 - Math.cos(a)))), .006]; } l -= side + turn; } };
+  const c = new Sheet(0, 0, 2048, 32, 1); c.fill([[0, 0], [2048, 0], [2048, 32], [0, 32]], cord); for (let i = -1; i < 92; i++) c.brush([[i * 22.5, 34], [i * 22.5 + 22, -2]], [9, 9], shade(cord, -.30), .5);
   const edge = grid(560, 8, (u, v) => { const q = at2(u), t = heading(at2, u), w = v * Math.PI, R = 16 / W; return [q[0] + t[1] * Math.cos(w) * R, q[1] - t[0] * Math.cos(w) * R, Math.sin(w) * R * 1.1 - .002]; }, true); // nur die obere Hälfte: Von der unteren sähe man beim Neigen flimmernde dunkle Striche
   return [b.item(0, { kind: "cloth", gloss: .45, free: true }), { mesh: edge, canvas: c.canvas, kind: "cloth", solid: true, free: true }];
 }
@@ -156,9 +157,9 @@ function* pineRice() { // Neujahrsschmuck: Kiefer, darunter Stränge aus goldene
 
 // ---- Februar: Pflaume und Buschsänger
 const CRIMSON = ["#e8283c", "#d01a32"], DEEP = ["#a80f28", "#bc1630"], CORAL = ["#ff6a68", "#f8505a"], plum = (dark) => ({ rings: dark ? [[5, 1, 1.02, DEEP, 0, 14, 0], [5, .62, .66, CRIMSON, .13, 26, 36, PLUME]] : [[5, 1, 1.02, CRIMSON, 0, 14, 0], [5, .62, .66, CORAL, .13, 26, 36, PLUME]], heart: "stamens" });
-// Was sich überschneidet, liegt übereinander, sonst stächen die Blätter der einen Blüte durch die andere
-const apart = (list) => { const out = list.map((q) => [...q]); for (let round = 0; round < 3; round++) out.forEach((q, i) => out.slice(0, i).forEach((o) => { if (Math.hypot(q[0] - o[0], q[1] - o[1]) < .85 * (q[2] + o[2]) && Math.abs(q[3] - o[3]) < .044) q[3] = o[3] + .045; })); return out; };
-const plums = (s, list) => { apart(list).forEach(([x, y, R, z, a = 0, b = 0, dark = 0], i) => s.blossom([x, y, z], R, { ...plum(dark), lean: [a, b], turn: 18 + i * 23, lift: .05 + z * .8 })); return s; };
+// Was sich überschneidet, liegt übereinander, was später kommt weiter vorn: Sonst stächen die Blätter der einen Blüte durch die andere, und beim Neigen tauchten Stücke davon auf und verschwänden wieder
+const apart = (list) => { const out = []; for (const q of list) out.push([...q.slice(0, 3), Math.max(q[3], ...out.filter((o) => Math.hypot(q[0] - o[0], q[1] - o[1]) < .85 * (q[2] + o[2])).map((o) => o[3] + .07)), ...q.slice(4)]); return out; };
+const plums = (s, list) => { apart(list).forEach(([x, y, R, z, a = 0, b = 0, dark = 0], i) => s.blossom([x, y, z], R * .9, { ...plum(dark), lean: [a, b], turn: 18 + i * 23, lift: .05 + z * .8 })); return s; };
 const buds = (s, list, c = CRIMSON) => { for (const [x, y, z, w, g = 46] of list) { s.group(nod([x, y, z])); for (let i = 0; i < 3; i++) s.leaf([x, y, z + i * .012], w + (i - 1) * 24, g * 1.7, g * 1.1, c[i % 2], { steep: 10 + i * 6, lift: .05, mesh: ROUND }); for (const d of [-26, 26]) s.leaf([x, y, z + .01], w + d, g, g * .62, "#4f8a52", { steep: 8, lift: .05 }); } return s; };
 const barky = "#5e3a44";
 function* warbler() { // sitzt im Pflaumenzweig und sieht sich um
@@ -189,7 +190,7 @@ function* plumRain() { // Stränge kleiner Pflaumenblüten
 
 // ---- März: Kirsche und Vorhang
 const BLUSH = ["#ffe3ea", "#ffd3df"], PINK = ["#ff9fbd", "#ff8fb2"], SNOW = ["#fff8f5", "#ffeef2"], ROSE = ["#ff7aa6", "#f8659a"], CHERRIES = [[BLUSH, PINK], [SNOW, BLUSH], [PINK, ROSE]];
-const cherries = (s, list) => { apart(list).forEach(([x, y, R, z, a = 0, b = 0, c = 0], i) => s.blossom([x, y, z], R, { mesh: CHERRY, rings: [[5, 1, .92, CHERRIES[c][0], 0, 16, 0], [5, .62, .58, CHERRIES[c][1], .13, 26, 36, TINY]], heart: "stamens", lean: [a, b], turn: 18 + i * 31, lift: .05 + z * .8 })); return s; };
+const cherries = (s, list) => { apart(list).forEach(([x, y, R, z, a = 0, b = 0, c = 0], i) => s.blossom([x, y, z], R * .9, { mesh: CHERRY, rings: [[5, 1, .92, CHERRIES[c][0], 0, 16, 0], [5, .62, .58, CHERRIES[c][1], .13, 26, 36, TINY]], heart: "stamens", lean: [a, b], turn: 18 + i * 31, lift: .05 + z * .8 })); return s; };
 const sprigs = (s, list, c = ["#5fae6a", "#8ccf7a", "#3f8f62"]) => { list.forEach(([x, y, z, w, l], i) => { s.group(nod([x, y, z])); s.leaf([x, y, z], w, l, l * .46, c[i % 3], { steep: 10 }); }); return s; };
 function* curtain() {
   yield ground(["#0f6a68", "#0c5058", "#083a48"], hemp("#7fd0bc", .22), "#d9a63c");
@@ -211,7 +212,7 @@ function* cherrySash() {
 function* cherryFall() { // Stränge aus Kirschblüten, wie sie die Maiko im April tragen
   yield ground(["#2c4a86", "#20386e", "#142450"], seas("#9fc0f8", .24), "#f0a0b8");
   yield strands([[120, 520, .05, 10, 96, 92], [270, 540, .08, 12, 96, 96], [430, 560, .11, 9, 96, 96], [570, 560, .11, 11, 96, 96], [720, 540, .08, 8, 96, 96], [860, 520, .05, 11, 96, 92]], TINY, (t, k, q) => [0, 1, 2, 3, 4].map((i) => ({ turn: i * 72 + k * 36 + q * 20, l: mix(.70, .48, t), b: mix(.66, .46, t), dz: .06, steep: 18, c: [BLUSH, PINK, SNOW][(k + q) % 3][i % 2] })));
-  yield cherries(new Bunch(), [[180, 260, 200, .06, -.15, -.25, 0], [500, 220, 210, .07, -.2, 0, 2], [810, 270, 200, .06, -.15, .25, 0], [340, 460, 190, .14, .1, -.1, 1], [650, 470, 195, .14, .1, .12, 0], [90, 520, 140, .10, .1, -.35, 2], [900, 520, 140, .10, .1, .35, 1]]).items();
+  yield cherries(new Bunch(), [[180, 260, 200, .06, -.15, -.25, 0], [500, 220, 210, .07, -.2, 0, 2], [810, 270, 200, .06, -.15, .25, 0], [90, 520, 140, .10, .1, -.35, 2], [900, 520, 140, .10, .1, .35, 1], [340, 460, 190, .14, .1, -.1, 1], [650, 470, 195, .14, .1, .12, 0]]).items();
 }
 function* cherryBall() { // Blütenball (Kusudama) mit Quasten
   yield ground(["#fdf3dc", "#f8dfc0", "#eec09a"], rounds("#ffffff", .5), "#c02848"); const C = [488, 620], R = 330;
@@ -326,7 +327,7 @@ function* peonyComb() { // ein lackierter Kamm, wie er im Haar steckt
   yield ground(["#f7dcc0", "#efc49c", "#dca070"], seas("#fff3e0", .55), "#3c1a2c"); const top = (x) => 690 - Math.sqrt(Math.max(0, 1 - ((x - 488) / 440) ** 2)) * 400;
   const b = new Sheet(0, 240, 976, 1240, 1.2), arch = Array.from({ length: 41 }, (_, i) => { const x = 48 + i * 22; return [x, top(x)]; }); b.fill([...arch, [928, 900], [48, 900]], "#33202e"); for (let i = 0; i < 11; i++) { const x = 48 + i * 80; b.fill(spline([[x + 9, 880], [x + 71, 880], [x + 68, 1290], [x + 40, 1400 - Math.abs(i - 5) * 12], [x + 12, 1290]], 6, true), "#33202e"); } b.line(arch.map(([x, y]) => [488 + (x - 488) * .94, y + 34]), 18, "#e9b84a"); b.line([[66, 872], [910, 872]], 18, "#e9b84a");
   yield b.item((x, y) => .10 + .05 * (1 - ((x - 488) / 460) ** 2), { fine: 24, kind: "tin", gloss: .8, solid: true, free: true }); yield leafage(new Bunch(), [[140, 730, .16, 200, 250], [840, 730, .16, -20, 250], [320, 450, .16, 240, 230], [660, 450, .16, -60, 230], [488, 830, .16, 90, 220]]).items();
-  yield strands([[90, 850, .15, 7, 92, 84], [200, 880, .17, 6, 92, 84], [776, 880, .17, 6, 92, 84], [886, 850, .15, 7, 92, 84]], PLUME, (t, k) => [0, 1, 2, 3, 4].map((i) => ({ turn: i * 72 + k * 36, l: .66, b: .68, dz: .05, steep: 20, c: PEONY[k % 2 ? 2 : 1][i % 2] }))); yield peony(peony(peony(new Bunch(), [220, 660, .19], 230, 2, { lean: [0, -.25], lift: .13 }), [756, 660, .19], 230, 2, { lean: [0, .25], turn: 30, lift: .13 }), [488, 600, .23], 310, 0, { turn: 12, lift: .17 }).items();
+  yield strands([[90, 850, .15, 7, 92, 84], [200, 880, .17, 6, 92, 84], [776, 880, .17, 6, 92, 84], [886, 850, .15, 7, 92, 84]], PLUME, (t, k) => [0, 1, 2, 3, 4].map((i) => ({ turn: i * 72 + k * 36, l: .66, b: .68, dz: .05, steep: 20, c: PEONY[k % 2 ? 2 : 1][i % 2] }))); yield peony(peony(peony(new Bunch(), [215, 660, .19], 215, 2, { lean: [0, -.25], lift: .13 }), [761, 660, .19], 215, 2, { lean: [0, .25], turn: 30, lift: .13 }), [488, 590, .27], 285, 0, { turn: 12, lift: .17 }).items();
 }
 
 // ---- Juli: Buschklee und Wildschwein
@@ -417,7 +418,7 @@ function* sakeCup() {
   const b = new Sheet(cx - R, cy - R, cx + R, cy + R, 1.4); b.g.fillStyle = "#c81c28"; b.g.beginPath(); b.g.arc(cx, cy, R, 0, 7); b.g.fill(); b.line(circle(cx, cy, R * .93, R * .93, 60), 13, "#f0c050", 1, true); for (const { points, widths } of lettering("kotobuki", cx, cy, R * 1.22, R * 1.16)) b.brush(points, widths.map((k) => k * 1.25), "#f6c84e");
   yield { ...b.item((x, y) => sink(Math.hypot(x - cx, y - cy) / R), { fine: 60, kind: "tin", gloss: .9, solid: true, free: true }), ...swirl };
   yield { ...solid(lathe([cx, cy], R, (u) => u < .7 ? [mix(1.0, .42, u / .7), mix(.232, .07, Math.pow(u / .7, .7))] : [mix(.42, .46, (u - .7) / .3), mix(.07, .02, (u - .7) / .3)]), "#9c1420", "tin"), gloss: .7, ...swirl }; yield { ...solid(lathe([cx, cy], R, (u) => { const w = u * 2 * Math.PI; return [1 + Math.cos(w) * .026, .235 + Math.sin(w) * .010]; }, 12), GOLD, "gold"), ...swirl };
-  { const s = new Bunch(go); for (const [x, y, R2, c] of [[250, 1160, 200, 0], [720, 1170, 210, 1], [488, 1290, 190, 2]]) kiku(s, [x, y, .24], R2, c, { lean: [.15, (x - 488) * .0008], turn: x, lift: .16 }); yield s.items(); } yield kiku(kiku(new Bunch(), [130, 1440, .08], 160, 3, { lean: [.2, -.3] }), [850, 1440, .08], 165, 3, { lean: [.2, .3] }).items();
+  { const s = new Bunch(go); for (const [x, y, R2, c, z] of [[245, 1160, 180, 0, .24], [730, 1170, 190, 1, .24], [488, 1290, 180, 2, .32]]) kiku(s, [x, y, z], R2, c, { lean: [.15, (x - 488) * .0008], turn: x, lift: .16 }); yield s.items(); } yield kiku(kiku(new Bunch(), [130, 1440, .08], 160, 3, { lean: [.2, -.3] }), [850, 1440, .08], 165, 3, { lean: [.2, .3] }).items();
 }
 function* kikuSash() {
   yield ground(["#fff2d0", "#f8dc9c", "#ecbc64"], shells("#ffffff", .55), "#2c4fae"); yield kikuLeaves(new Bunch(), [[840, 300, .04, -20, 230], [640, 620, .04, 190, 220], [880, 900, .05, 0, 230], [590, 1100, .05, 170, 220], [820, 1420, .05, 40, 230], [120, 1440, .04, 120, 200], [620, 200, .03, 230, 200]]).items();
@@ -425,7 +426,7 @@ function* kikuSash() {
 }
 function* kikuFall() {
   yield ground(["#e8453c", "#c82c34", "#94182c"], seas("#ff9c84", .32), "#f0c050"); yield strands([[190, 640, .07, 8, 104, 92], [340, 700, .10, 6, 104, 92], [488, 740, .13, 7, 104, 96], [636, 700, .10, 6, 104, 92], [786, 640, .07, 8, 104, 92]], PLUME, (t, k, q) => Array.from({ length: 9 }, (_, i) => ({ turn: i * 40 + k * 20, l: .62, b: .30, dz: .05, steep: 18, c: KIKU[(k + q) % 2 ? 1 : 0][i % 2] })));
-  yield kikuLeaves(new Bunch(), [[90, 240, .04, 210, 220], [890, 240, .04, -30, 220], [300, 200, .04, -110, 220], [676, 200, .04, -70, 220]]).items(); const s = new Bunch(); kiku(s, [220, 380, .08], 230, 1, { lean: [-.1, -.2] }); kiku(s, [756, 380, .08], 230, 1, { lean: [-.1, .2] }); kiku(s, [488, 500, .14], 290, 0, { lift: .15 }); yield s.items();
+  yield kikuLeaves(new Bunch(), [[90, 240, .04, 210, 220], [890, 240, .04, -30, 220], [300, 200, .04, -110, 220], [676, 200, .04, -70, 220]]).items(); const s = new Bunch(); kiku(s, [210, 380, .08], 215, 1, { lean: [-.1, -.2] }); kiku(s, [766, 380, .08], 215, 1, { lean: [-.1, .2] }); kiku(s, [488, 510, .19], 270, 0, { lift: .15 }); yield s.items();
 }
 const HOOP = grid(24, 9, (u, v) => { const a = (1 - u) * Math.PI, w = v * 2 * Math.PI, R = 1 + Math.cos(w) * .09; return [Math.cos(a) * R, Math.sin(a) * R, Math.sin(w) * .09]; }, true); // halber Reif
 const surf = (s, x, y, z, R, lift = .04) => { s.group(nod([x, y, z], { much: .7 })); for (const [k, c] of [[1, "#f4f8ff"], [.76, "#4a84d8"], [.52, "#f4f8ff"], [.28, "#4a84d8"]]) s.add(HOOP, "silk", place([...ort(x, y), z + (1 - k) * .01], [R * k / W, R * k / W, R * .55 / W]), c, [lift, 0, 0, 0]); return s; };
