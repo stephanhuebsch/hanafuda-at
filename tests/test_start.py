@@ -523,6 +523,35 @@ class Start(Browser):
               return document.querySelector("#viewerClose .icon").getBoundingClientRect().left - range.getBoundingClientRect().right;
             }"""), 4, width)
 
+    def test_japanisch_am_schmalen_handy(self):
+        """Schriftzeichen sind breiter und höher als Buchstaben: Die Spielzeit bleibt in ihrem Rahmen, Monat und Pflanze im Quiz berühren sich nicht"""
+        p = self.world.device("schmal", 6, viewport=dict(width=320, height=568), has_touch=True, is_mobile=True, locale="ja-JP")
+        run(p, "store.set('stats', { koikoi: { played: 1280, won: 710, time: 454740 } })")
+        p.reload()
+        ready(p)
+        p.click("#homeSettingsBtn")
+        p.wait_for_selector("#settingsDialog[open]")
+        for page in ("fortschritt", "statistik"): p.evaluate("(id) => document.querySelector(`#settingsDialog [data-goto=${id}]`).click()", page)
+        until(p, "() => document.querySelector('#stats .tiles dd')?.getClientRects().length")
+        self.assertEqual("126時間19分", text(p, "#stats .tiles > :last-child dd"))
+        self.assertGreaterEqual(p.evaluate("""() => {
+          const dd = document.querySelector("#stats .tiles > :last-child dd"), range = document.createRange();
+          range.selectNodeContents(dd);
+          return dd.parentElement.getBoundingClientRect().right - range.getBoundingClientRect().right;
+        }"""), 8)
+        p.evaluate("() => document.querySelector('#settingsDialog').close()")
+        p.click("#collectionBtn")
+        p.wait_for_selector("#viewer[open]")
+        p.evaluate("() => document.querySelector('#viewerModes [data-mode=quiz]').click()")
+        p.wait_for_selector(".quiz-months small")
+        # Die Schriftzeichen sind so hoch wie ihre Schriftgröße, egal, wie knapp die Zeile ist
+        self.assertGreaterEqual(p.evaluate("""() => {
+          const button = document.querySelector(".quiz-months button"), small = button.querySelector("small"), range = document.createRange();
+          range.selectNode(button.firstChild);
+          const high = (e) => parseFloat(getComputedStyle(e).fontSize), middle = (r) => (r.top + r.bottom) / 2;
+          return middle(small.getBoundingClientRect()) - high(small) / 2 - middle(range.getBoundingClientRect()) - high(button) / 2;
+        }"""), 1)
+
     def test_pfeiltasten_im_quiz(self):
         """Das Raster liegt in den anderen Ansichten unsichtbar darunter. Die Pfeiltasten gehen trotzdem nur zu dem, was man sieht"""
         page = self.world.device()

@@ -746,9 +746,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .tiles > :nth-child(2) { --frame: url("stamps/schmal-6-rahmen.svg"); }
 .tiles > :nth-child(3) { --frame: url("stamps/schmal-7-rahmen.svg"); }
 .tiles > :nth-child(4) { --frame: url("stamps/schmal-1-rahmen.svg"); }
-.tiles > div { position: relative; z-index: 0; display: flex; flex-direction: column; padding: 13px 10px; text-align: center; }
+.tiles > div { position: relative; z-index: 0; display: flex; flex-direction: column; padding: 13px 10px; text-align: center; container-type: inline-size; }
 .tiles dt { font-size: .92rem; color: var(--ink-soft); }
 .tiles dd { font: 600 min(1.45rem, 6.2vw)/1.3 var(--sans); white-space: nowrap; }
+:lang(ja) .tiles dd { font-size: min(1.45rem, 16cqi); } /* „126時間59分“ ist länger als „126:59 h“ */
 .facts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .facts dd { font-weight: 600; white-space: nowrap; }
 .favorites { --w: 62px; display: flex; gap: 12px; }
@@ -1388,6 +1389,7 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 @media (max-width: 350px), (max-height: 500px) { /* hier sind die Stempel nur 40 px hoch: Auch zwei Zeilen haben darin Platz */
   .viewer-quiz .quiz-months .segment { line-height: 1.05; }
   .viewer-quiz .quiz-months small { font-size: min(.62rem, 98cqi / var(--long)); line-height: .95; }
+  :lang(ja) .viewer-quiz .quiz-months small { margin-top: 3px; } /* Schriftzeichen füllen ihre Zeile ganz aus */
 }
 .quiz-types .segment small { font-size: .78rem; letter-spacing: 0; }
 .quiz-kanji { font: 1.3rem/1.15 var(--brush); }
