@@ -1022,7 +1022,7 @@ export default {
   "review.next": "Next",
   "review.roundBack": "To the start of the round",
   "review.roundNext": "To the next round",
-  "review.openCards": "Show the opponents' cards",
+  "review.openCards": "Show the opponents’ cards",
   "review.analyse": "Analyse",
   "review.working": (n) => `The teacher is calculating: ${n}%`,
   "review.noMistakes": "No mistakes!",
