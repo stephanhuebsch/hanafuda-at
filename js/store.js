@@ -81,6 +81,14 @@ function onlyOnce(saved) {
   saved.koikoi = { ...koikoi, presets: PRESETS, ...(koikoi.rules && { rules: preset ? { ...koikoi.rules, once: true } : kept(koikoi.rules) }), ...(koikoi.custom && { custom: kept(koikoi.custom) }) };
 }
 
+// Bis Version 391 gab es bei Hachi-Hachi die Regel cards noch nicht: Kartenpunkte zählten immer nur in Runden ohne Kombination. Wer die Vorgabe „Nintendo“ eingestellt
+// hat, spielt jetzt nach der neuen, alle anderen Regeln bleiben, wie sie waren
+const FORMER88 = { values: "nintendo", boarDeer: true, bothHands: false, handBonus: false, blowOut: false, liability: false, goOnPenalty: true };
+function withCards(saved) {
+  const { hachihachi } = saved, now = (rules) => (rules && rules.cards === undefined ? { ...rules, cards: Object.entries(FORMER88).every(([id, value]) => (rules[id] ?? value) === value) } : rules);
+  if (hachihachi) saved.hachihachi = { ...hachihachi, ...(hachihachi.rules && { rules: now(hachihachi.rules) }), ...(hachihachi.custom && { custom: now(hachihachi.custom) }) };
+}
+
 // Bis Version 319 gab es Goldrand, Milchstraße und Kintsugi. Wer eine davon hat, bekommt die, die es jetzt für gleich viele gespielte Karten gibt, und ihren Erfolg
 const OLD_FINISHES = { gold: "perlglanz", holo: "eissplitter", kintsugi: "goldlack" };
 function withoutOldFinishes(saved) {
@@ -140,6 +148,7 @@ function read(saved) {
   creditFinished(saved);
   withoutOldFinishes(saved);
   onlyOnce(saved);
+  withCards(saved);
   return { ...DEFAULTS, ...saved, rev: REV };
 }
 

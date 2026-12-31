@@ -45,6 +45,54 @@ class Start(Browser):
             page.evaluate("async () => { const { koikoi: k } = await import('./js/koikoi-rules.js'); k.setRules({ ...k.rules(), once: false }); }")
             self.assertEqual(have(None), ["eigene", False, 6, False])
 
+    def test_kartenpunkte_in_jeder_runde(self):
+        """Seit Version 392 zählen die Kartenpunkte bei Hachi-Hachi nach Nintendo in jeder Runde. Wer die Vorgabe hatte, spielt danach; „Klassisch“ und eigene Regeln bleiben. Die Spielregeln und die Abrechnung sagen es"""
+        page = self.world.device("Hachi", **DESKTOP)
+        nintendo = dict(values="nintendo", boarDeer=True, bothHands=False, handBonus=False, blowOut=False, liability=False, goOnPenalty=True)
+        classic = dict(values="kan", boarDeer=False, bothHands=True, handBonus=True, blowOut=True, liability=True, goOnPenalty=False)
+        own = {**nintendo, "liability": True}
+        def have(hachihachi):
+            page.evaluate("(hachihachi) => localStorage.setItem('hanafuda', JSON.stringify({ ...JSON.parse(localStorage.getItem('hanafuda')), rev: 2, hachihachi }))", hachihachi)
+            page.reload()
+            ready(page)
+            return run(page, "const { hachihachi: h } = await import('./js/hachihachi-rules.js'); return [h.preset().id, h.rules().cards, h.custom()?.cards ?? null]")
+        run(page, "store.set('hints', true)") # damit ein Stand da ist
+        self.assertEqual(have(dict(rounds=6)), ["nintendo", True, None])
+        self.assertEqual(have(dict(rounds=6, rules=classic, custom=own)), ["klassisch", False, False])
+        self.assertEqual(have(dict(rounds=6, rules=own, custom=own)), ["eigene", False, False])
+        self.assertEqual(have(dict(rounds=6, rules=nintendo)), ["nintendo", True, None])
+        # Partien von damals sprechen nicht für eigene Regeln
+        self.assertEqual(run(page, "const { hachihachi: h } = await import('./js/hachihachi-rules.js'); return given.map((rules) => h.isCustom(rules))", [nintendo, classic, own]), [False, False, True])
+
+        page.click("[data-rules=hachi-hachi]")
+        told = lambda: page.evaluate("() => document.querySelector('#rulesDialog [data-page=hachi-hachi]').innerText")
+        for wanted, there in (("bekommen die beiden anderen je die Hälfte", True), ("Du bekommst jeden Punkt über 88", False), ("Zwei Drillinge", False), ("Danach werden die Kartenpunkte abgerechnet", True)):
+            self.assertEqual(wanted in told(), there, wanted)
+        page.locator("#rulesDialog [data-t=hhEnd]").scroll_into_view_if_needed()
+        shot(page, "regeln-nintendo")
+        page.click("#rulesDialog [data-settings=spiel-hachihachi]")
+        page.wait_for_selector("text=Kartenpunkte in jeder Runde")
+        shot(page, "einstellungen-hachihachi")
+        run(page, "const { hachihachi: h } = await import('./js/hachihachi-rules.js'); h.setRules(h.presets[1].rules)")
+        self.assertIn("Du bekommst jeden Punkt über 88", told())
+        self.assertIn("Zwei Drillinge", told())
+
+        # Die Abrechnung: Spieler 0 hört mit den roten Schleifen auf, der zweite hat 90 Kartenpunkte, der dritte 20. js/app.js kommt erst nach
+        # der Startseite und schließt dabei, was am Tisch offen ist: Darauf warten
+        page = self.world.device("Abrechnung", **DESKTOP)
+        page.evaluate("""async () => {
+          await import("./js/app.js");
+          const [{ decide, newMatch }, { NINTENDO }, { showRound }, { at }] = await Promise.all(["hachihachi-engine", "hachihachi-values", "hachihachi-dialogs", "capture"].map((name) => import(`./js/${name}.js`)));
+          const cards = (...ids) => ids.map(at), taken = [cards("01-tanzaku", "02-tanzaku", "03-tanzaku", "01-hikari"), cards("03-hikari", "08-hikari", "12-hikari", "02-tane", "04-tane", "05-tane"), cards("11-hikari")];
+          const s = Object.assign(newMatch(NINTENDO, 3, 0), { taken, handYaku: [[], [], []], factor: 1, phase: "decide", foes: ["kranich", "dichter"] });
+          decide(s, false);
+          showRound(s);
+        }""")
+        until(page, "() => /\\+121/.test(document.querySelector('#gameDialog[open]')?.innerText)")
+        bill = text(page, "#gameDialog")
+        shot(page, "abrechnung")
+        for part in ("Abrechnung", "Du: Rote Gedichtschleifen +70", "Kranich: Kartenpunkte +121"): self.assertIn(part, bill)
+
     def test_regen_auf_drei_arten(self):
         """Was der Regen verdirbt, wählt man in den Einstellungen; die Spielregeln sagen es, und wer die Regel vor Version 350 eingeschaltet hatte, behält jede Karte der Weide"""
         page = self.world.device("Regen", **SMALL)

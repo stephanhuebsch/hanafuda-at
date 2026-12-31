@@ -2,10 +2,10 @@
 import { best, byGut, fancy, gut, habit, judge, month, mood, moves, study, tableOf, unknownTo } from "./ai.js";
 import { matches, sum } from "./capture.js";
 import { DECK, TYPES } from "./deck.js";
-import { PAR, canGiveUp, decide, giveUp, yakuOf } from "./hachihachi-engine.js";
-import { VALUES, over16, over168 } from "./hachihachi-values.js";
+import { PAR, canGiveUp, decide, giveUp, payCards, yakuOf } from "./hachihachi-engine.js";
+import { VALUES, former, over16, over168 } from "./hachihachi-values.js";
 
-const SPREAD = { nintendo: 90, kan: 190 }; // typische Punkte einer Runde
+const SPREAD = { nintendo: 90, kan: 190 }, WITH_CARDS = 20; // typische Punkte einer Runde, und wie viel mehr es sind, wenn die Kartenpunkte immer zählen
 const WILLOW = 10;
 // Eine Runde schwankt viel stärker als bei Koi-Koi: Es braucht mehr Verläufe, bis sich gute von schlechten Zügen
 // abheben, und mehr Unsicherheit, damit „leicht“ leicht ist
@@ -37,7 +37,7 @@ function tally(cards) {
 
 // Dieselben Punkte wie sum(yakuOf(…)), nur schneller
 function points(n, rules) {
-  const value = VALUES[rules.values], both = n[POEM] === 3 && n[BLUE] === 3, seven = n[RIBBON] >= 7;
+  const value = VALUES[rules.values], both = former(rules) && n[POEM] === 3 && n[BLUE] === 3, seven = n[RIBBON] >= 7;
   let p = 0;
   if (n[DRY] === 4) p += n[RAIN] ? value.fiveBrights : value.fourBrights;
   if (rules.boarDeer && n[HUNT] === 3) p += value.boarDeer;
@@ -70,6 +70,24 @@ function put(g, who, c, target = -1, byHand = false) {
   there.splice(i, 1);
 }
 
+const pay = (delta, who, p) => { for (let o = 0; o < 3; o++) delta[o] += o === who ? 2 * p : -p; };
+// Besonderes, mit der Regel cards alles, was zutrifft, sonst nur das Erste. Liefert, ob es etwas gab
+function specials(g, delta, rules) {
+  const value = VALUES[rules.values], all = rules.cards, high = g.count.findIndex((n) => n[POINTS] >= 168), many = g.count.findIndex((n) => n[KASU] >= 16);
+  let any = false;
+  if (g.count.every((n) => n[POINTS] === PAR)) { pay(delta, g.dealer, value.all88); any = true; }
+  if (high >= 0 && (all || !any)) { pay(delta, high, value.points168 + over168(rules.values, g.count[high][POINTS] - 168)); any = true; }
+  if (many >= 0 && (all || !any)) { pay(delta, many, value.sixteenKasu + over16(rules.values, g.count[many][KASU] - 16)); any = true; }
+  return any;
+}
+// Was mit der Regel cards in jeder Runde dazukommt
+function settled(g, delta, rules) {
+  if (!rules.cards) return delta;
+  if (!rules.blowOut) specials(g, delta, rules);
+  payCards(g.count.map((n) => n[POINTS]), 1, (from, to, p) => { delta[from] -= p; delta[to] += p; });
+  return delta;
+}
+
 // who beendet die Runde mit p Punkten; dieselbe Abrechnung wie in hachihachi-engine.js, die Haftung vereinfacht
 function stopped(g, who, p, rules) {
   const delta = [0, 0, 0], on = [0, 1, 2].filter((o) => o !== who && g.goneOn[o]);
@@ -81,23 +99,18 @@ function stopped(g, who, p, rules) {
       for (let k = 0; k < 3; k++) delta[k] += k === o ? -2 * half : half;
     }
   }
-  return delta;
+  return settled(g, delta, rules);
 }
 
 function exhausted(g, rules) {
-  const delta = [0, 0, 0], value = VALUES[rules.values];
-  const pay = (who, p) => { for (let o = 0; o < 3; o++) delta[o] += o === who ? 2 * p : -p; };
+  const delta = [0, 0, 0];
   if (g.goneOn.some(Boolean)) {
-    g.goneOn.forEach((p, who) => { if (p) pay(who, Math.ceil(p / 2)); });
-    return delta;
+    g.goneOn.forEach((p, who) => { if (p) pay(delta, who, Math.ceil(p / 2)); });
+    return settled(g, delta, rules);
   }
-  const high = g.count.findIndex((n) => n[POINTS] >= 168), many = g.count.findIndex((n) => n[KASU] >= 16);
-  let special = true;
-  if (g.count.every((n) => n[POINTS] === PAR)) pay(g.dealer, value.all88);
-  else if (high >= 0) pay(high, value.points168 + over168(rules.values, g.count[high][POINTS] - 168));
-  else if (many >= 0) pay(many, value.sixteenKasu + over16(rules.values, g.count[many][KASU] - 16));
-  else special = false;
-  if (!special || !rules.blowOut) g.count.forEach((n, who) => { delta[who] += n[POINTS] - PAR; });
+  if ((!rules.cards || rules.blowOut) && specials(g, delta, rules) && rules.blowOut) return delta;
+  if (rules.cards) return settled(g, delta, rules);
+  g.count.forEach((n, who) => { delta[who] += n[POINTS] - PAR; });
   return delta;
 }
 
@@ -107,7 +120,7 @@ function rollout(g, who, rules) {
     put(g, who, g.deck[g.top++], g.want);
     g.want = -1;
     const p = points(g.count[who], rules);
-    if (p > g.goneOn[who]) {
+    if (p && p !== g.goneOn[who]) {
       const left = g.hands[who].length;
       // Weiterspielen ist gewagt; es lohnt sich höchstens früh und solange es kein anderer tut
       if (left < 4 || g.goneOn.some(Boolean) || Math.random() < .8) {
@@ -144,7 +157,7 @@ function chance(scores, me, { rounds, round, rules }) {
     const top = Math.max(...rivals);
     return scores[me] > top ? 1 : scores[me] < top ? 0 : .5;
   }
-  const k = 1.7 / (SPREAD[rules.values] * Math.sqrt(left));
+  const k = 1.7 / ((SPREAD[rules.values] + (rules.cards ? WITH_CARDS : 0)) * Math.sqrt(left));
   return 1 / (1 + rivals.reduce((n, r) => n + Math.exp(k * (r - scores[me])), 0));
 }
 

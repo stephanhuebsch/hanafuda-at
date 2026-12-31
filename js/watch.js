@@ -2,6 +2,7 @@
 // zu Ende sind (watch() in server/konten/partien.mjs): Beide Hände liegen offen, darum darf niemand sehen, was gerade geschieht. Man ist also
 // immer eine Runde hinterher. Gespielt wird in ihrem Tempo, langes Nachdenken gekürzt.
 import { el, yakuName } from "./dialogs.js";
+import { RULES } from "./duel.js";
 import { watchGame } from "./game-duel.js";
 import { startTable } from "./game-table.js";
 import { minus } from "./hachihachi-dialogs.js";
@@ -49,7 +50,7 @@ export function startWatching(root, wanted, { onPlay, ...options }) {
       match = null;
       tell(() => t("watch.searching"));
       try {
-        const { match: found, soon } = await get(`?game=${wanted}&not=${seen.slice(-20).join()}`);
+        const { match: found, soon } = await get(`?game=${wanted}&friends=${RULES}&not=${seen.slice(-20).join()}`);
         if (over()) return;
         if (!found) {
           if (seen.length) seen.splice(0, seen.length, seen.at(-1)); // alle gesehen: dann eben noch einmal, nur nicht gleich dieselbe
@@ -119,7 +120,7 @@ export function startWatching(root, wanted, { onPlay, ...options }) {
     store.reach("m-loge");
     const { winner, draw: none, instant, yaku, total, delta } = now.result;
     const what = () => (instant ? t(`instant.${instant}`) : yaku.map((y) => yakuName(match.game, y.id)).join(", ") || t("cardPoints"));
-    tell(() => (none || winner === null ? t("review.roundOver", null) : t("watch.round", names()[winner], total ?? delta[winner], what())));
+    tell(() => (none || winner === null ? t("review.roundOver", null) : t("watch.round", names()[winner], total ?? (delta[winner] < 0 ? minus(delta[winner]) : delta[winner]), what())));
     await pause(RESULT);
   }
 

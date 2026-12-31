@@ -3,7 +3,7 @@
 import { t } from "./i18n.js";
 import { chooseGiveUp, chooseOn, choosePick, choosePlay } from "./hachihachi-ai.js";
 import { askGiveUp, askOn, askResume, faceOf, minus, nameOf, showCombos, showHands, showRound } from "./hachihachi-dialogs.js";
-import { HAND, PAR, begin, canGiveUp, decide, draw, giveUp, newMatch, nextRound, pick, play, valid, yakuOf } from "./hachihachi-engine.js";
+import { HAND, PAR, SPECIAL, begin, canGiveUp, decide, draw, giveUp, newMatch, nextRound, pick, play, valid, yakuOf } from "./hachihachi-engine.js";
 import { measure } from "./hachihachi-layout.js";
 import { hachihachi } from "./hachihachi-rules.js";
 import { teach } from "./hachihachi-teacher.js";
@@ -111,8 +111,8 @@ function countRound(s) {
     if (ids.includes("fourBrights") || ids.includes("fiveBrights")) mark("lichter");
     if (kind === "yaku" && s.goneOn[ME]) { count("goneOnWon"); mark("weiter"); }
   }
-  if (kind === "special" && won) {
-    scored(result.yaku[0].id);
-    mark("besonders");
-  }
+  // Mit der Regel cards kommt Besonderes auch dann dazu, wenn eine Kombination die Runde beendet hat
+  const special = SPECIAL.filter((id) => result.items.some((x) => x.id === id && x.to === ME));
+  special.forEach(scored);
+  if (special.length && won) mark("besonders");
 }

@@ -20,13 +20,15 @@ import { note } from "./log.js";
 import { HUMAN } from "./opponents.js";
 
 const V = 1; // wie in server/konten/partien.mjs
-const RULES = 2; // welche Regeln diese App kennt, s. needed() in server/konten/spiele.mjs
+export const RULES = 3; // welche Regeln diese App kennt, s. needed() in server/konten/spiele.mjs
 const QUIET = 40000, STALE = 20000; // Millisekunden: Der Server meldet sich alle 15 Sekunden. Hört man so lange nichts, ist der Kanal tot; STALE gilt beim Zurückkommen
 const BEHIND = 4; // so viele Entscheidungen zurück wird nicht mehr nachgespielt
 const REMATCH = 300000; // so lange nach dem Ende wartet man höchstens auf eine Revanche
 const GUEST = "hanafuda-gast", GUEST_DAYS = 2; // im localStorage: { name, at }, wer ohne Konto mitgespielt hat; so lange gilt auch sein Cookie
 const HURRY = 10000; // so kurz vor dem Ende der Bedenkzeit steht es dabei
-const ENGINES = { koikoi: [{ ...koikoi, play }, koikoi.NINTENDO], hachihachi: [hachihachi, NINTENDO] };
+// Die Regeln daneben gelten nur für das, was der Server nicht nennt. cards nennt er nicht, wenn die Partie vor Version 392 begann oder eine ältere App eingeladen hat:
+// Dann gilt es, wie es damals war, s. former() in js/hachihachi-values.js
+const ENGINES = { koikoi: [{ ...koikoi, play }, koikoi.NINTENDO], hachihachi: [hachihachi, { ...NINTENDO, cards: undefined }] };
 const alike = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 

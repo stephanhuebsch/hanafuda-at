@@ -96,9 +96,12 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
 
   // Apps vor Version 292 kennen keine eigenen Regeln: Für sie gibt es die Partien mit Freunden nicht. Sie spielen auch nach dem, was früher für Koi-Koi voreingestellt war
   // (mehrmals „Koi-Koi“), und können dort erst wieder suchen, wenn sie sich aktualisiert haben
-  // friends sagt, welche Fassung der Regeln eine App kennt, s. needed() in spiele.mjs
+  // friends sagt, welche Fassung der Regeln eine App kennt, s. needed() in spiele.mjs. Ebenso geht es Apps vor Version 392 bei Hachi-Hachi. Eine Partie, die vorher begonnen hat, spielen sie noch
+  // zu Ende: In ihren Regeln fehlt cards, und dann rechnet auch der Server wie damals
   const level = (query) => Number(query.get("friends")) || 0;
-  const shown = (m, query) => (m?.friends && level(query) < needed(m.s.rules) ? null : m);
+  // Gegen Unbekannte durften auch die ganz alten noch zu Ende spielen, solange sie die Regeln der Partie kennen
+  const tooOld = (known, m) => known < needed(m.s.rules) && (m.friends || needed(m.s.rules) > 1);
+  const shown = (m, query) => (m && tooOld(level(query), m) ? null : m);
   function live(res, { id: account, token, cookie }, query) {
     const mine = streams.get(account) || streams.set(account, new Set()).get(account);
     if (mine.size >= STREAMS) [...mine][0].res.end();
@@ -193,10 +196,14 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
     if (!Object.hasOwn(GAMES, game)) refuse(400, "broken");
     if (banned(account)) refuseFor(403, "broken", "banned");
     if (!online(account)) refuse(409, "noStream");
-    const m = gameOf(account);
-    if (m) { tell(account, viewFor(m, seat(m, account))); return {}; }
+    const m = gameOf(account), known = Math.min(...[...streams.get(account)].map((stream) => stream.friends));
+    if (m) {
+      if (tooOld(known, m)) refuse(409, "update");
+      tell(account, viewFor(m, seat(m, account)));
+      return {};
+    }
     if (isGuest(account)) refuse(401, "signedOut");
-    if (game === "koikoi" && ![...streams.get(account)].every((stream) => stream.friends)) refuse(409, "update");
+    if (known < needed(GAMES[game].usual)) refuse(409, "update");
     queue.set(account, { game, avatar: avatarIn(avatar), since: now() });
     pair();
     tellWaiting();
@@ -256,7 +263,7 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
     for (const { account } of people) {
       queue.delete(account);
       for (const stream of [...streams.get(account) || []]) {
-        if (friends && stream.friends < needed(s.rules)) { // ein zweites Gerät mit einer älteren App: Es meldet sich neu und erfährt von dieser Partie nichts
+        if (tooOld(stream.friends, m)) { // ein zweites Gerät mit einer älteren App: Es meldet sich neu und erfährt von dieser Partie nichts
           streams.get(account).delete(stream);
           stream.res.end();
           continue;
@@ -480,14 +487,14 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
 
   /* ---------- Revanche ---------- */
   // Wer noch vor dem Ergebnis sitzt (there) und wer eine Revanche will (wants). Wollen alle, die noch da sind, geht es mit ihnen gleich weiter. Meidet einer den anderen, erfährt er von
-  // dessen Wunsch nichts, und der andere sieht nur, dass keine Antwort kommt; Freunde haben einander selbst eingeladen
+  // dessen Wunsch nichts, und der andere sieht nur, dass keine Antwort kommt; Freunde haben einander selbst eingeladen. Gespielt wird nach denselben Regeln wie eben: Die kennen alle Apps am Tisch
   function renew(m) {
     const people = seats(m).filter((q) => m.players[q].id), away = (a, b) => !m.friends && apart(m.players[a].id, m.players[b].id);
     const there = seats(m).map((q) => people.includes(q) && [...streams.get(m.players[q].id) || []].some((stream) => stream.match === m.id)), wants = there.map((x, q) => x && !!m.again?.[q]);
     const here = people.filter((q) => there[q]);
     if (here.length > 1 && here.every((q) => wants[q]) && !here.some((a) => here.some((b) => away(a, b)))) {
       m.again = null;
-      return begin(m.game, here.map((q) => ({ account: m.players[q].id, avatar: m.players[q].avatar, name: m.players[q].name })), m.friends ? { rules: m.s.rules, rounds: m.s.rounds, friends: true } : {});
+      return begin(m.game, here.map((q) => ({ account: m.players[q].id, avatar: m.players[q].avatar, name: m.players[q].name })), { rules: m.s.rules, rounds: m.s.rounds, friends: !!m.friends });
     }
     for (const p of here) {
       const news = { type: "again", match: m.id, there: turned(there, p), wants: turned(wants.map((x, q) => x && (q === p || !away(p, q))), p) };
@@ -552,12 +559,13 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
 
   /* ---------- Zuschauen ---------- */
   const doneIn = (m) => m.rounds.filter((r) => r.done).length;
-  // Irgendeine Partie, von der schon eine Runde fertig ist, lieber eine laufende, am liebsten vom Spiel game. not: die zuletzt gesehenen. soon: Eine läuft, aber noch in der ersten Runde
+  // Irgendeine Partie, von der schon eine Runde fertig ist, lieber eine laufende, am liebsten vom Spiel game. not: die zuletzt gesehenen. soon: Eine läuft, aber noch in der ersten Runde.
+  // Was nach Regeln läuft, die eine ältere App nicht kennt, bekommt sie nicht zu sehen: Sie rechnete die Runden falsch ab
   function watch(query) {
-    const not = (query.get("not") || "").split(","), wanted = query.get("game"), fit = (list) => [...list].filter((m) => !m.friends && doneIn(m) && !not.includes(m.id));
+    const not = (query.get("not") || "").split(","), wanted = query.get("game"), open = (m) => !m.friends && !tooOld(level(query), m), fit = (list) => [...list].filter((m) => open(m) && doneIn(m) && !not.includes(m.id));
     const [now, before] = [fit(games.values()), fit(past.values())], same = (list) => list.filter((m) => m.game === wanted);
     const list = [same(now), now, same(before), before].find((l) => l.length);
-    if (!list) return { match: null, soon: [...games.values()].some((m) => !m.friends && !doneIn(m) && !m.idle) };
+    if (!list) return { match: null, soon: [...games.values()].some((m) => open(m) && !doneIn(m) && !m.idle) };
     const m = list[Math.floor(Math.random() * list.length)];
     return { match: { id: m.id, game: m.game, players: m.players.map(personOf), rounds: m.s.rounds, rules: m.s.rules, done: doneIn(m), live: !m.over } };
   }

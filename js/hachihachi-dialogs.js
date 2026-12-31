@@ -16,7 +16,7 @@ const isNamed = (who, s) => who > 0 && FIGURES.includes(s?.foes[who - 1]);
 export const nameOf = (who, s) => personOf(who, s)?.name ?? t(isNamed(who, s) ? `level.${s.foes[who - 1]}` : ["you", "player1", "player2"][who]);
 // Was portrait() braucht; null: ohne Bild
 export const faceOf = (who, s) => (personOf(who, s) ? `avatar:${personOf(who, s).avatar}` : isNamed(who, s) ? s.foes[who - 1] : null);
-const name = (id) => (["caughtFourth", "escaped", "goOnPenalty"].includes(id) ? t(`item.${id}`) : yakuName("hachihachi", id));
+const name = (id) => (id === "cardPoints" ? t(id) : ["caughtFourth", "escaped", "goOnPenalty"].includes(id) ? t(`item.${id}`) : yakuName("hachihachi", id));
 const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : "0");
 export const minus = (n) => String(n).replace("-", "−");
 
@@ -63,7 +63,7 @@ export const askGiveUp = (s) => ask({
   ],
 });
 
-// Die Posten der Abrechnung, je Kombination und Empfänger eine Zeile
+// Die Posten der Abrechnung, je Kombination und Empfänger eine Zeile; mit der Regel cards auch die Kartenpunkte
 function bill(items, s) {
   const rows = new Map();
   for (const { id, from, to, amount } of items) {

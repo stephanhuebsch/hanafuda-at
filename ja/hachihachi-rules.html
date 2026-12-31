@@ -127,7 +127,7 @@ footer nav a { padding: 6px 0; }
 <section>
 <h2>手役</h2>
 <p>配られた手札に次の役があると、ほかの二人が局の終わりにそれぞれその得点を支払います。手役では、柳の札は4枚ともカス札として数えます。</p>
-<p>それぞれの組で、いちばん高い役だけを数えます。両方の組に役があるときは、高いほうだけを数えます。</p>
+<p>それぞれの組で、いちばん高い役だけを数えます。両方の組に役があるときは、高いほうだけを数えます。三本が二つあるときも、数えるのは一つだけです。</p>
 <h3>同じ月の手役</h3>
 <ul class="yaku">
 <li>
@@ -144,19 +144,6 @@ footer nav a { padding: 6px 0; }
 <strong>くっつき</strong> <span class="points">20文</span>
 <p>同じ月の2枚組が3組。</p>
 <div class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="松、文字入りの赤い短冊 (1月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/01-kasu-1.svg" alt="松、カス (1月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-tane.svg" alt="牡丹、蝶 (6月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-kasu-1.svg" alt="牡丹、カス (6月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-tane.svg" alt="菊、盃 (9月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/09-kasu-1.svg" alt="菊、カス (9月)" width="122" height="200" loading="lazy"></div>
-</li>
-<li>
-<strong>二三本</strong> <span class="points">30文</span>
-<p>同じ月の3枚組が2組。</p>
-<div class="minis"><img src="../vendor/cards-mantia/02-tane.svg" alt="梅、うぐいす (2月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-kasu-1.svg" alt="梅、カス (2月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-kasu-2.svg" alt="梅、カス (2月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-tane.svg" alt="紅葉、鹿 (10月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-kasu-1.svg" alt="紅葉、カス (10月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/10-kasu-2.svg" alt="紅葉、カス (10月)" width="122" height="200" loading="lazy"></div>
-</li>
-<li>
-<strong>三本立三本</strong> <span class="points">35文</span>
-<p>2組の三本のうち、片方が立三本。</p>
-</li>
-<li>
-<strong>二立三本</strong> <span class="points">40文</span>
-<p>2組とも立三本。</p>
 </li>
 <li>
 <strong>手四</strong> <span class="points">30文</span>
@@ -224,7 +211,7 @@ footer nav a { padding: 6px 0; }
 </li>
 <li>
 <strong>七短</strong> <span class="points">50文</span>
-<p>短冊札7枚。柳の短冊は数えません。赤短や青短の代わりに数えます。ただし、その両方がそろっているときは除きます。</p>
+<p>短冊札7枚。柳の短冊は数えません。七短ができると、赤短と青短は数えません。</p>
 <div class="minis"><img src="../vendor/cards-mantia/01-tanzaku.svg" alt="松、文字入りの赤い短冊 (1月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/02-tanzaku.svg" alt="梅、文字入りの赤い短冊 (2月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/03-tanzaku.svg" alt="桜、文字入りの赤い短冊 (3月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/04-tanzaku.svg" alt="藤、赤い短冊 (4月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/05-tanzaku.svg" alt="菖蒲、赤い短冊 (5月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/06-tanzaku.svg" alt="牡丹、青い短冊 (6月)" width="122" height="200" loading="lazy"><img src="../vendor/cards-mantia/07-tanzaku.svg" alt="萩、赤い短冊 (7月)" width="122" height="200" loading="lazy"></div>
 </li>
 <li>
@@ -248,14 +235,14 @@ footer nav a { padding: 6px 0; }
 <h2>勝負か、続行か</h2>
 <p>新しい役ができたら、次のどちらかを選びます。</p>
 <ul>
-<li><strong>勝負：</strong>局が終わり、役の得点が入ります。この場合、札の点は数えません。</li>
+<li><strong>勝負：</strong>局が終わり、役の得点が入ります。続いて札の点を精算します。</li>
 <li><strong>続行：</strong>さらに役ができれば、すべての役を数えます。できなければ、半分しかもらえません。自分の番の前に、半分を受け取って降りることもできます。</li>
 <li>続行したあとにほかの人があがると、もう一人の分も支払います。さらに、自分の役の半分を二人それぞれに支払います。</li>
 </ul>
 </section>
 <section>
-<h2>すべての札が出たとき</h2>
-<p>出来役が誰にもなければ、札の点で決めます。88点を超えた分を受け取り、足りない分を支払います。札の点がいちばん多い人がその局の勝ちです。同点のときは、その局で手番が先だった人の勝ちです。</p>
+<h2>局の終わり</h2>
+<p>どの局でも、終わりに札の点も精算します。88点に足りない人は、その分を支払います。一人だけなら、ほかの二人が半分ずつ受け取ります。二人いれば、残りの一人がすべて受け取ります。局が早く終わって三人とも88点に足りないときは、誰も支払いません。出来役が誰にもなければ、札の点がいちばん多い人がその局の勝ちです。同点のときは、その局で手番が先だった人の勝ちです。</p>
 <p>まれに特別役ができます。これも、ほかの二人がそれぞれ支払います。</p>
 <ul class="yaku">
 <li>

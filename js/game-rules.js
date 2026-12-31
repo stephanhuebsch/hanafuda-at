@@ -17,7 +17,7 @@ export function gameRules(key, { presets, switches, choices, opponents }) {
     store.set(key, { ...saved(), ...change, presets: store.PRESETS });
     dispatchEvent(new Event("rules")); // die aufgeschlagenen Spielregeln ziehen nach, s. rules.js
   };
-  const same = (a, b) => Object.keys(base).every((k) => a[k] === b[k]);
+  const same = (a, b) => Object.keys(base).every((k) => (a[k] ?? false) === (b[k] ?? false)); // Regeln von früher fehlt manches, das gilt als aus
   const custom = localize({ id: "eigene" }, "preset");
   presets.forEach((p) => localize(p, "preset"));
   const game = {
@@ -31,7 +31,8 @@ export function gameRules(key, { presets, switches, choices, opponents }) {
     presetOf: (rules) => presets.find((p) => same(p.rules, rules)) || custom,
     preset: () => game.presetOf(game.rules()),
     custom: () => saved().custom || null,
-    isCustom: (rules) => !presets.some((p) => same(p.rules, { ...base, ...rules })), // Regeln einer Partie, nicht die eingestellten
+    // Regeln einer Partie, nicht die eingestellten. Was es noch nicht gab, als sie begann, spricht nicht für eigene
+    isCustom: (rules) => !presets.some((p) => Object.keys(base).every((k) => rules[k] === undefined || p.rules[k] === rules[k])),
     setRounds: (rounds) => write({ rounds }),
     setFoes: (foes) => write({ foes, human: false }),
     setHuman: () => write({ human: true }),

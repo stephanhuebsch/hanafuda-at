@@ -9,7 +9,7 @@
 import { at, complete, expect, monthOf, stuck, sum } from "./capture.js";
 import * as turn from "./capture.js";
 import { DECK, TYPES, fair, shuffled } from "./deck.js";
-import { VALUES, over16, over168 } from "./hachihachi-values.js";
+import { VALUES, former, over16, over168 } from "./hachihachi-values.js";
 
 export const HAND = 7; // Karten für jeden, also auch Züge je Runde
 const PLAYERS = [0, 1, 2], FIELD = 6;
@@ -41,13 +41,13 @@ export function handYaku(hand, rules) {
   const months = Array.from({ length: 12 }, (_, m) => hand.filter((c) => monthOf(c) === m));
   const of = (n) => months.filter((cards) => cards.length === n);
   const four = of(4), three = of(3), two = of(2);
-  const standing = three.filter((cards) => STANDING.includes(monthOf(cards[0])) || (monthOf(cards[0]) === PAULOWNIA && !cards.includes(PHOENIX))).length;
+  const stands = (cards) => STANDING.includes(monthOf(cards[0])) || (monthOf(cards[0]) === PAULOWNIA && !cards.includes(PHOENIX)), standing = three.filter(stands).length;
   if (four.length && three.length) add("fourTriplet", hand);
   else if (four.length && two.length) add("fourPair", hand);
   else if (four.length) add("four", four[0]);
-  else if (three.length === 2) add(["twoTriplets", "tripletStanding", "twoStanding"][standing], three.flat());
+  else if (three.length === 2 && (rules.bothHands || former(rules))) add(["twoTriplets", "tripletStanding", "twoStanding"][standing], three.flat());
   else if (three.length && two.length === 2) add("tripletPairs", hand);
-  else if (three.length) add(standing ? "standing" : "triplet", three[0]);
+  else if (three.length) add(standing ? "standing" : "triplet", three.find(stands) ?? three[0]);
   else if (two.length === 3) add("threePairs", two.flat());
 
   const [brights, tane, ribbons] = ["hikari", "tane", "tanzaku"].map((type) => ofType(hand, type).length);
@@ -67,24 +67,25 @@ export function yakuOf(taken, rules) {
     if (taken.includes(RAIN)) add("fiveBrights", [...BRIGHTS, RAIN]);
     else add("fourBrights", BRIGHTS);
   }
-  // Bei Nintendo ersetzen sieben Schleifen die roten oder blauen. Rot und blau zusammen sind mehr wert und bleiben darum stehen
+  // Bei Nintendo ersetzen sieben Schleifen die roten und die blauen, auch wenn beide zusammen mehr wert wären; früher blieben sie dann stehen
   const ribbons = ofType(taken, "tanzaku"), sets = ["poetry", "blues"].filter(has), seven = ribbons.length >= 7;
-  const either = rules.values === "nintendo" && seven;
-  if (seven && !(either && sets.length === 2)) add("sevenRibbons", ribbons);
-  if (!either || sets.length === 2) sets.forEach((id) => add(id, SETS[id]));
+  const instead = rules.values === "nintendo" && seven, kept = former(rules) && sets.length === 2;
+  if (seven && !(instead && kept)) add("sevenRibbons", ribbons);
+  if (!instead || kept) sets.forEach((id) => add(id, SETS[id]));
   if (rules.boarDeer && has("boarDeer")) add("boarDeer", SETS.boarDeer);
   return list;
 }
 
-// Zählt nur, wenn alle Karten gespielt sind und niemand eine Kombination aus yakuOf hat: { who, id, points, cards } oder null
-function specialOf(s) {
-  const points = s.taken.map(cardPoints), { values } = s.rules, value = VALUES[values];
-  if (points.every((p) => p === PAR)) return { who: s.dealer, id: "all88", points: value.all88, cards: [] };
-  const high = points.findIndex((p) => p >= 168);
-  if (high >= 0) return { who: high, id: "points168", points: value.points168 + over168(values, points[high] - 168), cards: s.taken[high] };
-  const kasu = s.taken.map(kasuOf), many = kasu.findIndex((cards) => cards.length >= 16);
-  if (many >= 0) return { who: many, id: "sixteenKasu", points: value.sixteenKasu + over16(values, kasu[many].length - 16), cards: kasu[many] };
-  return null;
+// Besonderes: [{ who, id, points, cards }]. Mit der Regel cards kommt es in jeder Runde dazu, alles, was zutrifft. Sonst zählt es nur, wenn alle Karten gespielt
+// sind und niemand eine Kombination aus yakuOf hat, und davon nur das Erste
+export const SPECIAL = ["all88", "points168", "sixteenKasu"];
+function specialsOf(s) {
+  const points = s.taken.map(cardPoints), kasu = s.taken.map(kasuOf), { values } = s.rules, value = VALUES[values], list = [];
+  if (points.every((p) => p === PAR)) list.push({ who: s.dealer, id: "all88", points: value.all88, cards: [] });
+  const high = points.findIndex((p) => p >= 168), many = kasu.findIndex((cards) => cards.length >= 16);
+  if (high >= 0) list.push({ who: high, id: "points168", points: value.points168 + over168(values, points[high] - 168), cards: s.taken[high] });
+  if (many >= 0) list.push({ who: many, id: "sixteenKasu", points: value.sixteenKasu + over16(values, kasu[many].length - 16), cards: kasu[many] });
+  return s.rules.cards ? list : list.slice(0, 1);
 }
 
 // ---------- Austeilen ----------
@@ -146,8 +147,10 @@ function feed(s, by, card) {
 
 const worthOf = (s, who) => sum(yakuOf(s.taken[who], s.rules));
 
+// Der Wert ändert sich nur mit einer neuen Kombination; weniger wird er, wenn nach den roten und blauen auch sieben Schleifen gelingen
 function check(s) {
-  if (worthOf(s, s.turn) <= s.goneOn[s.turn]) next(s);
+  const worth = worthOf(s, s.turn);
+  if (!worth || worth === s.goneOn[s.turn]) next(s);
   else if (s.hands[s.turn].length) s.phase = "decide";
   else stop(s); // mit leerer Hand ist nichts mehr zu holen
 }
@@ -186,23 +189,41 @@ export function giveUp(s) {
 // Buchführung einer Runde: paid.delta sind die Punkte je Spieler, paid.items die einzelnen Posten
 function ledger(s) {
   const paid = { delta: [0, 0, 0], items: [] };
-  // amount zahlt from an to, vor dem Feldfaktor
-  paid.pay = (id, from, to, amount) => {
-    if (!amount) return;
-    paid.delta[from] -= amount * s.factor;
-    paid.delta[to] += amount * s.factor;
-    paid.items.push({ id, from, to, amount: amount * s.factor });
+  // full zahlt from an to, mit dem Feldfaktor; bei pay() ist amount noch ohne ihn
+  paid.exact = (id, from, to, full) => {
+    if (!full) return;
+    paid.delta[from] -= full;
+    paid.delta[to] += full;
+    paid.items.push({ id, from, to, amount: full });
   };
+  paid.pay = (id, from, to, amount) => paid.exact(id, from, to, amount * s.factor);
   return paid;
 }
 const fromAll = (paid, id, who, amount) => others(who).forEach((from) => paid.pay(id, from, who, amount));
 const halfOf = (points) => Math.ceil(points / 2); // Nintendos Werte sind teils ungerade
+// Kartenpunkte mit der Regel cards: Wer unter 88 liegt, zahlt, was ihm fehlt. Einer allein zahlt beiden anderen je die Hälfte (bleibt ein Punkt übrig, bekommt ihn, wer
+// mehr Karten hat), zwei zahlen dem dritten. Endet die Runde so früh, dass alle drei darunter liegen, ist niemand da, der etwas bekäme
+export function payCards(points, factor, pay) {
+  const low = PLAYERS.filter((p) => points[p] < PAR), rest = PLAYERS.filter((p) => points[p] >= PAR).sort((a, b) => points[b] - points[a]);
+  for (const from of rest.length ? low : []) {
+    const owed = (PAR - points[from]) * factor;
+    if (rest.length === 1) pay(from, rest[0], owed);
+    else {
+      pay(from, rest[0], Math.ceil(owed / 2));
+      pay(from, rest[1], Math.floor(owed / 2));
+    }
+  }
+}
 const half = (s, paid, who) => yakuOf(s.taken[who], s.rules).forEach((y) => fromAll(paid, y.id, who, halfOf(y.points)));
 
 function finish(s, kind, winner, paid, more = {}) {
   if (!more.voided) {
     PLAYERS.forEach((who) => s.handYaku[who].forEach((y) => fromAll(paid, y.id, who, y.points)));
     if (s.rules.handBonus) handBonus(s, paid);
+    if (s.rules.cards) {
+      if (!s.rules.blowOut) specialsOf(s).forEach((x) => fromAll(paid, x.id, x.who, x.points));
+      payCards(s.taken.map(cardPoints), s.factor, (from, to, full) => paid.exact("cardPoints", from, to, full));
+    }
   }
   PLAYERS.forEach((who) => { s.scores[who] += paid.delta[who]; });
   s.result = { kind, winner, points: s.taken.map(cardPoints), delta: paid.delta, items: paid.items, yaku: [], ...more };
@@ -252,12 +273,12 @@ function exhausted(s) {
     PLAYERS.forEach((who) => { if (s.goneOn[who]) half(s, paid, who); });
     return finish(s, "half", s.firstOn, paid, { yaku: yakuOf(s.taken[s.firstOn], s.rules) });
   }
-  const points = s.taken.map(cardPoints), special = specialOf(s);
+  const points = s.taken.map(cardPoints), specials = specialsOf(s), [special] = specials, voided = !!special && s.rules.blowOut;
   // Bei Gleichstand gewinnt, wer näher am Geber sitzt
   const order = PLAYERS.map((i) => (s.dealer + i) % 3), most = order.reduce((best, p) => (points[p] > points[best] ? p : best));
-  if (special) fromAll(paid, special.id, special.who, special.points);
-  if (!special || !s.rules.blowOut) PLAYERS.forEach((who) => { paid.delta[who] += (points[who] - PAR) * s.factor; });
-  finish(s, special ? "special" : "cards", special ? special.who : most, paid, { yaku: special ? [special] : [], voided: !!special && s.rules.blowOut });
+  if (!s.rules.cards || voided) specials.forEach((x) => fromAll(paid, x.id, x.who, x.points)); // sonst rechnet finish() auch das ab
+  if (!s.rules.cards && !voided) PLAYERS.forEach((who) => { paid.delta[who] += (points[who] - PAR) * s.factor; });
+  finish(s, special ? "special" : "cards", special ? special.who : most, paid, { yaku: specials.filter((x) => x.who === special.who), voided });
 }
 
 // Der Sieger der Runde gibt die nächste

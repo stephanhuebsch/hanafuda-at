@@ -2,7 +2,7 @@
 // Runden gespielt, mit Freunden (einladungen.mjs) nach deren eigenen Regeln.
 //
 // seats: so viele spielen mit · between: Millisekunden, die am Beginn einer Runde zur Bedenkzeit dazukommen (Ergebnis ansehen, austeilen, Kombinationen auf der
-// Hand) · create(geber, regeln, runden) · rulesIn(regeln): eigene Regeln, die von außen kommen; was darin fehlt oder nicht stimmt, ist wie bei Nintendo · engine: die Regeln · bot(stand, gegner): was die KI für den tut, der am Zug ist · side(stand, p): der Stand, wie ihn Spieler p sieht, der bei
+// Hand) · usual: die Regeln gegen Unbekannte · create(geber, regeln, runden) · rulesIn(regeln): eigene Regeln, die von außen kommen; was darin fehlt oder nicht stimmt, ist wie bei Nintendo · engine: die Regeln · bot(stand, gegner): was die KI für den tut, der am Zug ist · side(stand, p): der Stand, wie ihn Spieler p sieht, der bei
 // sich selbst immer Spieler 0 ist · masked(stand): ohne alles, was er noch nicht sehen darf, dort steht null
 import { matches, play } from "../../js/capture.js";
 import { chooseGiveUp, chooseOn, choosePick as pickFor88, choosePlay as playFor88 } from "../../js/hachihachi-ai.js";
@@ -19,8 +19,9 @@ const adopt = (base, choices = {}) => (rules) => Object.fromEntries(Object.entri
   return [id, (choices[id] ? choices[id].includes(wish) : typeof wish === "boolean") ? wish : value];
 }));
 // Welche Fassung der Regeln eine App für diese kennen muss; sie nennt ihre als friends (RULES in js/duel.js). 1: seit Version 292, 2: seit Version 350, der Regen verdirbt die Schau auch
-// nur mit dem Dichter. Eine ältere rechnete anders als der Server, und ihr Tisch stimmte nicht mehr. Jede neue Regel und jeder neue Wert braucht hier eine höhere Zahl
-export const needed = (rules) => (rules.rain === "poet" ? 2 : 1);
+// nur mit dem Dichter, 3: seit Version 392, bei Hachi-Hachi zählen die Kartenpunkte in jeder Runde (cards), und sieben Schleifen ersetzen nach Nintendo auch rote und blaue
+// zusammen, und zwei Drillinge zählen nur noch mit bothHands beide. Eine ältere rechnete anders als der Server, und ihr Tisch stimmte nicht mehr. Jede neue Regel und jeder neue Wert braucht hier eine höhere Zahl
+export const needed = (rules) => (rules.cards || (rules.cards === false && (rules.values === "nintendo" || !rules.bothHands)) ? 3 : rules.rain === "poet" ? 2 : 1);
 // Reihum gedreht, sodass p vorn steht; und die Nummer, die Spieler q dabei bekommt
 export const turned = (list, p) => list.map((_, i) => list[(i + p) % list.length]);
 export const seatFor = (q, p, n) => (q === null || q === undefined ? q : (q - p + n) % n);
@@ -39,6 +40,7 @@ export const GAMES = {
   koikoi: {
     seats: 2,
     between: 3e4,
+    usual: koikoi.NINTENDO,
     create: (dealer, rules = koikoi.NINTENDO, rounds = USUAL) => koikoi.newMatch(rules, rounds, dealer),
     rulesIn: adopt(koikoi.NINTENDO, { rain: [false, "poet", true] }),
     engine: { ...koikoi, play },
@@ -57,8 +59,10 @@ export const GAMES = {
   hachihachi: {
     seats: 3,
     between: 4e4,
+    usual: NINTENDO,
     create: (dealer, rules = NINTENDO, rounds = USUAL) => hachihachi.newMatch(rules, rounds, dealer),
-    rulesIn: adopt(NINTENDO, { values: Object.keys(VALUES) }),
+    // Fehlt cards, kommt die Einladung von einer App vor Version 392: Dann spielen alle, wie sie es kennt
+    rulesIn: (rules) => ({ ...adopt(NINTENDO, { values: Object.keys(VALUES) })(rules), ...(rules && rules.cards === undefined && { cards: undefined }) }),
     engine: hachihachi,
     async bot(s, level) {
       const who = s.turn;

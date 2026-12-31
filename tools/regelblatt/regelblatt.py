@@ -24,7 +24,8 @@ PAPIER = {
                hausText3="Hier steht die vereinfachte Fassung des Herstellers Nintendo. Überliefert ist manches anders; vorher ausmachen, was gelten soll:",
                karten="Kartenbilder: Louie Mantia, bearbeitet von すけじょ, Wikimedia Commons, CC BY-SA 4.0. Dieses Blatt steht unter derselben Lizenz.",
                niemand="Hat in einer Runde niemand gewonnen, bekommt der Geber 1 Punkt und gibt noch einmal.", ohne="Kirschblütenschau und Mondschau zählen nicht.",
-               mehrmals="„Koi-Koi“ darf man in einer Runde beliebig oft sagen."),
+               mehrmals="„Koi-Koi“ darf man in einer Runde beliebig oft sagen.",
+               ohneKarten="Kartenpunkte zählen nur, wenn alle Karten gespielt sind und niemand eine Kombination aus gewonnenen Karten hat."),
     "en": dict(vor="Each player draws a card: whoever has the earliest month becomes the dealer and goes first. The dealer gives each player eight cards and lays eight face up on the table. The rest form the face-down draw pile.",
                vor3="Each player draws a card: whoever has the earliest month becomes the dealer and goes first. The dealer gives each player seven cards and lays six face up on the table. The rest form the face-down draw pile. The winner of a round deals the next one. If four cards of one month lie on the table, the cards are dealt again.",
                titel="Rules for two players", titel3="Rules for three players", monate="The twelve months", arten=["Bright", "Tane", "Ribbon", "Kasu"],
@@ -33,7 +34,8 @@ PAPIER = {
                hausText3="This is the simplified version by the maker Nintendo. Traditional rules differ in places; agree beforehand on what applies:",
                karten="Card pictures: Louie Mantia, edited by すけじょ, Wikimedia Commons, CC BY-SA 4.0. This sheet is under the same licence.",
                niemand="If nobody wins a round, the dealer scores 1 point and deals again.", ohne="Cherry Blossom Viewing and Moon Viewing do not count.",
-               mehrmals="“Koi-koi” may be called any number of times in a round."),
+               mehrmals="“Koi-koi” may be called any number of times in a round.",
+               ohneKarten="Card points only count if all cards have been played and nobody has a combination of captured cards."),
     "ja": dict(vor="それぞれ札を1枚引き、月が一番早い人が親になります。親が先手です。親は8枚ずつ配り、場に8枚を表向きに並べます。残りは裏向きの山札にします。",
                vor3="それぞれ札を1枚引き、月が一番早い人が親になります。親が先手です。親は7枚ずつ配り、場に6枚を表向きに並べます。残りは裏向きの山札にします。局に勝った人が次の親です。場に同じ月の札が4枚あるときは、配り直します。",
                titel="二人で遊ぶときのルール", titel3="三人で遊ぶときのルール", monate="十二か月の札", arten=["光札", "タネ札", "短冊札", "カス札"],
@@ -42,7 +44,8 @@ PAPIER = {
                hausText3="ここでは任天堂の簡略ルールを載せています。昔ながらのルールには違うところもあるので、始める前に決めておきましょう。",
                karten="札の絵：Louie Mantia、すけじょ改変、Wikimedia Commons、CC BY-SA 4.0。この用紙も同じライセンスです。",
                niemand="誰も勝たなかった局では、親に1文入り、続けて親をします。", ohne="花見で一杯と月見で一杯は数えません。",
-               mehrmals="「こいこい」は1局に何回でもできます。"),
+               mehrmals="「こいこい」は1局に何回でもできます。",
+               ohneKarten="札の点は、すべての札が出て、出来役が誰にもないときだけ数えます。"),
 }
 KARTEN = sorted(p.stem for p in (APP / "vendor/cards-mantia").glob("[01]*.svg"))
 
@@ -109,6 +112,8 @@ main { display: grid; grid-template-columns: var(--teilung); gap: 0 6mm; }
 .yaku.knapp li { grid-template-columns: var(--namen) minmax(0, 1fr) auto; align-items: baseline; }
 .yaku.knapp p { grid-column: 2; grid-row: 1; }
 .yaku.knapp .p { grid-column: 3; }
+.yaku.drei { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 6mm; }
+.yaku.drei li { align-content: start; }
 .haus { list-style: none; padding: 0; columns: 2; column-gap: 6mm; margin-top: .8mm; }
 .haus li { position: relative; padding-left: 4.4mm; margin: 0 0 .5mm; break-inside: avoid; }
 .haus li::before { content: ""; position: absolute; left: 0; top: .5mm; width: 2.6mm; height: 2.6mm; border: .25mm solid #221d19; border-radius: .4mm; }
@@ -151,7 +156,7 @@ def monate(d, p, punkte=None):
 
 
 def yaku(liste, art="neben"):
-    """neben: Karten neben dem Text · knapp: ohne Karten in einer Zeile"""
+    """neben: Karten neben dem Text · knapp: ohne Karten in einer Zeile · drei: ohne Karten, drei nebeneinander über die ganze Breite"""
     return f'<ul class="yaku {art}">' + "".join(
         f'<li><strong>{y["name"]}</strong><span class="p">{y["punkte"]}</span><p>{y["text"]}</p>{reihe(y["karten"]) if art == "neben" else ""}</li>' for y in liste) + "</ul>"
 
@@ -188,9 +193,8 @@ def hachihachi(d, p):
     hand1, hand2, aus, besonders = d["yaku"]
     links = (teil(d, "goal", "hhGoalText") + teil(d, "setup", f'<p>{p["vor3"]}</p>') + teil(d, "hhField", "hhFieldText", faktor, "hhCarry")
              + teil(d, "turn", liste(d, "ol", "turn1", "turn2"), "turnMatches")
-             + teil(d, "hhStop", "hhStopText", liste(d, "ul", "hhStopNow", "hhGoOn", "hhPayAlone")) + teil(d, "hhEnd", "hhEndText")
-             + f'<section><p style="margin-bottom:1mm">{t["hhSpecialText"]}</p><div style="--namen:var(--kurz)">{yaku(besonders, "knapp")}</div></section>')
-    unten = haus(p, p["hausText3"], [r(i).replace("オフのときは", "そうでなければ") for i in ("bothHands", "handBonus", "blowOut", "liability")]) # auf dem Papier gibt es keinen Schalter
+             + teil(d, "hhStop", "hhStopText", liste(d, "ul", "hhStopNow", "hhGoOn", "hhPayAlone")) + teil(d, "hhEnd", "hhEndText"))
+    unten = f'<section><p style="margin-bottom:1mm">{t["hhSpecialText"]}</p>{yaku(besonders, "drei")}</section>' + haus(p, p["hausText3"], [p["ohneKarten"]] + [r(i).replace("オフのときは", "そうでなければ") for i in ("bothHands", "handBonus", "blowOut", "liability")]) # auf dem Papier gibt es keinen Schalter
     rechts = (f'<section><h2>{t["hhTaken"]}</h2><p style="margin-bottom:1mm">{t["hhTakenText"]}</p>{yaku(aus)}</section>'
               f'<section><h2>{t["hhHand"]}</h2><p>{t["hhHandText"]} {t["hhHandSum"]}</p><h3>{t["hhSameMonth"]}</h3>{yaku(hand1, "knapp")}<h3>{t["hhManyKasu"]}</h3>{yaku(hand2, "knapp")}</section>')
     return p["titel3"], "花札", monate(d, p, [20, 10, 5, 1]), links, rechts, unten
@@ -201,9 +205,9 @@ MASSE = {
     ("koi-koi", "de"): "--pt:8pt;--k:6.6mm;--mini:5.8mm;--luecke:2.3mm;--zeile:.5mm;--teilung:1fr 97mm;--fach:-.28",
     ("koi-koi", "en"): "--pt:8.2pt;--k:6.6mm;--mini:5.8mm;--luecke:2.6mm;--zeile:.5mm;--teilung:1fr 97mm;--fach:-.28",
     ("koi-koi", "ja"): "--pt:8.3pt;--k:6.6mm;--mini:5.9mm;--luecke:2.8mm;--zeile:.5mm;--teilung:1fr 97mm;--fach:-.28",
-    ("hachi-hachi", "de"): "--pt:7.1pt;--k:6.6mm;--mini:4.8mm;--luecke:1.8mm;--zeile:.35mm;--teilung:1fr 97mm;--fach:-.4;--namen:33mm;--kurz:25mm",
-    ("hachi-hachi", "en"): "--pt:7.2pt;--k:6.6mm;--mini:4.8mm;--luecke:1.9mm;--zeile:.4mm;--teilung:1fr 97mm;--fach:-.4;--namen:31mm;--kurz:25mm",
-    ("hachi-hachi", "ja"): "--pt:7.5pt;--k:6.6mm;--mini:4.9mm;--luecke:2.1mm;--zeile:.45mm;--teilung:1fr 97mm;--fach:-.4;--namen:18mm;--kurz:12mm",
+    ("hachi-hachi", "de"): "--pt:7.1pt;--k:6.6mm;--mini:4.4mm;--luecke:1.6mm;--zeile:.35mm;--teilung:1fr 95mm;--fach:-.4;--namen:33mm",
+    ("hachi-hachi", "en"): "--pt:7.2pt;--k:6.6mm;--mini:4.4mm;--luecke:1.7mm;--zeile:.35mm;--teilung:1fr 97mm;--fach:-.4;--namen:31mm",
+    ("hachi-hachi", "ja"): "--pt:7.3pt;--k:6.6mm;--mini:4.4mm;--luecke:1.6mm;--zeile:.4mm;--teilung:1fr 93mm;--fach:-.4;--namen:18mm",
 }
 SPIELE = {"koi-koi": ("koikoi", koikoi), "hachi-hachi": ("hachihachi", hachihachi)}
 
@@ -237,8 +241,8 @@ def main(spiele, sprachen):
                 s.route("**/blatt.html", lambda r: r.fulfill(body=blatt, content_type="text/html; charset=utf-8"))
                 s.goto(url + "blatt.html")
                 s.evaluate("document.fonts.ready")
-                frei = s.evaluate("""(() => { const m = document.querySelector("main"), y = (n, k) => n.getBoundingClientRect()[k], mm = (n) => Math.round(n / 3.78);
-                    return mm(y(document.querySelector("footer"), "top") - y(m.nextElementSibling, "bottom")); })()""")
+                frei = s.evaluate("""(() => { const fuss = document.querySelector("footer"), y = (n, k) => n.getBoundingClientRect()[k], mm = (n) => Math.round(n / 3.78);
+                    return mm(y(fuss, "top") - y(fuss.previousElementSibling, "bottom") - 3 * Math.max(0, y(fuss, "bottom") - 291 * 3.78)); })()""") # 291 mm: Dort beginnt der untere Rand, was darüber hinausragt, fehlt
                 ziel = APP / "regeln" / f"{seite}-{lang}.pdf"
                 s.pdf(path=str(ziel), prefer_css_page_size=True, print_background=True, tagged=True)
                 seiten = len(re.findall(rb"/Type\s*/Page\b", ziel.read_bytes()))

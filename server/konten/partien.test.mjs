@@ -9,12 +9,12 @@ import { DatabaseSync } from "node:sqlite";
 import { firstDealer, matches, play } from "../../js/capture.js";
 import { fillIn, follow, leftOf } from "../../js/hidden.js";
 import * as hachihachi from "../../js/hachihachi-engine.js";
-import { NINTENDO } from "../../js/hachihachi-values.js";
+import { CLASSIC, NINTENDO } from "../../js/hachihachi-values.js";
 import * as koikoi from "../../js/koikoi-engine.js";
 import { positions, resultOf } from "../../js/record.js";
 import { openAccounts } from "./konten.mjs";
 import { rate, rested, START } from "./glicko.mjs";
-import { GAMES as TABLES, anyMove } from "./spiele.mjs";
+import { GAMES as TABLES, anyMove, needed } from "./spiele.mjs";
 
 let folder, accounts, server, base, clock = Date.UTC(2026, 11, 28, 12), ip = 0;
 const start = () => { accounts = openAccounts({ folder, now: () => clock, cost: { N: 1024, r: 8, p: 1 } }); };
@@ -38,7 +38,7 @@ function visitor(name) {
     self.cookie = res.headers.get("set-cookie")?.split(";")[0] || self.cookie;
     return { status: res.status, ...await res.json() };
   };
-  self.listen = async (query = "?friends=1") => {
+  self.listen = async (query = "?friends=3") => {
     self.stop = new AbortController();
     const res = await fetch(`${base}play/live${query}`, { headers: head(), signal: self.stop.signal });
     assert.equal(res.status, 200);
@@ -153,9 +153,15 @@ test("Koi-Koi sucht nur, wer die Regeln vom Server nimmt; Apps vor Version 292 s
   await old.listen("");
   const { status, error } = await seek(old);
   assert.deepEqual([status, error], [409, "update"]);
-  assert.equal((await seek(old, "hachihachi")).status, 200);
-  assert.equal((await old.ask("DELETE", "play/seek")).status, 200);
   old.stop.abort();
+  // Hachi-Hachi rechnet seit Version 392 in jeder Runde die Kartenpunkte ab, das kennt eine ältere App nicht. Koi-Koi kann sie weiter spielen
+  const recent = await player("Vorgestern");
+  await recent.listen("?friends=2");
+  const answer = await seek(recent, "hachihachi");
+  assert.deepEqual([answer.status, answer.error], [409, "update"]);
+  assert.equal((await seek(recent)).status, 200);
+  assert.equal((await recent.ask("DELETE", "play/seek")).status, 200);
+  recent.stop.abort();
 });
 
 test("Eine ganze Partie", async () => {
@@ -451,7 +457,7 @@ test("Hachi-Hachi zu dritt", async () => {
   }
   await playAll(people, 9);
   sameTable(people);
-  assert.equal((await (await fetch(`${base}watch?not=&game=hachihachi`)).json()).match?.id === a.view.id, a.s.round > 1);
+  assert.equal((await (await fetch(`${base}watch?not=&game=hachihachi&friends=3`)).json()).match?.id === a.view.id, a.s.round > 1);
   await playAll(people);
   for (const p of people) {
     const { scores, record, outcome, foes, versus } = p.over, most = Math.max(...scores.slice(1));
@@ -463,7 +469,8 @@ test("Hachi-Hachi zu dritt", async () => {
   }
   assert.equal((await a.ask("GET", "play/foes?game=hachihachi")).foes.length, 2);
   assert.equal((await a.ask("GET", "play/foes?game=koikoi")).foes.length, 0);
-  const { match } = await (await fetch(`${base}watch?not=&game=hachihachi`)).json();
+  for (const known of ["", "&friends=2"]) assert.notEqual((await (await fetch(`${base}watch?not=&game=hachihachi${known}`)).json()).match?.game, "hachihachi"); // eine ältere App rechnete anders
+  const { match } = await (await fetch(`${base}watch?not=&game=hachihachi&friends=3`)).json();
   assert.deepEqual([match.game, match.players.length], ["hachihachi", 3]);
   const { over } = await (await fetch(`${base}watch/round?id=${match.id}&k=6`)).json();
   assert.equal(over.scores[over.winner], Math.max(...over.scores));
@@ -501,7 +508,7 @@ test("Hachi-Hachi: Zwei spielen weiter, wenn der dritte aufgibt", async () => {
   await c.ask("DELETE", "play/seek");
   // Neustart mittendrin
   accounts.hangUp(); accounts.close(); start();
-  await a.listen(`?friends=1&match=${a.view.id}&after=${a.n}`); await b.listen();
+  await a.listen(`?friends=3&match=${a.view.id}&after=${a.n}`); await b.listen();
   await playAll([a, b]);
   const sat = a.over.foes.findIndex((f) => f.name === "Weide"), theirs = a.over.scores[sat + 1], other = a.over.scores[2 - sat];
   assert.equal(a.over.outcome, a.over.scores[0] > Math.max(theirs, other) ? "won" : other > a.over.scores[0] ? "lost" : "none");
@@ -516,13 +523,13 @@ const HOUSE = { ...koikoi.NINTENDO, rain: true, instant: false, once: true };
 async function invite(host, value = {}) {
   const { code, status } = await host.ask("POST", "play/room", { game: "koikoi", rules: HOUSE, rounds: 3, avatar: "mond", ...value });
   assert.equal(status, 200);
-  await host.listen(`?friends=2&room=${code}`);
+  await host.listen(`?friends=3&room=${code}`);
   return code;
 }
 async function accept(p, code, name = p.name) {
-  const answer = await p.ask("POST", "play/room/join", { code, name, avatar: "reh", friends: 2 });
+  const answer = await p.ask("POST", "play/room/join", { code, name, avatar: "reh", friends: 3 });
   assert.equal(answer.status, 200, JSON.stringify(answer));
-  await p.listen(`?friends=2&room=${code}`);
+  await p.listen(`?friends=3&room=${code}`);
 }
 
 test("Einladung: mit eigenen Regeln gegen einen Gast ohne Konto", async () => {
@@ -655,6 +662,28 @@ test("Einladung zu Hachi-Hachi: zu dritt, oder zu zweit mit einer Figur", async 
   await until(() => a.view && b.view, "Partie");
   assert.equal(a.view.foes.filter((f) => f.bot).length, 1);
   await a.ask("POST", "play/leave", {});
+});
+
+test("Hachi-Hachi mit einer App von vor Version 392: Die neue Abrechnung sieht sie nicht, ihre eigene Einladung spielen alle nach der alten", async () => {
+  const { cards, ...before } = NINTENDO, a = await player("Neuling"), b = visitor("Altbau"), old = { avatar: "reh", name: "Altbau", friends: 2 };
+  assert.equal(cards, true);
+  const fresh = await invite(a, { game: "hachihachi", rules: NINTENDO });
+  assert.equal((await b.ask("POST", "play/room/join", { ...old, code: fresh })).error, "update");
+  a.stop.abort();
+  const classic = await invite(a, { game: "hachihachi", rules: CLASSIC });
+  assert.equal((await b.ask("GET", `play/room?code=${classic}&friends=2`)).status, 200); // daran hat sich nichts geändert
+  a.stop.abort();
+  // Zwei Drillinge zählen ohne bothHands nur noch einmal, auch mit den klassischen Werten: Das rechnete sie anders
+  for (const [rules, level] of [[CLASSIC, 1], [before, 1], [{ ...CLASSIC, bothHands: false }, 3], [{ ...CLASSIC, values: "nintendo" }, 3], [NINTENDO, 3]]) assert.equal(needed(rules), level, JSON.stringify(rules));
+  const code = await invite(a, { game: "hachihachi", rules: before });
+  assert.equal((await b.ask("POST", "play/room/join", { ...old, code })).status, 200);
+  await b.listen(`?friends=2&room=${code}`);
+  await until(() => a.room.people[1]?.there, "er ist da");
+  assert.equal((await a.ask("POST", "play/room/start", { code })).status, 200);
+  await until(() => a.view && b.view, "Partie");
+  assert.deepEqual([a.view.rules, b.view.rules], [before, before]);
+  await playAll([a, b]);
+  assert.deepEqual(positions(GAMES.hachihachi, a.over.record).at(-1).at(-1).s.scores, a.over.scores);
 });
 
 test("Revanche: dieselben Leute, dieselben Regeln", async () => {
