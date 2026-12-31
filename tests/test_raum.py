@@ -71,6 +71,12 @@ class Raum(Browser):
         page.add_init_script("""(() => {
           const get = HTMLCanvasElement.prototype.getContext;
           HTMLCanvasElement.prototype.getContext = function (kind, ...more) { const g = get.call(this, kind, ...more); if (kind === "webgl2") window.lastGl = g; return g; };
+          // Eine Uhr, die mit jedem Bild gleich weit geht: Sonst hält die App einen ausgelasteten Rechner für zu langsam und lässt den Raum absichtlich zu
+          const next = window.requestAnimationFrame.bind(window), beat = () => { now += 16; next(beat); };
+          let now = 0;
+          next(beat);
+          performance.now = () => now;
+          window.requestAnimationFrame = (f) => next(() => f(now));
         })()""")
         page.reload()
         ready(page)
@@ -85,7 +91,7 @@ class Raum(Browser):
         page.evaluate("() => { const c = document.querySelector('.near canvas.foil'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }")
         box = page.locator(".near .big-card").first.bounding_box()
         full = """() => { const c = document.querySelector(".near canvas.foil"), d = c.getContext("2d").getImageData(c.width >> 1, c.height >> 1, 1, 1).data; return d[3] === 255; }"""
-        for i in range(60):
+        for i in range(300):
             page.mouse.move(box["x"] + box["width"] * (.2 + .6 * (i % 2)), box["y"] + box["height"] * .3, steps=3)
             page.wait_for_timeout(100)
             if page.evaluate(full): break
