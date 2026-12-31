@@ -640,7 +640,7 @@ export default {
   "level.leicht": "Leicht",
   "level.mittel": "Mittel",
   "level.stark": "Stark",
-  "level.leicht.note": "Spielt nach Gefühl und übersieht vieles.",
+  "level.leicht.note": "Spielt nach Gefühl und übersieht vieles. Gut zum Kennenlernen.",
   "level.mittel.note": "Denkt mit, macht aber ab und zu einen Fehler.",
   "level.stark.note": "Rechnet jeden Zug durch und wägt jedes „Koi-Koi“ genau ab.",
   "level.mensch": "Mensch",
