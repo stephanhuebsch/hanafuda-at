@@ -161,8 +161,6 @@ const MOVES = {
   "12-kasu-3": [bend([4.4, 8.6], [4.8, 2.2], 1.8, .38), bend([2.4, 7.4], [1.9, 3.3], 1.6, .26, 4.1), bend([7.2, 7.8], [7.7, 4.8], 1.4, .24, 3.7), bend([4.4, 8.8], [2.5, 12.5], 2.2, .14, 4.8)],
 };
 
-export const movesOf = (card) => MOVES[card];
-
 // Alle Bewegungen einer Karte zum Zeitpunkt t (Sekunden), so wie der Shader sie braucht: je Bewegung vier mal vier Zahlen, s.
 // live() in js/foil-glsl.js. force: 0 = Ruhe, 1 = voll
 const buffer = new Float32Array(MOST * 16);

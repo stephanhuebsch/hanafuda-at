@@ -1,6 +1,6 @@
 // „Blech“: Vorbild ist Buriki, bedrucktes Blechspielzeug aus Japan um 1950. Glänzend lackiert, geprägt, mit Nieten und gebördeltem Rand. Was aus der Karte heraustritt, sitzt auf
 // echten Federn: Beim Neigen schnellt es hervor und wackelt nach. Vieles hat einen Aufziehschlüssel.
-import { blend, circle, clamp, grid, H, lettering, mix, normals, ort, place, random, regrid, rgba, Sheet, smooth, sphere, spline, tube, turned, W } from "./leap-draw.js";
+import { blend, circle, clamp, grid, H, lettering, mix, normals, ort, place, random, regrid, Sheet, smooth, sphere, spline, tube, turned, W } from "./leap-draw.js";
 const LINE = "#2a1a1c", CREAM = "#fff1cf", YELLOW = "#ffc83a", BRASS = [.95, .74, .34, 1], STEEL = [.82, .85, .90, 1], DEG = Math.PI / 180;
 const LOOK = { night: [.46, .43, .52], sun: [1.03, 1.01, .98], win: [0, 0, W, H], winR: 50, soft: 1 };
 
@@ -28,7 +28,6 @@ const front = (p, c, a, z = .09) => { const b = new Sheet(24, Math.min(...p.map(
 // Alles auf Federn wackelt gleich: nach dem Neigen stark, sonst zittert es nur ein wenig
 const wobble = (v, much, phase, speed = 5.2) => [(v.swing[0] * .30 + Math.sin(v.time * speed + phase) * .0035 * (.3 + v.pop)) * much, (v.swing[1] * .30 + Math.cos(v.time * speed * .83 + phase) * .003 * (.3 + v.pop)) * much];
 const bob = ([x, y], z, much = 1, phase = 0, speed) => (it, v) => { const [dx, dy] = wobble(v, much, phase, speed); put(it, lay([x, y, z], [dx, dy, 0], { rz: -dx * 1.2, rx: -dy * 3, ry: dx * 3 })); };
-const hang = ([x, y], z, phase = 0, much = 1) => (it, v) => put(it, lay([x, y, z], [0, 0, 0], { rz: (v.swing[0] * .5 + Math.sin(v.time * 1.1 + phase) * .018) * much, rx: v.swing[1] * .4 * much })); // hängt an einem Nagel
 // Schraubenfeder von der Karte bis hinter die Figur
 function coil([x, y], r, turns, z, { much = 1, phase = 0, speed, d = 7 } = {}) {
   const N = Math.round(turns * 18), M = 6, [cx, cy] = ort(x, y), R = r / W, q = d / W;

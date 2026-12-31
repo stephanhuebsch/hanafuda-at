@@ -795,7 +795,6 @@ function bells(b, x, y, l, w = -90, c = "violet") { // Blütenrispe: unten Glock
 }
 const kiriLeaves = (list) => list.map(([x, y, l, w, z, c]) => { const b = new Sheet(x - l * 1.15, y - l * 1.15, x + l * 1.15, y + l * 1.15, 1); kiriLeaf(b, x, y, l, w, c); return b.item((p, q) => z + .14 * Math.pow(Math.hypot(p - x, q - y) / l, 2), { rise: true, free: true, glow: .5, fine: 26 }); });
 const kiriFlowers = (list) => list.map(([x, y, l, w, z, c]) => { const b = new Sheet(x - l * 1.1, y - l * 1.1, x + l * 1.1, y + l * .45, 1.05); bells(b, x, y, l, w, c); return hanging(b.item((p, q) => z + .10 * smooth(y, y - l, q), { rise: true, free: true, glow: .52, fine: 20 }), [x, y], z, x * .01, .7); });
-const GOLDLEAF = ["#a83a1c", "#f0a02c", "#fff3a0"];
 const kiriFar = (seed, list, c) => (b) => { const r = random(seed); for (const [x, y, l] of list) { for (const a of [150, 30, 90]) kiriLeaf(b, x, y, l, a + (r() - .5) * 24, c); for (const [a, k] of [[-125, .72], [-55, .72], [-90, 1]]) bells(b, x, y, l * k * 1.05, a); } };
 const kiriBank = (b) => clouds(b, [[-60, 1620, 190, 1, .7], [220, 1650, 190, -1, .7], [540, 1640, 190, 1, .66], [840, 1650, 190, -1, .7], [1120, 1620, 190, 1, .7]], ["#ffe9b0", "#ffa86a", "#a84ac8"], "#4a1a8a");
 const kiriFall = (n, seed) => falling(n, seed, roundPetal, BELL.violet, { size: [22, 38] });

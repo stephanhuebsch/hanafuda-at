@@ -3,7 +3,7 @@
 //
 // Gerechnet wird überall in Maßen der Karte (976 × 1600), auch in die Tiefe; erst to() macht Kartenbreiten daraus. Eine Masche ist ein kleiner Körper für sich, gemalt werden
 // alle gleichen in einem Zug. Damit am iPhone nichts flimmert, ist kein Faden dünner als 7 und keine Masche schmaler als 26
-import { cells, clamp, cross, front, grid, H, lettering, mix, norm, normals, ort, place, random, rgb, smooth, sphere, spline, W } from "./leap-draw.js";
+import { cells, clamp, cross, front, grid, H, lettering, mix, norm, normals, place, random, rgb, smooth, sphere, W } from "./leap-draw.js";
 const DEG = Math.PI / 180, LOOK = { night: [.50, .47, .60], sun: [1, .985, .95], win: [0, 0, W, H], winR: 50, soft: 1.25 };
 const to = ([x, y, z = 0]) => [(x - W / 2) / W, (H / 2 - y) / W, z / W];
 const add = (a, b, k = 1) => a.map((x, i) => x + b[i] * k), sub = (a, b) => a.map((x, i) => x - b[i]);
