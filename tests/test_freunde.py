@@ -136,6 +136,19 @@ class Freunde(Browser):
         answer(a, 0)
         at_table(a, b)
 
+    def test_beginnen_ohne_verbindung(self):
+        a, b = self.world.player("Anna"), self.world.player("Bernd")
+        link = invite(a, "hachihachi", False)
+        follow(b, link)
+        until(a, "() => document.querySelector('#duelActions button').innerText.includes('Figur')")
+        # Der Druck auf „Mit einer Figur beginnen“ kommt nicht an: Man erfährt es, und der Knopf geht danach noch
+        a.route("**/api/play/room/start", lambda route: route.abort())
+        answer(a, 0)
+        until(a, "() => document.querySelector('#duelBody').innerText.includes('nicht zu erreichen')")
+        a.unroute("**/api/play/room/start")
+        answer(a, 0)
+        at_table(a, b)
+
     def test_regeln_aendern_vor_dem_einladen(self):
         a = self.world.player("Anna")
         choose_people(a)

@@ -131,9 +131,10 @@ function linkBox(code, game) {
 
 async function wait(room) {
   const { name: game } = gameOf(room.game), { code } = room, faces = el("div", "seek-faces"), text = line(""), notify = callMe();
-  let link = null, first = true, told, count = 0;
+  let link = null, first = true, told, count = 0, latest = null;
   const said = new Promise((done) => { told = done; });
   function show(now) {
+    latest = now;
     const others = now.people.filter((x) => !x.me), here = others.filter((x) => x.there), away = others.filter((x) => !x.there), free = now.seats - now.people.length, host = now.people[0];
     faces.replaceChildren(faceOf({ avatar: currentAvatar().id }), el("span", "seek-dots", el("i", ""), el("i", ""), el("i", "")),
       ...others.map((x) => { const face = faceOf(x); face.classList.add(x.there ? "known" : "away"); return face; }), ...Array.from({ length: free }, () => { const face = portrait(HUMAN); face.classList.add("away"); return face; }));
@@ -154,7 +155,11 @@ async function wait(room) {
       found = await Promise.race([seated, way.then((value) => ({ value }))]);
       if (!found || found.value !== "start") break;
       way = new Promise((done) => { told = done; });
-      await startRoom(code).catch(() => {}); // eben ist er doch gegangen: Dann steht es gleich da
+      await startRoom(code).catch((e) => { // kam nicht an, oder eben ist er doch gegangen, dann steht es gleich da
+        show.startNow = null; // Jeder Knopf gilt nur einmal: neu aufbauen, sonst täte er nichts mehr
+        show(latest);
+        if (e.message === "offline") text.textContent = t("account.offline");
+      });
     }
   } catch (e) {
     letGo();
