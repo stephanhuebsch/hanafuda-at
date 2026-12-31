@@ -67,7 +67,7 @@ export function startQuiz({ box, count, cards, show, idle }) {
   const hint = (text) => foot.replaceChildren(el("p", "quiz-hint", text));
 
   function tally() {
-    count.replaceChildren(t("countOf", round.done, round.all), ...(round.row > 1 ? [el("span", "", ` · ${t("quizRow", round.row)}`)] : []));
+    count.replaceChildren(t("countOf", round.done, round.all), ...(round.row > 1 ? [el("span", "", t("quizRow", round.row))] : []));
   }
 
   function next() {

@@ -501,6 +501,28 @@ class Start(Browser):
         """Der Schatten der fliegenden Karte geht in den über, den sie im Raster wirft, statt beim Landen umzuspringen"""
         self.assertLess(self.landing()[0], 10)
 
+    def test_serie_im_quiz(self):
+        """„12 von 48, 12 in Folge“ hat auch am schmalen Handy Platz neben dem Knopf zum Schließen"""
+        for width in (320, 360, 390):
+            p = self.world.device(f"breit-{width}", 6, viewport=dict(width=width, height=640), has_touch=True, is_mobile=True)
+            p.click("#collectionBtn")
+            p.wait_for_selector("#viewer[open]")
+            p.evaluate("() => document.querySelector('#viewerModes [data-mode=quiz]').click()")
+            for row in range(1, 13):
+                p.evaluate("""async () => {
+                  const { DECK } = await import('./js/cards.js'), id = /(\\d\\d-[a-z]+(?:-\\d)?)\\./.exec(document.querySelector('.slide img').src)[1], { month, type } = DECK.find((c) => c.id === id);
+                  document.querySelector(`.quiz-months button[value="${month}"]`).click();
+                  document.querySelector(`.quiz-types button[value="${type}"]`).click();
+                }""")
+                until(p, "(row) => document.querySelector('#quizCount').textContent.startsWith(`${row} von 48`)", row)
+                if row < 12: p.evaluate("() => document.querySelector('.quiz-foot .btn').click()")
+            self.assertIn("12 in Folge", text(p, "#quizCount"))
+            self.assertGreaterEqual(p.evaluate("""() => {
+              const range = document.createRange();
+              range.selectNodeContents(document.querySelector("#quizCount"));
+              return document.querySelector("#viewerClose .icon").getBoundingClientRect().left - range.getBoundingClientRect().right;
+            }"""), 4, width)
+
     def test_pfeiltasten_im_quiz(self):
         """Das Raster liegt in den anderen Ansichten unsichtbar darunter. Die Pfeiltasten gehen trotzdem nur zu dem, was man sieht"""
         page = self.world.device()
