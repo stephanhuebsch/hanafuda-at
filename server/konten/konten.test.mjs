@@ -39,9 +39,10 @@ test("Namen und Passwörter", async () => {
   const tryIt = async (name, password = PASSWORD) => (await d.ask("POST", "account", { name, password })).error;
   for (const name of ["ab", "x".repeat(21), "Admin", "a b c", "-abc", "abc.", "аnna", "<b>x</b>", "", null, 5, "a\u0000bc"]) assert.equal(await tryIt(name), "nameBad", String(name));
   assert.equal(await tryIt("Kranich", "kurz"), "passwordShort");
-  for (const easy of ["passwort", "12345678", "aaaaaaaaaa", "Kranich1"]) assert.equal(await tryIt(easy === "Kranich1" ? "kranich1" : "Kranich", easy), "passwordEasy");
+  for (const easy of ["passwort", "12345678", "aaaaaaaaaa", "Kranich1", "sommer2026", "Winter2027", "Frühling2031!", "Passwort-2028", "december1999", "hanafuda2027"]) assert.equal(await tryIt(easy === "Kranich1" ? "kranich1" : "Kranich", easy), "passwordEasy");
   assert.equal(await tryIt("Kranich", "x1".repeat(101)), "passwordLong");
   assert.equal(await tryIt("Kranich"), undefined);
+  for (const [i, fine] of ["sommerregen2027", "2027 im Winter am See", "winter20271"].entries()) assert.equal(await tryIt(`Reiher${i}`, fine), undefined, fine);
   for (const again of ["kranich", "ＫＲＡＮＩＣＨ", " Kranich "]) assert.equal(await tryIt(again), "nameTaken");
   assert.equal(await tryIt("桜太郎"), undefined);
 });

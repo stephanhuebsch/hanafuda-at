@@ -41,7 +41,10 @@ const GUEST_DAYS = 2;
 const COST = { N: 65536, r: 8, p: 2 };
 const COMMON = new Set(("12345678 123456789 1234567890 0123456789 987654321 87654321 11111111 00000000 12341234 11223344 password password1 password123 passwort passwort1 "
   + "passwort123 qwertyui qwertyuiop qwertzui qwertzuiop asdfghjk 1q2w3e4r 1qaz2wsx iloveyou sunshine princess football baseball superman hanafuda hanafuda1 "
-  + "hanafuda123 koikoikoi hallo123 hallo1234 schatzi1 abcd1234 abc12345 trustno1 letmein1 welcome1 willkommen sommer2026 winter2026").split(" "));
+  + "hanafuda123 koikoikoi hallo123 hallo1234 schatzi1 abcd1234 abc12345 trustno1 letmein1 welcome1 willkommen").split(" "));
+// Ein naheliegendes Wort und ein Jahr, etwa „Sommer2027!“
+const YEARLY = new RegExp(`^(?:${("passwor[dt] hanafuda koikoi hallo hello willkommen welcome sommer winter herbst fr(?:ü|ue)hling summer spring autumn "
+  + "januar februar märz april mai juni juli august september oktober november dezember january february march may june july october december").replaceAll(" ", "|")})[^\\p{L}\\p{N}]*(?:19|20)\\d\\d[^\\p{L}\\p{N}]*$`, "u");
 const RESERVED = new Set(["admin", "administrator", "moderator", "support", "system", "hanafuda", "server"]);
 
 class Refused extends Error { constructor(status, code, more) { super(code); Object.assign(this, { status, more }); } }
@@ -71,7 +74,7 @@ function checkPassword(password, name) {
   if (typeof password !== "string" || [...password].length < 8) refuse(400, "passwordShort");
   if (password.length > 200) refuse(400, "passwordLong");
   const low = password.toLowerCase();
-  if (COMMON.has(low) || low === keyOf(name) || new Set(low).size < 3) refuse(400, "passwordEasy");
+  if (COMMON.has(low) || YEARLY.test(low.normalize("NFC")) || low === keyOf(name) || new Set(low).size < 3) refuse(400, "passwordEasy");
 }
 
 // Ein Hash braucht 64 MB und eine Viertelsekunde. Höchstens zwei zugleich, sonst legt eine Flut von Anmeldungen den Server lahm
