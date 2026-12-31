@@ -88,6 +88,13 @@ test("Alle Texte in allen Sprachen, und mit denselben Werten", async () => {
   }
 });
 
+test("Japanisch: Runde, Partie, Punkte und Lehrmeister heißen überall gleich", () => {
+  const text = readFileSync(`${ROOT}js/lang/ja.js`, "utf8");
+  // 局 statt 回 für eine Runde, 対戦 statt 対局 für eine Partie (nur das Lernspiel heißt 練習対局), 師匠 statt 先生
+  for (const wrong of [/回戦|(?:この|次の|最初の|最後の)回(?!数|答)|1回分|回目を対戦/g, /(?<!練習)対局/g, /先生/g]) assert.deepEqual(text.match(wrong) || [], [], String(wrong));
+  assert.match(text, /"watch\.round": .*\$\{points\}文/); // 点 sind Kartenpunkte
+});
+
 test("Jeder Text, den ein Skript mit festem Schlüssel holt, ist da", async () => {
   const de = (await import("../js/lang/de.js")).default;
   for (const file of modules) for (const [, key] of read(file).replace(/^\s*\/\/.*$/gm, "").matchAll(/(?<![\w.$])t\("([\w.-]+)"/g)) assert.ok(key in de, `${file}: ${key}`);
