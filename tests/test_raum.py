@@ -65,6 +65,32 @@ class Raum(Browser):
             rim, window = page.evaluate(DRAW, [design, card, True])
             with self.subTest(design=design, card=card): self.assertLess(rim, 30); self.assertGreater(window, 100)
 
+    def test_grafikkarte_weg(self):
+        """iOS nimmt Apps im Hintergrund die Grafikkarte weg: Kommt sie wieder, öffnet sich der Raum von Neuem und bleibt nicht leer"""
+        page = self.look("buehne", reduced_motion="reduce")
+        page.add_init_script("""(() => {
+          const get = HTMLCanvasElement.prototype.getContext;
+          HTMLCanvasElement.prototype.getContext = function (kind, ...more) { const g = get.call(this, kind, ...more); if (kind === "webgl2") window.lastGl = g; return g; };
+        })()""")
+        page.reload()
+        ready(page)
+        page.loaded.clear()
+        self.big(page)
+        page.evaluate("() => { window.lose = window.lastGl.getExtension('WEBGL_lose_context'); window.lose.loseContext(); }")
+        until(page, "() => window.lastGl.isContextLost()")
+        page.wait_for_timeout(100)
+        page.evaluate("() => window.lose.restoreContext()")
+        until(page, "() => !window.lastGl.isContextLost()")
+        # Geneigt wird neu gemalt, sobald der Raum wieder offen ist. Vorher geleert, sieht man, ob wirklich etwas ankommt
+        page.evaluate("() => { const c = document.querySelector('.near canvas.foil'); c.getContext('2d').clearRect(0, 0, c.width, c.height); }")
+        box = page.locator(".near .big-card").first.bounding_box()
+        full = """() => { const c = document.querySelector(".near canvas.foil"), d = c.getContext("2d").getImageData(c.width >> 1, c.height >> 1, 1, 1).data; return d[3] === 255; }"""
+        for i in range(60):
+            page.mouse.move(box["x"] + box["width"] * (.2 + .6 * (i % 2)), box["y"] + box["height"] * .3, steps=3)
+            page.wait_for_timeout(100)
+            if page.evaluate(full): break
+        self.assertTrue(page.evaluate(full), "Der Raum bleibt leer")
+
     def test_zu_langsam(self):
         """Schafft ein Gerät nur vier Bilder je Sekunde, bleibt es beim fertigen Kartenbild"""
         page = self.look("buehne")

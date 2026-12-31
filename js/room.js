@@ -36,7 +36,7 @@ const programs = new WeakMap(); // je WebGL-Bereich: Name → { p, at }
 function program(gl, look, part) {
   if (!programs.has(gl)) programs.set(gl, new Map());
   const all = programs.get(gl), id = `${look} ${part}`;
-  if (all.has(id)) return all.get(id);
+  if (gl.isProgram(all.get(id)?.p || null)) return all.get(id); // sonst neu, auch nachdem das Gerät der App die Grafikkarte weggenommen hat: Dann gilt keines mehr
   const p = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, SHADERS[look][part]]]) {
     const s = gl.createShader(type);
@@ -59,8 +59,6 @@ async function linked(gl, made) {
   made.at = Object.fromEntries(NAMES.map((n) => [n, gl.getUniformLocation(made.p, n)]));
   return made;
 }
-// Nach dem Verlust der Grafikkarte sind die übersetzten Programme weg
-export const forget = (gl) => programs.delete(gl);
 
 // Öffnet den Raum zu einer Karte. folder: Adresse von raum/ mit / am Ende · wide: Breite der Bilder auf der Grafikkarte · season: ob darin für die Veredelung
 // „Jahreszeit“ etwas fällt. Liefert sofort { ready, failed, still, draw, close };
