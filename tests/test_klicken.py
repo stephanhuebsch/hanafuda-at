@@ -64,7 +64,7 @@ class Klicken(Browser):
         run(page, UNTIL_END, 1)
         table(page)
         page.wait_for_selector("#gameDialog[open]")
-        x, y = page.evaluate(HAND)[-1]
+        x, y = page.evaluate(HAND)[-1][0], DESKTOP["viewport"]["height"] - 10 # ganz unten: Mit zwei Kombinationen reicht das Ergebnis bis über die Mitte der Karte
         page.mouse.move(x, y)
         page.mouse.down()
         page.mouse.move(x + 20, y - 10, steps=3)
