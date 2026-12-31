@@ -17,8 +17,8 @@ export function same(a, b) {
   return [...new Set([...Object.keys(a), ...Object.keys(b)])].every((key) => same(a[key], b[key]));
 }
 
-// Ein Wert: rule entscheidet nur, wenn beide ihn verschieden geändert haben
-const pick = (base, mine, theirs, rule) => (same(mine, theirs) || same(mine, base) ? theirs : same(theirs, base) ? mine : rule(base, mine, theirs));
+// Ein Wert: rule entscheidet, wenn beide ihn geändert haben, auch wenn jetzt bei beiden dasselbe steht: Zwei Geräte mit je einem Sieg mehr sind zwei Siege
+const pick = (base, mine, theirs, rule) => (same(mine, base) ? theirs : same(theirs, base) ? mine : rule(base, mine, theirs));
 // Jedes Feld für sich; undefined heißt: gibt es nicht
 function fields(base, mine, theirs, rule) {
   const [b, m, t] = [base, mine, theirs].map((v) => (isObject(v) ? v : {})), out = {};
@@ -47,7 +47,8 @@ const RULES = {
   cards: list, owned: list, marks: inside(() => list),
   finish: inside(mineWins), matches: inside(mineWins), lostTo: inside(mineWins), decks,
 };
-// winsBefore darf unter null liegen, s. resetWins() in store.js
-const ruleOf = (key) => RULES[key] || (key === "winsBefore" ? count : COUNT.has(key) ? counter : mineWins());
+// winsBefore darf unter null liegen, s. resetWins() in store.js. Haben beide zurückgesetzt, gilt es nur einmal
+const before = (base, mine, theirs) => (mine === theirs ? mine : count(base, mine, theirs));
+const ruleOf = (key) => RULES[key] || (key === "winsBefore" ? before : COUNT.has(key) ? counter : mineWins());
 
 export const merge = (base, mine, theirs) => fields(base, mine, theirs, ruleOf);
