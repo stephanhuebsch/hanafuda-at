@@ -251,7 +251,7 @@ export default {
   "achievement.kk-jagd.name": "Wildlife crossing",
   "achievement.kk-jagd.text": "Score Boar, Deer and Butterflies.",
   "achievement.kk-schau.name": "Blossoms, moon and sake",
-  "achievement.kk-schau.text": "Score Flower Viewing and Moon Viewing in the same round.",
+  "achievement.kk-schau.text": "Score Cherry Blossom Viewing and Moon Viewing in the same round.",
   "achievement.kk-schleifen.name": "Red and blue",
   "achievement.kk-schleifen.text": "Score Red Poetry Ribbons and Blue Ribbons in the same round.",
   "achievement.kk-lichter.name": "Full light",
