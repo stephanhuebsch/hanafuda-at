@@ -224,6 +224,8 @@ export const testing = () => store.get("tester");
 const key = (item) => `${item.kind}:${item.id}`;
 export const isOpen = (item) => item.free || store.get("owned").includes(key(item)) || (testing() && store.get("testOpen"));
 export const buy = (item) => store.spend(key(item), item.price);
+// Was etwas Gekauftes kostet, so wie es im Spielstand steht („art:id“)
+export const priceOf = (owned) => [...DESIGNS, ...SLEEVES, ...BACKGROUNDS, ...APP_ICONS, ...ACCESSORIES, ...AVATARS].find((item) => key(item) === owned)?.price || 0;
 
 export const openDesigns = () => DESIGNS.filter(isOpen);
 

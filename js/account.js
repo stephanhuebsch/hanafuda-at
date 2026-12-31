@@ -11,6 +11,7 @@
 //  choose: Gerät und Konto haben verschiedene Stände, der Spieler muss erst wählen · replace: Partien, die es hier nicht gibt, auch im Konto löschen ·
 //  newer: Das Konto hat schon das Format einer neueren App
 import * as archive from "./archive.js";
+import { priceOf } from "./designs.js";
 import { note } from "./log.js";
 import { merge, same } from "./merge.js";
 import * as store from "./store.js";
@@ -101,7 +102,7 @@ function take(i, rev, state) {
   if (!i.base) { i.choose = true; return; } // noch nie abgeglichen, und das Konto hat inzwischen einen Stand
   i.newer = state.rev;
   if (state.rev > store.REV) return; // mit einem neueren Format kommt diese App nicht zurecht: erst aktualisieren
-  const theirs = store.upgrade(state), merged = merge(store.upgrade(i.base), store.shared(), theirs); // auch base auf der heutigen Fassung, sonst zählten Münzen, die upgrade() gutschreibt, je Gerät einmal
+  const theirs = store.upgrade(state), merged = merge(store.upgrade(i.base), store.shared(), theirs, priceOf); // auch base auf der heutigen Fassung, sonst zählten Münzen, die upgrade() gutschreibt, je Gerät einmal
   Object.assign(i, { rev, base: theirs });
   if (!same(merged, store.shared())) store.adopt(merged);
 }

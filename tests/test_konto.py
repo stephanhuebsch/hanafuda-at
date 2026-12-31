@@ -15,6 +15,7 @@ def sign(page, mode, name, password=PASSWORD):
 def close(page): page.click("#settingsDialog [data-close]")
 def coins(page): return run(page, "return store.get('coins')")
 def coins_are(page, n, seconds=12): until(page, "async (n) => (await import('./js/store.js')).get('coins') === n", n, seconds)
+SYNCED = "async () => { const store = await import('./js/store.js'), { same } = await import('./js/merge.js'), i = JSON.parse(localStorage.getItem('hanafuda-konto')); return !i.pending && same(store.shared(), i.base); }"
 def says(page, words): until(page, "(words) => document.querySelector('#accountStatus').innerText.includes(words)", words)
 
 
@@ -77,6 +78,38 @@ class Konto(Browser):
         update(b, 310)
         update(a, 310)
         self.assertEqual(run(a, "return store.get('owned')"), ["design:schwarz"])
+
+    def pair(self, name, start):
+        """Zwei Geräte mit demselben Konto und Stand, beide ohne Netz"""
+        a, b = self.world.device("Handy", **PHONE), self.world.device("Rechner", **DESKTOP)
+        run(a, start)
+        account(a); sign(a, 1, name)
+        a.wait_for_selector("#accountIn:not([hidden])")
+        account(b); sign(b, 0, name)
+        b.wait_for_selector("#accountIn:not([hidden])")
+        coins_are(b, coins(a))
+        for page in (a, b):
+            until(page, SYNCED)
+            close(page)
+            page.context.set_offline(True)
+        return a, b
+    def online(self, page, n):
+        """Wieder am Netz: Nach dem Abgleich sind es n Münzen"""
+        page.context.set_offline(False)
+        page.reload(); ready(page)
+        until(page, SYNCED)
+        coins_are(page, n)
+
+    def test_kauf_auf_zwei_geraeten(self):
+        """Ohne Netz auf zwei Geräten dasselbe gekauft: Es kostet nur einmal"""
+        a, b = self.pair("Momiji", "store.set('coins', 1000)")
+        price = [run(page, "const { DESIGNS, buy } = await import('./js/designs.js'), item = DESIGNS.find((d) => d.id === 'neon'); buy(item); return item.price") for page in (a, b)][0]
+        self.assertGreater(price, 0)
+        run(b, "store.earn(7)")
+        self.online(a, 1000 - price)
+        self.online(b, 1007 - price)
+        self.online(a, 1007 - price)
+        self.assertEqual(run(a, "return store.get('owned')"), ["design:neon"])
 
     def test_name_und_passwort(self):
         """Was nicht geht, wird erklärt, und es entsteht kein Konto"""

@@ -259,6 +259,12 @@ test("Zusammenführen", () => {
   assert.deepEqual([twice.coins, twice.plays, twice.stats.koikoi], [120, { a: 5 }, { played: 12, won: 7, best: 4, top: 20, streak: 2, time: 80 }]);
   assert.deepEqual([twice.winsBefore, twice.owned, twice.decks], [-5, old.owned, old.decks]); // was kein Zähler ist, bleibt einfach
   assert.equal(merge(old, won(), won({ coins: 150 })).stats.koikoi.played, 12);
+  // Auf beiden Geräten dasselbe gekauft: bezahlt wird es nur einmal, und unter null geht es auch dann nicht
+  const price = (item) => ({ y: 40, z: 100 })[item] || 0, bought = (coins, ...owned) => change({ coins, owned: ["x", ...owned] });
+  assert.deepEqual([merge(old, bought(60, "y"), bought(65, "y"), price)].map((s) => [s.coins, s.owned]), [[65, ["x", "y"]]]);
+  assert.equal(merge(old, bought(100, "y"), bought(60, "y"), price).coins, 100); // hier kam inzwischen genau der Preis wieder herein
+  assert.equal(merge(old, bought(0, "z"), bought(0, "z"), price).coins, 0);
+  assert.equal(merge(old, bought(60, "y"), bought(0, "z"), price).coins, 0); // zwei verschiedene Käufe, für die es zusammen nicht reicht: nichts zurück
   const reset = merge(old, change({ stats: {}, plays: {}, winsBefore: -5, coins: 0, owned: [] }), there); // hier zurückgesetzt, dort weitergespielt
   assert.deepEqual([reset.stats.koikoi.played, reset.stats.koikoi.best ?? 0, reset.plays.a, reset.winsBefore, reset.owned], [1, 0, 1, -5, ["z"]]);
   assert.ok(same({ a: 1, b: { c: [1] } }, { b: { c: [1] }, a: 1 }) && same({ a: undefined }, {}) && !same({ a: [1, 2] }, { a: [2, 1] }) && !same({ a: null }, {}));

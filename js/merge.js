@@ -2,7 +2,7 @@
 // base ist der Stand, den beide zuletzt gemeinsam hatten; daran sieht man, wer was geändert hat:
 //  - Nur eine Seite hat etwas geändert: Das gilt.
 //  - Zähler (Münzen, Siege, gelegte Karten): Was auf beiden Seiten dazukam oder wegging, zählt zusammen. Bestwerte: der höhere.
-//  - Listen (Gekauftes, Erfolge, eigene Decks): Was eine Seite dazugetan oder gelöscht hat, gilt.
+//  - Listen (Gekauftes, Erfolge, eigene Decks): Was eine Seite dazugetan oder gelöscht hat, gilt. Wurde auf beiden dasselbe gekauft, kostet es nur einmal.
 //  - Eine einzelne Wahl (Hintergrund, laufende Partie …): mine gewinnt, also das Gerät, das gerade abgleicht.
 // Ein neues Feld im Spielstand (DEFAULTS in store.js), das zählt oder sammelt, hier eintragen; sonst gewinnt mine.
 const COUNT = new Set(["coins", "throws", "thrown"]);
@@ -51,4 +51,10 @@ const RULES = {
 const before = (base, mine, theirs) => (mine === theirs ? mine : count(base, mine, theirs));
 const ruleOf = (key) => RULES[key] || (key === "winsBefore" ? before : COUNT.has(key) ? counter : mineWins());
 
-export const merge = (base, mine, theirs) => fields(base, mine, theirs, ruleOf);
+// price: Gekauftes → was es gekostet hat, s. priceOf() in designs.js
+export function merge(base, mine, theirs, price = () => 0) {
+  const all = fields(base, mine, theirs, ruleOf);
+  const twice = (mine.owned || []).filter((item) => theirs.owned?.includes(item) && !base.owned?.includes(item)).reduce((sum, item) => sum + price(item), 0);
+  if (twice) all.coins = counter(base.coins, mine.coins, (theirs.coins || 0) + twice); // erst zurückgeben, dann nicht unter null: Wer zweimal alles ausgab, hat nichts
+  return all;
+}
