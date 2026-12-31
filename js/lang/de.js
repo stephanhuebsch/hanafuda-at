@@ -664,7 +664,7 @@ export default {
   "level.kuckuck": "Der Kuckuck",
   "level.kuckuck.note": "Bedient sich in fremden Nestern: Schnappt dir die Karten weg, die du brauchst.",
   "level.phoenix": "Der Phönix",
-  "level.phoenix.note": "Spielt gelassen, solange er führt. Liegt er zurück, steigt er aus der Asche auf und macht keine Fehler mehr.",
+  "level.phoenix.note": "Spielt gelassen, solange er führt. Liegt er zurück, breitet er die Schwingen aus und macht keine Fehler mehr.",
   // Am Ende der Partie: wins, wenn die Figur gewonnen hat, loses, wenn sie verloren hat
   "say.wildschwein": { wins: ["Augen zu und durch!", "Bremsen? Kenne ich nicht."], loses: ["Ups. Zu viel Anlauf.", "Gegen den Baum. Noch einmal!"] },
   "say.reh": { wins: ["Leise, still und schon vorbei.", "Kleine Schritte führen auch ans Ziel."], loses: ["Hast du das Knacken gehört? Ich bin weg.", "Vielleicht war ich zu vorsichtig."] },
@@ -674,7 +674,7 @@ export default {
   "say.schwalbe": { wins: ["Im Vorbeiflug erwischt!", "Zu schnell für dich?"], loses: ["Heute flogen sie alle zu hoch.", "Ich komme wieder, wie jedes Jahr."] },
   "say.wildgans": { wins: ["Gemeinsam sind wir stark.", "Viele kleine Karten, ein großer Sieg."], loses: ["Da flog der Schwarm wohl im Kreis.", "Wir ziehen weiter."] },
   "say.kuckuck": { wins: ["War das deine Karte? Jetzt nicht mehr.", "Dein Nest, mein Sieg."], loses: ["Diesmal hast du mir etwas untergeschoben.", "Pass gut auf dein Nest auf."] },
-  "say.phoenix": { wins: ["Aus der Asche, wie immer.", "Du dachtest, ich sei besiegt?"], loses: ["Asche. Aber nicht für lange.", "Ich brenne auf die Revanche."] },
+  "say.phoenix": { wins: ["Ich zeige mich selten, aber dann richtig.", "Du dachtest, ich sei besiegt?"], loses: ["Zurück auf meinen Baum. Aber nicht für lange.", "Ich brenne auf die Revanche."] },
   chooseOpponents: (n) => (n === 1 ? "Wähle deinen Gegner" : "Wähle zwei Gegner"),
   seat: (n, name) => `Platz ${n}: ${name}`,
   startMatch: "Los!",
