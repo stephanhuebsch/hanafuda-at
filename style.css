@@ -1030,6 +1030,7 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 /* Wer hat welche Karte der Kombination */
 .mini.mine, .legend .mine::before { box-shadow: 0 0 0 3px var(--gold); }
 .mini.theirs .face, .legend .theirs::before { filter: grayscale(1) brightness(.55); }
+:root[data-theme="dark"] .legend .theirs::before { filter: grayscale(1) brightness(1.5); } /* grau wie die Karten, sonst sähe man es auf dem dunklen Grund nicht */
 .mini.free .face, .legend .free::before { opacity: .5; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 6px; font-size: .92rem; }
 .legend span { display: inline-flex; align-items: center; gap: 8px; }
