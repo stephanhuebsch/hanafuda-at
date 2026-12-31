@@ -190,10 +190,10 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
   $("importConfirm").querySelector("[data-no]").addEventListener("click", () => { renderBackup(); $("importBtn").focus(); });
   $("importConfirm").querySelector("[data-yes]").addEventListener("click", async () => {
     if (!incoming) return;
-    const { state, matches } = incoming;
+    const { at, state, matches } = incoming;
     incoming = null;
     onImport();
-    try { store.restore(state); } catch { return renderBackup(t("backupFailed")); }
+    try { store.restore(state, at); } catch { return renderBackup(t("backupFailed")); }
     if (matches) await replaceAll(matches); // ältere Sicherungen wissen davon nichts, dann bleiben die hiesigen
     restart("fortschritt");
   });

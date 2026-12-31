@@ -16,8 +16,9 @@ export const REV = 2; // Fassung des Formats
 // decks: selbst zusammengestellte Decks, [{ id, name, cards: { karte: design } }] ·
 // finish: Veredelung je Karte, ihre id aus FINISHES in js/designs.js ·
 // sound, music, volume: Klänge an, Musik an, Lautstärke 0 bis 100 ·
-// winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen
-const DEFAULTS = { theme: "hell", black: false, worn: false, sway: true, hints: true, emotes: true, design: "mantia", sleeve: "keine", background: "mondnacht", icon: "gras", accessory: "keines", avatar: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, tester: false, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, lostTo: {}, language: null, rev: REV };
+// winsBefore: Siege, die vor dem letzten Zurücksetzen der Erfolge lagen und für sie nicht mehr zählen ·
+// restored: von wann die zuletzt eingelesene Sicherung ist, daran erkennt sie der Abgleich mit dem Konto (origin in js/account.js)
+const DEFAULTS = { theme: "hell", black: false, worn: false, sway: true, hints: true, emotes: true, design: "mantia", sleeve: "keine", background: "mondnacht", icon: "gras", accessory: "keines", avatar: "keines", coins: 0, owned: [], decks: [], finish: {}, testOpen: true, tester: false, sound: true, music: true, volume: 80, stats: {}, cards: [], throws: 0, marks: {}, winsBefore: 0, restored: 0, plays: {}, thrown: 0, koikoi: null, hachihachi: null, matches: {}, lostTo: {}, language: null, rev: REV };
 
 // Das bleibt auf jedem Gerät für sich, auch mit Konto: Das Handy soll nicht losspielen, weil am Computer die Musik an ist
 const OWN = ["sound", "music", "volume", "sway", "tester"];
@@ -38,6 +39,7 @@ const CHECKS = {
   finish: (v) => isObject(v) && Object.values(v).every((f) => typeof f === "string"),
   throws: Number.isFinite,
   winsBefore: Number.isFinite,
+  restored: Number.isFinite,
   marks: (v) => isObject(v) && Object.values(v).every(Array.isArray),
   volume: (v) => Number.isFinite(v) && v >= 0 && v <= 100,
   koikoi: (v) => v === null || isObject(v),
@@ -179,10 +181,10 @@ function write() {
 
 export const get = (key) => state[key];
 
-// Für die Sicherung (js/backup.js). restore() schreibt den Stand nur in den Browser; wer es aufruft, lädt danach die Seite neu
+// Für die Sicherung (js/backup.js). restore() schreibt den Stand nur in den Browser; wer es aufruft, lädt danach die Seite neu. at: von wann die Sicherung ist
 export const snapshot = () => structuredClone(state);
-export function restore(saved) {
-  localStorage.setItem(KEY, JSON.stringify(read({ ...saved, tester: state.tester }))); // das sagt nur der Server
+export function restore(saved, at = saved.restored) {
+  localStorage.setItem(KEY, JSON.stringify(read({ ...saved, restored: at, tester: state.tester }))); // tester sagt nur der Server
   replaced = true;
 }
 export const isReplaced = () => replaced;

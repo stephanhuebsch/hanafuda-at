@@ -10,7 +10,7 @@
 // Dateien in vendor/ und Bilder behalten über Updates hinweg ihren eigenen Speicher; was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Was sich geändert hat, sagen die Prüfsummen in sw-pictures.js, nur das lädt sie neu: bei Bildern jedes für sich, bei Kartendesigns das ganze Design.
 importScripts("sw-pictures.js"); // PICTURES: Datei → Prüfsumme, CHANGED: dasselbe für das, was sich in vendor/ geändert hat, seit es den Speicher gibt, s. partOf()
-const VERSION = 387;
+const VERSION = 388;
 const VENDOR = 32; // bleibt: Zählte man weiter, lüden alle alles neu
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`; // Geändertes unter „Datei?h=Prüfsumme“, alles andere nur unter seinem Namen

@@ -52,7 +52,9 @@ const before = (base, mine, theirs) => (mine === theirs ? mine : count(base, min
 const ruleOf = (key) => RULES[key] || (key === "winsBefore" ? before : COUNT.has(key) ? counter : mineWins());
 
 // price: Gekauftes → was es gekostet hat, s. priceOf() in designs.js
-export function merge(base, mine, theirs, price = () => 0) {
+// origin: der Stand gleich nach dem Einlesen einer Sicherung. Haben beide seit base dieselbe eingelesen (restored), haben sie erst ab ihr wieder etwas gemeinsam
+export function merge(base, mine, theirs, price = () => 0, origin = null) {
+  if (origin && mine.restored && mine.restored === theirs.restored && mine.restored !== base.restored) base = origin;
   const all = fields(base, mine, theirs, ruleOf);
   const twice = (mine.owned || []).filter((item) => theirs.owned?.includes(item) && !base.owned?.includes(item)).reduce((sum, item) => sum + price(item), 0);
   if (twice) all.coins = counter(base.coins, mine.coins, (theirs.coins || 0) + twice); // erst zurückgeben, dann nicht unter null: Wer zweimal alles ausgab, hat nichts

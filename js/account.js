@@ -4,9 +4,9 @@
 // Gespielt wird immer mit dem Stand auf diesem Gerät, auch offline. Abgeglichen wird im Hintergrund: sofort nach jeder Änderung, beim Start, beim
 // Weggehen, wenn die App wieder zu sehen ist und solange sie es ist, jede halbe Minute, falls anderswo etwas geschah. Hat ein anderes Gerät inzwischen geschrieben, führt merge.js beides zusammen.
 //
-// INFO im localStorage: { id, name, rev, base, pending, since, seen, at, off, choose, replace, newer }
+// INFO im localStorage: { id, name, rev, base, origin, pending, since, seen, at, off, choose, replace, newer }
 //  rev, base: der Stand, den Server und Gerät zuletzt gemeinsam hatten, und seine Nummer · pending: { id, state }, geschickt, aber die Antwort kam
-//  noch nicht · since: bis hierher sind die Änderungen an den Partien bekannt · seen: Partie → Prüfsumme der Fassung, die der Server hat ·
+//  noch nicht · origin: der Stand gleich nach dem Einlesen einer Sicherung, bis er in base steckt, s. merge() · since: bis hierher sind die Änderungen an den Partien bekannt · seen: Partie → Prüfsumme der Fassung, die der Server hat ·
 //  at: letzter Abgleich · off: abgemeldet; base bleibt, damit nach dem nächsten Anmelden nichts doppelt zählt. "expired": vom Server aus ·
 //  choose: Gerät und Konto haben verschiedene Stände, der Spieler muss erst wählen · replace: Partien, die es hier nicht gibt, auch im Konto löschen ·
 //  newer: Das Konto hat schon das Format einer neueren App
@@ -30,6 +30,7 @@ function write(key, value) {
 }
 const info = () => read(INFO);
 const keep = (value) => {
+  if (value?.origin && value.origin.restored === value.base?.restored) delete value.origin;
   write(INFO, value);
   if (!value || value.off) store.setTester(false);
   tell();
@@ -102,7 +103,9 @@ function take(i, rev, state) {
   if (!i.base) { i.choose = true; return; } // noch nie abgeglichen, und das Konto hat inzwischen einen Stand
   i.newer = state.rev;
   if (state.rev > store.REV) return; // mit einem neueren Format kommt diese App nicht zurecht: erst aktualisieren
-  const theirs = store.upgrade(state), merged = merge(store.upgrade(i.base), store.shared(), theirs, priceOf); // auch base auf der heutigen Fassung, sonst zählten Münzen, die upgrade() gutschreibt, je Gerät einmal
+  const theirs = store.upgrade(state), base = store.upgrade(i.base), origin = i.origin && store.upgrade(i.origin); // auch base auf der heutigen Fassung, sonst zählten Münzen, die upgrade() gutschreibt, je Gerät einmal
+  const merged = merge(base, store.shared(), theirs, priceOf, origin);
+  if (origin) i.origin = merge(base, origin, theirs, priceOf); // kam das von einem Gerät ohne die Sicherung, ist es ab jetzt überall dabei
   Object.assign(i, { rev, base: theirs });
   if (!same(merged, store.shared())) store.adopt(merged);
 }
@@ -290,6 +293,8 @@ export function setupAccount() {
   const i = info();
   // Der Browser hat den Spielstand gelöscht, das Konto kennt er noch: Was jetzt da ist, ist nichts Neues, also gilt der Stand vom Server
   if (i && !i.choose && !store.found) keep({ ...i, rev: -1, base: store.shared(), pending: null });
+  // Eben wurde eine Sicherung eingelesen, danach hat die Seite neu geladen: Hier ist noch nichts dazugekommen
+  else if (i?.base && store.get("restored") && ![i.base.restored, i.origin?.restored].includes(store.get("restored"))) keep({ ...i, origin: store.shared() });
   addEventListener("progress", () => plan());
   addEventListener("archive", ({ detail }) => {
     games = true;

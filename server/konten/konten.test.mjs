@@ -265,6 +265,12 @@ test("Zusammenführen", () => {
   assert.equal(merge(old, bought(100, "y"), bought(60, "y"), price).coins, 100); // hier kam inzwischen genau der Preis wieder herein
   assert.equal(merge(old, bought(0, "z"), bought(0, "z"), price).coins, 0);
   assert.equal(merge(old, bought(60, "y"), bought(0, "z"), price).coins, 0); // zwei verschiedene Käufe, für die es zusammen nicht reicht: nichts zurück
+  // Auf beiden Geräten dieselbe Sicherung eingelesen und danach weitergespielt: Gerechnet wird ab der Sicherung, sonst zählte ihr Inhalt doppelt
+  const saved = change({ coins: 900, plays: { a: 50 }, restored: 7 }), since = (coins, a, more) => ({ ...structuredClone(saved), coins, plays: { a }, ...more });
+  const common = merge(old, since(910, 51), since(925, 53), price, saved);
+  assert.deepEqual([common.coins, common.plays, common.restored], [935, { a: 54 }, 7]);
+  assert.equal(merge(since(910, 51), since(912, 51), since(925, 53), price, saved).coins, 927); // seit dem Einlesen schon abgeglichen: ab dort
+  assert.equal(merge(old, since(910, 51), change({ coins: 105 }), price, saved).coins, 915); // das andere Gerät hat sie nicht eingelesen
   const reset = merge(old, change({ stats: {}, plays: {}, winsBefore: -5, coins: 0, owned: [] }), there); // hier zurückgesetzt, dort weitergespielt
   assert.deepEqual([reset.stats.koikoi.played, reset.stats.koikoi.best ?? 0, reset.plays.a, reset.winsBefore, reset.owned], [1, 0, 1, -5, ["z"]]);
   assert.ok(same({ a: 1, b: { c: [1] } }, { b: { c: [1] }, a: 1 }) && same({ a: undefined }, {}) && !same({ a: [1, 2] }, { a: [2, 1] }) && !same({ a: null }, {}));

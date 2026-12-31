@@ -111,6 +111,32 @@ class Konto(Browser):
         self.online(a, 1007 - price)
         self.assertEqual(run(a, "return store.get('owned')"), ["design:neon"])
 
+    def test_sicherung_auf_zwei_geraeten(self):
+        """Ohne Netz auf zwei Geräten dieselbe Sicherung eingelesen: Was darin steht, zählt nur einmal, und was danach dazukam, von beiden"""
+        a, b = self.pair("Yuki", "store.set('coins', 300); store.set('plays', { '01-hikari': 4 })")
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "alt.hanafuda")
+            data = run(a, "store.set('coins', 5000); store.set('plays', { '01-hikari': 90 }); const file = await (await import('./js/backup.js')).pack(); store.set('coins', 300); store.set('plays', { '01-hikari': 4 }); return [...new Uint8Array(await file.arrayBuffer())]")
+            with open(path, "wb") as f: f.write(bytes(data))
+            for page, more in ((a, 10), (b, 25)):
+                page.context.set_offline(False)
+                page.route("**/api/**", lambda route: route.abort()) # Nach dem Einlesen lädt die Seite neu, dafür braucht sie das Netz, nur das Konto ist nicht zu erreichen
+                page.click("#homeSettingsBtn")
+                page.click("#settingsDialog [data-goto=fortschritt]")
+                page.set_input_files("#importFile", path)
+                page.click("#importConfirm:not([hidden]) [data-yes]")
+                coins_are(page, 5000)
+                until(page, "() => JSON.parse(localStorage.getItem('hanafuda-konto')).origin") # die App ist nach dem Neuladen fertig
+                self.assertEqual(page.evaluate("() => JSON.parse(localStorage.getItem('hanafuda-konto')).origin.coins"), 5000)
+                run(page, "store.earn(given)", more)
+        def online(page, n):
+            page.unroute("**/api/**")
+            self.online(page, n)
+        online(a, 5010)
+        online(b, 5035)
+        self.online(a, 5035)
+        self.assertEqual(run(a, "return store.get('plays')"), {"01-hikari": 90})
+
     def test_name_und_passwort(self):
         """Was nicht geht, wird erklärt, und es entsteht kein Konto"""
         page = self.world.device("Neu", **SMALL)

@@ -202,7 +202,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
 - **Konto** (Einstellungen, Seite `konto`; freiwillig, nur Benutzername und Passwort, nie eine E-Mail-Adresse): gleicht Spielstand und frühere Spiele zwischen Geräten
   ab. `js/account.js` (wann und wie), `js/merge.js` (zwei Stände zusammenführen), `js/account-page.js` (Anzeige), `server/konten/konten.mjs` (Gegenstelle). Gespielt wird immer
   mit dem Stand am Gerät, offline wie online. **Neues Feld im Spielstand:** Zählt oder sammelt es, in `js/merge.js` eintragen, sonst gewinnt bei gleichzeitigen Änderungen
-  ein Gerät; soll es jedes Gerät für sich haben, in `OWN` in `js/store.js`. Kommt ein Stand von anderswo, meldet `store.js` das Ereignis `elsewhere`. Münzen rechnet das Gerät
+  ein Gerät; soll es jedes Gerät für sich haben, in `OWN` in `js/store.js`. Haben zwei Geräte offline dasselbe gekauft, gibt `merge()` den Preis einmal
+  zurück; haben beide dieselbe Sicherung eingelesen (`restored` im Spielstand), rechnet es ab ihr (`origin` in `js/account.js`). Kommt ein Stand von anderswo, meldet `store.js` das Ereignis `elsewhere`. Münzen rechnet das Gerät
   aus, Schummeln ist also möglich. Der Server traut dem Spielstand darum nicht: Was gegen Menschen zählt (Bilanz, Spielstärke), steht nur bei ihm
 - **Gegen Menschen** (Gegner „Mensch“, nur mit Konto): `server/konten/partien.mjs` bringt Spieler zusammen, zwei für Koi-Koi, drei für Hachi-Hachi (nach kurzem Warten auch zwei und eine
   Figur), führt die Regeln aus und verrät niemandem Karten, die er nicht sehen darf. Wer ungefähr gleich stark ist, rechnet `server/konten/glicko.mjs`; diese Zahl bekommt niemand zu sehen.
