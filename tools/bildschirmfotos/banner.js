@@ -72,8 +72,8 @@ const BANNERS = {
     stage.style.background = NIGHT;
     const wall = plane(.35, 18, -6, 2);
     [
-      ["plakat", "mantia", "panorama", "holzschnitt", "blech", "lack", "porzellan", "nebel", "bauhaus", "buehne", "origami"],
-      ["showa", "rinpa", "ukiyoe", "nebuta", "strich", "kanzashi", "buntglas", "wolle", "tusche", "stickerei", "neon"],
+      ["plakat", "mantia", "panorama", "holzschnitt", "blech", "strich", "porzellan", "nebel", "bauhaus", "buehne", "origami"],
+      ["showa", "rinpa", "ukiyoe", "nebuta", "buntstift", "kanzashi", "buntglas", "wolle", "tusche", "stickerei", "neon"],
       ["goldwolken", "schwarz", "rot", "manga", "scherenschnitt", "pixel", "gold", "pop", "gruen", "schrift", "schrift-schwarz"],
     ].forEach((row, j) => row.forEach((id, i) => card("01-hikari", (i - (j === 1 ? 5 : 4.5)) * (w + gap), (j - 1) * (w * TALL + gap), w, 0, wall, "", id)));
     edges();

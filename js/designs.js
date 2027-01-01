@@ -104,6 +104,7 @@ export const DESIGNS = [
   { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, light: "glass" },
   { id: "porzellan", group: "besonders", type: "webp", edge: "#1d2f7d" },
   { id: "tusche", group: "besonders", type: "webp", edge: "#e9e1cf" },
+  { id: "buntstift", group: "besonders", type: "webp", edge: "#3a80c4" },
   { id: "panorama", group: "besonders", type: "webp", edge: "#faf7f1" },
   { id: "nebel", group: "besonders", type: "webp", edge: "#8fa8a5" }, // dieses und das nächste zeichnet tools/kartendesigns/ mit linien.py
   { id: "rinpa", group: "besonders", type: "webp", edge: "#a8792c" },

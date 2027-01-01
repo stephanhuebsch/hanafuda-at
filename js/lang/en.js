@@ -59,6 +59,7 @@ export default {
   "design.buntglas.name": "Stained Glass",
   "design.porzellan.name": "Porcelain",
   "design.tusche.name": "Ink Painting",
+  "design.buntstift.name": "Crayon",
   "design.panorama.name": "Panorama",
   "design.nebel.name": "Mist",
   "design.rinpa.name": "Rinpa",

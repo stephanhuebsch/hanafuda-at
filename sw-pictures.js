@@ -290,6 +290,8 @@ const PICTURES = {
   "backgrounds/abgenutzt/12-spuren.webp": "fb11463e",
 };
 const CHANGED = {
+  "cards-buntstift": "23f6b824",
+  "vendor/cards-buntstift/SOURCES.txt": "c31052a5",
   "cards-nebuta": "4a453185",
   "cards-blech": "9afe5d34",
   "cards-kanzashi": "82cf2abd",

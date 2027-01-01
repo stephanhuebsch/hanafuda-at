@@ -272,6 +272,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Plakat: je Monat eine einzige Pflanze, so groß, dass keine Karte sie ganz zeigt, flache Farben ohne Umriss, eigene Grundfarbe; Tiere aus Eiformen und Sicheln
   Nebel: Tiefe entsteht nur daraus, wie deckend und wie weich eine Form aufgetragen ist (`ebene()`), nach unten verschwindet alles im Papier. Keine Umrisse, viel Leere
   Rinpa: flache Farben auf Blattgold, im August auf Silber; in jedem Monat läuft ein Ding durch alle vier Karten (Ast, Bach, Hügel, Steg). Kein Umriss, kein Verlauf, kein Schatten, und das Gold bleibt glatt, ohne die Stöße der Goldblätter
+  Buntstift (`buntstift.py`, Werkzeug `wachs.py`) ist wie von einem Kind mit Wachsmalstiften gemalt: dicke Umrisse, lockere Schraffur, lachende Gesichter. Jeder Strich wird einzeln gezogen und bleibt am Korn des Papiers hängen. Nur reine
+  Farben aus der Schachtel, nichts mischen oder verlaufen lassen; was vorn liegt, bekommt vorher mit `frei()` leeres Papier. Die Zeichen auf Streifen und Schale kommen als Striche aus `schreiben.py`
   `figuren.py` schneidet die Figuren aus den klassischen Karten aus, `ausgabe.py` schreibt die Dateien. Eine Figur braucht all ihre Linien, auch Umriss, Haare und Fühler:
   nach jeder Änderung neben das Original halten. Aus ihr entstehen Klar, Mon, Neon, Scherenschnitt und die Hintergründe „Zwölf Monate“, „Jahreslauf“ und „Neonwand“, alle dann neu erzeugen
   Ukiyo-e (`ukiyoe.py`, Werkzeug `drucke.py`) zeichnet nichts: Jede Karte ist ein Ausschnitt aus dem Scan eines gemeinfreien Farbholzschnitts, manche mit einer Figur aus einem

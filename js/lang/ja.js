@@ -57,6 +57,7 @@ export default {
   "design.buntglas.name": "ステンドグラス",
   "design.porzellan.name": "磁器",
   "design.tusche.name": "水墨画",
+  "design.buntstift.name": "クレヨン",
   "design.panorama.name": "パノラマ",
   "design.nebel.name": "霧",
   "design.rinpa.name": "琳派",
