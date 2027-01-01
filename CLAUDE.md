@@ -298,7 +298,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
 - **Tatebanko** (`tools/tatebanko/`) macht die Kartendesigns mit Raum, s. „Raum hinter der Karte“. Je Design ein Skript, das alle 48 Karten als Bögen Papier zeichnet (`@teil`) und in `karte(monat, art)` sagt, welche
   Bögen auf welcher Karte stehen; `bogen.py` ist das gemeinsame Werkzeug, `karten.py` baut: `python tools/tatebanko/karten.py ORDNER buehne 03 --schau` zeigt den März gerade und geneigt, ohne Monat und ohne `--schau` entsteht
   das fertige Deck. Nur so ein vollständiger Lauf darf nach `vendor/`: Ein Lauf mit einzelnen Monaten schreibt auch die gemeinsamen Dateien in `raum/` neu, und dann fehlt den anderen Karten etwas. Das Bild einer Karte malt derselbe
-  Shader wie den Raum, darum gehen sie beim Öffnen ohne Sprung ineinander über. An Wänden endet jede Kulisse, und was hinter etwas weitergeht, muss weit genug gezeichnet sein, sonst sieht man beim Neigen sein Ende. Höchstens 24 Bögen je Karte
+  Shader wie den Raum, darum gehen sie beim Öffnen ohne Sprung ineinander über. An Wänden endet jede Kulisse, und was hinter etwas weitergeht, muss weit genug gezeichnet sein, sonst sieht man beim Neigen sein Ende. Höchstens 24 Bögen je Karte.
+  „Goldwolken“ hat keine Wände: Dort muss jeder Bogen größer sein als das, was darauf ist, sonst endet ein Flügel an einer geraden Kante (`test_nichts_abgeschnitten`)
 - **Was heraustritt** (`tools/leap/karten.py`) malt die fertigen Bilder dieser Kartendesigns mit demselben Skript wie die App: `python tools/leap/karten.py nebuta 07 --schau BILD.png` zeigt den Juli gerade, geneigt und klein, ohne
   `--schau` landen die Bilder in `vendor/`. Nach jeder Änderung an `js/leap*.js` neu ausführen, sonst springt das Bild beim Öffnen; `tests/test_heraus.py` vergleicht einzelne Karten. Die Figuren zeichnet jedes Deck selbst, wie überall
 

@@ -282,6 +282,7 @@ const CHANGED = {
   "vendor/cards-buntstift/SOURCES.txt": "c31052a5",
   "cards-aquarell": "0b1cccdb",
   "vendor/cards-aquarell/SOURCES.txt": "a230729b",
+  "cards-goldwolken": "e63fb785",
   "cards-nebuta": "4a453185",
   "cards-blech": "9afe5d34",
   "cards-kanzashi": "82cf2abd",

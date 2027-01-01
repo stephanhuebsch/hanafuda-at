@@ -37,6 +37,43 @@ FIELDS = """async ([design, card]) => {
   return [0, 1].reduce((n, k) => n + shots[k].filter((v, i) => Math.abs(v - shots[k + 2][i]) > 8).length, 0);
 }"""
 
+# Sucht in den Räumen eines Decks Bögen, auf denen etwas bis an den Rand gemalt ist, obwohl man ihn sieht, wenn man die Karte neigt: Dort endet es an einer geraden Kante. Nur für Decks ohne Wände
+CUT = """async (design) => {
+  const EYE = 2.7, files = new Map(), strips = new Map(), found = [];
+  const load = (name) => files.get(name) ?? files.set(name, fetch(`vendor/cards-${design}/raum/${name}.bin`).then((r) => r.arrayBuffer()).then((data) => {
+    const size = new DataView(data).getUint32(0, true), about = JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, size)));
+    let at = 4 + size;
+    return { about, pictures: about.pictures.map((n) => new Blob([new Uint8Array(data, (at += n) - n, n)], { type: "image/webp" })) };
+  })).get(name);
+  // Wie deckend der Rand ist: je Seite eine Reihe von Werten
+  const edges = async (blob) => {
+    const img = await createImageBitmap(blob), { width: w, height: h } = img, g = new OffscreenCanvas(w, h).getContext("2d", { willReadFrequently: true });
+    g.drawImage(img, 0, 0);
+    const alpha = (...box) => g.getImageData(...box).data.filter((_, i) => i % 4 === 3);
+    return { left: alpha(1, 0, 1, h), right: alpha(w - 2, 0, 1, h), top: alpha(0, 1, w, 1), bottom: alpha(0, h - 2, w, 1) };
+  };
+  const inside = ([x, y, z]) => [[0, 0], [14, 0], [-14, 0], [0, 14], [0, -14]].some(([a, b]) => { // durch den Rahmen zu sehen, gerade oder geneigt?
+    const see = (v, turn) => (v * EYE - EYE * Math.tan(turn * Math.PI / 180) * z) / (EYE - z);
+    return Math.abs(see(x, a)) < .45 && Math.abs(see(y, b)) < .72;
+  });
+  for (const month of Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, "0"))) for (const kind of ["hikari", "tane", "tanzaku", "kasu", "kasu-1", "kasu-2", "kasu-3"]) {
+    const card = `${month}-${kind}`;
+    if (!(await fetch(`vendor/cards-${design}/${card}.webp`, { method: "HEAD" })).ok) continue;
+    const { about } = await load(card), names = [card, ...about.files];
+    for (const [i, { p, u, v, m }] of about.sheets.entries()) {
+      if (p[2] < -1.9 || m[1] === 6) continue; // der Grund, aus vier Bögen ohne Lücke, und Regen, der am Rand weitergeht
+      const [file, number] = about.use[m[3]], id = `${names[file]} ${number}`;
+      if (!strips.has(id)) strips.set(id, await edges((await load(names[file])).pictures[number]));
+      for (const [side, line] of Object.entries(strips.get(id))) {
+        const spot = (t) => { const [a, b] = { left: [-.5, t], right: [.5, t], top: [t, -.5], bottom: [t, .5] }[side]; return p.map((c, k) => c + u[k] * a + v[k] * b); };
+        const seen = [...line].filter((alpha, j) => alpha > 100 && inside(spot((j + .5) / line.length - .5))).length;
+        if (seen > 6) found.push(`${card}, Bogen ${i}, ${side}: ${seen}`);
+      }
+    }
+  }
+  return [files.size, found];
+}"""
+
 
 class Raum(Browser):
     def look(self, design, **options):
@@ -66,6 +103,12 @@ class Raum(Browser):
 
     def test_buehne(self): self.looks_inside("buehne")
     def test_goldwolken(self): self.looks_inside("goldwolken")
+
+    def test_nichts_abgeschnitten(self):
+        """Bei „Goldwolken“ gibt es keine Wände: Flügel, Geweihe und Zweige enden nirgends an einer geraden Kante. Dem Kranich und den Gänsen fehlten so die Flügelspitzen"""
+        files, found = self.world.device(**DESKTOP).evaluate(CUT, "goldwolken")
+        self.assertGreater(files, 48)
+        self.assertEqual(found, [])
     def test_laterne(self): self.looks_inside("laterne")
 
     def test_felder(self):

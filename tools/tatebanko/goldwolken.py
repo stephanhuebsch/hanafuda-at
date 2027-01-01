@@ -439,7 +439,9 @@ def rumpf_(b, art):
 def vogel(s, art, *orte):
     """Von oben gesehen, fliegt nach oben: Rumpf und Flügel sind drei Bögen, die schräg im Raum stehen und langsam schlagen. orte: (x, y, Tiefe, Größe, Richtung)"""
     f, erste, bilder = VOGEL[art], True, []
-    kasten = [(-150, -440, 150, 490), (-20, -200, 480, 260), (-480, -200, 20, 260)]
+    federn = [setze(schwinge((14, -38), (196, -128), (392, -56), (66, 6, 100), 1, masse=(268, 50, 214, 56, 138, 46, 84, 38), bug=(44, 40, 15), zahl=(9, 9, 11, 13)), spiegel=links) for links in (False, True)]
+    # So groß, dass jede Feder ganz darauf ist: Ragt eine hinaus, endet der Flügel an einer geraden Kante
+    kasten = [(-150, -440, 150, 490)] + [(*np.floor(np.min([np.min(q.p, 0) for q in t], 0) - 8), *np.ceil(np.max([np.max(q.p, 0) for q in t], 0) + 8)) for t in federn]
     for nr, (x, y, d, gross, flug) in enumerate(orte):
         ort = np.array([(x - W / 2) / W * weit(d), (y - H / 2) / W * weit(d), -d])
         k = gross * weit(d) / W
@@ -460,8 +462,7 @@ def vogel(s, art, *orte):
                     rumpf_(b, art)
                 else:
                     reihe = {"hand": 0, "arm": 1, "deck0": 2, "deck1": 3, "bug": 4}
-                    t = schwinge((14, -38), (196, -128), (392, -56), (66, 6, 100), 1, masse=(268, 50, 214, 56, 138, 46, 84, 38), bug=(44, 40, 15), zahl=(9, 9, 11, 13))
-                    for q in sorted(setze(t, spiegel=i == 2), key=lambda q: reihe[q.art]):
+                    for q in sorted(federn[i - 1], key=lambda q: reihe[q.art]):
                         p = np.asarray(q.p)
                         b.c.save()  # jede Feder wirft einen Hauch Schatten auf die nächste
                         b.c.translate(2.5, 4)
@@ -732,7 +733,7 @@ def mond4(s):
 
 @teil
 def kuckuck4(s):
-    b = Bogen(.50, 60, 460, 960, 1620)
+    b = Bogen(.50, 60, 380, 1120, 1620)
     male(b, setze(kuckuck(), 500, 930, 1.0, 0, False, um=(420, 400)), {"koerper": ("#7f8fae", "#3f4f74"), "bauch": ("#fffaf0", "#e6dcc6"), "auge": "#f6cf4a", "deck0": ("#8b9ab8", "#56678c"), "deck1": ("#a9b6ce", "#7484a6"), "schwanz": ("#4f5d80", "#28324c")}, 3)
     b.korn(.8, 421)
     s.dazu(b, dick=.008)
@@ -1019,7 +1020,7 @@ def treiben10(s, voll):
 
 @teil
 def hirsch10(s):
-    b = tafel(.46, 200)
+    b = tafel(.46, 100)
     huegelchen(b, 480, 1210, 740, ("#d9b45a", "#a8823c", "#7a6a34"), "#8a6a30", "#f3dc98")
     male(b, setze(haltungen.hirsch("vor"), 520, 1222, .96, 0, False, um=(440, 1030)), {"fell": ("#c0803f", "#824a22"), "fell2": ("#94602f", "#5a341c"), "ohr": ("#a86c38", "#6e4020")}, 3.2)
     b.korn(.9, 1021)
@@ -1080,7 +1081,7 @@ def frosch11(s):
 
 @teil
 def schwalbe11(s):
-    b = Bogen(.44, 40, 380, 960, 1400)
+    b = Bogen(.44, -60, 380, 1060, 1400)
     male(b, setze(haltungen.schwalbe(), 640, 1130, .50, 148) + setze(haltungen.schwalbe(), 440, 780, .92, -38), {"hand": ("#2f3f86", "#151d4a"), "arm": ("#3a4c98", "#1c265c"), "deck0": ("#4f66b4", "#2c3c84"), "deck1": ("#6a82cc", "#3c5098"), "bug": ("#5068b4", "#26347a"), "schwanz": ("#26357a", "#121a42"), "koerper": ("#33448a", "#182050"), "bauch": ("#fffaf0", "#ecdcc0"), "schnabel": ("#4a4450", "#231d20")}, 3)
     b.korn(.8, 1141)
     s.dazu(b, dick=.008)
@@ -1183,7 +1184,7 @@ def karte(m, art):
         a, z, q = (w and [wolken(w)] or [] for w in wolken_)
         return [wolken(r)] + vorn_ + a + davor + z + dahinter + q + tief + [grund(unten)]
     t = {
-        1: lambda: {"hikari": lagen([], [vogel("kranich", (500, 800, .50, 1.0, 14))], [sonne1(), inseln1(0)], [], "meer"),
+        1: lambda: {"hikari": lagen([], [vogel("kranich", (468, 800, .50, .81, 22))], [sonne1(), inseln1(0)], [], "meer"),
                     "tanzaku": lagen([], [kiefer1(0), band("rot", "akayoroshi", 350)], [inseln1(0)], [], "meer"),
                     "kasu-1": lagen([], [kiefer1(1)], [inseln1(1)], [], "meer"),
                     "kasu-2": lagen([], [kiefer1(2)], [], [segel1()], "meer")},
@@ -1212,7 +1213,7 @@ def karte(m, art):
                     "kasu-1": lagen([], [klee7(2), klee7(1)], [], [], "silber"),
                     "kasu-2": lagen([], [klee7(3), klee7(4)], [], [], "silber")},
         8: lambda: {"hikari": lagen([], [schilf8(0), schilf8(1)], [huegel8(0), mond8()], [], "rot"),
-                    "tane": lagen([], [schilf8(4), vogel("gans", (330, 960, .42, .72, 18), (650, 690, .56, .66, 24), (330, 440, .70, .58, 20))], [huegel8(0)], [], "rot"),
+                    "tane": lagen([], [schilf8(4), vogel("gans", (425, 1030, .42, .58, 18), (590, 695, .56, .54, 24), (400, 415, .70, .50, 20))], [huegel8(0)], [], "rot"),
                     "kasu-1": lagen([], [schilf8(2)], [huegel8(0)], [], "rot"),
                     "kasu-2": lagen([], [schilf8(3)], [huegel8(1)], [], "rot")},
         9: lambda: {"tane": lagen([], [kiku9(0)], [schale9()], [treiben9()], "bach"),
