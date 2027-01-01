@@ -40,6 +40,7 @@ game, have your matches reviewed and find out which move cost you the win.
 
 - **Guided first game:** It explains everything from the first move on
 - **Rules to look up and print:** [Koi-Koi](https://hanafuda.at/en/koi-koi-rules.html) and [Hachi-Hachi](https://hanafuda.at/en/hachi-hachi-rules.html), each game on a single A4 page, plus a [glossary](https://hanafuda.at/en/hanafuda-glossary.html)
+- **Cheat sheet for the table:** [One A4 sheet to print on both sides](https://hanafuda.at/regeln/uebersicht-en.pdf). The front shows all 48 cards with their month, flower and type, the back every combination with its points in both games
 - **About the cards:** [all 48 Hanafuda cards and their meanings](https://hanafuda.at/en/hanafuda-cards.html). In the app, every card tells its story
 - **Quiz:** Which month, which type? Play through all 48 cards until you know them by heart
 - **Review your matches:** Go through any past match move by move. The teacher shows where you could have done better, and you can play on from any position

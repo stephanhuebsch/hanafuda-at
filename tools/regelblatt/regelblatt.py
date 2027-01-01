@@ -7,7 +7,7 @@ Die Texte holt es aus der App selbst, mit den voreingestellten Regeln. Ändern s
 nur auf dem Papier steht, steht unten in PAPIER. Passt etwas nicht mehr auf die Seite, sagt es das. Braucht cairosvg, Pillow, playwright mit Chromium
 und eine japanische Schrift auf dem Rechner (Noto Sans CJK JP).
 """
-import base64, functools, http.server, io, json, pathlib, re, sys, threading
+import base64, contextlib, functools, http.server, io, json, pathlib, re, sys, threading
 import cairosvg
 from PIL import Image
 from playwright.sync_api import sync_playwright
@@ -57,7 +57,7 @@ HOLEN = """async ([seite, spiel]) => {
   artikel.querySelectorAll("[hidden]").forEach((n) => n.remove());
   for (const n of artikel.querySelectorAll("[data-t]")) texte[n.dataset.t] = n.innerHTML;
   const yaku = [...artikel.querySelectorAll(".yaku")].map((ul) => [...ul.children].map((li) => ({
-    name: li.querySelector("strong").innerHTML, punkte: li.querySelector(".points").textContent, text: li.querySelector("p").innerHTML,
+    id: li.querySelector("strong").dataset.t, name: li.querySelector("strong").innerHTML, punkte: li.querySelector(".points").textContent, text: li.querySelector("p").innerHTML,
     karten: li.querySelector("[data-cards]")?.dataset.cards.split(" ") ?? [] })));
   const v = document.querySelector('script[type=importmap]'), map = JSON.parse(v.textContent).imports;
   const { t } = await import(new URL(map["./js/i18n.js"], location.href).href);
@@ -216,42 +216,64 @@ class Leise(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 
-def main(spiele, sprachen):
+@contextlib.contextmanager
+def app():
+    """Die App auf einem eigenen Server, in einem Browser: liefert oeffnen(sprache), das eine frische Seite mit den voreingestellten Regeln gibt"""
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Leise, directory=str(APP)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    url = f"http://127.0.0.1:{server.server_port}/"
-    (APP / "regeln").mkdir(exist_ok=True)
     with sync_playwright() as pw:
         b = pw.chromium.launch()
-        for lang in sprachen:
+        def oeffnen(lang):
             stand = {"rev": 2, "language": lang, "sound": False, "music": False, "koikoi": {"rounds": 12}, "hachihachi": {"rounds": 12}}
-            for seite in spiele:
-                spiel, setzen = SPIELE[seite]
-                c = b.new_context(service_workers="block")
-                s = c.new_page()
-                s.add_init_script(f"localStorage.hanafuda = {json.dumps(json.dumps(stand))}")
-                s.goto(url)
-                s.wait_for_timeout(500)
-                d = s.evaluate(HOLEN, [seite, spiel]) | {"lang": lang}
-                titel, siegel, oben, links, rechts, unten = setzen(d, PAPIER[lang])
-                name = d["texte"].get("name") or {"koi-koi": {"ja": "こいこい"}.get(lang, "Koi-Koi"), "hachi-hachi": {"ja": "八八"}.get(lang, "Hachi-Hachi")}[seite]
-                blatt = f"""<!DOCTYPE html><html lang="{lang}" style="{MASSE[seite, lang]}"><meta charset="utf-8"><title>{name}: {titel}</title><style>{CSS}.yaku{{--k:var(--mini)}}</style>
-<header><h1>{name}</h1><p>{titel}</p><b lang="ja">{siegel}</b></header>{oben}<main><div>{links}</div><div>{rechts}</div></main>{unten}
-<footer><span>{PAPIER[lang]["karten"]}</span><b>{ADRESSE}</b></footer></html>"""
-                s.route("**/blatt.html", lambda r: r.fulfill(body=blatt, content_type="text/html; charset=utf-8"))
-                s.goto(url + "blatt.html")
-                s.evaluate("document.fonts.ready")
-                frei = s.evaluate("""(() => { const fuss = document.querySelector("footer"), y = (n, k) => n.getBoundingClientRect()[k], mm = (n) => Math.round(n / 3.78);
-                    return mm(y(fuss, "top") - y(fuss.previousElementSibling, "bottom") - 3 * Math.max(0, y(fuss, "bottom") - 291 * 3.78)); })()""") # 291 mm: Dort beginnt der untere Rand, was darüber hinausragt, fehlt
-                ziel = APP / "regeln" / f"{seite}-{lang}.pdf"
-                s.pdf(path=str(ziel), prefer_css_page_size=True, print_background=True, tagged=True)
-                seiten = len(re.findall(rb"/Type\s*/Page\b", ziel.read_bytes()))
-                print(f"{ziel.name}: {ziel.stat().st_size // 1024} KB, {seiten} Seite(n), unten {frei} mm frei")
-                if frei < 1 or seiten != 1:
-                    print("  passt nicht: MASSE oder Texte anpassen")
-                c.close()
+            s = b.new_context(service_workers="block", base_url=f"http://127.0.0.1:{server.server_port}/").new_page()
+            s.add_init_script(f"localStorage.hanafuda = {json.dumps(json.dumps(stand))}")
+            return s
+        yield oeffnen
         b.close()
     server.shutdown()
+
+
+def holen(s, seite, lang):
+    """Die Regeln eines Spiels, wie die App sie zeigt"""
+    s.goto("/")
+    s.wait_for_timeout(500)
+    return s.evaluate(HOLEN, [seite, SPIELE[seite][0]]) | {"lang": lang}
+
+
+def zeigen(s, blatt):
+    s.route("**/blatt.html", lambda r: r.fulfill(body=blatt, content_type="text/html; charset=utf-8"))
+    s.goto("/blatt.html")
+    s.evaluate("document.fonts.ready")
+
+
+def drucken(s, name):
+    """Schreibt regeln/<name>.pdf und liefert die Zahl der Seiten"""
+    ziel = APP / "regeln" / f"{name}.pdf"
+    ziel.parent.mkdir(exist_ok=True)
+    s.pdf(path=str(ziel), prefer_css_page_size=True, print_background=True, tagged=True)
+    seiten = len(re.findall(rb"/Type\s*/Page\b", ziel.read_bytes()))
+    print(f"{ziel.name}: {ziel.stat().st_size // 1024} KB, {seiten} Seite(n)", end="")
+    return seiten
+
+
+def main(spiele, sprachen):
+    with app() as oeffnen:
+        for lang in sprachen:
+            for seite in spiele:
+                s = oeffnen(lang)
+                d = holen(s, seite, lang)
+                titel, siegel, oben, links, rechts, unten = SPIELE[seite][1](d, PAPIER[lang])
+                name = d["texte"].get("name") or {"koi-koi": {"ja": "こいこい"}.get(lang, "Koi-Koi"), "hachi-hachi": {"ja": "八八"}.get(lang, "Hachi-Hachi")}[seite]
+                zeigen(s, f"""<!DOCTYPE html><html lang="{lang}" style="{MASSE[seite, lang]}"><meta charset="utf-8"><title>{name}: {titel}</title><style>{CSS}.yaku{{--k:var(--mini)}}</style>
+<header><h1>{name}</h1><p>{titel}</p><b lang="ja">{siegel}</b></header>{oben}<main><div>{links}</div><div>{rechts}</div></main>{unten}
+<footer><span>{PAPIER[lang]["karten"]}</span><b>{ADRESSE}</b></footer></html>""")
+                frei = s.evaluate("""(() => { const fuss = document.querySelector("footer"), y = (n, k) => n.getBoundingClientRect()[k], mm = (n) => Math.round(n / 3.78);
+                    return mm(y(fuss, "top") - y(fuss.previousElementSibling, "bottom") - 3 * Math.max(0, y(fuss, "bottom") - 291 * 3.78)); })()""") # 291 mm: Dort beginnt der untere Rand, was darüber hinausragt, fehlt
+                seiten = drucken(s, f"{seite}-{lang}")
+                print(f", unten {frei} mm frei")
+                if frei < 1 or seiten != 1:
+                    print("  passt nicht: MASSE oder Texte anpassen")
+                s.context.close()
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 # Startseite und alles, was man von dort aus öffnet, ohne Konto: Sprachen, Sammlung, Shop, Einstellungen, beide Spiele, offline.
+import re
 from tests.helfer import *
 
 KEYS = {"de-AT": ("de", "Noch einmal"), "de-CH": ("de", "Noch einmal"), "en-US": ("en", "Play again"), "fr-FR": ("en", "Play again"), "ja-JP": ("ja", "もう一度遊ぶ")}
@@ -280,6 +281,27 @@ class Start(Browser):
             page.click("#backBtn")
             ready(page)
             self.assertEqual(page.evaluate("location.hash"), "")
+
+    def test_zum_ausdrucken(self):
+        """Unter den beiden Spielen gibt es die Übersicht über alle Karten und Kombinationen, bei jedem Spiel sein Regelblatt. Klappt es nicht, steht es davor, und beim nächsten Mal geht es wieder"""
+        for locale, name, note in (("de-AT", "Hanafuda Karten und Kombinationen.pdf", "Zum Ausdrucken: alle 48 Karten"), ("en-US", "Hanafuda cards and combinations.pdf", "To print: all 48 cards"), ("ja-JP", "花札 札と役の一覧.pdf", "印刷用：48枚の札")):
+            page = self.world.device(locale, locale=locale, **SMALL)
+            page.click("[data-rules=koi-koi]")
+            with page.expect_download() as got: page.click("[data-sheet=koi-koi]")
+            self.assertIn("Koi-Koi" if locale != "ja-JP" else "こいこい", got.value.suggested_filename)
+            page.click("#rulesDialog [data-back]")
+            hint, button = page.locator(".games .hint"), page.locator("[data-sheet=uebersicht]")
+            self.assertIn(note, hint.text_content())
+            shot(page, f"uebersicht-{locale}")
+            page.route("**/regeln/*.pdf", lambda route: route.abort())
+            button.click()
+            until(page, "(note) => !document.querySelector('.games .hint').textContent.includes(note)", note)
+            page.unroute("**/regeln/*.pdf")
+            with page.expect_download() as got: button.click()
+            self.assertEqual(got.value.suggested_filename, name)
+            with open(got.value.path(), "rb") as file: pdf = file.read()
+            self.assertEqual((pdf[:5], len(re.findall(rb"/Type\s*/Page\b", pdf))), (b"%PDF-", 2))
+            until(page, "(note) => document.querySelector('.games .hint').textContent.includes(note)", note)
 
     def test_tipp_auf_die_statusleiste(self):
         """iOS scrollt dabei nur die Seite selbst an den Anfang; das offene Fenster kommt mit, und zwar nur bei diesem Tipp"""

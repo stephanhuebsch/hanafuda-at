@@ -40,6 +40,7 @@ Und wer das Spiel schon kann, lässt seine Partien auswerten und sieht, welcher 
 
 - **Lernspiel:** Eine geführte Partie erklärt alles vom ersten Zug an
 - **Regeln zum Nachschlagen und Ausdrucken:** [Koi-Koi](https://hanafuda.at/de/koi-koi-regeln.html) und [Hachi-Hachi](https://hanafuda.at/de/hachi-hachi-regeln.html), jedes Spiel auf einer Seite A4, dazu ein [Glossar](https://hanafuda.at/de/hanafuda-glossar.html)
+- **Übersicht für den Spieltisch:** [Ein Blatt A4 zum beidseitigen Ausdrucken](https://hanafuda.at/regeln/uebersicht-de.pdf). Vorn stehen alle 48 Karten mit Monat, Blume und Art, hinten alle Kombinationen mit ihren Punkten in beiden Spielen
 - **Kartenkunde:** [alle 48 Karten und ihre Bedeutung](https://hanafuda.at/de/hanafuda-karten.html). In der App erzählt jede Karte ihre Geschichte
 - **Quiz:** Welcher Monat, welcher Wert? Spiel dich durch alle 48 Karten, bis du sie auswendig kannst
 - **Partien auswerten:** Jedes frühere Spiel lässt sich Zug für Zug ansehen. Der Lehrmeister zeigt, wo es besser gegangen wäre, und du kannst von jeder Stelle aus weiterspielen

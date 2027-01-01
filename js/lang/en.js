@@ -538,8 +538,10 @@ export default {
   customNote: "If you change a rule below, it becomes your own custom set.",
   presetAndRounds: (preset, rounds) => `${preset}, ${rounds} rounds`,
   sheetNote: "To print: everything on one A4 page, with the default rules.",
+  overviewNote: "To print: all 48 cards and all combinations on one A4 sheet, front and back.",
   sheetFailed: "That did not work. Are you connected to the internet?",
   sheetFile: (game) => `Hanafuda ${game} rules`,
+  overviewFile: "Hanafuda cards and combinations",
   roundsWord: { 3: "three", 6: "six", 12: "twelve" },
 
   winsInGames: (won, played) => `${won === 1 ? "1 win" : `${won} wins`} in ${played === 1 ? "one game" : `${played} games`}.`,
@@ -1415,6 +1417,7 @@ export default {
     rulesNote: 'Current settings: <strong data-preset></strong>. You can change the <strong class="red">rules in red</strong> in the settings.',
     change: "Change",
     sheetNote: "To print: everything on one A4 page, with the default rules.",
+    overviewNote: "To print: all 48 cards and all combinations on one A4 sheet, front and back.",
     sheetGet: "PDF",
     goal: "Goal",
     goalText: 'Two players collect cards and form combinations with them. The game lasts <span data-rounds></span> rounds. Whoever has the most points at the end wins.',

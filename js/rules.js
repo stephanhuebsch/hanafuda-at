@@ -40,15 +40,16 @@ export function drawCards(article) {
   }
 }
 
-// Das Regelblatt zum Ausdrucken, gemacht von tools/regelblatt/. Es wird erst geholt, wenn es jemand will
+// Ein Blatt zum Ausdrucken, gemacht von tools/regelblatt/: die Regeln eines Spiels oder die Übersicht über alle Karten und Kombinationen. Es wird erst
+// geholt, wenn es jemand will. Davor steht ein Hinweis, der auch sagt, wenn es nicht geklappt hat
 async function giveSheet(button) {
-  const id = button.dataset.sheet, note = button.previousElementSibling;
+  const id = button.dataset.sheet, note = button.previousElementSibling, game = dialog.querySelector(`[data-goto="${id}"]`);
   button.disabled = true;
   try {
     const res = await fetch(new URL(`regeln/${id}-${currentLanguage().id}.pdf`, document.baseURI));
     if (!res.ok) throw new Error(res.status);
-    await saveFile(new File([await res.blob()], `${t("sheetFile", dialog.querySelector(`[data-goto="${id}"]`).textContent)}.pdf`, { type: "application/pdf" }));
-    note.textContent = t("sheetNote");
+    await saveFile(new File([await res.blob()], `${game ? t("sheetFile", game.textContent) : t("overviewFile")}.pdf`, { type: "application/pdf" }));
+    note.textContent = t(note.dataset.t);
   } catch (e) {
     if (e.name !== "AbortError") note.textContent = t("sheetFailed");
   }

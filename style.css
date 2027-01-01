@@ -930,6 +930,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 .achievements + .hint { margin: 16px 0 12px; }
 .games { display: grid; gap: 10px; }
+.games .rules-note { margin-top: 10px; }
 .rules { line-height: 1.5; }
 .lesson .btn { margin-top: .9rem; }
 .rules-note { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; }

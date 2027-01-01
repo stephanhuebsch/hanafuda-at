@@ -34,6 +34,7 @@
 
 - **練習対局：** 最初の一手から、すべてを説明しながら進みます
 - **読める、印刷できるルール：** [こいこいのルール](https://hanafuda.at/ja/koikoi-rules.html)と[八八のルール](https://hanafuda.at/ja/hachihachi-rules.html)。それぞれA4で1枚です。[用語集](https://hanafuda.at/ja/hanafuda-glossary.html)もあります
+- **手元に置ける早見表：** [A4用紙1枚に両面印刷できます](https://hanafuda.at/regeln/uebersicht-ja.pdf)。表には48枚の札と月、花、種類を、裏にはすべての役と、こいこいと八八それぞれの得点をまとめました
 - **札を知る：** [花札48枚の種類と意味](https://hanafuda.at/ja/hanafuda-cards.html)。アプリでは、どの札にも物語があります
 - **クイズ：** 何月の、どの種類の札？　48枚すべてを、遊びながら覚えられます
 - **対戦を振り返る：** 過去の対戦を一手ずつ見直せます。もっとよい手があったところを師匠が教えてくれ、好きな場面から打ち直せます

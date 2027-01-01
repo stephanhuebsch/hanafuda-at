@@ -536,8 +536,10 @@ export default {
   customNote: "下のルールを変更すると、自分だけのカスタム設定になります。",
   presetAndRounds: (preset, rounds) => `${preset}、${rounds}局`,
   sheetNote: "印刷用：初期設定のルールをA4用紙1枚にまとめました。",
+  overviewNote: "印刷用：48枚の札とすべての役を、A4用紙1枚の表と裏にまとめました。",
   sheetFailed: "うまくいきませんでした。インターネットに接続していますか。",
   sheetFile: (game) => `花札 ${game} ルール`,
+  overviewFile: "花札 札と役の一覧",
   roundsWord: { 3: "3", 6: "6", 12: "12" },
 
   winsInGames: (won, played) => `${played}戦${won}勝。`,
@@ -1413,6 +1415,7 @@ export default {
     rulesNote: '現在の設定：<strong data-preset></strong>。<strong class="red">赤いルール</strong>は、設定で変更できます。',
     change: "変更",
     sheetNote: "印刷用：初期設定のルールをA4用紙1枚にまとめました。",
+    overviewNote: "印刷用：48枚の札とすべての役を、A4用紙1枚の表と裏にまとめました。",
     sheetGet: "PDF",
     goal: "目的",
     goalText: '二人で札を集めて役を作ります。対戦は<span data-rounds></span>局で、最後に得点の多い人が勝ちです。',
