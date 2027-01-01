@@ -27,6 +27,8 @@ const HOLD = 180; // Millisekunden: So lange liegt der Finger still, bis er die 
 const BACK = 220; // Millisekunden, in denen beim Schließen alles ausblendet: Danach kommt die Karte an und schwingt nur noch nach
 const WAVE = 1400; // Millisekunden, bis die Welle im Raster den Bildschirm durchquert hat
 const AGAIN = WAVE / 2; // so schnell nach der ersten losgeschickt, sieht man zwei Wellen hintereinander: der Erfolg „Welle“
+const COAST = 200; // Millisekunden nach dem letzten Scrollen, s. coasting()
+const TWICE = 500; // Millisekunden: So lange nach einem Tipp auf „Geschichte“ zählt daneben kein zweiter
 const FLICK = 32; // Millisekunden: Dichter folgen die Klänge beim Blättern nicht aufeinander
 const $ = (id) => document.getElementById(id);
 const middle = (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
@@ -39,8 +41,9 @@ const low = matchMedia("(max-height: 500px)"); // flaches Fenster, etwa quer am 
 // shown: Karte in der Mitte des Streifens, seen: dieselbe oder die zuletzt gezeigte, im ganzen Deck gezählt
 // turned: Im Raster sieht man die Rückseiten, sent: wann die letzte Welle losging, s. turnGrid() · story: Im Cover-Flow ist die Geschichte zur Karte offen, s. toggleStory()
 // glide: Feder, mit der der Streifen gerade zur Karte goal gleitet, s. scrollToCard() · runs: Animationen des Schließens
-let view = null; // { deck, places, cards, slides, mode, sprites, from, loose, alone, covering, flips, shown, seen, goal, glide, stepped, press, closing, runs, stop, grid, turned, sent, story, outer, build, onClose }
+let view = null; // { deck, places, cards, slides, mode, sprites, from, loose, alone, covering, flips, shown, seen, goal, glide, stepped, press, closing, runs, arrival, toggling, toggled, stop, grid, turned, sent, story, outer, build, onClose }
 let frame = 0, last = 0;
+let rolled = -Infinity; // wann der Streifen zuletzt gescrollt hat
 let showDecks = () => {}; // Leiste zum Wechseln des Decks, s. setupDeckBar()
 const tiltX = new Spring(0, 200, 20);
 const tiltY = new Spring(0, 200, 20);
@@ -666,26 +669,37 @@ function readOn(e) {
   text.scrollBy({ top: text.clientHeight - 80, behavior: calm.matches ? "auto" : "smooth" });
 }
 
-// Karte und Schild gleiten von ihrer alten Größe und Stelle an die neue
+// Karte und Schild gleiten von ihrer alten Größe und Stelle an die neue. Beim Blättern gilt die Karte, zu der es geht
+// Gleitet der Streifen noch vom Wischen, hält der Browser an seinem Ziel in Pixeln fest. Die Karten sind jetzt aber anders breit: Er liefe ins
+// Leere und dann zu einer anderen Karte. Darum scrollt der Streifen so lange nicht, s. loosen(); nur das hält auch iOS an
 function toggleStory() {
   if (!view || view.closing || view.mode !== "flow") return;
-  const track = $("viewerTrack"), info = $("viewerInfo"), at = Math.max(0, view.shown), slide = view.slides[at];
+  const track = $("viewerTrack"), info = $("viewerInfo"), at = Math.max(0, heading()), slide = view.slides[at];
   const measure = () => {
-    const box = slide.getBoundingClientRect();
-    return { x: box.left + box.width / 2, y: box.top + box.height / 2, w: slide.firstChild.offsetWidth, top: info.firstElementChild.getBoundingClientRect().top };
+    const box = slide.getBoundingClientRect(); // ist noch die vorige Bewegung im Gang, samt deren Größe
+    return { x: box.left + box.width / 2, y: box.top + box.height / 2, w: slide.firstChild.offsetWidth * box.width / slide.offsetWidth, top: info.firstElementChild.getBoundingClientRect().top };
   };
-  const a = measure();
+  const a = measure(), gliding = coasting();
+  view.toggling?.forEach((run) => run.cancel());
+  view.toggling = null;
   view.story = !view.story;
   tellLevels();
   markStory();
   markSeen();
   park(at);
+  if (gliding) loosen({ at, left: at * stride() });
+  paint();
   play("wahl");
-  if (calm.matches) return;
+  if (calm.matches) { // zwei Bilder: Im ersten erfährt der Browser, dass der Streifen nicht mehr scrollt
+    const { loose } = view;
+    if (loose) requestAnimationFrame(() => requestAnimationFrame(() => { if (view?.loose === loose && !view.closing) fasten(); }));
+    return;
+  }
   const b = measure(), box = track.getBoundingClientRect();
   const transformOrigin = `${b.x - box.left}px ${b.y - box.top}px`, move = { duration: 320, easing: "cubic-bezier(.2, .9, .3, 1)" };
-  track.animate({ transformOrigin: [transformOrigin, transformOrigin], transform: [`translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${a.w / b.w})`, "none"] }, move);
-  info.animate({ transform: [`translateY(${a.top - b.top}px)`, "none"] }, move);
+  const run = track.animate({ transformOrigin: [transformOrigin, transformOrigin], transform: [`translate(${a.x - b.x}px, ${a.y - b.y}px) scale(${a.w / b.w})`, "none"] }, move);
+  view.toggling = [run, info.animate({ transform: [`translateY(${a.top - b.top}px)`, "none"] }, move)];
+  if (view.loose) fastenAfter(run);
   if (reading()) $("viewerStory").parentElement.animate({ opacity: [0, 1] }, { duration: 320, easing: "ease-in" });
 }
 
@@ -783,9 +797,9 @@ function refinish(card) {
 function comeFrom(place) {
   const opening = view, fade = calm.matches ? 0 : 300;
   // Erst lesen, dann ändern: Fliegt die Karte schon, rückt der Browser den Streifen zurecht, und nach loosen() müsste er alles noch einmal anordnen
-  const held = scrolled(), run = view.arrival = flyOut(view.slides[view.shown], place).run;
+  const held = scrolled(), { run } = flyOut(view.slides[view.shown], place);
   loosen(held);
-  run.finished.then(() => { if (view === opening && !view.closing) fasten(); }, () => {});
+  fastenAfter(run);
   requestAnimationFrame(() => requestAnimationFrame(() => {
     if (view !== opening || view.closing || !view.alone) return;
     gather();
@@ -934,15 +948,20 @@ function loosen({ at, left } = scrolled()) {
 function fasten() {
   if (!view?.loose) return;
   const { left } = view.loose, track = $("viewerTrack");
-  view.loose = null;
+  view.loose = view.arrival = null;
   track.classList.remove("loose");
   track.style.translate = "";
   track.scrollLeft = left;
 }
+// Wieder scrollen, sobald diese Bewegung zu Ende ist. Ist sie überholt, entscheidet die nächste
+function fastenAfter(run) {
+  view.arrival = run;
+  run.finished.then(() => { if (view?.arrival === run && !view.closing) fasten(); }, () => {});
+}
 // Man blättert schon, während die Karte noch heranfliegt: Sie ist sofort da
 function arrive() {
   if (!view.loose || view.closing) return;
-  view.arrival.finish();
+  view.arrival?.finish();
   fasten();
   gather();
 }
@@ -1033,6 +1052,8 @@ function stride() {
   const { slides } = view, n = slides.length - 1;
   return n ? (slides[n].offsetLeft - slides[0].offsetLeft) / n : slides[0].offsetWidth;
 }
+// Der Streifen scrollt gerade von selbst oder unter dem Finger. Ob ein Wischen schon ausgelaufen ist, sagt der Browser nicht überall; kurz nach der letzten Bewegung gilt es noch
+const coasting = () => performance.now() - rolled < COAST || (!view.loose && !view.glide && Math.abs(position() - view.shown) > .002);
 const position = () => (view.loose ? view.loose.at : $("viewerTrack").scrollLeft / stride());
 
 // Der Streifen steht sofort bei dieser Karte und rastet wieder ein
@@ -1278,10 +1299,16 @@ export function setupViewer(onLook) {
   showDecks = setupDeckBar(redeck);
   $("viewerPrev").addEventListener("click", () => step(-1));
   $("viewerNext").addEventListener("click", () => step(1));
-  $("viewerTrack").addEventListener("scroll", () => { if (view) wake(); }, { passive: true });
+  $("viewerTrack").addEventListener("scroll", () => {
+    rolled = performance.now();
+    if (view) wake();
+  }, { passive: true });
   $("viewerDesigns").addEventListener("click", compare);
   $("viewerTurn").addEventListener("click", turnGrid);
-  $("viewerMore").addEventListener("click", toggleStory);
+  $("viewerMore").addEventListener("click", () => {
+    if (view) view.toggled = performance.now();
+    toggleStory();
+  });
   $("viewerStory").addEventListener("scroll", hintStory, { passive: true });
   $("viewerStory").addEventListener("click", readOn);
   const resized = new ResizeObserver(hintStory); // auch beim Öffnen: Solange die Geschichte zu ist, hat sie keine Größe
@@ -1352,9 +1379,10 @@ export function setupViewer(onLook) {
   viewer.addEventListener("contextmenu", (e) => { if (e.pointerType !== "mouse" && !e.target.closest("a")) e.preventDefault(); });
   viewer.addEventListener("pointerleave", level);
   // Der Klick des Tipps, der die Ansicht geöffnet hat, trifft schon, was jetzt unter dem Finger liegt, etwa „Geschichte“.
-  // Einen eigenen Klick erkennt man am press davor, einen von der Tastatur am fehlenden detail
+  // Einen eigenen Klick erkennt man am press davor, einen von der Tastatur am fehlenden detail. Ebenso der zweite eines Doppeltipps
+  // auf „Geschichte“: Der Knopf ist da schon weggerückt
   viewer.addEventListener("click", (e) => {
-    if (!view || view.press || !e.detail) return;
+    if (!view || !e.detail || (view.press && !(performance.now() - view.toggled < TWICE && !e.target.closest("button")))) return;
     e.preventDefault();
     e.stopPropagation();
   }, true);

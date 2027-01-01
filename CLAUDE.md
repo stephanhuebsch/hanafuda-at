@@ -74,7 +74,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   neu, ob man sie noch halten darf (`canGrab`), und wer alles neu anordnet, ruft vorher `letGo()` auf. Wer die Hand ändert, geht immer von `s.hands` aus, nie nur von dem, was gerade zu sehen ist: Beim
   Austeilen liegen dort noch nicht alle Karten, und ein ungültiger Stand kostet die ganze Partie
 - **Klicks, die nicht gemeint waren:** Wer eine Karte gespielt hat, öffnet mit einem Tipp auf eine andere eine halbe Sekunde lang nichts (`AGAIN` in `js/game-table.js`), sonst ginge nach einem Doppeltipp die Großansicht auf. Geht unter dem Zeiger eine Frage auf, deren falsche Antwort etwas kostet (Koi-Koi?, aufgeben, kaufen, verwerfen), zählt ein Klick darin erst, wenn man sie gesehen haben kann:
-  `weighty` bei `openSheet()`, so lange trägt sie `data-unseen`; Rückfragen aus `setupConfirm()` machen es von selbst. Überall sonst zählt jeder Klick sofort. Während ein Fenster ausblendet, lässt es sich noch anklicken: Knöpfe, nach denen etwas anderes aufgeht, prüfen darum mit `if (!await closeSheet(…)) return`, ob sie es waren, die es geschlossen haben
+  `weighty` bei `openSheet()`, so lange trägt sie `data-unseen`; Rückfragen aus `setupConfirm()` machen es von selbst. Nach einem Tipp auf „Geschichte“ zählt eine halbe Sekunde lang keiner daneben (`TWICE` in `js/viewer.js`): Der Knopf rückt weg, und der zweite eines Doppeltipps drehte die Karte um oder schlösse die Ansicht. Überall sonst zählt jeder Klick sofort. Während ein Fenster ausblendet, lässt es sich noch anklicken: Knöpfe, nach denen etwas anderes aufgeht, prüfen darum mit `if (!await closeSheet(…)) return`, ob sie es waren, die es geschlossen haben
 - **Passende Karten hervorheben** (Schalter unter Spiel, `hints` im Spielstand) gilt für alle Spiele. Ausgeschaltet darf auch sonst
   nichts verraten, was zusammenpasst: weder Kopfzeile noch freier Platz noch Tastaturfokus. Das regelt `js/game-table.js`
 - **Galerie:** `js/viewer.js` geöffnet auf der Startseite („Kartensammlung“), mit vier Ansichten: Raster, Cover-Flow, Quiz (`js/quiz.js`), Spielwiese (`js/playground.js`;
@@ -86,6 +86,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   kleiner. Welche Karte welchen Text hat, sagt `storyOf()` in `js/cards.js`, die Texte heißen `story.…`. Sie beschreiben das
   klassische Kartenbild (Hinweis `storyNote`) und stützen sich auf die Quellen unter „Über die App“, „Quellen & Lizenzen“, Abschnitt „Texte“. Über
   Hanafuda ist viel Falsches im Umlauf: Neues erst nachlesen, Strittiges (etwa „akayoroshi“) auch so nennen
+  Werden die Karten im Streifen breiter oder schmaler, während er noch vom Wischen gleitet, hält der Browser an seinem alten Ziel in Pixeln fest und landet bei einer anderen Karte; `scrollLeft` allein hält iOS nicht an.
+  Darum hört der Streifen so lange ganz auf zu scrollen (`coasting()` und `loosen()`, s. `toggleStory()`); was sonst noch ihre Breite ändert, muss es auch so machen
   Lädt iOS die installierte App neu, während die Quelle eines Kartenbilds offen ist, stellt `leftViewer()` die Ansicht danach
   wieder her (`hanafuda-ansicht` im localStorage, gilt eine Stunde und nur einmal; ein eigenes Deck beim Zusammenstellen nicht)
   Eigene Grafikebenen (`will-change`) haben im Streifen nur Karten, die gerade ein Bild tragen (`.big-card:empty` in `style.css`); bei allen 48 ruckelt das Blättern am Handy

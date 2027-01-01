@@ -467,6 +467,67 @@ class Start(Browser):
         for k in range(1, 20): self.assertAlmostEqual(home[k], grid_home[k], delta=.03, msg=f"Bild {k}")
         self.assertLess(thrown[3], home[3] - .02) # nach oben geworfen, kehrt sie später um
 
+    def story(self, motion):
+        """Wer weiterwischt und gleich auf „Geschichte“ tippt, liest die der neuen Karte: Der Streifen gleitet da noch, und die Karten werden schmaler"""
+        page = self.world.device(motion, reduced_motion=motion, **PHONE)
+        finger = page.context.new_cdp_session(page)
+        def touch(kind, *at): finger.send("Input.dispatchTouchEvent", dict(type=kind, touchPoints=[dict(x=x, y=y) for x, y in at]))
+        def swipe(way, now):
+            touch("touchStart", (195 - way * 108, 250)) # mehr als eine halbe und weniger als eine ganze Karte weit, ob die Geschichte offen ist oder nicht
+            for i in range(1, 9): touch("touchMove", (195 - way * 108 + way * i * 27, 250)); page.wait_for_timeout(8)
+            touch("touchEnd")
+            until(page, "(now) => document.querySelector('#viewerCount').textContent === now", now)
+        def tap(twice):
+            box = page.locator("#viewerMore").bounding_box()
+            for again in range(2 if twice else 1):
+                if again: page.wait_for_timeout(120) # da ist der Knopf schon weggerückt
+                touch("touchStart", (box["x"] + box["width"] / 2, box["y"] + box["height"] / 2))
+                touch("touchEnd")
+        shows = lambda: page.evaluate("[document.querySelector('#viewerCount').textContent, document.querySelector('#viewer').matches('.with-story')]")
+        at_rest = """() => {
+          const track = document.querySelector("#viewerTrack"), near = track.querySelector(".slide.near"), box = near?.getBoundingClientRect();
+          return !!box && !track.matches(".loose") && !track.getAnimations({ subtree: true }).length && !!near.querySelector(".big-card > *") && Math.abs(box.left + box.width / 2 - innerWidth / 2) < 1;
+        }"""
+        until(page, "() => document.querySelectorAll('#homeHand .card').length === 5")
+        page.wait_for_load_state("networkidle")
+        box = page.locator("#homeHand .card").nth(4).bounding_box()
+        for _ in range(2): page.touchscreen.tap(box["x"] + box["width"] * .4, box["y"] + box["height"] * .35); page.wait_for_timeout(500) # der erste Tipp hebt sie nur an
+        until(page, at_rest)
+        page.evaluate("""() => {
+          window.seen = [];
+          const look = () => {
+            const cards = [...document.querySelectorAll("#viewerTrack .big-card")].filter((c) => c.firstChild).map((c) => c.getBoundingClientRect()).filter((b) => b.right > 0 && b.left < innerWidth);
+            seen.push([document.querySelector("#viewerCount").textContent, cards.length]);
+            requestAnimationFrame(look);
+          };
+          look();
+        }""")
+        for way, opens, now, twice in ((1, True, "4 von 5", False), (1, False, "3 von 5", False), (-1, True, "4 von 5", True), (-1, False, "5 von 5", True)): # öffnen und schließen, dann dasselbe mit einem Doppeltipp: Der zweite Tipp trifft nichts
+            swipe(way, now)
+            told = page.evaluate("() => { seen.length = 0; return document.querySelector('#viewerStoryText').textContent; }")
+            tap(twice)
+            page.wait_for_timeout(700) # so lange glitt er früher weiter
+            until(page, at_rest)
+            self.assertEqual(shows(), [now, opens])
+            self.assertEqual(page.locator(".slide.near .turning").count(), 0, "Die Karte hat sich umgedreht")
+            self.assertEqual(page.locator("#viewerStoryText").text_content(), told)
+            seen = page.evaluate("seen")
+            self.assertEqual({said for said, _ in seen}, {now}, "Zwischendurch war es eine andere Karte")
+            self.assertTrue(all(cards for _, cards in seen), "Zwischendurch war keine Karte zu sehen")
+        for back, now, opens in (("#viewerMore", "4 von 5", False), ("#viewerPrev", "3 von 5", True)): # zweimal der Knopf: wie vorher. Mit dem Pfeil gleitet er auch: Es gilt die Karte, zu der er unterwegs ist
+            if back == "#viewerMore": swipe(1, now)
+            page.evaluate("(back) => { document.querySelector(back).click(); document.querySelector('#viewerMore').click(); }", back)
+            until(page, at_rest)
+            self.assertEqual(shows(), [now, opens])
+        swipe(1, "2 von 5") # und danach lässt er sich wischen wie immer
+        until(page, at_rest)
+        page.wait_for_timeout(500)
+        for _ in range(2): touch("touchStart", (195, 838)); touch("touchEnd"); page.wait_for_timeout(50) # zweimal daneben, unter dem Schild: Der erste Tipp schließt die Geschichte, der zweite die Ansicht
+        until(page, "() => !document.querySelector('#viewer').open")
+
+    def test_geschichte_beim_blaettern(self): self.story("no-preference")
+    def test_geschichte_beim_blaettern_ruhig(self): self.story("reduce")
+
     def landing(self, turned=False, hand=False, red=False):
         """Eine Karte fliegt aus dem Cover-Flow ins Raster oder auf die Hand. Vergleicht den letzten Augenblick des Flugs mit dem danach: der stärkste
         Unterschied rund um die Karte (0 bis 255) und welcher Teil ihrer Fläche deutlich anders aussieht (0 bis 1). red: Die kleinen Bilder sind
