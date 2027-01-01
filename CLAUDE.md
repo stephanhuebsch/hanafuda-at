@@ -313,7 +313,7 @@ Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einr
   selbst kommen so nicht auf den Server, dafür `einrichten.sh` ausführen.
   Neue Dateien und Ordner im Hauptordner kommen mit; was nur zur Entwicklung gehört, dort in `WEG` eintragen
 - `verkleinern.mjs`: Dabei verlieren Skripte, `style.css` und `index.html` ihre Kommentare und Einrückungen, und neben jede Textdatei kommt eine komprimierte `.br`. Im Repo bleibt alles
-  lesbar, Kommentare kosten die Nutzer also nichts. Namen und Zeilennummern bleiben, eine Zeile aus dem Fehlerbericht eines Nutzers stimmt auch hier
+  lesbar, Kommentare kosten die Nutzer also nichts. Auch die Symbole kommen dabei in den Stil (`symbole.mjs`). Namen und Zeilennummern bleiben, eine Zeile aus dem Fehlerbericht eines Nutzers stimmt auch hier
 - `schutz.mjs`: Schutz vor fremdem Code (Content Security Policy). Der Browser führt nur aus und lädt nur, was von hanafuda.at selbst kommt. Die Regel steht in jeder Seite und wird erst beim Verkleinern eingetragen, weil
   sie die Prüfsummen der Skripte in `index.html` enthält; im Repo sieht man sie nicht, `tools/lokal/` hat sie auch, der Python-Server nicht. Darum: keine `onclick=`, keine `style="…"` und kein `<style>` in Text, der mit
   `innerHTML` oder als SVG in die Seite kommt (`element.style` geht), nichts von anderen Servern. Was abgewiesen wird, gilt in allen Tests als Fehler
@@ -348,8 +348,11 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 - **Bilder:** Kommt eines dazu (in die Listen in `sw.js`), ändert es sich oder fällt es weg: `node tools/bilderliste/bilderliste.mjs`. Das schreibt `sw-pictures.js` mit den
   Prüfsummen neu; der Service Worker behält Bilder über Updates hinweg und lädt nur, was eine neue hat. Was nur manche Geräte brauchen (Schiebetüren, abgenutzte Karten),
   steht in `ON_DEMAND`, und `js/stock.js` fordert es an. Dort liest `readAhead()` auf der Startseite auch die Karten als SVG schon ein, sonst stockt es, wenn Sammlung oder Tisch aufgehen.
-- **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Klänge und
-  Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
+- **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Klänge
+  kommen in die Listen in `sw.js`, sonst fehlen sie offline.
+- **Neues Symbol** (`vendor/lucide/`, `icons/own/`): eine Zeile `.i-<name>` in `style.css`, in `sw.js` nichts. Beim Veröffentlichen kommen alle in den Stil selbst (`server/symbole.mjs`); als einzelne Dateien
+  holte sie der Browser erst, wenn sie zu sehen sind, und nach einem Kaltstart fehlten sie am iPhone eine halbe Sekunde lang. Aus demselben Grund lädt `holdStamps()` in `js/stock.js` die Abdrücke aus `stamps/` vorher:
+  Ein neuer kommt auch in `.stamps` in `style.css`
 - **`vendor/`:** Ändert sich dort etwas oder kommt ein Kartendesign dazu: ebenfalls `node tools/bilderliste/bilderliste.mjs`. Neu geladen wird dann nur das betroffene Kartendesign, bei Klängen, Symbolen und Schriften nur die eine Datei
   (`CHANGED` in `sw-pictures.js`). Wer die App beim Update offen hat, sieht bis zum nächsten Start noch alle alten Bilder (`takeOver()` in `sw.js`), sonst lägen in der Sammlung alte Handkarten neben neuen. `VENDOR` in `sw.js` und `tools/bilderliste/vendor-367.json` bleiben, wie sie sind, sonst lädt jeder alles neu, 6 MB und dazu sein ganzes Deck.
 - **Texte:** Skripte holen sie mit `t("schlüssel")`. Neue Texte immer in allen drei Sprachen: `js/lang/de.js`, `en.js`, `ja.js`.

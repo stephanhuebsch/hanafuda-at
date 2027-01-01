@@ -101,34 +101,84 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 
 /* ---------- Bausteine ---------- */
 .icon { display: inline-block; flex: none; width: 1.25em; height: 1.25em; background: currentColor; -webkit-mask-image: var(--icon); mask-image: var(--icon); -webkit-mask-size: contain; mask-size: contain; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; -webkit-mask-position: center; mask-position: center; }
-.i-arrow-right { -webkit-mask-image: url("vendor/lucide/arrow-right.svg"); mask-image: url("vendor/lucide/arrow-right.svg"); }
-.i-arrow-left { -webkit-mask-image: url("vendor/lucide/arrow-left.svg"); mask-image: url("vendor/lucide/arrow-left.svg"); }
-.i-settings { -webkit-mask-image: url("vendor/lucide/settings.svg"); mask-image: url("vendor/lucide/settings.svg"); }
-.i-languages { -webkit-mask-image: url("vendor/lucide/languages.svg"); mask-image: url("vendor/lucide/languages.svg"); }
-.i-images { -webkit-mask-image: url("vendor/lucide/images.svg"); mask-image: url("vendor/lucide/images.svg"); }
-.i-volume-2 { -webkit-mask-image: url("vendor/lucide/volume-2.svg"); mask-image: url("vendor/lucide/volume-2.svg"); }
-.i-book-open-text { -webkit-mask-image: url("vendor/lucide/book-open-text.svg"); mask-image: url("vendor/lucide/book-open-text.svg"); }
-.i-scroll-text { -webkit-mask-image: url("vendor/lucide/scroll-text.svg"); mask-image: url("vendor/lucide/scroll-text.svg"); }
-.i-sliders-horizontal { -webkit-mask-image: url("vendor/lucide/sliders-horizontal.svg"); mask-image: url("vendor/lucide/sliders-horizontal.svg"); }
-.i-palette { -webkit-mask-image: url("vendor/lucide/palette.svg"); mask-image: url("vendor/lucide/palette.svg"); }
-.i-trophy { -webkit-mask-image: url("vendor/lucide/trophy.svg"); mask-image: url("vendor/lucide/trophy.svg"); }
-.i-coins { -webkit-mask-image: url("vendor/lucide/coins.svg"); mask-image: url("vendor/lucide/coins.svg"); }
-.i-history { -webkit-mask-image: url("vendor/lucide/history.svg"); mask-image: url("vendor/lucide/history.svg"); }
-.i-chart-column { -webkit-mask-image: url("vendor/lucide/chart-column.svg"); mask-image: url("vendor/lucide/chart-column.svg"); }
-.i-gallery-horizontal { -webkit-mask-image: url("vendor/lucide/gallery-horizontal.svg"); mask-image: url("vendor/lucide/gallery-horizontal.svg"); }
-.i-layout-grid { -webkit-mask-image: url("vendor/lucide/layout-grid.svg"); mask-image: url("vendor/lucide/layout-grid.svg"); }
-.i-quiz { -webkit-mask-image: url("vendor/lucide/circle-question-mark.svg"); mask-image: url("vendor/lucide/circle-question-mark.svg"); }
-.i-cards { -webkit-mask-image: url("icons/own/karten.svg"); mask-image: url("icons/own/karten.svg"); }
-.i-export { -webkit-mask-image: url("icons/own/export.svg"); mask-image: url("icons/own/export.svg"); }
-.i-import { -webkit-mask-image: url("icons/own/import.svg"); mask-image: url("icons/own/import.svg"); }
-.i-turn { -webkit-mask-image: url("icons/own/umdrehen.svg"); mask-image: url("icons/own/umdrehen.svg"); }
-.i-bag { -webkit-mask-image: url("icons/own/tasche.svg"); mask-image: url("icons/own/tasche.svg"); }
-.i-info { -webkit-mask-image: url("vendor/lucide/info.svg"); mask-image: url("vendor/lucide/info.svg"); }
-.i-user { -webkit-mask-image: url("vendor/lucide/circle-user-round.svg"); mask-image: url("vendor/lucide/circle-user-round.svg"); }
-.i-shield { -webkit-mask-image: url("vendor/lucide/shield.svg"); mask-image: url("vendor/lucide/shield.svg"); }
-.i-chevron-right { -webkit-mask-image: url("vendor/lucide/chevron-right.svg"); mask-image: url("vendor/lucide/chevron-right.svg"); }
-.i-x { -webkit-mask-image: url("vendor/lucide/x.svg"); mask-image: url("vendor/lucide/x.svg"); }
-.i-rotate-ccw { -webkit-mask-image: url("vendor/lucide/rotate-ccw.svg"); mask-image: url("vendor/lucide/rotate-ccw.svg"); }
+/* Jedes Symbol heißt wie seine Datei, manche haben dazu einen zweiten Namen; icon() in js/designs.js nimmt dieselben. Beim Veröffentlichen stehen sie ganz im Stil (server/symbole.mjs) */
+.i-arrow-left { --icon: url("vendor/lucide/arrow-left.svg"); }
+.i-arrow-right { --icon: url("vendor/lucide/arrow-right.svg"); }
+.i-bird { --icon: url("vendor/lucide/bird.svg"); }
+.i-book-open-text { --icon: url("vendor/lucide/book-open-text.svg"); }
+.i-calendar-check { --icon: url("vendor/lucide/calendar-check.svg"); }
+.i-calendar-days { --icon: url("vendor/lucide/calendar-days.svg"); }
+.i-chart-column { --icon: url("vendor/lucide/chart-column.svg"); }
+.i-check { --icon: url("vendor/lucide/check.svg"); }
+.i-chevron-right { --icon: url("vendor/lucide/chevron-right.svg"); }
+.i-circle-question-mark, .i-quiz { --icon: url("vendor/lucide/circle-question-mark.svg"); }
+.i-circle-user-round, .i-user { --icon: url("vendor/lucide/circle-user-round.svg"); }
+.i-coins { --icon: url("vendor/lucide/coins.svg"); }
+.i-crown { --icon: url("vendor/lucide/crown.svg"); }
+.i-eye { --icon: url("vendor/lucide/eye.svg"); }
+.i-feather { --icon: url("vendor/lucide/feather.svg"); }
+.i-fish { --icon: url("vendor/lucide/fish.svg"); }
+.i-flame { --icon: url("vendor/lucide/flame.svg"); }
+.i-flower { --icon: url("vendor/lucide/flower.svg"); }
+.i-gallery-horizontal { --icon: url("vendor/lucide/gallery-horizontal.svg"); }
+.i-handshake { --icon: url("vendor/lucide/handshake.svg"); }
+.i-history { --icon: url("vendor/lucide/history.svg"); }
+.i-images { --icon: url("vendor/lucide/images.svg"); }
+.i-info { --icon: url("vendor/lucide/info.svg"); }
+.i-languages { --icon: url("vendor/lucide/languages.svg"); }
+.i-layers { --icon: url("vendor/lucide/layers.svg"); }
+.i-layout-grid { --icon: url("vendor/lucide/layout-grid.svg"); }
+.i-list-checks { --icon: url("vendor/lucide/list-checks.svg"); }
+.i-medal { --icon: url("vendor/lucide/medal.svg"); }
+.i-megaphone { --icon: url("vendor/lucide/megaphone.svg"); }
+.i-message-circle { --icon: url("vendor/lucide/message-circle.svg"); }
+.i-moon { --icon: url("vendor/lucide/moon.svg"); }
+.i-palette { --icon: url("vendor/lucide/palette.svg"); }
+.i-paw-print { --icon: url("vendor/lucide/paw-print.svg"); }
+.i-ribbon { --icon: url("vendor/lucide/ribbon.svg"); }
+.i-rotate-ccw { --icon: url("vendor/lucide/rotate-ccw.svg"); }
+.i-scroll-text { --icon: url("vendor/lucide/scroll-text.svg"); }
+.i-settings { --icon: url("vendor/lucide/settings.svg"); }
+.i-shield { --icon: url("vendor/lucide/shield.svg"); }
+.i-skip-back { --icon: url("vendor/lucide/skip-back.svg"); }
+.i-skip-forward { --icon: url("vendor/lucide/skip-forward.svg"); }
+.i-sliders-horizontal { --icon: url("vendor/lucide/sliders-horizontal.svg"); }
+.i-sparkles { --icon: url("vendor/lucide/sparkles.svg"); }
+.i-star { --icon: url("vendor/lucide/star.svg"); }
+.i-sun { --icon: url("vendor/lucide/sun.svg"); }
+.i-trophy { --icon: url("vendor/lucide/trophy.svg"); }
+.i-users-round { --icon: url("vendor/lucide/users-round.svg"); }
+.i-volume-2 { --icon: url("vendor/lucide/volume-2.svg"); }
+.i-wind { --icon: url("vendor/lucide/wind.svg"); }
+.i-x { --icon: url("vendor/lucide/x.svg"); }
+.i-acht { --icon: url("icons/own/acht.svg"); }
+.i-export { --icon: url("icons/own/export.svg"); }
+.i-halb { --icon: url("icons/own/halb.svg"); }
+.i-hantel { --icon: url("icons/own/hantel.svg"); }
+.i-haus { --icon: url("icons/own/haus.svg"); }
+.i-heben { --icon: url("icons/own/heben.svg"); }
+.i-hut { --icon: url("icons/own/hut.svg"); }
+.i-import { --icon: url("icons/own/import.svg"); }
+.i-karten, .i-cards { --icon: url("icons/own/karten.svg"); }
+.i-lauf { --icon: url("icons/own/lauf.svg"); }
+.i-lupe { --icon: url("icons/own/lupe.svg"); }
+.i-nochmal { --icon: url("icons/own/nochmal.svg"); }
+.i-nudeln { --icon: url("icons/own/nudeln.svg"); }
+.i-plus { --icon: url("icons/own/plus.svg"); }
+.i-rahmen { --icon: url("icons/own/rahmen.svg"); }
+.i-rechen { --icon: url("icons/own/rechen.svg"); }
+.i-ruck { --icon: url("icons/own/ruck.svg"); }
+.i-sanduhr { --icon: url("icons/own/sanduhr.svg"); }
+.i-schale { --icon: url("icons/own/schale.svg"); }
+.i-schirm { --icon: url("icons/own/schirm.svg"); }
+.i-stern { --icon: url("icons/own/stern.svg"); }
+.i-stift { --icon: url("icons/own/stift.svg"); }
+.i-tablett { --icon: url("icons/own/tablett.svg"); }
+.i-tasche, .i-bag { --icon: url("icons/own/tasche.svg"); }
+.i-tausch { --icon: url("icons/own/tausch.svg"); }
+.i-umdrehen, .i-turn { --icon: url("icons/own/umdrehen.svg"); }
+.i-welle { --icon: url("icons/own/welle.svg"); }
+.i-wuerfel { --icon: url("icons/own/wuerfel.svg"); }
 
 .icon-btn { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: none; font-size: 1.2rem; cursor: pointer; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 48px; padding: .5em 1.4em; font: 600 1.05rem/1.2 var(--sans); }
@@ -160,6 +210,8 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 [data-part="presets"] .segment:nth-child(3) { --stamp: url("stamps/schmal-2.svg"); --frame: url("stamps/schmal-2-rahmen.svg"); }
 .segments.two .segment:nth-child(1) { --stamp: url("stamps/schmal-3.svg"); --frame: url("stamps/schmal-3-rahmen.svg"); }
 .segments.two .segment:nth-child(2) { --stamp: url("stamps/schmal-4.svg"); --frame: url("stamps/schmal-4-rahmen.svg"); }
+/* Alle Abdrücke, die auf der Startseite noch nicht zu sehen sind: Damit sie schon da sind, wenn das erste Fenster aufgeht, legt js/stock.js nach dem Start dieses unsichtbare Element an */
+.stamps { --all: url("stamps/breit-3.svg"), url("stamps/breit-3-rahmen.svg"), url("stamps/breit-4.svg"), url("stamps/breit-4-rahmen.svg"), url("stamps/schmal-1-rahmen.svg"), url("stamps/schmal-2-rahmen.svg"), url("stamps/schmal-3-rahmen.svg"), url("stamps/schmal-4-rahmen.svg"), url("stamps/schmal-5-rahmen.svg"), url("stamps/schmal-6-rahmen.svg"), url("stamps/schmal-7-rahmen.svg"), url("stamps/schmal-8-rahmen.svg"), url("stamps/schmal-5.svg"), url("stamps/schmal-6.svg"), url("stamps/schmal-7.svg"), url("stamps/schmal-8.svg"), url("stamps/schild.svg"), url("stamps/tafel.svg"), url("stamps/tafel-schmal.svg"); position: absolute; width: 0; height: 0; visibility: hidden; -webkit-mask-image: var(--all); mask-image: var(--all); }
 .btn.red { --stamp-color: var(--stamp-red); }
 .btn.primary, .segment[aria-pressed="true"] { --shape: var(--stamp); --stamp-color: var(--stamp-red); }
 .btn.quiet { --shape: var(--stamp); --stamp-color: var(--plate); }

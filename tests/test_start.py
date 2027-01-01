@@ -759,6 +759,25 @@ class Start(Browser):
         until(page, "() => new Set(performance.getEntriesByType('resource').map((r) => r.name).filter((n) => /cards-mantia\\/[^/]+\\.svg/.test(n))).size === 48", seconds=20)
         self.assertEqual(page.evaluate("document.documentElement.dataset.view"), "home")
 
+    def test_symbole_gleich_da(self):
+        """Wer gleich nach dem Start ein Fenster öffnet, sieht darin sofort alle Symbole und Knöpfe: Nichts davon holt der Browser erst dann. Am iPhone fehlten sie nach einem Kaltstart eine halbe Sekunde lang"""
+        page = self.world.device(**PHONE)
+        fetched = "(what) => [...new Set(performance.getEntriesByType('resource').map((r) => new URL(r.name).pathname).filter((f) => new RegExp(`^/(${what})/`).test(f)))].sort()"
+        page.click("#homeSettingsBtn")
+        page.wait_for_function("() => document.querySelector('#settingsDialog .i-palette').checkVisibility()")
+        page.wait_for_timeout(300)
+        self.assertEqual(page.evaluate(fetched, "vendor/lucide|icons/own"), [])
+        for way in (["#homeSettingsBtn", "[data-page=''] [data-goto=spiel]", "[data-page=spiel] [data-goto]"], ["#homeSettingsBtn", "[data-page=''] [data-goto=ueber]"], ["#homeSettingsBtn", "[data-page=''] [data-goto=konto]"],
+                    ["[data-rules=koi-koi]"], ["#achievementsBtn"], ["#collectionBtn"]):
+            page.reload()
+            ready(page)
+            until(page, "() => performance.getEntriesByType('resource').filter((r) => r.name.includes('/stamps/')).length >= 28")
+            before = page.evaluate(fetched, "vendor/lucide|icons/own|stamps")
+            for step in way:
+                page.locator(step).first.click()
+                page.wait_for_timeout(500)
+            self.assertEqual(page.evaluate(fetched, "vendor/lucide|icons/own|stamps"), before, way)
+
     def test_zurueck_vom_zuschauen(self):
         """Der Pfeil, die Zurück-Taste und „Selbst spielen“ führen vom Zuschauen zur Gegnerwahl zurück, und erst von dort geht es auf die Startseite"""
         page = self.world.device(hurry=8, **PHONE)

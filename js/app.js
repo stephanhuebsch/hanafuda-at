@@ -32,7 +32,7 @@ import { setupSettings } from "./settings.js";
 import { closeSheet, openSheet, setupSheet } from "./sheet.js";
 import { showHome, takeHome } from "./start.js";
 import { setupStatusTap, toStart } from "./status-tap.js";
-import { readAhead, stockUp } from "./stock.js";
+import { holdStamps, readAhead, stockUp } from "./stock.js";
 import { setupShop } from "./shop.js";
 import { applyVolume, musicFor, play } from "./sound.js";
 import { createLesson } from "./teacher.js";
@@ -612,4 +612,5 @@ if ("serviceWorker" in navigator) {
   stockUp();
   if (currentDesign().own) loadDesign(currentDesign()).catch(() => {}); // aus vielen Designs, die kennt der Worker nicht
 }
+holdStamps();
 setTimeout(readAhead, 1500); // erst, wenn die Karten auf der Startseite ausgeteilt sind

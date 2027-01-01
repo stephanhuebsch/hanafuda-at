@@ -5,6 +5,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 import { current, worker } from "../tools/bilderliste/bilderliste.mjs";
+import { withIcons } from "../server/symbole.mjs";
 import { files, outdated } from "../tools/seiten/seiten.mjs";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url)), read = (file) => readFileSync(ROOT + file, "utf8");
@@ -42,6 +43,20 @@ test("Alles, was der Service Worker lädt, gibt es, und nichts steht doppelt da"
     for (const file of list) assert.ok(file === "./" || existsSync(ROOT + file.split("?")[0]), file);
     assert.deepEqual(list.filter((f, i) => list.indexOf(f) !== i), []);
   }
+});
+
+test("Jedes Symbol steht in style.css und kommt mit dem Stil zu den Nutzern", () => {
+  const style = read("style.css"), known = new Map([...style.matchAll(/^((?:\.i-[\w-]+(?:, )?)+) \{ --icon: url\("([^"]+)"\); \}$/gm)].flatMap(([, names, file]) => names.split(", ").map((name) => [name.slice(3), file])));
+  for (const folder of ["vendor/lucide", "icons/own"]) {
+    for (const file of readdirSync(ROOT + folder).filter((f) => f.endsWith(".svg"))) assert.equal(known.get(file.slice(0, -4)), `${folder}/${file}`, `${folder}/${file} fehlt in style.css`);
+  }
+  const used = [...page.matchAll(/class="icon i-([\w-]+)/g)].map(([, name]) => name);
+  for (const file of modules) for (const [, a, b, c] of read(file).matchAll(/\bicon\("([^"]+)"|\bicon: "([^"]+)", (?:goal|label)|\bonce\("[^"]+", "([^"]+)"/g)) used.push((a ?? b ?? c).replace("own/", ""));
+  assert.ok(used.length > 150);
+  for (const name of used) assert.ok(known.has(name), `Symbol ${name} gibt es nicht`);
+  const ready = withIcons(style, ROOT);
+  assert.doesNotMatch(ready, /vendor\/lucide|icons\/own/);
+  for (const [, text] of ready.matchAll(/url\("data:image\/svg\+xml,([^"]*)"\)/g)) assert.match(decodeURIComponent(text), /^<svg xmlns='http:\/\/www\.w3\.org\/2000\/svg'[^<]*>(<\w+ [^<]*\/>)+<\/svg>$/);
 });
 
 test("Die Prüfsummen der Bilder stimmen", () => {

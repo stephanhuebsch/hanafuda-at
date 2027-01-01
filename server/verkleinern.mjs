@@ -3,6 +3,7 @@
 //     node --expose-internals server/verkleinern.mjs <ordner> --rasch    ohne die komprimierten, zum Testen (tests/alle.py)
 //  - Skripte, style.css und index.html verlieren Kommentare und Einrückungen. Namen und Zeilennummern bleiben, damit man Fehlermeldungen weiter zuordnen kann.
 //    Ob dabei genau dasselbe Programm herauskommt, prüft der Vergleich der Syntaxbäume; tut es das nicht, bricht alles ab.
+//  - Die Symbole stehen danach in style.css selbst (symbole.mjs).
 //  - Jede Seite bekommt ihren Schutz vor fremdem Code (schutz.mjs).
 //  - Neben jede Textdatei kommt eine mit .br am Ende, so stark komprimiert, wie es Caddy bei jedem Aufruf nicht könnte (precompressed im Caddyfile).
 // Der Parser ist acorn, das in Node steckt; darum --expose-internals. Bilder und JSON bleiben unverändert, sonst passten die Prüfsummen in sw-pictures.js nicht.
@@ -13,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { brotliCompress, constants } from "node:zlib";
 import { guarded } from "./schutz.mjs";
+import { withIcons } from "./symbole.mjs";
 
 const TEXT = new Set([".js", ".css", ".html", ".json", ".svg", ".txt"]);
 const lines = (text) => "\n".repeat(text.split("\n").length - 1);
@@ -45,7 +47,7 @@ export const smallPage = (source) => source.split(/(<script\b[\s\S]*?<\/script>)
   .replace(/<!--[\s\S]*?-->/g, lines)
   .replace(/^[ \t]+(?=<|$)/gm, ""))).join("");
 
-const SMALLER = { ".js": smallScript, ".css": smallStyle, ".html": (page) => guarded(smallPage(page)) };
+const SMALLER = { ".js": smallScript, ".css": (style, folder) => withIcons(smallStyle(style), folder), ".html": (page) => guarded(smallPage(page)) };
 
 async function main(folder, quick) {
   const files = readdirSync(folder, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => join(f.parentPath, f.name)).filter((f) => TEXT.has(extname(f)) && !/\/(\.github|server|tests|tools)\//.test(f.slice(folder.length)));
@@ -55,7 +57,7 @@ async function main(folder, quick) {
     const smaller = !file.includes("/vendor/") && SMALLER[extname(file)];
     if (smaller) {
       before += data.length;
-      try { data = Buffer.from(smaller(data.toString())); } catch (e) { throw new Error(`${file}: ${e.message}`); }
+      try { data = Buffer.from(smaller(data.toString(), folder)); } catch (e) { throw new Error(`${file}: ${e.message}`); }
       after += data.length;
       writeFileSync(file, data);
     }

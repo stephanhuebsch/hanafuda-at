@@ -11,7 +11,7 @@
 // Was sich geändert hat, sagen die Prüfsummen in sw-pictures.js, nur das lädt sie neu: bei Bildern jedes für sich, bei Kartendesigns das ganze Design.
 // Eine Seite, die beim Update offen ist, behält bis zum nächsten Start auch ihre alten Bilder, s. takeOver().
 importScripts("sw-pictures.js"); // PICTURES: Datei → Prüfsumme, CHANGED: dasselbe für das, was sich in vendor/ geändert hat, seit es den Speicher gibt, s. partOf()
-const VERSION = 413;
+const VERSION = 414;
 const VENDOR = 32; // bleibt: Zählte man weiter, lüden alle alles neu
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`; // Geändertes unter „Datei?h=Prüfsumme“, alles andere nur unter seinem Namen
@@ -38,7 +38,6 @@ const PICTURE_FILES = [
   ...["leicht", "mittel", "stark", "mensch", "wildschwein", "reh", "buschsaenger", "kranich", "dichter", "schwalbe", "wildgans", "kuckuck", "phoenix"].flatMap((id) => [`backgrounds/gegner/${id}-gross.webp`, `backgrounds/gegner/${id}-klein.webp`]), // wie OPPONENTS in js/opponents.js
   ...APP_ICONS.map((id) => `icons/${id}/hell.svg`),
   "backgrounds/plaetze.svg", "lettering/mond.svg",
-  "icons/own/acht.svg", "icons/own/export.svg", "icons/own/halb.svg", "icons/own/hantel.svg", "icons/own/haus.svg", "icons/own/heben.svg", "icons/own/hut.svg", "icons/own/import.svg", "icons/own/karten.svg", "icons/own/lauf.svg", "icons/own/lupe.svg", "icons/own/nochmal.svg", "icons/own/nudeln.svg", "icons/own/plus.svg", "icons/own/rahmen.svg", "icons/own/rechen.svg", "icons/own/ruck.svg", "icons/own/sanduhr.svg", "icons/own/schale.svg", "icons/own/schirm.svg", "icons/own/stern.svg", "icons/own/stift.svg", "icons/own/tablett.svg", "icons/own/tasche.svg", "icons/own/tausch.svg", "icons/own/umdrehen.svg", "icons/own/welle.svg", "icons/own/wuerfel.svg",
   "stamps/leiste.svg", "stamps/leiste-nacht.svg", "stamps/tafel.svg", "stamps/tafel-schmal.svg", "stamps/schild.svg",
   ...["breit-1", "breit-2", "breit-3", "breit-4", "schmal-1", "schmal-2", "schmal-3", "schmal-4", "schmal-5", "schmal-6", "schmal-7", "schmal-8"]
     .flatMap((f) => [`stamps/${f}.svg`, `stamps/${f}-rahmen.svg`]),
@@ -64,13 +63,6 @@ const DECKS = { gruen: "svg", hwatu: "svg", jahreszeiten: "svg", holzschnitt: "w
 const ROOMS = ["buehne", "goldwolken", "laterne"]; // dazu die Räume hinter den Karten, s. js/room.js
 const roomFiles = (id) => (ROOMS.includes(id) ? ["deck", ...new Set(CARDS.map((c) => c.slice(0, 2))), ...CARDS].map((f) => `vendor/cards-${id}/raum/${f}.bin`) : []);
 const deckFiles = (id) => (DECKS[id] ? CARDS.flatMap((c) => [`vendor/cards-${id}/${c}.${DECKS[id]}`, ...(DECKS[id] === "svg" ? [] : [`vendor/cards-${id}/klein/${c}.${DECKS[id]}`])]).concat(roomFiles(id)) : []);
-const ICONS = [
-  "arrow-left", "arrow-right", "bird", "book-open-text", "calendar-check", "calendar-days", "chart-column", "check", "circle-user-round",
-  "chevron-right", "circle-question-mark", "coins", "crown", "eye", "feather", "fish", "flame", "flower", "gallery-horizontal", "handshake", "history", "images", "info",
-  "languages", "layers", "layout-grid", "list-checks", "medal", "megaphone", "message-circle", "moon",
-  "palette", "paw-print", "ribbon", "rotate-ccw", "scroll-text", "settings", "shield", "skip-back", "skip-forward", "sliders-horizontal",
-  "sparkles", "star", "sun", "trophy", "users-round", "volume-2", "wind", "x",
-];
 // wie in js/sound.js
 const SOUNDS = [
   "knopf.wav", "auf.wav", "zu.wav", "wahl.wav", "gehtnicht.wav", "greifen.wav", "ablegen.wav", "nehmen.wav",
@@ -90,7 +82,6 @@ const VENDOR_FILES = [
   "vendor/cards-poker/rueckseite.webp", "vendor/cards-manga/rueckseite.webp", "vendor/cards-gold/glitzer.svg", "vendor/cards-gold/rueckseite.webp", // aus style.css
   "vendor/sounds/SOURCES.txt",
   ...SOUNDS.map((f) => `vendor/sounds/${f}`),
-  ...ICONS.map((i) => `vendor/lucide/${i}.svg`),
 ];
 
 // ignoreVary: GitHub Pages schickt „Vary: Accept-Encoding“

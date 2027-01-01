@@ -13,8 +13,7 @@ const el = (tag, className, text) => {
 };
 
 export const icon = (name, className = "") => {
-  const i = el("span", `icon ${className}`);
-  i.style.setProperty("--icon", `url("${new URL(name.startsWith("own/") ? `../icons/${name}.svg` : `../vendor/lucide/${name}.svg`, import.meta.url)}")`);
+  const i = el("span", `icon i-${name.replace("own/", "")} ${className}`); // welche Datei das ist, steht in style.css
   i.setAttribute("aria-hidden", "true");
   return i;
 };
