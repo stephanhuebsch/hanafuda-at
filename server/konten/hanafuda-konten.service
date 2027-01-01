@@ -5,7 +5,9 @@ After=network.target
 
 [Service]
 ExecStart=/usr/bin/node /usr/local/lib/hanafuda/server/konten/konten.mjs
-Environment=NODE_ENV=production PORT=8088
+Environment=NODE_ENV=production PORT=8088 VISITS=8089
+# Aus welchem Land jemand kommt, für die Besucherstatistik; holt hanafuda-laender.service. Fehlt sie, geht alles andere trotzdem
+Environment=LAENDER=/var/lib/hanafuda-laender/laender.csv
 Restart=always
 RestartSec=1
 # Node.js bekommt Sicherheitsupdates von selbst, sie gelten aber erst nach einem Neustart des Dienstes

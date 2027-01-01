@@ -175,7 +175,7 @@ class Start(Browser):
             page.keyboard.press("Escape")
             until(page, "(d) => !document.querySelector(d).open", dialog)
         page.click("#homeSettingsBtn")
-        for goto in page.locator("#settingsDialog [data-page=''] .nav [data-goto]").evaluate_all("(l) => l.map((b) => b.dataset.goto)"):
+        for goto in page.locator("#settingsDialog [data-page=''] .nav [data-goto]:not([hidden])").evaluate_all("(l) => l.map((b) => b.dataset.goto)"): # einen sieht nur der Betreiber
             page.click(f"#settingsDialog [data-page=''] [data-goto={goto}]")
             page.wait_for_selector(f".page[data-page={goto}]:not([hidden])")
             page.click("#settingsDialog [data-back]")

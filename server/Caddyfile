@@ -1,5 +1,6 @@
 # Webserver für hanafuda.at. Zertifikate holt und erneuert Caddy selbst. Nach Änderungen einrichten.sh erneut ausführen.
-# Besuche werden nicht protokolliert (Caddy tut das nur, wenn man es einschaltet).
+# Ein Protokoll der Besuche gibt es nicht. Nur welche Seite geladen wird und von wo der Link kam, erfährt der Dienst für die Konten, der es gleich zusammenzählt
+# (konten/besucher.mjs): ohne IP-Adresse, und niemand schreibt es mit.
 
 hanafuda.at {
 	root * /srv/hanafuda
@@ -13,6 +14,28 @@ hanafuda.at {
 		Referrer-Policy strict-origin-when-cross-origin
 		# Niemand darf das Spiel in seine eigene Seite einbetten
 		Content-Security-Policy "frame-ancestors 'none'"
+	}
+
+	# Jede geladene Seite (nicht ihre Bilder und Skripte) als eine Zeile JSON an den Dienst. Alles, was Caddy von sich aus dazuschriebe, fällt weg (delete), auch die
+	# IP-Adresse; übrig bleibt, was log_append nennt, und der Status. Über UDP: Läuft der Dienst gerade nicht, hält das keine Seite auf
+	@dateien not header Sec-Fetch-Dest document
+	log_skip @dateien
+	log_append path {http.request.uri.path}
+	log_append referer {http.request.header.Referer}
+	log_append agent {http.request.header.User-Agent}
+	log_append mode {http.request.header.Sec-Fetch-Mode}
+	log_append gpc {http.request.header.Sec-GPC}
+	log_append dnt {http.request.header.DNT}
+	log besuche {
+		output net udp/127.0.0.1:8089
+		format filter {
+			wrap json
+			fields {
+				request delete
+				resp_headers delete
+				user_id delete
+			}
+		}
 	}
 
 	# Die Konten und die Partien gegen Menschen, ein eigener Dienst auf diesem Rechner (konten/). Caddy nennt ihm die IP-Adresse des Besuchers, für die

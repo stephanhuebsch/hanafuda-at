@@ -1,0 +1,40 @@
+# Holt die Liste, aus welchem Land eine IP-Adresse kommt (laender.mjs), für die Besucherstatistik. einrichten.sh legt ihn an, hanafuda-laender.timer startet ihn jeden Monat.
+# Der Dienst für die Konten liest sie bei seinem nächsten Start, also spätestens nach einer Woche
+[Unit]
+Description=Länderliste für die Besucherstatistik von hanafuda.at
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/node /usr/local/lib/hanafuda/server/konten/laender.mjs --laden
+User=hanafuda-konten
+Group=hanafuda-konten
+StateDirectory=hanafuda-laender
+UMask=0022
+MemoryMax=1G
+TimeoutStartSec=5min
+
+# Als Einziger darf er ins Internet, dafür nicht an die Datenbank
+InaccessiblePaths=-/var/lib/hanafuda-konten
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged

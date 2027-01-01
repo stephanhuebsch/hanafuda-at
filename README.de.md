@@ -90,7 +90,8 @@ Viele kostenlose Spiele leben davon, dass sie ihre Spieler beobachten. Dieses ni
 darum auch nichts über dich wissen. Selbst ein Konto fragt weder nach deinem echten Namen noch nach einer E-Mail-Adresse. Was genau gespeichert
 wird und wie lange, steht in der [Datenschutzerklärung](https://hanafuda.at/de/impressum.html).
 
-- Keine Werbung, keine Besucherstatistik, und die App lädt nichts von anderen Anbietern
+- Keine Werbung, und die App lädt nichts von anderen Anbietern
+- Besuche werden nur gezählt: Der Server speichert Summen je Tag, nichts über einzelne Besucher, und erkennt am nächsten Tag niemanden wieder
 - Ohne Konto bleibt dein Spielstand auf deinem Gerät, und die Seite setzt kein Cookie, außer du nimmst die Einladung eines Freundes an: Dann muss der Server dich während der Partie wiedererkennen
 - Mit Konto speichert der Server nur, was für das Spielen nötig ist. Du kannst es jederzeit selbst löschen
 - Dein Spielstand lässt sich als Datei exportieren und wieder einlesen

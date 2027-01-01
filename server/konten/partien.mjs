@@ -52,7 +52,7 @@ const clone = structuredClone;
 const isGuest = (id) => id.startsWith("~");
 
 // sql, together, now, refuse, refuseFor, pack, unpack: aus konten.mjs
-export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unpack }) {
+export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unpack, began }) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS players (                       -- Spielstärke je Spiel, s. glicko.mjs
       account TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE, game TEXT NOT NULL, rating REAL NOT NULL, rd REAL NOT NULL, vol REAL NOT NULL, day INTEGER NOT NULL,
@@ -259,6 +259,7 @@ export function openGames({ db, sql, together, now, refuse, refuseFor, pack, unp
     const m = { v: V, id: `${now().toString(36)}-${Math.floor(fair() * 36 ** 6).toString(36).padStart(6, "0")}`, game: id, friends, at: now(), players, s, lots, rounds: [], steps: [], since: now(), until: 0, botAt: 0,
       missed: none(0), away: none(false), quit: none(false), gone: none(null), idle: null, over: null };
     games.set(m.id, m);
+    began(id, friends);
     const before = new Set(); // die Ergebnisse, vor denen sie gerade noch saßen
     for (const { account } of people) {
       queue.delete(account);

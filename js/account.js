@@ -271,6 +271,8 @@ const expire = (e) => {
 };
 // Für alles, was am Konto hängt, aber nichts mit dem Spielstand zu tun hat (js/duel.js)
 export const request = (method, path, value) => ask(method, path, value).catch(expire);
+// Darf die Besucherstatistik sehen? Nur, um den Weg dorthin zu zeigen; entscheiden tut es der Server (mayCount() in konten.mjs)
+export const isAdmin = () => isSignedIn() && store.get("tester") && status().name.toLowerCase() === "admin";
 export const isSignedIn = () => !["out", "expired"].includes(status().state);
 export const changePassword = (password) => ask("POST", "password", { password }).catch(expire);
 // Vorher noch schicken, was fehlt. Der Spielstand bleibt auf dem Gerät. Ist der Server nicht zu erreichen, geht es nicht: Das Gerät bliebe dort angemeldet

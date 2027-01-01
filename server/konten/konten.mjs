@@ -3,10 +3,10 @@
 // Braucht nur Node ab 24, keine Pakete. Die Gegenstelle im Browser ist js/account.js.
 //
 // Was die Datei speichert, steht in der Datenschutzerklärung (index.html, Seite „impressum“). Ändert sich hier etwas daran (Fristen,
-// Felder, Protokolle), dort auch, in allen Sprachen. IP-Adressen stehen nur im Arbeitsspeicher, für die Bremse gegen Passwortraten.
+// Felder, Protokolle), dort auch, in allen Sprachen. IP-Adressen stehen nur im Arbeitsspeicher, für die Bremse gegen Passwortraten. Die Besucherstatistik zählt besucher.mjs.
 //
 // Ein Konto, bei dem zum Testen im Shop alles freigeschaltet ist (js/designs.js, testing()), legt man am Server an: sudo hanafuda-tester Admin.
-// Das nennt ein neues Passwort, auch wenn es das Konto schon gibt. Mehr als alle anderen darf es sonst nicht.
+// Das nennt ein neues Passwort, auch wenn es das Konto schon gibt. Nur das mit dem Namen „Admin“ sieht dazu die Besucherstatistik, sonst dürfen solche Konten nicht mehr als alle anderen.
 //
 // Benimmt sich jemand daneben (anstößige Namen fängt schon namen.mjs ab, aber nicht alle), am Server:
 //     sudo hanafuda-konto umbenennen <alt> <neu>   gilt sofort, auch am Tisch; in der App steht der neue Name nach dem nächsten Abgleich
@@ -15,12 +15,15 @@
 //
 // Wer gewinnt, wenn zwei Geräte schreiben? Der Spielstand hat eine laufende Nummer (rev). Ein Gerät nennt beim Schreiben die, die es kennt.
 // Ist sie veraltet, bekommt es den neueren Stand zurück (409), führt beide zusammen (js/merge.js) und versucht es noch einmal.
+import { createSocket } from "node:dgram";
 import { createServer } from "node:http";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { DatabaseSync, backup } from "node:sqlite";
 import { deflateSync, inflateSync } from "node:zlib";
+import { openVisitors } from "./besucher.mjs";
+import { network, openCountries } from "./laender.mjs";
 import { improper } from "./namen.mjs";
 import { openGames } from "./partien.mjs";
 
@@ -45,7 +48,8 @@ const COMMON = new Set(("12345678 123456789 1234567890 0123456789 987654321 8765
 // Ein naheliegendes Wort und ein Jahr, etwa „Sommer2027!“
 const YEARLY = new RegExp(`^(?:${("passwor[dt] hanafuda koikoi hallo hello willkommen welcome sommer winter herbst fr(?:ü|ue)hling summer spring autumn "
   + "januar februar märz april mai juni juli august september oktober november dezember january february march may june july october december").replaceAll(" ", "|")})[^\\p{L}\\p{N}]*(?:19|20)\\d\\d[^\\p{L}\\p{N}]*$`, "u");
-const RESERVED = new Set(["admin", "administrator", "moderator", "support", "system", "hanafuda", "server"]);
+const ADMIN = "admin"; // s. mayCount()
+const RESERVED = new Set([ADMIN, "administrator", "moderator", "support", "system", "hanafuda", "server"]);
 
 class Refused extends Error { constructor(status, code, more) { super(code); Object.assign(this, { status, more }); } }
 const refuse = (status, code, more) => { throw new Refused(status, code, more); };
@@ -112,12 +116,6 @@ function brake(now) {
     prune() { for (const [key, e] of seen) if (e.until <= now()) seen.delete(key); },
   };
 }
-// Bei IPv6 hat jeder Anschluss mindestens ein /64: Das zählt als einer
-const network = (ip) => {
-  if (!ip.includes(":") || /^::ffff:/i.test(ip)) return ip;
-  const [head, tail] = ip.split("::"), left = head ? head.split(":") : [], right = tail ? tail.split(":") : [];
-  return (tail === undefined ? left : [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill("0"), ...right]).slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(":");
-};
 
 const pack = (value) => deflateSync(JSON.stringify(value));
 const unpack = (blob) => (blob ? JSON.parse(inflateSync(blob).toString()) : null);
@@ -125,8 +123,8 @@ const fingerprint = (token) => createHash("sha256").update(token).digest();
 const isObject = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 const isId = (v) => typeof v === "string" && /^[\w-]{1,64}$/.test(v);
 
-// folder: hier liegt die Datenbank, darin sicherung/ · now(): die Uhrzeit, cost: wie teuer ein Hash ist, beides nur zum Testen verstellbar
-export function openAccounts({ folder, now = Date.now, cost = COST }) {
+// folder: hier liegt die Datenbank, darin sicherung/ · countries: die Liste der Länder, s. laender.mjs · now(): die Uhrzeit, cost: wie teuer ein Hash ist, beides nur zum Testen verstellbar
+export function openAccounts({ folder, countries, now = Date.now, cost = COST }) {
   const seal = (password) => sealWith(cost, password);
   const NOBODY = ["scrypt", cost.N, cost.r, cost.p, randomBytes(16).toString("base64"), randomBytes(32).toString("base64")].join("$");
   mkdirSync(join(folder, "sicherung"), { recursive: true, mode: 0o700 });
@@ -160,7 +158,8 @@ export function openAccounts({ folder, now = Date.now, cost = COST }) {
     try { const result = work(); db.exec("COMMIT"); return result; } catch (e) { db.exec("ROLLBACK"); throw e; }
   }
 
-  const games = openGames({ db, sql, together, now, refuse, refuseFor, pack, unpack });
+  const visitors = openVisitors({ db, sql, now, country: openCountries(countries) });
+  const games = openGames({ db, sql, together, now, refuse, refuseFor, pack, unpack, began: visitors.play });
 
   const cookie = (value, days, name = COOKIE) => `${name}=${value}; Path=/; Max-Age=${days * 86400}; Secure; HttpOnly; SameSite=Strict`;
   function signIn(account) {
@@ -322,16 +321,46 @@ export function openAccounts({ folder, now = Date.now, cost = COST }) {
   // Wie viele die App gerade offen haben (js/online.js), mit und ohne Konto. Die Kennung würfelt jedes Fenster neu; sie steht nur im Arbeitsspeicher.
   // Ein Konto zählt einmal, auch mit mehreren Geräten. Von einem Anschluss zählen höchstens 30 Fenster, damit niemand die Zahl beliebig aufbläst
   const present = new Map(); // kennung → { until, ip, account }
-  function online(id, ip, account) {
+  function around() {
+    const all = [...present.values()].filter((p) => p.until > now()), accounts = new Set(all.map((p) => p.account).filter(Boolean)).size;
+    return { online: all.filter((p) => !p.account).length + accounts, accounts };
+  }
+  const isTester = (id) => !!id && !!sql("SELECT tester FROM accounts WHERE id = ?").get(id)?.tester;
+  function online(req, ip, id) {
+    const account = sessionOf(req).session?.account;
     if (!/^[0-9a-f]{24}$/.test(id || "")) refuse(400, "broken");
     let near = 0;
     for (const [key, p] of present) {
       if (p.until <= now()) present.delete(key);
       else if (p.ip === ip && key !== id) near++;
     }
-    if (near < 30) present.set(id, { until: now() + PRESENT, ip, account });
-    const all = [...present.values()], accounts = new Set(all.map((p) => p.account).filter(Boolean)).size;
-    return { online: Math.max(1, all.filter((p) => !p.account).length + accounts), accounts };
+    if (near < 30) {
+      present.set(id, { until: now() + PRESENT, ip, account });
+      if (!isTester(account)) visitors.seen(req.headers, ip, account); // der Betreiber selbst zählt nicht
+    }
+    const there = around();
+    visitors.peak(there.online);
+    return { ...there, online: Math.max(1, there.online) };
+  }
+  function offline(req, ip, id) { // nur vom selben Anschluss
+    const p = present.get(id);
+    if (p?.ip !== ip) return {};
+    present.delete(id);
+    if (!isTester(p.account)) visitors.seen(req.headers, ip, p.account); // die Zeit seit der letzten Meldung
+    return {};
+  }
+
+  // Die Besucherstatistik, nur für den Betreiber: Den Namen kann sich niemand geben, und hanafuda-tester hat das Konto angelegt
+  function mayCount(who) {
+    const { key, tester } = sql("SELECT key, tester FROM accounts WHERE id = ?").get(who.id);
+    if (key !== ADMIN || !tester) refuse(403, "broken");
+  }
+  function report(who, query) {
+    mayCount(who);
+    const active = (days) => sql("SELECT count(*) AS n FROM accounts WHERE tester = 0 AND seen > ?").get(today() - days).n, answer = visitors.report(Number(query.get("days") ?? 30));
+    const created = new Map(sql("SELECT created, count(*) AS n FROM accounts WHERE tester = 0 GROUP BY created").all().map(({ created: day, n }) => [new Date(day * DAY).toISOString().slice(0, 10), n]));
+    for (const day of answer.days) day.created = created.get(day.day) || 0;
+    return { ...answer, now: around(), accounts: { all: active(Infinity), week: active(7), month: active(30) } };
   }
 
   async function body(req, most) {
@@ -358,11 +387,9 @@ export function openAccounts({ folder, now = Date.now, cost = COST }) {
     "POST /api/login": [LIMITS.small, async (req, ip, get) => login(await get(), ip)],
     "POST /api/logout": [LIMITS.small, signed(logout)],
     "POST /api/password": [LIMITS.small, signed(newPassword)],
-    "GET /api/online": [0, (req, ip, get, query) => online(query.get("id"), ip, sessionOf(req).session?.account)],
-    "DELETE /api/online": [0, (req, ip, get, query) => { // nur vom selben Anschluss
-      if (present.get(query.get("id"))?.ip === ip) present.delete(query.get("id"));
-      return {};
-    }],
+    "GET /api/online": [0, (req, ip, get, query) => online(req, ip, query.get("id"))],
+    "DELETE /api/online": [0, (req, ip, get, query) => offline(req, ip, query.get("id"))],
+    "GET /api/visitors": [0, signed((who, _, query) => report(who, query))],
     "GET /api/state": [0, signed((who, _, query) => getState(who, query))],
     "PUT /api/state": [LIMITS.state, signed(putState)],
     "GET /api/matches": [0, signed((who, _, query) => getMatches(who, query))],
@@ -452,11 +479,11 @@ export function openAccounts({ folder, now = Date.now, cost = COST }) {
   const unban = (name) => { sql("DELETE FROM banned WHERE account = ?").run(idOf(name)); };
   // work(): Die Uhr der laufenden Partien und ein Lebenszeichen auf den offenen Kanälen. Zum Testen einzeln aufzurufen
   function work() { const clocks = [setInterval(games.tick, 500), setInterval(games.ping, 15e3)]; return () => clocks.forEach(clearInterval); }
-  return { handle, makeTester, rename, ban, unban, tidyUp, work, tick: games.tick, hangUp: games.close, prune: limit.prune, close: () => db.close() };
+  return { handle, arrived: visitors.arrived, makeTester, rename, ban, unban, tidyUp, work, tick: games.tick, hangUp: games.close, prune: () => { limit.prune(); visitors.prune(); }, close: () => db.close() };
 }
 
 if (import.meta.main) {
-  const accounts = openAccounts({ folder: process.env.STATE_DIRECTORY || join(dirname(new URL(import.meta.url).pathname), "daten") });
+  const serves = !process.argv[2], accounts = openAccounts({ folder: process.env.STATE_DIRECTORY || join(dirname(new URL(import.meta.url).pathname), "daten"), countries: serves && process.env.LAENDER });
   if (process.argv[2] === "--tester") {
     console.log(`Benutzername: ${process.argv[3]}\nPasswort:     ${await accounts.makeTester(process.argv[3])}`);
     accounts.close();
@@ -476,8 +503,11 @@ if (import.meta.main) {
   const tidyUp = () => accounts.tidyUp().catch((e) => console.error("Aufräumen und Sichern:", e));
   const server = createServer(accounts.handle);
   server.listen(Number(process.env.PORT) || 8088, "127.0.0.1", () => { console.log("Bereit."); tidyUp(); });
+  // Caddy meldet jede geladene Seite, s. Caddyfile. UDP: Niemand wartet auf eine Antwort, und läuft der Dienst gerade nicht, geht nur diese Zahl verloren
+  const pages = createSocket("udp4").on("message", (line) => { try { accounts.arrived(line.toString()); } catch (e) { console.error("Besuch:", e); } }).on("error", (e) => console.error("Besuche:", e));
+  pages.bind(Number(process.env.VISITS) || 8089, "127.0.0.1");
   setInterval(tidyUp, DAY);
   setInterval(accounts.prune, 6e5);
   accounts.work();
-  process.on("SIGTERM", () => { accounts.hangUp(); server.close(() => { accounts.close(); process.exit(0); }); server.closeIdleConnections(); });
+  process.on("SIGTERM", () => { pages.removeAllListeners("message"); accounts.hangUp(); server.close(() => { accounts.close(); process.exit(0); }); server.closeIdleConnections(); });
 }

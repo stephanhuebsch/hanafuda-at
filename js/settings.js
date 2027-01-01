@@ -1,5 +1,6 @@
-// Einstellungen: Übersicht mit sechs Seiten (Spiel mit einer Seite je Spiel, Design mit allem, was man schon hat, und dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Konto, Über die App mit Quellen, Glossar und Impressum).
+// Einstellungen: Übersicht mit sechs Seiten und für das Konto Admin einer siebten, der Besucherstatistik (Spiel mit einer Seite je Spiel, Design mit allem, was man schon hat, und dem Weg zum Shop, Ton, Sprache, Fortschritt mit Statistik, Konto, Über die App mit Quellen, Glossar und Impressum).
 import { forget, settled } from "./back.js";
+import { isAdmin } from "./account.js";
 import { setupAccountPage } from "./account-page.js";
 import { ACHIEVEMENTS, earned } from "./achievements.js";
 import { replaceAll } from "./archive.js";
@@ -213,8 +214,12 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     $("sumSound").textContent = t("soundShort", store.get("music"), store.get("sound"), store.get("volume"));
     $("sumLanguage").textContent = currentLanguage().name;
     $("sumAccount").textContent = account.summary();
+    showVisitors();
     $("sumProgress").textContent = t("progressShort", store.totals().won, earned().length, ACHIEVEMENTS.length);
   }
+
+  const showVisitors = () => { $("visitorsEntry").hidden = !isAdmin(); };
+  addEventListener("account", showVisitors); // eben an- oder abgemeldet
 
   function renderAbout() {
     $("version").textContent = t("version", version);
@@ -262,7 +267,7 @@ export function setupSettings({ version, shop, onHints, onLanguage, onReset, onI
     }));
   }
 
-  const render = { "": renderOverview, spiel: () => renderGames(onHints), ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: () => { renderDesign(); shop.showOwned(); }, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, spiele: setupMatches(onMatch), konto: account.render, ueber: renderAbout, quellen: renderSources, glossar: () => drawCards($("settingsDialog").querySelector("[data-page=glossar]")) };
+  const render = { "": renderOverview, spiel: () => renderGames(onHints), ...Object.fromEntries(GAMES.map((g) => [gamePage(g), () => renderGame(g)])), design: () => { renderDesign(); shop.showOwned(); }, ton: renderSound, sprache: renderLanguage, fortschritt: renderProgress, statistik: renderStats, spiele: setupMatches(onMatch), konto: account.render, besucher: () => import("./visitors.js").then((m) => m.renderVisitors()), ueber: renderAbout, quellen: renderSources, glossar: () => drawCards($("settingsDialog").querySelector("[data-page=glossar]")) };
   const go = setupPages($("settingsDialog"), (id) => {
     render[id]?.();
     // Jede Seite beginnt ganz oben, da klebt noch nichts. Eine zuvor gescrollte wüsste das nicht: Verborgen meldet sie kein Scrollen

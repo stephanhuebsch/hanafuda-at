@@ -1,0 +1,11 @@
+# DB-IP gibt am Monatsanfang eine neue Liste heraus
+[Unit]
+Description=Jeden Monat die neue Länderliste für hanafuda.at
+
+[Timer]
+OnCalendar=*-*-03 05:00
+RandomizedDelaySec=6h
+Persistent=true
+
+[Install]
+WantedBy=timers.target

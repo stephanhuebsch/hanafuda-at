@@ -227,6 +227,10 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
 - **Revanche** nach jeder Partie gegen Menschen (`renew()` und `again()` in `partien.mjs`, `renderAgain()` in `js/app.js`): Der Kanal bleibt dafür nach dem Ende noch bis zu fünf Minuten offen. Wer den anderen meidet, wird nicht gefragt, und der merkt davon nichts
 - **Wie viele online sind** (`js/online.js`, oben links auf der Startseite): Jedes sichtbare Fenster meldet sich mit einer Zufallszahl beim Dienst für die Konten, nichts davon wird
   gespeichert. Aufgeklappt zeigt es, wie viele ein Konto haben und wie viele Gäste sind, nie wer. So bleiben, sonst stimmt die Datenschutzerklärung nicht. Wer eine Version vor 244 offen hat, zählt nicht mit
+- **Besucherstatistik** (Einstellungen, Seite `besucher`; `js/visitors.js`, gezählt in `server/konten/besucher.mjs`): sieht nur das Konto „Admin“, das prüft der Server. Sie kommt ohne Cookie-Banner aus, aber nur, solange die App dafür am Gerät nichts
+  speichert und nichts ausliest (auch keine Bildschirmgröße, kein `document.referrer`), kein fremder Dienst beteiligt ist und in der Datenbank nur Summen je Tag stehen, jede für sich. Die Gründe stehen im Kopf von `besucher.mjs`; wer dort mehr zählt, passt vorher die
+  Datenschutzerklärung an. Quellen sind die Meldungen für „wie viele online“ und, für geladene Seiten und Links von anderswo, eine Zeile je Seite von Caddy (`Caddyfile`, ohne IP-Adresse). Die Länder kommen aus einer Liste von DB-IP, die `hanafuda-laender.timer` jeden Monat
+  holt (`laender.mjs`). Browser ohne Fenster (Playwright) zählen als Programm und damit nicht; wer das prüfen will, gibt ihnen eine gewöhnliche Kennung wie `tests/test_besucher.py`
 - **Shop:** `js/shop.js`, Dialog `shopDialog`: alles, was man noch kaufen kann; was man hat, verschwindet dort. Geöffnet auf der Startseite oder unter Einstellungen,
   Design, damit er auch mitten im Spiel erreichbar ist. Unter Design selbst stehen die
   echten Einstellungen (Erscheinungsbild, abgenutzte Karten) und je Abschnitt eine Reihe mit allem, was man schon hat, dazu die eigenen Decks (`renderOwned()`). Ein neuer
@@ -316,7 +320,7 @@ Kopf der Dateien. Am Server nichts von Hand ändern, sondern hier und dann `einr
   unterbricht keine Partie, sie stehen in der Datenbank. Ältere Fassungen der App
   bleiben auf manchen Geräten noch lange in Gebrauch: Der Dienst muss sie weiter verstehen. Bekommt die Datenbank ein neues Feld, reicht `CREATE TABLE IF NOT EXISTS` nicht
 - `sudo hanafuda-konto` am Server: ein Konto umbenennen oder vom Spiel gegen Menschen sperren. Anstößige Namen fängt schon `konten/namen.mjs` ab
-- `sudo hanafuda-tester Admin` am Server legt ein Konto an, bei dem im Shop alles freigeschaltet ist, oder gibt ihm ein neues Passwort
+- `sudo hanafuda-tester Admin` am Server legt ein Konto an, bei dem im Shop alles freigeschaltet ist, oder gibt ihm ein neues Passwort. Nur das mit diesem Namen sieht auch die Besucherstatistik
 - Caddy schickt für alles `Cache-Control: no-cache`, den Speicher verwaltet allein `sw.js`
 
 ## Impressum und Datenschutz
@@ -375,7 +379,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 
 - **`python3 tests/alle.py`** führt alle Tests aus, ein paar Minuten lang (braucht Playwright für Python und Node ab 24); `tests/alle.py schnell` nur die ohne Browser, `tests/alle.py suche konto`
   nur diese Dateien. Geht einer erst beim zweiten Mal durch, steht am Ende, woran er zuerst gescheitert ist: nachgehen, es kann ein Fehler sein, der nur manchmal auftritt. Vor jedem Push alle. Die schnellen laufen auch auf GitHub vor dem Veröffentlichen, und scheitert dort einer, geht nichts online.
-  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/regeln.test.mjs` seltene Stellungen in den Regeln, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Räume hinter den Karten, was aus ihnen heraustritt, die Hintergründe, wildes Herumklicken (`test_klicken.py`), der Schutz vor fremdem Code.
+  `tests/projekt.test.mjs` prüft Versionen, Dateilisten, Prüfsummen und Texte, `tests/regeln.test.mjs` seltene Stellungen in den Regeln, `tests/test_*.py` spielt im Browser: Startseite, Konto, offline und Update, Suche, Duelle, Freunde, geteilte Decks, die Besucherstatistik, die Räume hinter den Karten, was aus ihnen heraustritt, die Hintergründe, wildes Herumklicken (`test_klicken.py`), der Schutz vor fremdem Code.
 - **Neuer Test:** Jeder bekommt einen eigenen Server mit leerer Datenbank (`tests/helfer.py`). Mit `until()` auf etwas warten, nie eine feste Zeit, außer eine Bewegung hat kein Ende, das man
   sehen kann. Wer einen Fehler behebt, schreibt zuerst den Test, der ihn zeigt.
   Playwright hängt sich an Service Worker: Öffnet man die Seite, während der neue den alten ablöst, bleibt sie dort manchmal leer, in einem Browser ohne Werkzeug nicht. Tests mit Update nehmen darum `reopen()` in `tests/test_offline.py`

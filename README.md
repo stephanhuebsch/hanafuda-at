@@ -89,7 +89,8 @@ Many free games make their money by watching the people who play them. This one 
 no need to know anything about you. Even an account asks for neither your real name nor an email address. What exactly is stored, and for how
 long, is explained in the [privacy notice](https://hanafuda.at/en/legal.html).
 
-- No ads, no visitor statistics, and the app loads nothing from other providers
+- No ads, and the app loads nothing from other providers
+- Visits are only counted: the server stores daily totals, nothing about individual visitors, and recognises nobody the next day
 - Without an account, your progress stays on your device, and the site sets no cookie, except when you accept a friend’s invitation: then the server needs to recognise you during the match
 - With an account, the server stores only what the game needs. You can delete it yourself at any time
 - You can export your progress as a file and import it again

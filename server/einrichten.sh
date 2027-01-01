@@ -121,9 +121,9 @@ id hanafuda-konten >/dev/null 2>&1 || useradd --system --password '*' --shell /u
 PROGRAMM=/usr/local/lib/hanafuda
 install -d -m 755 "$PROGRAMM/server"
 rsync -r --delete --chmod=D755,F644 --exclude=lang ../js "$PROGRAMM/"
-rsync -r --delete --chmod=D755,F644 --exclude='*.test.mjs' --exclude='*.service' konten "$PROGRAMM/server/"
+rsync -r --delete --chmod=D755,F644 --exclude='*.test.mjs' --exclude='*.service' --exclude='*.timer' konten "$PROGRAMM/server/"
 rm -f "$PROGRAMM/konten.mjs" # lag bis Version 246 hier
-install -m 644 konten/hanafuda-konten.service /etc/systemd/system/hanafuda-konten.service
+install -m 644 konten/hanafuda-konten.service konten/hanafuda-laender.service konten/hanafuda-laender.timer /etc/systemd/system/
 printf '#!/bin/sh\n# Konto zum Testen, bei dem alles freigeschaltet ist: sudo hanafuda-tester Admin\ncd / && exec runuser -u hanafuda-konten -- env STATE_DIRECTORY=/var/lib/hanafuda-konten /usr/bin/node /usr/local/lib/hanafuda/server/konten/konten.mjs --tester "$1"\n' > /usr/local/sbin/hanafuda-tester
 cat > /usr/local/sbin/hanafuda-konto <<'EOF'
 #!/bin/sh
@@ -133,6 +133,8 @@ cd / && exec runuser -u hanafuda-konten -- env STATE_DIRECTORY=/var/lib/hanafuda
 EOF
 chmod 755 /usr/local/sbin/hanafuda-tester /usr/local/sbin/hanafuda-konto
 systemctl daemon-reload
+systemctl enable -q --now hanafuda-laender.timer
+[ -s /var/lib/hanafuda-laender/laender.csv ] || systemctl start hanafuda-laender || echo "Die Länderliste lässt sich gerade nicht laden, die Besucherstatistik zeigt vorerst keine Länder. Später: sudo systemctl start hanafuda-laender"
 systemctl enable -q hanafuda-konten
 systemctl restart hanafuda-konten
 for i in $(seq 20); do # antwortet er? Ohne Anmeldung sagt er 401
