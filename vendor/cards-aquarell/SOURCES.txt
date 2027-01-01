@@ -1,0 +1,5 @@
+Kartendesign „Aquarell“: 48 WebP-Dateien (dazu klein/), wie mit Wasserfarben gemalt
+
+Urheber:  Stephan Hübsch, für diese App gezeichnet, ohne Vorlage
+Lizenz:   Apache License 2.0, wie die App
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/aquarell.py

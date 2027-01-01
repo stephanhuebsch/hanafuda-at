@@ -292,6 +292,8 @@ const PICTURES = {
 const CHANGED = {
   "cards-buntstift": "23f6b824",
   "vendor/cards-buntstift/SOURCES.txt": "c31052a5",
+  "cards-aquarell": "abd294cd",
+  "vendor/cards-aquarell/SOURCES.txt": "a230729b",
   "cards-nebuta": "4a453185",
   "cards-blech": "9afe5d34",
   "cards-kanzashi": "82cf2abd",

@@ -60,6 +60,7 @@ export default {
   "design.porzellan.name": "Porzellan",
   "design.tusche.name": "Tusche",
   "design.buntstift.name": "Buntstift",
+  "design.aquarell.name": "Aquarell",
   "design.panorama.name": "Panorama",
   "design.nebel.name": "Nebel",
   "design.rinpa.name": "Rinpa",

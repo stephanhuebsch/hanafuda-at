@@ -73,8 +73,8 @@ const BANNERS = {
     const wall = plane(.35, 18, -6, 2);
     [
       ["plakat", "mantia", "panorama", "holzschnitt", "blech", "strich", "porzellan", "nebel", "bauhaus", "buehne", "origami"],
-      ["showa", "rinpa", "ukiyoe", "nebuta", "buntstift", "kanzashi", "buntglas", "wolle", "tusche", "stickerei", "neon"],
-      ["goldwolken", "schwarz", "rot", "manga", "scherenschnitt", "pixel", "gold", "pop", "gruen", "schrift", "schrift-schwarz"],
+      ["showa", "rinpa", "ukiyoe", "nebuta", "buntstift", "kanzashi", "buntglas", "wolle", "aquarell", "stickerei", "neon"],
+      ["goldwolken", "schwarz", "rot", "manga", "scherenschnitt", "pixel", "gold", "pop", "gruen", "tusche", "schrift-schwarz"],
     ].forEach((row, j) => row.forEach((id, i) => card("01-hikari", (i - (j === 1 ? 5 : 4.5)) * (w + gap), (j - 1) * (w * TALL + gap), w, 0, wall, "", id)));
     edges();
   },

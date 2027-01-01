@@ -60,6 +60,7 @@ export default {
   "design.porzellan.name": "Porcelain",
   "design.tusche.name": "Ink Painting",
   "design.buntstift.name": "Crayon",
+  "design.aquarell.name": "Watercolour",
   "design.panorama.name": "Panorama",
   "design.nebel.name": "Mist",
   "design.rinpa.name": "Rinpa",

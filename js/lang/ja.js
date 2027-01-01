@@ -58,6 +58,7 @@ export default {
   "design.porzellan.name": "磁器",
   "design.tusche.name": "水墨画",
   "design.buntstift.name": "クレヨン",
+  "design.aquarell.name": "水彩画",
   "design.panorama.name": "パノラマ",
   "design.nebel.name": "霧",
   "design.rinpa.name": "琳派",
