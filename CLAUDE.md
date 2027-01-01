@@ -288,6 +288,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Zug mit dem Flachpinsel, ihr Ende bleibt fast geschlossen: Zu trocken sieht Rot nach herunterlaufendem Blut aus. Der Vorhang im März ist violett und weiß, mit Blau und Rot sah er aus wie die amerikanische Flagge
   Mosaik (`mosaik.py`, Werkzeug `legen.py`) legt die klassischen Karten Stein für Stein aus Glas und Blattgold nach, darum CC BY-SA. Was auf jeder Karte was ist (Laub, Holz, Gefieder, Wolke …), sagen `DUNKEL` und `MEINT` in `legen.py`, denn
   auf den Vorlagen ist vieles einfach dunkelgrau oder weiß. Jede Linie ist eine eigene Reihe von Steinen, und alle Reihen folgen dem Umriss, auch im Grund; ein Raster sähe nach 8-bit aus. Vor jeder ganzen Runde mit `Z=1` zur Probe rechnen
+  Scherben (`scherben.py`, auch mit `legen.py`) sind dieselben Karten aus zerbrochenen Kacheln auf Gelb. Die dunkelblaue Kontur um jede Figur ist absichtlich so kräftig (`BREIT`, `SCHMAL`): So will es Stephan, damit man die Formen auch klein am Tisch
+  erkennt. Nach jeder Änderung bei 46 und 62 Punkten Breite ansehen. Gelbes und Oranges verschwindet leicht im Grund, darum sind Blüten, Falter und Gänse dort weiß
   `figuren.py` schneidet die Figuren aus den klassischen Karten aus, `ausgabe.py` schreibt die Dateien. Eine Figur braucht all ihre Linien, auch Umriss, Haare und Fühler:
   nach jeder Änderung neben das Original halten. Aus ihr entstehen Klar, Mon, Neon, Scherenschnitt und die Hintergründe „Zwölf Monate“, „Jahreslauf“ und „Neonwand“, alle dann neu erzeugen
   Ukiyo-e (`ukiyoe.py`, Werkzeug `drucke.py`) zeichnet nichts: Jede Karte ist ein Ausschnitt aus dem Scan eines gemeinfreien Farbholzschnitts, manche mit einer Figur aus einem

@@ -61,7 +61,7 @@ Watercolour, Panorama, One Line, Poster, Mist and Rinpa, the four cards of a mon
 ukiyo-e deck, every card is a detail from a real Japanese woodblock print. And cards you have played often enough can be given one of four
 finishes: pearl sheen, gold dust, cracked ice and, the rarest of them, gold lacquer.
 
-- **46 card designs:** classic, ukiyo-e, origami, mosaic, Bauhaus, manga, neon, pixel art and more
+- **47 card designs:** classic, ukiyo-e, origami, mosaic, Bauhaus, manga, neon, pixel art and more
 - **Backgrounds, card sleeves, profile pictures and accessories:** all for coins you earn by playing. Nothing costs real money. Some backgrounds move ever so slightly on the home page: Clouds drift by, lanterns sway and koi fan their fins
 - **Card collection:** Look at all 48 cards up close, compare the designs and build your own deck from them. You can share it as a link or a picture. On a phone or tablet, the card tilts along with your device
 - **Things to touch:** Drink up the matcha, finish the ramen, rake the gravel of the rock garden, or throw all 48 cards around on the playground

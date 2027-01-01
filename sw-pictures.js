@@ -279,6 +279,8 @@ const PICTURES = {
 const CHANGED = {
   "cards-mosaik": "d00671a5",
   "vendor/cards-mosaik/SOURCES.txt": "a6948ac7",
+  "cards-scherben": "1544519b",
+  "vendor/cards-scherben/SOURCES.txt": "e4b2bc4d",
   "cards-tusche": "ade9e963",
   "cards-buntstift": "c68a2e2f",
   "vendor/cards-buntstift/SOURCES.txt": "c31052a5",

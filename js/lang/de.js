@@ -59,6 +59,7 @@ export default {
   "design.buntglas.name": "Buntglas",
   "design.porzellan.name": "Porzellan",
   "design.mosaik.name": "Mosaik",
+  "design.scherben.name": "Scherben",
   "design.tusche.name": "Tusche",
   "design.buntstift.name": "Buntstift",
   "design.aquarell.name": "Aquarell",
