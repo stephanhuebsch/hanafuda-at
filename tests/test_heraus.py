@@ -45,6 +45,16 @@ COUNT = """async ([design, card]) => {
   return n;
 }"""
 
+# Baut eine Karte auf und liefert, wie oft die Seite dabei eine Zeichnung ausgelesen hat; dann muss sie warten, bis die Grafikkarte fertig ist. alone: ohne Worker
+BUILD = """async ([design, card, alone]) => {
+  if (alone) window.Worker = class { constructor() { throw new Error("keiner"); } };
+  let n = 0; const P = CanvasRenderingContext2D.prototype, read = P.getImageData; P.getImageData = function (...a) { n++; return read.apply(this, a); };
+  const { openLeap } = await import("./js/leap.js"), gl = document.createElement("canvas").getContext("webgl2", { antialias: false, depth: false }), leap = openLeap(gl, design, card);
+  while (!leap.ready && !leap.failed) await new Promise(requestAnimationFrame);
+  leap.close();
+  return leap.failed ? leap.why : n;
+}"""
+
 # Wohin die Ecken aller Körper einer Karte kommen, wenn sie gerade so schwingt: je Teil { kind, corners, [Mitte, Ecken] je Stück }
 SWUNG = """async ([design, card, swing]) => {
   const { default: deck } = await import(`./js/leap-${design}.js`), out = [];
@@ -114,6 +124,15 @@ class Heraus(Browser):
         page = self.world.device("Zählen", **DESKTOP)
         for design, card in (("wolle", "07-tane"), ("wolle", "12-hikari"), ("kanzashi", "09-tane"), ("nebuta", "07-tane"), ("blech", "11-hikari")):
             with self.subTest(design=design, card=card): self.assertLess(page.evaluate(COUNT, [design, card]), 500_000)
+
+    def test_ohne_stillstand(self):
+        """Figuren bläst ein Worker auf, sonst stünde die Seite beim Öffnen still. Geht das nicht, entstehen sie trotzdem"""
+        for alone in (False, True):
+            page = self.world.device(f"Aufbau {alone}", **DESKTOP)
+            for design, card in (("nebuta", "07-tane"), ("blech", "11-hikari")):
+                with self.subTest(design=design, alone=alone):
+                    reads = page.evaluate(BUILD, [design, card, alone])
+                    self.assertGreater(reads, 2) if alone else self.assertEqual(reads, 0)
 
     def test_stoff(self):
         """Schwingt etwas Gestricktes, schwingt der dunkle Stoff unter den Maschen mit und schaut nicht daneben heraus"""

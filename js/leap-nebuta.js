@@ -91,7 +91,7 @@ function* crane() {
   wood.stroke([[1150, 1556], [1000, 1530], [840, 1560], [640, 1640]], [70, 54, 40, 18], INK); wood.stroke([[1150, 1552], [1000, 1524], [840, 1554], [650, 1634]], [48, 34, 22, 6], "#b0562c");
   paper(wood, circle(1150, 1552, 15, 36, 40, 6), ["#ffd98a", "#e08a3a"], { ink: 8 });
   for (const [x, y, r, w] of [[1080, 1420, 118, 14], [910, 1440, 128, -8], [760, 1520, 112, -14], [1020, 1560, 124, 8], [860, 1610, 120, 0], [620, 1640, 96, -18]]) pine(wood, x, y, r, w);
-  const bl = left.bulge(70), br = right.bulge(70), bb = body.bulge(60), bk = head.bulge(90), far = (x) => .32 * Math.pow(clamp((Math.abs(x - W / 2) - 40) / 620), 1.35);
+  const bl = yield* left.bulge(70), br = yield* right.bulge(70), bb = yield* body.bulge(60), bk = yield* head.bulge(90), far = (x) => .32 * Math.pow(clamp((Math.abs(x - W / 2) - 40) / 620), 1.35);
   yield [
     night("#07061c", "#1c0f45", "#3b1057", 3), halo(510, 530, 760, "#ff3a12", -.50, .75), sun0.item(-.42, { glow: .62 }), mist.item((x, y) => -.26 + .10 * smooth(1300, 1700, y), { glow: .55 }),
     legs.item((x) => -.10, { glow: .5 }), frame("#17122b", [[60, 430, 330, "#ffb45a"], [916, 430, 330, "#ffb45a"], [230, 1590, 360, "#ffcf5a"], [900, 1590, 300, "#8fe05a"]]),
@@ -147,7 +147,7 @@ function* boar() {
   const front = new Sheet(-190, 1010, 500, 1760, .9); clover(front, [[-120, 1730], [-70, 1420], [90, 1220], [330, 1180]], 11, 5);
   const front2 = new Sheet(640, 1000, 1180, 1760, .9); clover(front2, [[1100, 1730], [1090, 1420], [960, 1220], [760, 1130]], 10, 6);
   const stones = [], r = random(12); for (let i = 0; i < 9; i++) { const g = 26 + r() * 40, x = [90, 850, 430, 700, 40, 930, 600, 90, 800][i], y = [1010, 960, 1610, 1500, 1290, 1180, 1590, 1640, 1610][i], b = new Sheet(x - g * 1.4, y - g * 1.4, x + g * 1.4, y + g * 1.4, 1), n = 7; paper(b, Array.from({ length: n }, (_, k) => { const a = k / n * 6.283, q = g * (.7 + r() * .4); return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }), ["#ffc46a", "#a8481e", "#5a1a14"], { ink: 8 }); stones.push(b.item(.18 + r() * .30, { rise: true, glow: .4, free: true })); }
-  const bk = head.bulge(80), bn = nose.bulge(50), br = spine.bulge(60);
+  const bk = yield* head.bulge(80), bn = yield* nose.bulge(50), br = yield* spine.bulge(60);
   yield [
     rays.item(-.60, { glow: .55, cast: false }), back.item((x, y) => -.30, { glow: .5 }), dust.item((x, y) => -.24 + .14 * smooth(1350, 1700, y), { glow: .5 }), frame("#171030", [[488, 40, 420, "#ff8a2c"], [30, 700, 340, "#ff7a2c"], [946, 700, 340, "#ff7a2c"], [260, 1580, 330, "#ffb45a"]]),
     spine.item((x, y) => .02 + .10 * br(x, y), { rise: true, glow: .46, free: true }), rightLeg.item((x, y) => .10 + .10 * smooth(1050, 1400, y), { rise: true, glow: .48, free: true }), leftLeg.item((x, y) => .08 + .36 * smooth(1000, 1480, y), { rise: true, glow: .5, free: true }),
@@ -248,7 +248,7 @@ function* pineTree() { // ein alter Stamm, der sich aus dem Bild windet
   const b = new Sheet(-60, 90, 1036, 1760, .95), p = [[700, 1720], [560, 1500], [330, 1330], [300, 1110], [520, 960], [640, 790], [520, 590], [330, 470], [300, 300]], w = [300, 220, 176, 156, 150, 130, 104, 74, 30];
   boughs(b, [[p, w], [[[520, 960], [760, 1010], [900, 960]], [96, 60, 16]], [[[560, 640], [760, 600], [850, 480]], [84, 54, 14]], [[[330, 1180], [170, 1080], [110, 960]], [84, 50, 14]]], BARK, 20);
   { const q = spline(p, 9); for (let i = 3; i < q.length - 6; i += 3) { const [x, y] = q[i], t = i / q.length, d = mix(80, 22, t); for (const [k, m] of [[-.5, 1], [.4, -1]]) b.line(spline(turned([[-d * .3, 0], [0, -d * .22 * m], [d * .3, 0], [0, d * .24 * m]], 60, [x + k * d, y + k * d * .4]), 6, true), 5, INK, .8, true); } }
-  const f = b.bulge(80); yield b.item(grown((x, y) => .10 + .07 * f(x, y), { low: 1330 }), { rise: true, glow: .46, fine: 96 });
+  const f = yield* b.bulge(80); yield b.item(grown((x, y) => .10 + .07 * f(x, y), { low: 1330 }), { rise: true, glow: .46, fine: 96 });
   yield needles([[300, 300, 190, -6], [860, 480, 170, 8, .16], [560, 470, 140, 0, .20], [110, 940, 170, -10, .18], [890, 920, 170, 10, .20], [660, 1010, 130, 0, .24], [120, 1420, 170, -8, .30], [900, 1440, 200, 10, .36]], .14);
 }
 function* pineSea() { // Zweige über der Brandung
@@ -283,7 +283,7 @@ function* warbler() { // flattert einem singend entgegen
   yield* stage({ sky: PLUMSKY, spark: "#ffd07a", light: [488, 760, 760, "#ffe05a", .8], lights: PLUMLIGHTS, bank: plumBank, far: (b) => { boughs(b, PLUMTREE, PLUMWOOD); plumSet(b, PLUMFLOWERS, 5); } });
   const G = [[0, "#1f7a3a"], [.5, "#8fd04a"], [1, "#f0ff9a"]], D = [[0, "#0f4a4a"], [.5, "#1f8a5a"], [1, "#a8e06a"]], arm = [[440, 800], [340, 710], [225, 610], [140, 460]];
   const tail = new Sheet(330, 960, 660, 1420, 1); for (const a of [118, 106, 62, 74, 96, 84]) feather(tail, [492, 1030], a, 330, 66, D, "#d8ff9a"); yield tail.item((x, y) => .04 - .02 * smooth(1000, 1400, y), { rise: true, free: true, glow: .5 });
-  for (const m of [0, 488]) { const X = m ? 488 : 0, b = m ? new Sheet(440, 230, 1130, 1110, 1) : new Sheet(-154, 230, 536, 1110, 1); plumage(b, arm, [[8, .25, 1, 112, 238, 290, 280, 80, D, "#d8ff9a"], [9, .1, .97, 104, 226, 190, 190, 74, G, "#1f6a3a"], [8, .05, .9, 100, 220, 110, 100, 60, [[0, "#c8f07a"], [1, "#fbffd0"]], "#4a8a3a"]], { mirror: m, edge: { w: [84, 72, 56, 34, 12], c: ["#e8ff9a", "#7ac04a"], deep: "#1f7a3a" } }); const f = b.bulge(60);
+  for (const m of [0, 488]) { const X = m ? 488 : 0, b = m ? new Sheet(440, 230, 1130, 1110, 1) : new Sheet(-154, 230, 536, 1110, 1); plumage(b, arm, [[8, .25, 1, 112, 238, 290, 280, 80, D, "#d8ff9a"], [9, .1, .97, 104, 226, 190, 190, 74, G, "#1f6a3a"], [8, .05, .9, 100, 220, 110, 100, 60, [[0, "#c8f07a"], [1, "#fbffd0"]], "#4a8a3a"]], { mirror: m, edge: { w: [84, 72, 56, 34, 12], c: ["#e8ff9a", "#7ac04a"], deep: "#1f7a3a" } }); const f = yield* b.bulge(60);
     const it = b.item((x, y) => .06 + .30 * Math.pow(clamp(Math.abs(x - 488) / 560), 1.3) + .03 * f(x, y), { rise: true, free: true, glow: .5 }); yield { ...it, move: (i, v) => turnAbout(i, [488, 800], .06, 0, 0, (m ? -1 : 1) * (.05 + .10 * Math.sin(v.time * 3.2)) + v.swing[0] * .3) }; }
   const b = new Sheet(270, 470, 706, 1190, 1.15);
   for (const s of [-1, 1]) for (const a of [60, 90, 120]) { b.line([[488 + s * 62, 1080], turned([[70, 0]], a, [488 + s * 62, 1090])[0]], 26, INK); b.line([[488 + s * 62, 1080], turned([[66, 0]], a, [488 + s * 62, 1090])[0]], 12, "#ffb05a"); }
@@ -292,7 +292,7 @@ function* warbler() { // flattert einem singend entgegen
   paper(b, spline([[488, 492], [620, 540], [676, 650], [630, 770], [488, 810], [346, 770], [300, 650], [356, 540]], 12, true), ["#d8f57a", "#7ac83a", "#2f8a3a"], { ink: 12, deep: "#1f7a3a", lamp: [[488, 600, 130, "#fbffc0", .8]] });
   for (const a of [-118, -90, -62]) tuft(b, 488 + (a + 90) * 1.2, 520, a, 78, 40, ["#5ab03a", "#e8ff8a"], a > -90 ? 1 : -1);
   for (const s of [-1, 1]) { paper(b, spline(turned([[s * 40, -40], [s * 110, -64], [s * 156, -20], [s * 130, 44], [s * 60, 34]], 0, [488, 650]), 9, true), ["#fff6b0", "#ffd23c"], { ink: 0 }); b.fill(circle(488 + s * 100, 646, 34), "#ffffff", { edge: INK, b: 8 }); b.fill(circle(488 + s * 94, 650, 21), INK); b.fill(circle(488 + s * 88, 641, 8), "#ffffff"); b.stroke([[488 + s * 36, 622], [488 + s * 100, 580], [488 + s * 178, 600]], [4, 22, 3], INK); }
-  yield b.item(((f) => (x, y) => .12 + .20 * f(x, y))(b.bulge(70)), { rise: true, free: true, glow: .5 });
+  yield b.item(((f) => (x, y) => .12 + .20 * f(x, y))(yield* b.bulge(70)), { rise: true, free: true, glow: .5 });
   const s = new Sheet(388, 610, 588, 850, 1.4); // weit offener Schnabel
   paper(s, spline([[488, 632], [552, 700], [540, 770], [488, 824], [436, 770], [424, 700]], 10, true), ["#7a0c22", "#ff3a4a"], { ink: 11 }); paper(s, spline([[488, 736], [520, 770], [488, 806], [456, 770]], 8, true), ["#ff9aa8", "#ff5a6a"], { ink: 5 });
   paper(s, [[488, 626], [560, 706], [488, 690], [416, 706]], ["#ffe27a", "#ff9a2c"], { ink: 9 }); paper(s, [[428, 762], [488, 790], [548, 762], [488, 836]], ["#ffb03c", "#e8702c"], { ink: 9 });
@@ -391,7 +391,7 @@ function* cuckoo() { // stürzt schreiend vor dem Mond herab
   const head = spline([[470, 930], [530, 1030], [500, 1130], [400, 1180], [300, 1150], [270, 1050], [330, 950], [410, 910]], 12, true); paper(b, head, ["#a8b8ff", "#5a6ad8", "#2a2a80"], { ink: 12, ri: 120, lamp: [[420, 1010, 90, "#e8ecff", .7]] });
   for (const [x, y, w] of [[440, 920, -70], [476, 940, -48], [404, 916, -92]]) tuft(b, x, y, w, 88, 40, ["#4a5ac8", "#e8ecff"]);
   paper(b, spline([[372, 1010], [430, 990], [480, 1030], [450, 1082], [390, 1076]], 9, true), ["#fff6b0", "#ffc42c"], { ink: 9 }); b.fill(circle(424, 1037, 21), INK); b.fill(circle(416, 1029, 8), "#ffffff"); b.stroke([[350, 1000], [420, 960], [504, 1002]], [4, 20, 3], INK);
-  yield b.item(((f) => (x, y) => .14 + .18 * smooth(700, 380, x) + .10 * f(x, y))(b.bulge(70)), { rise: true, free: true, glow: .5 });
+  yield b.item(((f) => (x, y) => .14 + .18 * smooth(700, 380, x) + .10 * f(x, y))(yield* b.bulge(70)), { rise: true, free: true, glow: .5 });
   const m = new Sheet(120, 1040, 440, 1390, 1.3); paper(m, spline([[352, 1080], [300, 1190], [268, 1290], [240, 1310], [250, 1220], [270, 1120]], 10, true), ["#7a0c22", "#ff2a4a"], { ink: 9 }); paper(m, spline([[330, 1080], [262, 1080], [196, 1150], [160, 1260], [230, 1200], [300, 1150]], 10, true), ["#ffe27a", "#ff9a2c", "#c85a1c"], { ink: 10, ri: 120 }); paper(m, spline([[372, 1100], [356, 1200], [306, 1300], [262, 1350], [290, 1240], [320, 1150]], 10, true), ["#ffd05a", "#e8702c"], { ink: 10, ri: 120 }); m.stroke([[330, 1110], [292, 1180], [262, 1250]], [4, 20, 4], "#ff9aa8");
   yield m.item((x, y) => .34 + .12 * smooth(1080, 1320, y), { rise: true, free: true, glow: .5 });
   yield racemes([[60, 60, 560, 190, .16], [930, 60, 470, 190, .18], [110, 1130, 420, 150, .20]]); yield wistLeaves([[[[-20, 60], [140, 90], [290, 60]], .24], [[[990, 40], [840, 70], [700, 30]], .24]]);
@@ -665,7 +665,7 @@ function* deer() { // springt aus dem Laub
   const b = new Sheet(210, 520, 1010, 1080, 1.1), body = spline([[340, 700], [430, 620], [600, 640], [760, 640], [880, 720], [890, 840], [790, 920], [620, 920], [460, 950], [350, 880]], 14, true);
   for (const w of [-60, -34, -10]) tuft(b, 878, 716, w, 110, 60, ["#ffffff", "#fff0c0"], w > -30 ? 1 : -1); paper(b, body, FELL, { ink: 12, deep: "#7a1a1a", lamp: [[600, 760, 170, "#ffe08a", .8]] }); b.within(body, () => { b.fill(spline([[330, 860], [480, 930], [640, 890], [800, 910], [760, 1000], [420, 1000]], 10, true), "#fff3d0", { a: .95 }); });
   for (const [x, y, r] of [[480, 690, 22], [560, 720, 24], [640, 690, 22], [720, 720, 24], [800, 730, 20], [520, 790, 20], [610, 800, 22], [700, 800, 22], [790, 810, 20]]) b.fill(circle(x, y, r, r * .85, 24), "#fff6d8", { edge: INK, b: 5 });
-  yield b.item(((f) => (x, y) => .08 + .12 * f(x, y) + .06 * smooth(700, 350, x))(b.bulge(60)), { rise: true, free: true, glow: .5 });
+  yield b.item(((f) => (x, y) => .08 + .12 * f(x, y) + .06 * smooth(700, 350, x))(yield* b.bulge(60)), { rise: true, free: true, glow: .5 });
   yield leg([[800, 850], [860, 1010], [780, 1120], [850, 1260]], [160, 90, 48, 40]).item((x, y) => .14 + .08 * smooth(900, 1250, y), { rise: true, free: true, glow: .5 });
   yield leg([[380, 850], [230, 930], [170, 1080], [60, 1090]], [140, 78, 46, 38]).item((x, y) => .18 + .22 * smooth(380, 80, x), { rise: true, free: true, glow: .5 });
   const g = new Sheet(60, 40, 720, 560, 1.1); for (const [p, w] of [[[[330, 480], [390, 340], [360, 200], [250, 100]], [40, 34, 26, 8]], [[[385, 330], [500, 260], [540, 140]], [28, 22, 6]], [[[372, 230], [440, 150], [430, 60]], [24, 18, 6]], [[[300, 490], [250, 370], [170, 290], [90, 270]], [34, 28, 22, 6]], [[[235, 350], [250, 240], [200, 160]], [24, 18, 6]]]) paper(g, tube(p, w, 12), ["#fff3c0", "#f0b04a", "#b8602c"], { ink: 9 }); yield g.item((x, y) => .30 + .20 * smooth(460, 100, y), { rise: true, free: true, glow: .52 });
@@ -673,7 +673,7 @@ function* deer() { // springt aus dem Laub
   for (const [w, k] of [[-30, 1], [-64, .9]]) { paper(h, spline(turned([[0, -20], [60, -46], [150, -14], [64, 30], [0, 22]], w, [390, 490], k), 8, true), ["#ffb04a", "#c8481c"], { ink: 9 }); paper(h, spline(turned([[20, -10], [62, -24], [118, -8], [62, 14]], w, [390, 490], k), 7, true), ["#ffd0c0", "#ff7a6a"], { ink: 0 }); }
   paper(h, spline([[400, 500], [360, 450], [290, 450], [220, 520], [130, 600], [116, 650], [160, 680], [250, 670], [350, 630], [410, 570]], 12, true), FELL, { ink: 12, lamp: [[310, 540, 90, "#ffe08a", .8]] }); h.fill(spline([[128, 616], [116, 652], [160, 678], [250, 668], [310, 640], [230, 624]], 8, true), "#fff3d0"); h.line(spline([[126, 610], [116, 652], [160, 680], [250, 670]], 8), 11, INK); paper(h, spline([[104, 604], [140, 580], [172, 600], [150, 632], [112, 634]], 7, true), ["#5a3a9a", "#14103a"], { ink: 7 }); h.stroke([[150, 650], [210, 648], [262, 628]], [3, 9, 2], INK);
   h.fill(spline([[236, 540], [300, 480], [372, 500], [330, 560], [272, 574]], 9, true), "#ff1430"); paper(h, spline([[256, 540], [306, 500], [354, 512], [322, 550], [280, 558]], 9, true), ["#fff8c0", "#ffc42c"], { ink: 8 }); h.fill(circle(306, 528, 19), INK); h.fill(circle(299, 521, 7), "#ffffff"); h.stroke([[236, 540], [300, 480], [384, 498]], [4, 20, 3], INK);
-  yield h.item(((f) => (x, y) => .22 + .20 * smooth(440, 130, x) + .08 * f(x, y))(h.bulge(70)), { rise: true, free: true, glow: .52 });
+  yield h.item(((f) => (x, y) => .22 + .20 * smooth(440, 130, x) + .08 * f(x, y))(yield* h.bulge(70)), { rise: true, free: true, glow: .52 });
   yield maples([[870, 300, 150, .20, 20, "red"], [120, 1330, 170, .34, -20, "orange"], [560, 1480, 140, .30, 30, "red"], [900, 1430, 130, .34, 60, "gold"], [90, 160, 110, .16, -40, "red"]]);
   yield mapleFall(6, 9);
 }
@@ -731,14 +731,14 @@ function* michikaze() { // Ono no Michikaze unter dem Schirm, und der Frosch spr
   paper(g, spline([[330, 860], [230, 1010], [170, 1250], [230, 1470], [760, 1470], [830, 1250], [760, 1010], [660, 860], [500, 800]], 12, true), robe, { ink: 12, deep: "#0a2a4a", lamp: [[500, 1080, 220, "#d8ffb0", .7]] });
   for (const [x, y, q] of [[330, 1130, 58], [650, 1160, 58], [480, 1280, 60], [280, 1330, 50], [720, 1350, 50]]) { b0(g, x, y, q); }
   for (const m of [-1, 1]) { paper(g, spline([[500 + m * 20, 850], [500 + m * 120, 820], [500 + m * 60, 960], [500 - m * 40, 1080], [500 - m * 80, 1060]], 9, true), m > 0 ? ["#ff6a3a", "#d81a2a"] : ["#fff3c8", "#ffcf7a"], { ink: 9 }); }
-  yield g.item(((f) => (x, y) => .04 + .10 * f(x, y))(g.bulge(60)), { rise: true, free: true, glow: .5 });
+  yield g.item(((f) => (x, y) => .04 + .10 * f(x, y))(yield* g.bulge(60)), { rise: true, free: true, glow: .5 });
   const h = new Sheet(250, 330, 760, 1010, 1.15), F = spline([[500, 560], [610, 590], [650, 690], [625, 800], [560, 880], [500, 905], [440, 880], [375, 800], [350, 690], [390, 590]], 12, true);
   paper(h, spline([[400, 600], [380, 470], [420, 380], [520, 360], [600, 400], [620, 500], [600, 600], [500, 570]], 10, true), ["#4a3f9a", "#1c1650", "#0c0a26"], { ink: 11, lamp: [[470, 460, 70, "#8a7aff", .7]] }); h.stroke([[405, 545], [500, 520], [598, 545]], [6, 14, 6], "#ffcf5a"); // Eboshi
   for (const m of [-1, 1]) paper(h, circle(500 + m * 148, 715, 28, 48, 30), ["#fff3e0", "#ffc8a8"], { ink: 9 }); paper(h, F, ["#ffffff", "#fff3dc", "#ffd9b0"], { ink: 12, lamp: [[500, 720, 130]] });
   h.within(F, () => { for (const m of [-1, 1]) { const M = (p) => p.map(([x, y]) => [500 + m * x, y]); h.stroke(M([[30, 640], [80, 606], [150, 590]]), [4, 26, 10], "#e8142e"); h.stroke(M([[36, 745], [92, 768], [150, 720]]), [3, 26, 14], "#e8142e"); h.stroke(M([[30, 790], [84, 836], [120, 800]]), [3, 20, 8], "#e8142e"); h.fill(M(circle(130, 700, 24, 90, 30)), "#e8142e", { a: .5 }); } });
   for (const m of [-1, 1]) { const M = (p) => p.map(([x, y]) => [500 + m * x, y]); h.stroke(M([[26, 668], [70, 634], [132, 622]]), [8, 24, 6], INK); paper(h, M(spline([[30, 706], [66, 680], [116, 678], [126, 700], [90, 726], [50, 724]], 8, true)), ["#ffffff", "#ffe9b0"], { ink: 8 }); h.fill(M(circle(76, 704, 19)), INK); h.fill([...circle(500 + m * 76 - 6, 698, 6)], "#ffffff"); }
   h.stroke([[486, 700], [478, 768], [500, 782], [524, 770]], [4, 9, 10, 3], INK); paper(h, spline([[452, 826], [480, 812], [500, 818], [520, 812], [548, 826], [500, 850]], 7, true), ["#ff3a3a", "#c80a2a"], { ink: 7 }); for (const w of [70, 90, 110]) tuft(h, 500, 882, w, 104, 34, ["#4a3f9a", "#0c0a26"], w > 90 ? 1 : -1, { ink: 6 }); for (const m of [-1, 1]) h.stroke([[500 + m * 16, 806], [500 + m * 66, 800], [500 + m * 104, 828]], [4, 15, 2], INK);
-  yield h.item(((f) => (x, y) => .13 + .11 * f(x, y))(h.bulge(70)), { rise: true, free: true, glow: .54 });
+  yield h.item(((f) => (x, y) => .13 + .11 * f(x, y))(yield* h.bulge(70)), { rise: true, free: true, glow: .54 });
   { const b = new Sheet(560, 300, 960, 1180, 1); b.line([[640, 420], [742, 1120]], 34, INK); b.line([[640, 420], [742, 1120]], 18, ["#ffd98a"][0]); paper(b, spline([[850, 1040], [760, 930], [680, 940], [650, 1010], [700, 1080], [820, 1150]], 9, true), robe, { ink: 11, lamp: [[760, 1030, 70, "#d8ffb0", .7]] }); for (const [x, y] of [[694, 930], [702, 966], [708, 1002], [712, 1036]]) paper(b, circle(x, y, 40, 20, 24, 8), ["#fff3dc", "#ffc8a0"], { ink: 7 }); yield b.item((x, y) => .18 + .04 * smooth(1000, 500, y), { rise: true, free: true, glow: .5 }); }
   yield single((b) => frog(b, 350, 1330, 250), 350, 1290, 350, .40, { dish: .06, fine: 30, k: 1.15 });
   yield* rain(11, 6, undefined, [300, 60, 780, 1100]);
@@ -755,7 +755,7 @@ function* swallow() { // steigt steil auf, die Schwanzspieße wehen nach
   const b = new Sheet(260, 200, 960, 1110, 1.15); paper(b, T(spline([[-.62, 0], [-.30, -.17], [.16, -.20], [.50, -.12], [.50, .12], [.16, .20], [-.30, .17]], 10, true)), ["#8a9aff", "#3a4ae0", "#14126a"], { ri: A(90), ink: 11, lamp: [[...T([[0, 0]])[0], 90, "#d8e8ff", .7]] });
   for (const [q, k] of [[-.30, .13], [-.14, .16], [.02, .17], [.18, .17]]) for (const m of [-.6, 0, .6]) b.stroke(T([[q + .05, (m - .28) * k], [q - .05, m * k], [q + .05, (m + .28) * k]]), [2, 8, 2], INK, .8);
   paper(b, T(circle(.62, 0, .21, .20, 40)), ["#a8b8ff", "#2a3ad0"], { ri: A(90), ink: 11 }); paper(b, T(spline([[.60, -.12], [.78, -.12], [.86, 0], [.78, .12], [.60, .12], [.66, 0]], 8, true)), ["#ff7a4a", "#e01a2a"], { ink: 7 }); paper(b, T([[.80, -.085], [.97, 0], [.80, .085]]), ["#6a5ac8", "#1a1450"], { ink: 8 }); for (const m of [-1, 1]) { b.fill(T(circle(.66, m * .135, .058, .05, 24)), "#ffd84a", { edge: INK, b: 6 }); b.fill(T(circle(.675, m * .135, .028, .028, 16)), INK); b.fill(T(circle(.69, m * .135 - .012, .010, .010, 10)), "#ffffff"); }
-  yield b.item(((f) => (x, y) => .18 + .10 * f(x, y) + .16 * smooth(760, 420, y))(b.bulge(60)), { rise: true, free: true, glow: .52 });
+  yield b.item(((f) => (x, y) => .18 + .10 * f(x, y) + .16 * smooth(760, 420, y))(yield* b.bulge(60)), { rise: true, free: true, glow: .52 });
   yield willows([[330, -40, 420, .22, .95, 30], [600, 960, 520, .30, 1, -40], [150, 900, 560, .28, 1, 40]].filter(([, y]) => y < 0));
   yield* rain(10, 16, undefined, [300, 480, 860, 1050]);
 }
@@ -777,7 +777,7 @@ function* thunder() { // die Trommel des Donnergotts, seine Klaue und der Blitz
   const h = new Sheet(400, 20, 1130, 760, 1.05), RED = ["#ff9a5a", "#e8281e", "#8a0a24"], fing = (p, k) => { paper(h, tube(p, [108 * k, 92 * k, 74 * k], 12), RED, { ink: 11, lamp: [[...p[1], 50 * k, "#ffd08a", .8]] }); const [a, c] = p.slice(-2), w = Math.atan2(c[1] - a[1], c[0] - a[0]) * 180 / Math.PI; tuft(h, ...c, w, 130 * k, 66 * k, ["#ffcf7a", "#fffbe0", "#ffffff"], -1, { ink: 9 }); };
   paper(h, tube([[1180, 120], [1000, 230], [850, 300]], [250, 220, 170], 14), RED, { ink: 12, lamp: [[980, 240, 110, "#ffb06a", .8]] }); fing([[800, 360], [820, 480], [760, 570]], .9); fing([[760, 370], [700, 510], [600, 560]], 1); fing([[740, 330], [610, 420], [510, 430]], 1.02); fing([[770, 260], [660, 220], [560, 270]], .92);
   paper(h, spline([[900, 190], [780, 190], [700, 270], [710, 380], [800, 430], [900, 400]], 10, true), RED, { ink: 11, lamp: [[800, 300, 90, "#ffd08a", .8]] }); for (const k of [0, 1]) paper(h, tube([[930 + k * 66, 130 - k * 30], [980 + k * 66, 250 - k * 36], [960 + k * 66, 380 - k * 30]], [44, 56, 44], 10), ["#fff0a0", "#ffb02c", "#c8601c"], { ink: 10 });
-  yield h.item(((f) => grown((x, y) => .24 + .08 * f(x, y) + .14 * smooth(800, 550, x), { right: 760 }))(h.bulge(60)), { rise: true, glow: .5, fine: 90 });
+  yield h.item(((f) => grown((x, y) => .24 + .08 * f(x, y) + .14 * smooth(800, 550, x), { right: 760 }))(yield* h.bulge(60)), { rise: true, glow: .5, fine: 90 });
   yield* rain(5, 36, ["#ffffff", "#ffe9a0", "#ffa02c"]);
 }
 
@@ -813,7 +813,7 @@ function* phoenix() { // landet, die Schwanzfedern kommen nach vorn
   for (const [w, l] of [[-28, 170], [-52, 190], [-76, 160]]) { tuft(b, 318, 520, w, l, 40, NEAR, -1, { ink: 7 }); const [q] = turned([[l * .98, l * .10]], w, [318, 520]); paper(b, circle(...q, 21), ["#fff6b0", "#ffb02c"], { ink: 6 }); }
   paper(b, spline([[360, 560], [340, 490], [270, 470], [214, 510], [210, 570], [260, 606], [330, 604]], 10, true), ["#fff0a0", "#ff9a2c"], { ink: 11, lamp: [[290, 530, 60]] }); paper(b, spline([[222, 516], [170, 530], [128, 590], [136, 640], [170, 604], [226, 590]], 8, true), ["#ffe27a", "#e8601c"], { ink: 9 }); b.stroke([[222, 562], [180, 570], [142, 622]], [3, 8, 2], INK); for (const w of [80, 104]) tuft(b, 236, 600, w, 70, 34, ["#ff5a3a", "#c80a24"], 1, { ink: 6 });
   b.fill(spline([[244, 536], [290, 500], [344, 510], [320, 546], [274, 556]], 8, true), "#e8142e"); paper(b, spline([[256, 536], [290, 512], [326, 520], [306, 542], [276, 546]], 8, true), ["#fffbd0", "#ffd02c"], { ink: 7 }); b.fill(circle(292, 529, 12), INK); b.fill(circle(288, 525, 4.5), "#ffffff");
-  yield b.item(((f) => (x, y) => .08 + .12 * f(x, y) + .16 * smooth(420, 160, x))(b.bulge(60)), { rise: true, free: true, glow: .52 });
+  yield b.item(((f) => (x, y) => .08 + .12 * f(x, y) + .16 * smooth(420, 160, x))(yield* b.bulge(60)), { rise: true, free: true, glow: .52 });
   const n = new Sheet(380, -70, 1130, 1060, 1); plumage(n, [[500, 850], [640, 680], [700, 490], [670, 300]], [[15, .10, 1, 66, -100, 230, 290, 66, NEAR, "#ffe27a"], [13, .08, .96, 60, -90, 140, 160, 58, COV, "#c8501c"], [11, .06, .90, 54, -84, 78, 80, 50, GRN, "#0f5a5a"]], { edge: { w: [96, 66, 46, 12], c: ["#fff0a0", "#ff8a2c"], deep: "#c8301c", lamp: [[560, 760, 60]] } });
   yield { ...n.item((x, y) => .16 + .16 * smooth(620, 1000, x) + .06 * smooth(500, 100, y), { rise: true, free: true, glow: .5 }), move: (it, v) => turnAbout(it, [500, 850], .16, -.04 * Math.sin(v.time * 1.4) + v.swing[0] * .1, v.swing[1] * .3, -.07 * Math.sin(v.time * 1.4 + .5)) };
   yield* kiriFall(7, 5);

@@ -2,6 +2,7 @@
 //
 // Gezeichnet wird in den Maßen der anderen Designs: 976 × 1600, y nach unten; was heraussteht, darf über den Rand hinaus. Im Raum ist eine Kartenbreite 1, der Ursprung
 // die Mitte der Karte, x geht nach rechts, y nach oben, z zum Auge; ort() rechnet das eine ins andere um.
+import { inflate } from "./bulge.js";
 export const W = 976, H = 1600, TALL = H / W;
 export const ort = (x, y) => [(x - W / 2) / W, (H / 2 - y) / W];
 
@@ -65,15 +66,33 @@ export class Sheet {
     const [x0, y0, x1, y1] = this.rect, curved = typeof z === "function", n = curved ? opt.fine || 72 : 1;
     return { mesh: grid(n, n, (u, v) => { const x = mix(x0, x1, u), y = mix(y0, y1, v); return [...ort(x, y), curved ? z(x, y) : z]; }, true), canvas: this.canvas, ...opt };
   }
-  // Bläst auf, was gezeichnet ist: liefert eine Höhe von 0 am Rand bis 1 in der Mitte, für jeden Ort
-  bulge(fine = 84) {
-    const [x0, y0, x1, y1] = this.rect, s = fine / Math.max(x1 - x0, y1 - y0), nx = Math.ceil((x1 - x0) * s) + 2, ny = Math.ceil((y1 - y0) * s) + 2, c = document.createElement("canvas"); c.width = nx; c.height = ny;
-    const g = c.getContext("2d", { willReadFrequently: true }); g.imageSmoothingQuality = "high"; g.drawImage(this.canvas, 1, 1, nx - 2, ny - 2); const d = g.getImageData(0, 0, nx, ny).data, f = new Float32Array(nx * ny); let top = 1e-6;
-    for (let r = 0; r < 160; r++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) { const i = y * nx + x; if (d[i * 4 + 3] > 110) f[i] += 1.75 * ((f[i - 1] + f[i + 1] + f[i - nx] + f[i + nx] + 1) / 4 - f[i]); }
-    for (const v of f) top = Math.max(top, v); for (let i = 0; i < f.length; i++) f[i] = Math.pow(Math.max(f[i], 0) / top, .66);
-    for (let r = 0; r < 2; r++) { const a = f.slice(); for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) { const i = y * nx + x; f[i] = (a[i] * 4 + (a[i - 1] + a[i + 1] + a[i - nx] + a[i + nx]) * 2 + a[i - nx - 1] + a[i - nx + 1] + a[i + nx - 1] + a[i + nx + 1]) / 16; } }
+  // Bläst auf, was gezeichnet ist: liefert eine Höhe von 0 am Rand bis 1 in der Mitte, für jeden Ort. const f = yield* b.bulge(70). Das rechnet ein Worker (js/bulge.js): Um die
+  // Zeichnung auszulesen, muss die Grafikkarte erst mit allem fertig sein, was sie noch zu malen hat, und so lange stünde sonst die Seite. Wer auf until nicht wartet, bekommt es gleich hier gerechnet
+  *bulge(fine = 84) {
+    const [x0, y0, x1, y1] = this.rect, s = fine / Math.max(x1 - x0, y1 - y0), nx = Math.ceil((x1 - x0) * s) + 2, ny = Math.ceil((y1 - y0) * s) + 2; let f = null;
+    yield Object.assign([], { until: async () => { f = await elsewhere(this.canvas, nx, ny); } });
+    f ||= inflate(this.canvas, nx, ny, document.createElement("canvas"));
     return (x, y) => { const a = clamp((x - x0) * s + .5, 0, nx - 1.001), b = clamp((y - y0) * s + .5, 0, ny - 1.001), i = Math.floor(a), j = Math.floor(b), u = a - i, v = b - j, k = j * nx + i; return mix(mix(f[k], f[k + 1], u), mix(f[k + nx], f[k + nx + 1], u), v); };
   }
+}
+
+// Aufblasen in einem eigenen Thread; null: Das geht hier nicht, etwa in Safari vor 16.4
+let pump; // der Worker, null: keiner
+const waiting = new Map(); let orders = 0;
+async function elsewhere(canvas, nx, ny) {
+  if (pump === undefined) {
+    const give = (id, high) => { waiting.get(id)?.(high); waiting.delete(id); };
+    try {
+      pump = new Worker(import.meta.resolve("./bulge.js"), { type: "module" }); // resolve: samt ?v= aus der Import Map
+      pump.onmessage = ({ data: { id, high } }) => give(id, high);
+      pump.onerror = (e) => { e.preventDefault(); pump = null; for (const id of [...waiting.keys()]) give(id, null); };
+    } catch { pump = null; }
+  }
+  if (!pump) return null;
+  try {
+    const picture = await createImageBitmap(canvas), id = ++orders;
+    return pump && await new Promise((done) => { waiting.set(id, done); pump.postMessage({ id, picture, nx, ny }, [picture]); });
+  } catch { return null; }
 }
 
 // ---- Schrift der Gedichtstreifen: Pinselzüge in einem Feld von 100 × 100, Punkte (x, y, Breite), dieselben wie in tools/kartendesigns/natur.py

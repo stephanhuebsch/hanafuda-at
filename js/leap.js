@@ -3,7 +3,8 @@
 // gezeichnet mit js/leap-draw.js. js/foil.js lädt all das erst, wenn eine solche Karte groß zu sehen ist; überall sonst liegen fertige Bilder. Auch die malt dieses Skript, in
 // tools/leap/karten.py.
 //
-// Eine Karte ist eine Liste von Teilen, von hinten nach vorn; jedes liefert die Funktion der Karte mit yield, dazwischen darf der Browser Luft holen:
+// Eine Karte ist eine Liste von Teilen, von hinten nach vorn; jedes liefert die Funktion der Karte mit yield, dazwischen darf der Browser Luft holen. Eine leere Liste ist nur eine Pause,
+// mit until() eine, in der ein Worker rechnet, s. bulge() in js/leap-draw.js:
 //   mesh    Form, aus grid() oder Sheet.item() · canvas: das Bild darauf · kind: Stoff, s. KINDS in js/leap-glsl.js
 //   rows    mehrere Stück derselben Form, je eines aus place() · cols, more: je Stück Farbe und Eigenes (more[0]: hebt sich beim Heraustreten so weit)
 //   rise    was vor der Karte steht, tritt mit pop heraus, von REST bis 1 · free: nicht nur im Fenster zu sehen · solid: verdeckt auch, was danach gemalt wird
@@ -258,6 +259,7 @@ export function openLeap(gl, design, card) {
       const { done, value } = make.next();
       if (closed || gl.isContextLost()) return;
       if (done) { look = value; break; }
+      if (value.until) { await value.until(); if (closed || gl.isContextLost()) return; start = performance.now(); continue; } // Ein Worker rechnet für diese Karte
       for (const it of [value].flat()) { items.push(load(gl, kit, it)); wait.push(program(gl, kit, it.kind)); }
       if (performance.now() - start > 10) { await frame(); start = performance.now(); }
       if (closed) return;
@@ -265,7 +267,10 @@ export function openLeap(gl, design, card) {
     items.unshift(load(gl, kit, table()));
     let cell = 0;
     for (const it of items) if (it.chart) { if (cell + it.count > CELLS * CELLS) it.chart = null; else { it.cell = cell; cell += it.count; } }
-    for (const made of new Set(wait)) await linked(gl, made, [...kit.programs].find(([, m]) => m === made)[0]);
+    for (const made of new Set(wait)) {
+      await linked(gl, made, [...kit.programs].find(([, m]) => m === made)[0]);
+      if (performance.now() - start > 10) { await frame(); start = performance.now(); } // jeder will erst nach seinen Namen gefragt werden
+    }
     if (closed) return;
     dust(gl, kit);
     leap.ready = true;
