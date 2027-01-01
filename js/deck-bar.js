@@ -107,8 +107,8 @@ export function setupDeckBar(onDeck) {
   grid.addEventListener("scroll", () => {
     const end = grid.scrollHeight - grid.clientHeight, at = Math.max(0, Math.min(end, grid.scrollTop)); // iOS federt über die Enden hinaus
     if (at < 8 || at > end - 8) bar.classList.remove("away");
-    else if (Math.abs(at - last) < FAR) return;
-    else bar.classList.toggle("away", at > last);
+    else if (last !== null && Math.abs(at - last) < FAR) return;
+    else if (last !== null) bar.classList.toggle("away", at > last);
     last = at;
   }, { passive: true });
   bar.addEventListener("focusin", () => { if (bar.querySelector(":focus-visible")) bar.classList.remove("away"); });
@@ -116,12 +116,13 @@ export function setupDeckBar(onDeck) {
   $("viewer").addEventListener("close", () => prepare(false)); // gibt den Speicher frei
 
   // Mit nur einem Deck gibt es nichts zu wechseln
-  return function show(on) {
+  // at: wo das Raster steht, null: unbekannt. Hier danach zu fragen, kostete ein ganzes Bild; dann sagt es das erste Scrollen
+  return function show(on, at = null) {
     on &&= decks().length > 1;
     wanted = null;
     $("viewer").classList.toggle("with-decks", on);
     bar.classList.remove("away");
-    last = grid.scrollTop;
+    last = at;
     if (on) label(currentDesign());
     prepare(on);
   };

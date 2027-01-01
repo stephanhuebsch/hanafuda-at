@@ -32,6 +32,7 @@ const $ = (id) => document.getElementById(id);
 const middle = (el) => { const r = el.getBoundingClientRect(); return r.left + r.width / 2; };
 const clamp = (v, max) => Math.max(-max, Math.min(max, v));
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
+const low = matchMedia("(max-height: 500px)"); // flaches Fenster, etwa quer am Handy
 
 // cards, slides: die Karten im Streifen und ihre Plätze, im Quiz nur eine; deck, places: immer alle
 // grid: Vom Cover-Flow führt der Weg zurück in ein Raster statt hinaus · outer: beim Vergleichen das Deck, zu dem es zurückgeht
@@ -164,11 +165,10 @@ function showMode() {
     $("viewerTrack").animate({ opacity: [0, 1], transform: ["scale(.92)", "none"] }, { duration: 260, easing: "ease-out" });
     return;
   }
-  const grid = $("viewerGrid"), leaves = [...grid.querySelectorAll(".leaf")];
-  const top = grid.getBoundingClientRect().top;
+  const grid = $("viewerGrid"), top = grid.getBoundingClientRect().top;
+  const leaves = [...grid.querySelectorAll(".leaf")].filter((leaf) => leaf.getBoundingClientRect().bottom > top); // erst alle messen, dann ändern: Sonst ordnet der Browser nach jeder Karte alles neu an
   const flips = [];
   for (const leaf of leaves) {
-    if (leaf.getBoundingClientRect().bottom <= top) continue;
     const flip = turnLeaf(leaf, renderBack());
     flip.pause();
     flips.push([leaf.parentElement, flip]);
@@ -310,10 +310,9 @@ function redeck(dir) {
 function calmWave() {
   hush();
   view.wave = null;
-  for (const leaf of $("viewerGrid").querySelectorAll(".leaf")) {
-    leaf.getAnimations().forEach((a) => a.cancel());
-    settle(leaf);
-  }
+  const grid = $("viewerGrid");
+  for (const a of grid.getAnimations({ subtree: true })) if (a.effect.target.classList.contains("leaf")) a.cancel(); // alle auf einmal erfragt: Jede Frage kostet so viel wie ein Bild
+  grid.querySelectorAll(".leaf").forEach(settle);
 }
 
 function setMode(mode, index) {
@@ -347,13 +346,15 @@ function setMode(mode, index) {
   $("viewerTable").replaceChildren();
   $("viewerTrack").replaceChildren(...view.slides);
   for (const b of $("viewerModes").children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
-  const grid = $("viewerGrid");
+  const grid = $("viewerGrid"), fresh = isGrid() && !grid.firstChild;
   if (isGrid()) {
-    if (!grid.firstChild) grid.append(...(view.outer ? [variants()] : [...(view.build ? [workbench()] : []), ...months()]));
+    if (fresh) grid.append(...(view.outer ? [variants()] : [...(view.build ? [workbench()] : []), ...months()]));
     if (view.build && !view.outer) showProgress();
-    grid.scrollTop = 0; // da steht die erste Überschrift oder das Schild mit dem Namen
-    const mini = grid.querySelectorAll(".mini")[index], at = mini.getBoundingClientRect();
-    if ((index || !view.build) && at.bottom - at.height / 3 > grid.getBoundingClientRect().bottom) mini.scrollIntoView({ block: "center" });
+    if (!fresh || index || low.matches) { // neu steht es schon richtig, nur in flachen Fenstern nicht; nachzumessen hieße, alle 48 Karten einmal umsonst anzuordnen
+      grid.scrollTop = 0; // da steht die erste Überschrift oder das Schild mit dem Namen
+      const mini = grid.querySelectorAll(".mini")[index], at = mini.getBoundingClientRect();
+      if ((index || !view.build) && at.bottom - at.height / 3 > grid.getBoundingClientRect().bottom) mini.scrollIntoView({ block: "center" });
+    }
   } else if (isQuiz()) {
     view.stop = startQuiz({ box: $("viewerQuiz"), count: $("quizCount"), cards: view.deck, show: ask, idle: () => !view.press?.tilting && !view.flips.get(0)?.to });
   } else if (isTable()) {
@@ -367,7 +368,7 @@ function setMode(mode, index) {
     park(index);
     paint();
   }
-  showDecks(isGrid() && view.grid && !view.outer && !view.build);
+  showDecks(isGrid() && view.grid && !view.outer && !view.build, fresh ? 0 : null);
   tellLevels();
   note("Großansicht:", mode, view.deck[index]?.id, view.outer ? "in allen Designs" : "", load());
 }
