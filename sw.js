@@ -9,8 +9,9 @@
 //    Server gerade erst umstellt, bricht die Installation ab und der Browser versucht es später wieder.
 // Dateien in vendor/ und Bilder behalten über Updates hinweg ihren eigenen Speicher; was die neue Version nicht mehr braucht, fliegt beim Update raus.
 // Was sich geändert hat, sagen die Prüfsummen in sw-pictures.js, nur das lädt sie neu: bei Bildern jedes für sich, bei Kartendesigns das ganze Design.
+// Eine Seite, die beim Update offen ist, behält bis zum nächsten Start auch ihre alten Bilder, s. takeOver().
 importScripts("sw-pictures.js"); // PICTURES: Datei → Prüfsumme, CHANGED: dasselbe für das, was sich in vendor/ geändert hat, seit es den Speicher gibt, s. partOf()
-const VERSION = 408;
+const VERSION = 409;
 const VENDOR = 32; // bleibt: Zählte man weiter, lüden alle alles neu
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`; // Geändertes unter „Datei?h=Prüfsumme“, alles andere nur unter seinem Namen
@@ -145,17 +146,38 @@ async function prune(name, files) {
   await Promise.all((await cache.keys()).filter((r) => !wanted.has(r.url)).map((r) => cache.delete(r)));
 }
 
+// Die Speicher früherer Versionen
+async function outdated() {
+  const older = (name, own) => { const [, v] = /^(?:hanafuda-app|hanafuda-vendor)-v(\d+)$/.exec(name) || []; return v && Number(v) < own; };
+  return (await caches.keys()).filter((k) => older(k, k.includes("vendor") ? VENDOR : VERSION));
+}
+
 // Räumt weg, was zu früheren Versionen gehört. Erst, wenn sich eine Seite dieser Version meldet: Bis dahin läuft vielleicht noch eine alte, und die lädt manches
 // später nach (js/start.js, js/i18n.js). Bekäme sie dann die neue Datei, passte nichts mehr zusammen.
 // Und nur Älteres: Vielleicht füllt eine noch neuere Version gerade ihren Speicher, dann überlässt sie ihr das Aufräumen
 async function tidy() {
-  const older = (name, own) => { const [, v] = /^(?:hanafuda-app|hanafuda-vendor)-v(\d+)$/.exec(name) || []; return v && Number(v) < own; };
-  const old = (await caches.keys()).filter((k) => older(k, k.includes("vendor") ? VENDOR : VERSION));
+  const old = await outdated();
   if (!old.length || self.registration.installing || self.registration.waiting) return;
-  await Promise.all([...old.map((k) => caches.delete(k)), prune(VENDOR_CACHE, [...VENDOR_FILES, ...Object.keys(DECKS).flatMap(deckFiles)].map(vendorKey)), prune(PICTURE_CACHE, Object.keys(PICTURES).map(pictureKey))]);
+  former = null;
+  await Promise.all([...old.map((k) => caches.delete(k)), caches.open(APP_CACHE).then((cache) => cache.delete(FORMER)), prune(VENDOR_CACHE, [...VENDOR_FILES, ...Object.keys(DECKS).flatMap(deckFiles)].map(vendorKey)), prune(PICTURE_CACHE, Object.keys(PICTURES).map(pictureKey))]);
 }
 
-self.addEventListener("activate", (e) => e.waitUntil(self.clients.claim()));
+// Seiten, die schon offen waren, als diese Version übernahm. Sie laufen mit der alten weiter und bekommen auch deren Bilder: Die Handkarten der Startseite haben sie längst geladen,
+// die übrigen holen sie erst in der Sammlung, und in einem geänderten Kartendesign lägen dort sonst alte neben neuen. Die Liste steht im Speicher, denn der Browser beendet den Worker
+// zwischendurch; tidy() löscht sie
+const FORMER = "former";
+let former = null;
+const formerPages = () => (former ??= caches.open(APP_CACHE).then((cache) => cache.match(FORMER)).then((res) => res?.json() ?? []).catch(() => []));
+async function takeOver() {
+  if (!(await outdated()).length) return; // der erste Besuch
+  const pages = (await self.clients.matchAll({ type: "window", includeUncontrolled: true })).map((c) => c.id);
+  if (pages.length) await (await caches.open(APP_CACHE)).put(FORMER, new Response(JSON.stringify(pages)));
+  former = Promise.resolve(pages);
+}
+// Worker einer Seite (js/unpack.js) haben eine eigene id, auch solche, die sie erst später startet. Sie verrät ihre Adresse samt ?v=
+const isFormer = async (e) => { const [, v] = /\?v=(\d+)$/.exec(e.request.referrer) || []; return v ? Number(v) < VERSION : (await formerPages()).includes(e.clientId); };
+
+self.addEventListener("activate", (e) => e.waitUntil(takeOver().catch(() => {}).then(() => self.clients.claim())));
 
 self.addEventListener("message", (e) => {
   if (!e.data?.fill) return;
@@ -183,8 +205,12 @@ async function page(req) {
 
 const BASE = new URL("./", location.href).href;
 
-async function asset(req) {
+async function asset(e) {
+  const req = e.request;
   const file = req.url.startsWith(BASE) ? req.url.slice(BASE.length) : "", picture = Object.hasOwn(PICTURES, file), vendor = file.startsWith("vendor/");
+  // Ohne die Prüfsumme findet sich das zuerst gespeicherte, also das älteste: das, womit die Seite begonnen hat
+  const before = (picture || vendor) && await isFormer(e) && await caches.match(file, { ...MATCH, ignoreSearch: true });
+  if (before) return before;
   const hit = await caches.match(picture ? pictureKey(file) : vendor ? vendorKey(file) : req, MATCH);
   if (hit) return hit;
   try {
@@ -208,5 +234,5 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   const { origin, pathname } = new URL(req.url);
   if (req.method !== "GET" || origin !== location.origin || pathname.startsWith("/api/")) return; // Antworten zum Konto (js/account.js) nie speichern
-  e.respondWith(req.mode === "navigate" ? page(req) : asset(req));
+  e.respondWith(req.mode === "navigate" ? page(req) : asset(e));
 });

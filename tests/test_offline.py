@@ -115,6 +115,38 @@ class Offline(Browser):
         stored = [f.split("?")[0] for name, files in page.evaluate(STORED).items() if "vendor" in name for f in files]
         self.assertEqual(len(stored), len(set(stored))) # vom Alten bleibt nichts liegen
 
+    def test_update_offene_seite(self):
+        """Eine Seite, die beim Update offen ist, behält alle Bilder, mit denen sie begonnen hat: Sonst mischen sich auf ihr alte Karten, die sie schon zeigt, mit neuen. Erst der nächste Start zeigt die neuen"""
+        page = self.visit("Offen", **DESKTOP)
+        card, sleeve = "vendor/cards-nebuta/lichter.webp", "backgrounds/huellen/hang.svg"
+        page.evaluate("""async ([card, sleeve]) => {
+          const vendor = await caches.open((await caches.keys()).find((n) => n.startsWith("hanafuda-vendor"))), pictures = await caches.open("hanafuda-pictures");
+          await vendor.delete(card, { ignoreSearch: true });
+          await vendor.put(card, new Response("von früher"));
+          await pictures.delete(sleeve, { ignoreSearch: true });
+          await pictures.put(`${sleeve}?h=00000000`, new Response("von früher"));
+        }""", [card, sleeve])
+        self.world.stop()
+        self.world.start(version=9999)
+        page.reload()
+        ready(page)
+        old = page.locator("script[type=module]").get_attribute("src").split("=")[1]
+        self.assertNotEqual(old, "9999")
+        until(page, "async () => { const r = await navigator.serviceWorker.getRegistration(); return (await caches.keys()).includes('hanafuda-app-v9999') && !r.installing && !r.waiting && r.active.state === 'activated'; }", seconds=40)
+        text = lambda file: page.evaluate("async (file) => (await fetch(file)).text()", file)
+        # js/unpack.js holt die großen Bilder in einem Worker, den die Seite auch erst jetzt starten kann
+        unpacked = lambda version: page.evaluate("""([src, v]) => new Promise((done) => {
+          const worker = new Worker(`js/unpack.js?v=${v}`);
+          worker.onmessage = ({ data }) => { worker.terminate(); done(!!data.pixels); };
+          worker.postMessage({ src, w: 4, h: 4, paper: null });
+        })""", [f"{self.world.url}{card}", version])
+        self.assertEqual([text(card), text(sleeve)], ["von früher"] * 2)
+        self.assertFalse(unpacked(old)) # „von früher“ ist kein Bild
+        self.reopen(page)
+        until(page, "async () => (await caches.keys()).filter((n) => n.startsWith('hanafuda-app')).join() === 'hanafuda-app-v9999'")
+        self.assertNotIn("von früher", [text(card), text(sleeve)])
+        self.assertTrue(unpacked("9999"))
+
     def test_abgenutzt(self):
         """Die Bilder für abgenutzte Karten kommen erst, wenn man sie einschaltet"""
         page = self.visit("Alt", **DESKTOP)

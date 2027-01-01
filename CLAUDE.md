@@ -344,7 +344,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
 - **Neue Datei in `js/`:** in die Import Map in `index.html` und in `APP_FILES` in `sw.js` eintragen. Neue Klänge und
   Symbole kommen in die Listen in `sw.js`, sonst fehlen sie offline.
 - **`vendor/`:** Ändert sich dort etwas oder kommt ein Kartendesign dazu: ebenfalls `node tools/bilderliste/bilderliste.mjs`. Neu geladen wird dann nur das betroffene Kartendesign, bei Klängen, Symbolen und Schriften nur die eine Datei
-  (`CHANGED` in `sw-pictures.js`). `VENDOR` in `sw.js` und `tools/bilderliste/vendor-367.json` bleiben, wie sie sind, sonst lädt jeder alles neu, 6 MB und dazu sein ganzes Deck.
+  (`CHANGED` in `sw-pictures.js`). Wer die App beim Update offen hat, sieht bis zum nächsten Start noch alle alten Bilder (`takeOver()` in `sw.js`), sonst lägen in der Sammlung alte Handkarten neben neuen. `VENDOR` in `sw.js` und `tools/bilderliste/vendor-367.json` bleiben, wie sie sind, sonst lädt jeder alles neu, 6 MB und dazu sein ganzes Deck.
 - **Texte:** Skripte holen sie mit `t("schlüssel")`. Neue Texte immer in allen drei Sprachen: `js/lang/de.js`, `en.js`, `ja.js`.
   Text, der fest auf der Seite steht, steht deutsch in `index.html` (mit `data-t`) und nur übersetzt in `en.js` und `ja.js`. Geladen wird nur die gewählte Sprache
   (`js/i18n.js`), ein fehlender Text fällt also nicht auf Deutsch zurück; ob alle da sind, prüft `tests/projekt.test.mjs`.
