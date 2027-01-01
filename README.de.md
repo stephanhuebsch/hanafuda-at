@@ -11,7 +11,7 @@
 **Kostenlos. Open Source. Keine Werbung. Kein Tracking.**
 
 Es gibt nichts zu kaufen, keine Premium-Version und keine Wartezeiten. Du brauchst weder ein Konto noch eine E-Mail-Adresse. Der gesamte
-Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut.
+Quellcode liegt hier, du kannst also selbst nachsehen, was die App tut. Auch in der App führt unter „Über die App“ ein Link hierher.
 
 ## Spielen
 

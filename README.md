@@ -11,7 +11,7 @@
 **Free. Open source. No ads. No tracking.**
 
 There is nothing to buy, no premium version and no waiting. You need neither an account nor an email address. All of the source code
-is right here, so you can see for yourself what the app does.
+is right here, so you can see for yourself what the app does. The app links here, too, under “About this app”.
 
 ## Play
 

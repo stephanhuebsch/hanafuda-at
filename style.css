@@ -934,8 +934,9 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .legal p + p { margin-top: .6rem; }
 .legal a { color: var(--red); }
 
-.log { margin-top: 2rem; }
-.log .btn { margin-top: .7rem; }
+:is(.repo, .log) { margin-top: 2rem; }
+:is(.repo, .log) .btn { margin-top: .7rem; }
+.repo .btn { color: inherit; text-decoration: none; }
 #logStatus { margin-top: .4rem; }
 .version { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .92rem; }
 .nav + .hint { margin-top: 16px; }
