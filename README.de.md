@@ -58,8 +58,8 @@ gestrickt, gehäkelt oder aus Filz geschnitten: Die Tiere sind Kuscheltiere mit 
 ein Wollknäuel. Buntstift sieht aus wie von einem Kind gemalt, mit roten Backen, Regenbogen und schlafendem Mond. Aquarell zeigt auf weißem
 Papier ein einziges großes Motiv, gemalt mit viel Wasser. Bei Panorama, Ein Strich, Plakat, Nebel und Rinpa ergeben die vier Karten eines
 Monats nebeneinander ein gemeinsames Bild. Bei Ukiyo-e ist jede Karte ein Ausschnitt aus einem echten japanischen Farbholzschnitt. Und
-Karten, die du oft genug gespielt hast, kannst du auf fünf Arten veredeln: mit Perlglanz, Goldstaub, Eissplittern oder Goldlack, und die
-seltenste holt die Jahreszeit auf die Karte: Im März fallen Kirschblüten, im Oktober Ahornblätter.
+Karten, die du oft genug gespielt hast, kannst du auf vier Arten veredeln: mit Perlglanz, Goldstaub, Eissplittern und, am seltensten, mit
+Goldlack.
 
 - **46 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
 - **Hintergründe, Kartenhüllen, Profilbilder und Accessoires:** alles mit Münzen, die man beim Spielen verdient. Für echtes Geld gibt es nichts. Manche Hintergründe bewegen sich auf der Startseite ganz leicht: Wolken ziehen vorbei, Laternen schaukeln, und Koi fächeln mit den Flossen

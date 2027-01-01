@@ -142,7 +142,6 @@ export const SECTIONS = [
     once("goldstaub", "own/stern"),
     once("eissplitter", "wind"),
     once("goldlack", "palette"),
-    once("jahreszeit", "flower"),
     { id: "veredelt10", icon: "own/rahmen", goal: 10, count: () => marks("finished").length },
   ] },
   { id: "koikoi", list: [

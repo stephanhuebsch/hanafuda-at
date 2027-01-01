@@ -60,10 +60,10 @@ async function linked(gl, made) {
   return made;
 }
 
-// Öffnet den Raum zu einer Karte. folder: Adresse von raum/ mit / am Ende · wide: Breite der Bilder auf der Grafikkarte · season: ob darin für die Veredelung
-// „Jahreszeit“ etwas fällt. Liefert sofort { ready, failed, still, draw, close };
+// Öffnet den Raum zu einer Karte. folder: Adresse von raum/ mit / am Ende · wide: Breite der Bilder auf der Grafikkarte. Liefert sofort
+// { ready, failed, still, draw, close };
 // still: Darin bewegt sich nichts von selbst · geladen wird ein Bild je Bildaufbau, damit nichts ruckelt
-export function openRoom(gl, folder, card, wide = 832, season = false) {
+export function openRoom(gl, folder, card, wide = 832) {
   const size = [wide, Math.round(wide * 1344 / 832 / 16) * 16], room = { ready: false, failed: false, still: true, draw, close };
   let about, sheets, shades, paint, closed = false, last = null;
   const P = new Float32Array(MOST * 3), U = new Float32Array(MOST * 3), V = new Float32Array(MOST * 3), M = new Float32Array(MOST * 4), E = new Float32Array(MOST);
@@ -72,7 +72,7 @@ export function openRoom(gl, folder, card, wide = 832, season = false) {
 
   async function build() {
     about = await pack(`${folder}${card}.bin`);
-    paint = program(gl, about.look, season ? "season" : "paint");
+    paint = program(gl, about.look, "paint");
     const bake = program(gl, about.look, "bake"), files = [about, ...await Promise.all(about.files.map((f) => pack(`${folder}${f}.bin`)))];
     if (closed) return;
     sheets = array(gl.RGBA8, size, about.use.length, Math.floor(Math.log2(Math.max(...size))) + 1);
@@ -150,8 +150,7 @@ export function openRoom(gl, folder, card, wide = 832, season = false) {
 
   // Malt den Raum w × h Punkte groß dorthin, wohin gerade gemalt wird. turnX, turnY: Neigung in Grad wie in rotateX() und rotateY(), 0 ergibt genau das fertige
   // Kartenbild · time: Sekunden, seit sich etwas bewegt · force: wie stark, 0 bis 1 · turned: s. VERTEX
-  // falling: was darin fällt, wenn der Raum mit season geöffnet ist: { month, clock, seed, much }, s. js/foil.js
-  function draw(w, h, turnX, turnY, time = 0, force = 0, turned = 1, falling = null) {
+  function draw(w, h, turnX, turnY, time = 0, force = 0, turned = 1) {
     const a = turnX * RAD, b = turnY * RAD, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
     about.sheets.forEach((s, i) => { if (s.g && (force || last)) { const [, tempo = 1.5, late = 0] = s.g[2], beat = time * tempo - late; place(s, i, force * (Math.sin(beat) * .7 + Math.sin(beat - .9) * .3)); } });
     last = force;
@@ -159,7 +158,6 @@ export function openRoom(gl, folder, card, wide = 832, season = false) {
     bind(1, shades); bind(0, sheets);
     send(paint.at);
     gl.uniform3fv(paint.at.eye, eyeAt(turnX, turnY));
-    if (falling) { gl.uniform1i(paint.at.month, falling.month); for (const name of ["clock", "seed", "much"]) gl.uniform1f(paint.at[name], falling[name]); }
     gl.uniformMatrix3fv(paint.at.around, false, [cb, sa * sb, -ca * sb, 0, ca, sa, sb, -sa * cb, ca * cb]);
     gl.uniform1f(paint.at.px, 1 / w); gl.uniform1f(paint.at.time, time); gl.uniform1f(paint.at.turned, turned);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);

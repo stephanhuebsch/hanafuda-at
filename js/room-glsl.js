@@ -8,7 +8,7 @@
 // beliebiger Lage: Mitte P, Kanten U und V, dazu M = [Dicke des Papiers, Art, wirft Schatten, Bild] und E, sein eigenes Licht. Sie stehen von vorn nach
 // hinten in der Liste. Schatten und Licht stehen still und werden beim Öffnen einmal ausgerechnet (BAKE); danach ist jedes Bild schnell gemalt.
 // Art 0: Papier · 1: Boden, Wand, Decke · 2: Blattgold · 3: Lampe, leuchtet selbst · 4: Wasser, spiegelt · 5: Rückwand mit Sternen · 6: Regen, zieht nach unten
-import { DRIFT, EYE, FALLING } from "./foil-glsl.js";
+import { EYE } from "./foil-glsl.js";
 export const MOST = 24;
 
 export const VERTEX = `#version 300 es
@@ -73,10 +73,8 @@ void main() {
 }`;
 
 // Geht die Bögen durch. shade(i, x, c, n, s) sagt, wie hell und farbig einer an der Stelle x ist; s: wie viel Licht dort ankommt
-// (mirror ist das Spiegelbild im Wasser, darin fällt nichts)
-const TRACE = (name, special = "", pass = name === "trace" ? (z) => `PASS(${z});` : () => "") => `
+const TRACE = (name, special = "") => `
 void ${name}(vec3 o, vec3 r, inout vec3 light, inout float free) {
-  int next = 0;
   for (int i = 0; i < count && free > .004; i++) {
     float t; vec2 uv; if (!hit(i, o, r, t, uv)) continue;
     vec3 x = o + r * t; ${special}
@@ -87,7 +85,7 @@ void ${name}(vec3 o, vec3 r, inout vec3 light, inout float free) {
     vec2 pic = M[i].y == 6. ? vec2(uv.x, fract(uv.y - time * E[i])) : uv;
     vec4 c = within(uv) ? textureGrad(sheets, vec3(pic, M[i].w), vec2(spot / length(U[i]), 0.), vec2(0., spot / length(V[i]))) : vec4(0); // längs und quer verschieden fein: Bögen sind gestreckt
     if (M[i].y == 6.) c *= smoothstep(0., .02, pic.y) * smoothstep(1., .98, pic.y);
-    if (c.a > .002) { ${pass("x.z")} light += free * c.a * shade(i, x, c.rgb / c.a, n, s); free *= 1. - c.a; }
+    if (c.a > .002) { light += free * c.a * shade(i, x, c.rgb / c.a, n, s); free *= 1. - c.a; }
     // Schnittkante: dahinter ist das Papier noch einmal da, bis zu seiner Dicke
     if (thick > 0. && free > .004) {
       vec3 way = r / max(abs(dot(r, n)), 1e-4) * thick; float a = 0.; vec2 at;
@@ -95,35 +93,14 @@ void ${name}(vec3 o, vec3 r, inout vec3 light, inout float free) {
         vec3 y = x + way * float(j) * .333 - P[i]; vec2 w = vec2(dot(y, U[i]) / dot(U[i], U[i]), dot(y, V[i]) / dot(V[i], V[i])) + .5;
         if (!within(w)) continue; float b = textureLod(sheets, vec3(w, M[i].w), max(lod, 0.)).a; if (b > a) { a = b; at = w; }
       }
-      a *= 1. - c.a; if (a > .01) { ${pass("x.z")} light += free * a * edge(i, x + way * .5, textureLod(sheets, vec3(at, M[i].w), lod + 1.5), s); free *= 1. - a; }
+      a *= 1. - c.a; if (a > .01) { light += free * a * edge(i, x + way * .5, textureLod(sheets, vec3(at, M[i].w), lod + 1.5), s); free *= 1. - a; }
     }
   }
-  ${pass("-9.")}
 }`;
-
-// Veredelung „Jahreszeit“: Zwischen den Bögen fallen Blüten, Laub oder Schnee. pass() malt, was vor der Tiefe z davon zu sehen ist; air(x) sagt je Design, wie
-// hell es dort im Freien ist. Ohne diese Veredelung ist davon nichts im Programm
-const STILL = "\n#define GROW(way)\n#define PASS(z)\n";
-const SEASON = `
-#define GROW(way) grow(way)
-#define PASS(z) pass(z, next, light, free)
-uniform float seed, much;                // je Karte anders; wie viel davon zu sehen ist, 0 bis 1
-const float PI = 3.14159265;
-vec2 hash2(vec2 p) { return vec2(hash(p), hash(p + 17.17)); }
-vec2 dir(float a) { return vec2(cos(a), sin(a)); }
-${FALLING}${DRIFT}
-vec3 air(vec3 x);
-vec4 leaf[4];
-void grow(vec3 way) { for (int i = 0; i < 4; i++) { vec3 x; leaf[i] = boxed_(i, eye, way, px, WALLED, x); leaf[i].a *= much; if (!glowing()) leaf[i].rgb *= air(x); } }
-void pass(float z, inout int next, inout vec3 light, inout float free) {
-  for (; next < 4 && -LAYER[next].x >= z; next++) { light += free * leaf[next].rgb * leaf[next].a; if (!glowing()) free *= 1. - leaf[next].a; }
-}
-`;
 
 const MAIN = `
 void main() {
   vec3 r = vec3(q, 0.) - eye, light = vec3(0); float free = 1.;   // free: wie viel man noch durchsieht
-  GROW(r);
   trace(eye, r, light, free);
   result = vec4(clamp(light, 0., 1.), 1.);
 }`;
@@ -143,11 +120,10 @@ vec3 shade(int i, vec3 x, vec3 c, vec3 n, float s) {
   if (i == 0) { vec3 v = look(normalize(vec3((c.rg - .4) * .12, 1.)), x); o += vec3(1., .86, .6) * (.05 + .5 * smoothstep(.25, .8, c.r)) * smoothstep(.22, .0, abs(v.x * .6 + v.y * .8 + .22)); }
   return mix(o * (1. + .05 * x.z), c, M[i].y == 6. ? 0. : E[i]);
 }
-vec3 air(vec3 x) { return mix(night, warm, .92 + .3 * x.z); }
 vec3 edge(int i, vec3 x, vec4 c, float s) { return i == 0 ? vec3(.36, .22, .13) * (x.y > 0. ? 1.2 : .5) : vec3(.80, .70, .53) * (.55 + .45 * s); }
 ${TRACE("trace")}` },
   // Goldwolken, ein Kasten ohne Wände: Sonne von links oben, alles glänzt. Jedes Blatt Gold liegt ein wenig anders und spiegelt darum etwas anderes
-  gold: { light: "vec3(-.36, -.55, 1.)", reach: 1.2, open: true, glsl: `
+  gold: { light: "vec3(-.36, -.55, 1.)", reach: 1.2, glsl: `
 float metal(vec3 c) { return smoothstep(.16, .34, c.r - c.b) * smoothstep(.14, .28, c.g - c.b); }
 vec3 shade(int i, vec3 x, vec3 c, vec3 n, float s) {
   float g = M[i].y == 2. ? 1. : metal(c) * .8 * step(0., E[i]);     // E < 0: gelbe Farbe, kein Gold
@@ -161,7 +137,6 @@ vec3 shade(int i, vec3 x, vec3 c, vec3 n, float s) {
   vec3 o = mix(mix(paper, gold, g), vec3(.10, .20, .38), .16 * smoothstep(.4, 2., -x.z)); // Luft dazwischen
   return mix(o, c, M[i].y == 6. ? 0. : max(E[i], 0.));
 }
-vec3 air(vec3 x) { return mix(night, warm, .95 + .2 * x.z); }
 vec3 edge(int i, vec3 x, vec4 c, float s) { return M[i].y == 2. ? mix(vec3(.45, .27, .10), vec3(.95, .74, .36), hash(floor(x.xy * 40.)) * .5 + .2) * (.45 + .6 * s) : (c.rgb / max(c.a, .01) * .5 + .12); }
 ${TRACE("trace")}` },
   // Laterne: Das Licht steht im Kasten. Vor ihm leuchtet das Papier durch, und was dazwischen steht, wirft seinen Schatten nach vorn. E: wie viel Licht ein
@@ -177,7 +152,6 @@ vec3 shade(int i, vec3 x, vec3 c, vec3 n, float s) {
   vec3 dark = (own > 0. ? mix(night, vec3(.95, .89, .89), own) : night * (1. - own * 1.3)) * mix(1., .72, clamp(-x.z, 0., 1.));
   return c * (dark + warm * fall * s * face * glow * (M[i].y == 5. ? 1.05 : .95)) + star * vec3(.9, .9, 1.);
 }
-vec3 air(vec3 x) { vec3 way = lampAt() - x; return mix(night, vec3(.95, .89, .89), .42) + warm * .75 * flame() / (1. + dot(way, way) * 3.2); } // das Licht scheint durch Blüten hindurch
 vec3 edge(int i, vec3 x, vec4 c, float s) {
   vec3 way = lampAt() - x; float d = length(way), f = 1. / (1. + d * d * 3.);
   return i == 0 ? vec3(.20, .12, .075) * (.35 + 3.55 * warm * f * s) : c.rgb / max(c.a, .01) * .55 + warm * .19 * f;
@@ -197,9 +171,9 @@ vec3 water(vec3 x, vec3 r, float rise) {
   float flat_ = pow(1. - abs(dot(normalize(r), n)), 3.);
   return light * mix(vec3(.70, .72, .84), vec3(.96, .96, 1.), flat_) + night * .06;
 }
-${TRACE("trace", "if (M[i].y == 3.) light += free * haze(x); if (M[i].y == 4.) { if (within(uv)) { PASS(x.z); light += free * water(vec3(clamp(x.x, .004 - U[i].x * .5, U[i].x * .5 - .004), x.yz), r, abs(V[i].y / V[i].z) * 1.04); free = 0.; } continue; }")}` },
+${TRACE("trace", "if (M[i].y == 3.) light += free * haze(x); if (M[i].y == 4.) { if (within(uv)) { light += free * water(vec3(clamp(x.x, .004 - U[i].x * .5, U[i].x * .5 - .004), x.yz), r, abs(V[i].y / V[i].z) * 1.04); free = 0.; } continue; }")}` },
 };
 
 const head = ({ light }) => `${COMMON}\nvec3 light() { return ${light || "vec3(0)"}; }`;
-export const SHADERS = Object.fromEntries(Object.entries(LOOKS).map(([id, l]) => [id, { bake: head(l) + BLOCK, paint: head(l) + STILL + l.glsl + MAIN, season: `${head(l)}\nconst bool WALLED = ${!l.open};${SEASON}${l.glsl}${MAIN}`, reach: l.reach, lamp: !l.light }]));
-export const NAMES = ["sheets", "shades", "P", "U", "V", "M", "E", "count", "sun", "eye", "around", "size", "px", "time", "warm", "night", "ring", "self", "reach", "lamp", "turned", "month", "clock", "seed", "much"];
+export const SHADERS = Object.fromEntries(Object.entries(LOOKS).map(([id, l]) => [id, { bake: head(l) + BLOCK, paint: head(l) + l.glsl + MAIN, reach: l.reach, lamp: !l.light }]));
+export const NAMES = ["sheets", "shades", "P", "U", "V", "M", "E", "count", "sun", "eye", "around", "size", "px", "time", "warm", "night", "ring", "self", "reach", "lamp", "turned"];

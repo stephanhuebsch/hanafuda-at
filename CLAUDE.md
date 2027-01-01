@@ -144,20 +144,14 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
 - **Eingezeichnete Plätze** (Duellmatte; `zones: true` in `BACKGROUNDS`): Das Bild zeigt nur das Motiv, die Plätze für Feld, Stapel und die vier Stöße
   jedes Spielers legt `js/zones.js` am Tisch darüber, genau dort, wo die Aufteilung des Spiels sie hat. Dann hat auch ein leerer Stoß seinen Platz (`zoned` in
   `pileZones()` in `js/layout.js`). Ein neues Spiel braucht dafür `zones()` in seiner `-layout.js`. Fürs Bild im Shop liegt `backgrounds/plaetze.svg` darüber
-- **Veredelte Karten** (fünf, von Perlglanz bis Jahreszeit; ab wann, sagt `FINISHES` in `js/designs.js`, die Zahlen dort nie erhöhen): `js/foil.js` malt sie mit WebGL auf
+- **Veredelte Karten** (vier, von Perlglanz bis Goldlack; ab wann, sagt `FINISHES` in `js/designs.js`, die Zahlen dort nie erhöhen): `js/foil.js` malt sie mit WebGL auf
   eine Leinwand über dem Kartenbild, `js/foil-glsl.js` ist ihr Aussehen. Sie kennen nur die Farbe an der Stelle, Goldstaub (`BARE`) nicht einmal die, und müssen nicht wissen, was Motiv und was Hintergrund ist. So
   passen sie ohne eigene Angaben auf jedes Design; neue Veredelungen sollten es auch so halten. Ein neues Kartendesign trotzdem in allen ansehen. Wer wartet, bis Karten fertig sind, nimmt `painted()`, wer
   sie kopiert, `copyFoils()`. Eine neue: Shader, `FINISHES`, `finish.<id>`, `refined.<id>`, `stat.finish` und ein Erfolg `<id>` in allen Sprachen, die Zahl in den drei README. Fällt eine weg, sagt `OLD_FINISHES` in `js/store.js`,
-  welche dafür gilt; so war es in Version 320 mit Goldrand, Milchstraße (`holo`) und Kintsugi
+  welche dafür gilt; so war es in Version 320 mit Goldrand, Milchstraße (`holo`) und Kintsugi, in Version 396 mit „Jahreszeit“, bei der Blüten und Laub fielen
   Große Kartenbilder entpackt dafür ein Worker (`js/unpack.js`), sonst hängt das Blättern bei jeder Karte; SVG und ältere Geräte gehen den Weg über eine Leinwand (`prepare()` in `js/foil.js`), und beides muss gleich aussehen
   Safari übersetzt Shader für Apples Geräte auf eigene Weise und lehnt manches ab, was hier läuft: einen neuen oder geänderten am iPhone ansehen, bevor er online geht. Geht einer nicht, steht der Grund im Protokoll („Shader geht nicht“)
   Ändert sich nur die Veredelung einer Karte, wechselt sie, wo sie liegt (`refinish()` in `js/table.js`); neu ausgeteilt wird die Hand der Startseite nur bei einem anderen Design (`redrawCards()` in `js/app.js`)
-- **Jahreszeit** (Veredelung `jahreszeit`): Es fällt, was zum Monat der Karte gehört (`look_()` in `js/foil-glsl.js`, ein Blatt je Aufruf), in der Großansicht immer, am Tisch reihum bei wenigen Karten (`choose()`). Dafür hat jede Karte ihre
-  eigene Uhr (`clocks` in `js/foil.js`), die nur läuft, solange sie sich bewegt; mit der echten Zeit sprängen die Blüten jedes Mal, wenn eine ruhende Karte neu gemalt wird.
-  Jedes Blatt und jeder Schatten hat ein eigenes kleines Viereck (`LEAVES` dort, `leaves()` in `js/foil.js`), gerechnet wird nur darin. Fragt stattdessen jeder Bildpunkt der Karte alle Blätter ab, braucht die Grafikkarte vier- bis sechsmal so lange; so ist es nur noch im Raum, wo die Bögen dazwischenstehen (`drift()`).
-  Klein wird außer dem Regen alles seltener gemalt (`SLOW` in `js/foil.js`), denn am Tisch kostet das Kopieren mehr als das Rechnen
-  Bei den Designs mit Raum fällt es in ihm, zwischen den Bögen und hinter dem Rahmen (`boxed_()` dort, `SEASON` in `js/room-glsl.js`). Auf den kleinen Bildern gibt es keine Tiefe, darum steht bei `room` in `DESIGNS`, was
-  vor dem Fenster ist; nach einem neuen Deck dieser Art dort eintragen und beide Ansichten vergleichen
 - **Animiertes Kartendesign** (`animiert`; `alive: true` in `DESIGNS`): zeigt über `from` die Dateien von `vendor/cards-mantia/`, eigene hat es nicht. Was
   sich auf welcher Karte bewegt, steht in `js/alive.js`; der Shader (`live()` in `js/foil-glsl.js`) verbiegt damit das Bild, auch unter jeder Veredelung. In der
   Großansicht bewegt sich die Karte immer, sonst reihum höchstens drei sichtbare (`choose()` in `js/foil.js`), mit „Bewegung reduzieren“ keine. Nach Änderungen alle

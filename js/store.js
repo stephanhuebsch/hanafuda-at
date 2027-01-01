@@ -89,8 +89,9 @@ function withCards(saved) {
   if (hachihachi) saved.hachihachi = { ...hachihachi, ...(hachihachi.rules && { rules: now(hachihachi.rules) }), ...(hachihachi.custom && { custom: now(hachihachi.custom) }) };
 }
 
-// Bis Version 319 gab es Goldrand, Milchstraße und Kintsugi. Wer eine davon hat, bekommt die, die es jetzt für gleich viele gespielte Karten gibt, und ihren Erfolg
-const OLD_FINISHES = { gold: "perlglanz", holo: "eissplitter", kintsugi: "goldlack" };
+// Bis Version 319 gab es Goldrand, Milchstraße und Kintsugi, bis Version 395 „Jahreszeit“. Wer eine davon hat, bekommt die, die es jetzt für gleich viele gespielte Karten gibt
+// oder die höchste, und ihren Erfolg
+const OLD_FINISHES = { gold: "perlglanz", holo: "eissplitter", kintsugi: "goldlack", jahreszeit: "goldlack" };
 function withoutOldFinishes(saved) {
   const now = (id) => (Object.hasOwn(OLD_FINISHES, id) ? OLD_FINISHES[id] : id);
   if (saved.finish) saved.finish = Object.fromEntries(Object.entries(saved.finish).map(([card, id]) => [card, now(id)]));

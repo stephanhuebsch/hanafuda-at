@@ -1,4 +1,4 @@
-// Die Veredelungen als Shader (GLSL) für js/foil.js, von Perlglanz bis Jahreszeit. Hier steht nur, wie sie aussehen.
+// Die Veredelungen als Shader (GLSL) für js/foil.js, von Perlglanz bis Goldlack. Hier steht nur, wie sie aussehen.
 // Dazu live(): verbiegt das Kartenbild im animierten Design, und lit(): Licht hinter den Scheiben von „Buntglas“,
 // Funkeln auf den Goldfäden von „Stickerei“. Alles drei geht mit und ohne Veredelung.
 //
@@ -159,7 +159,6 @@ vec3 threads(vec3 c, vec2 at) {
 }
 vec3 lit(vec3 c, vec2 at) { return lamp > 0. ? window(c, at) : thread > 0. ? threads(c, at) : c; }
 
-float inside() { vec2 b = min(p, vec2(1., TALL) - p); return min(b.x, b.y); } // Abstand zum Rand der Karte
 `;
 
 const PLACE = `
@@ -185,7 +184,6 @@ vec3 art_() { return lit(picture(src), src); }
 float lum(vec3 c) { return dot(c, vec3(.30, .59, .11)); }
 vec3 pastel(float u) { return .5 + .5 * cos(2. * PI * (u + vec3(0., .33, .67))); }
 `;
-const TURN = "mat2 turn(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }\n";
 
 // ---- Perlglanz: Glimmer im Papier, wie beim Kirazuri der Farbholzschnitte
 const PEARL = `${UNDER}
@@ -206,7 +204,8 @@ vec4 design() {
 }`;
 
 // ---- Goldstaub: gestreutes Blattgold wie beim Sunago auf alten Papieren, dichter am Rand und in Schwaden. Der Rest bleibt durchsichtig
-const DUST = `${TURN}
+const DUST = `
+mat2 turn(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
 vec4 flakes(float scale, float size, float density, float rough) {
   vec2 q = p * scale, c = floor(q); vec4 o = vec4(0);
   for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
@@ -273,171 +272,7 @@ vec4 design() {
   return vec4(gloss(c), 1.);
 }`;
 
-// ---- Jahreszeit: Vor der Karte schwebt, was zum Monat gehört: Schnee, Pflaumen- und Kirschblüten, Glyzinien, Iris, Glühwürmchen, Buschklee, Mondstaub,
-// Chrysanthemen, Ahorn, Regen, wieder Schnee. Drei Ebenen; die nahe wandert beim Neigen weiter als die fernen, und alles wirft Schatten auf die Karte (LEAVES).
-// Bei den Designs mit einem Raum dahinter fällt es in ihm, zwischen den Bögen: Dort malt es js/room-glsl.js mit derselben Funktion boxed_()
-// Die Ebenen, je [wie weit vor oder hinter der Karte, Felder je Kartenbreite, in wie vielen ein Blatt ist]
-const FRONT = [[.05, 6.8, .26], [.12, 4.6, .20], [.24, 3.1, .10]], BOX = [[.075, 6.5, .13], [.24, 7.4, .17], [.42, 7.8, .19], [.66, 8.2, .21]];
-const float = (n) => (Number.isInteger(n) ? `${n}.` : String(n));
-const MONTH = `
-uniform int month;
-bool glowing() { return month == 6 || month == 8; }                // leuchtet selbst, statt etwas zu verdecken
-bool rainy() { return month == 11; }
-bool snowy() { return month == 1 || month == 12; }
-`;
-export const FALLING = `${TURN}${MONTH}uniform float clock;        // Sekunden, in denen es gefallen ist; steht still, solange die Karte ruht
-float petal(vec2 d, float notch) { d.y += .10; float r = length(d * vec2(1.35 + .5 * d.y, 1.)); return r - .42 + notch * .16 * exp(-d.x * d.x * 90.) * step(0., d.y); }
-float maple(vec2 d) {                                             // sieben Zipfel, unten kürzer
-  float t = atan(d.x, d.y), r = length(d), a = abs(t), k = .19;
-  for (int i = 0; i < 4; i++) { float c = float(i) * .80, w = i == 3 ? .34 : .40, l = i == 3 ? .30 : .52 - .035 * float(i * i); k = max(k, l * (1. - .62 * min(abs(a - c) / w, 1.))); }
-  return min(r - k, max(abs(d.x) - .014, max(d.y, -d.y - .52)));
-}
-// Jede Ebene ist in Felder geteilt, in jedem höchstens ein Blatt. fields(): Form eines Felds, für Regen schmal und hoch · gone(): wie weit alles schon gefallen ist
-vec2 fields() { return rainy() ? vec2(.55, 2.6) : vec2(1.); }
-vec2 gone(float pace) { return vec2(rainy() ? -.64 : .12, 1.) * clock * pace * (rainy() ? 1.25 : snowy() ? .055 : glowing() ? -.012 : .075); }
-// Das Blatt in Feld k, false: Dort ist keines. id: welche Ebene · mid: seine Mitte, in Feldern · how: Größe, Drehung, wie weit es gekippt ist, und eine eigene Zahl
-bool leaf_(vec2 k, float id, float amount, out vec2 mid, out vec4 how) {
-  vec2 z = hash2(k + id * 17. + 5.); if (z.x > amount * (rainy() ? 2.4 : glowing() ? 2. : 1.)) return false;
-  vec2 h = hash2(k + id * 31. + seed); float ph = h.x * 40.; mid = k + .24 + .52 * h; if (!rainy()) mid += .14 * vec2(sin(clock * (.5 + h.y * .5) + ph), .5 * cos(clock * .7 + ph));
-  how = vec4(.62 + .5 * z.y, clock * (h.y - .5) * 1.1 + ph, cos(clock * (.6 + h.x * .7) + ph), ph); return true;
-}
-// Ob es noch da ist, 0 bis 1: Kurz vor den Wänden vergeht es, sonst schnitten sie es ab. walls: wo links, rechts und unten Schluss ist, von der Mitte der Karte aus
-float there_(vec2 mid, float big, float scale, vec2 fallen, vec2 walls) {
-  if (walls.x >= 1. || rainy()) return 1.;
-  vec2 now = mid / scale + fallen - vec2(.5, TALL * .5), r = walls - vec2(abs(now.x), now.y) - (glowing() ? .02 : .42 * big / scale); return smoothstep(.0, .05, min(r.x, r.y));
-}
-float thin(float flip) { return .35 + .65 * abs(flip); }           // gekippt sieht man es schmaler
-// Farbe und Deckkraft an der Stelle d, von seiner Mitte aus. soft: wie unscharf · spot: Größe eines Bildpunkts in Feldern · toLight: zwischen Auge und Lampe
-vec4 look_(vec2 d, vec4 how, float soft, float spot, vec3 toLight) {
-  int m = month; float big = how.x, spin = how.y, flip = how.z, ph = how.w, s = soft + spot / big; vec2 e = turn(spin) * d / big; e.y /= thin(flip);
-  vec3 col; float a, bright = .74 + .30 * abs(flip);
-  if (m == 2) { e *= 1.25; a = smoothstep(s, -s, length(e) - .36); col = mix(vec3(.93, .30, .44), vec3(1., .72, .78), smoothstep(-.3, .35, e.y)); }
-  else if (m == 3) { a = smoothstep(s, -s, petal(e, 1.)); col = mix(vec3(.96, .52, .64), vec3(1., .90, .93), smoothstep(-.42, .25, e.y)); }
-  else if (m == 4) { e *= 1.35; a = smoothstep(s, -s, petal(e, .3)); col = mix(vec3(.42, .27, .66), vec3(.80, .70, .95), smoothstep(-.4, .3, e.y)); }
-  else if (m == 5) { e *= 1.30; a = smoothstep(s, -s, petal(e, 0.)); col = mix(vec3(.93, .80, .30), vec3(.36, .30, .74), smoothstep(-.44, -.24, e.y)); }
-  else if (m == 7) { e *= 1.7; a = smoothstep(s, -s, petal(e, .2)); col = mix(vec3(.62, .10, .36), vec3(.93, .46, .66), smoothstep(-.4, .3, e.y)); }
-  else if (m == 9) { a = smoothstep(s * 2., -s * 2., length(e * vec2(3.1, 1.15)) - .44); col = mix(vec3(.88, .52, .08), vec3(1., .86, .36), smoothstep(-.4, .3, e.y)); }
-  else if (m == 10) { a = smoothstep(s, -s, maple(e * .92)); col = mix(vec3(.93, .45, .10), vec3(.78, .10, .08), smoothstep(.0, .42, length(e) + .2 * (ph / 40. - .5))); col *= 1. - .22 * smoothstep(.02, .0, abs(e.x)); }
-  else if (rainy()) { float w = .02 * big; a = smoothstep(w + spot, w * .2, abs(d.x)) * smoothstep(.95, .2, abs(d.y)) * .75; col = vec3(.80, .89, 1.); }
-  else if (glowing()) {
-    float r = length(d), on = pow(.5 + .5 * sin(clock * (.8 + ph / 40.) + ph), m == 6 ? 2. : 5.);
-    a = (exp(-r * r * 170.) + .55 * exp(-r * 8.5)) * (.15 + .85 * on) * smoothstep(.56, .3, r); col = mix(m == 6 ? vec3(.80, 1., .30) : vec3(1., .97, .84), vec3(1), exp(-r * r * 420.));
-  } else { float r = length(d) / big; a = smoothstep(.20 + s, .12 - s, r); col = vec3(.97, .985, 1.); bright = 1.; if (r < .3) a *= .72 + .28 * abs(sin(atan(e.y, e.x) * 3.)); }
-  if (!rainy() && !glowing()) col = col * bright + vec3(1., .97, .95) * pow(max(dot(toLight, normalize(vec3(dir(spin) * flip * .5, 1.))), 0.), 30.) * .22;
-  return vec4(col, a);
-}
-// Im Kasten: vier Ebenen hintereinander, die vorderste zuerst. x: wie tief sie steht · y, z: scale und amount
-const vec3 LAYER[4] = vec3[4](${BOX.map((l) => `vec3(${l.map(float)})`)});
-const vec3 SUN_ = normalize(vec3(-.22, -.35, 1.));                // zwischen Auge und Lampe, im Kasten überall gleich
-vec2 walls_(int i) { return vec2(.458, .772 - .15 * LAYER[i].x); }
-`;
-// Nur für den Raum hinter der Karte, s. js/room-glsl.js
-export const DRIFT = `
-// Eine Ebene, at: Stelle darin in Kartenbreiten, scale: Felder je Kartenbreite. Fragt an jedem Bildpunkt alle Felder ringsum, das ist teuer: nur für den Raum, wo die Bögen
-// dazwischen stehen. Sonst bekommt jedes Blatt ein eigenes Viereck, s. LEAVES
-vec4 drift(vec2 at, float id, float scale, float amount, float pace, float spot, vec3 toLight, vec2 walls) {
-  vec2 size = fields(), fallen = gone(pace), q = at - fallen; if (rainy()) q.x += q.y * -.13;
-  q = q * scale / size; vec2 c = floor(q); vec4 o = vec4(0);
-  ivec2 far = ivec2(q.x - c.x < .5 ? 1 : -1, q.y - c.y < .5 ? 1 : -1); // kein Blatt reicht über mehr als ein halbes Nachbarfeld, darum genügen die vier nächsten Felder
-  for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
-    if (x == far.x || y == far.y) continue;
-    vec2 mid; vec4 how; if (!leaf_(c + vec2(x, y), id, amount, mid, how)) continue;
-    float there = there_(mid, how.x, scale, fallen, walls); if (there <= 0.) continue;
-    vec4 a = look_((q - mid) * size, how, 0., spot * scale, toLight); a.a *= there; if (a.a > o.a) o = a;
-  }
-  return o;
-}
-// Was man vom Auge aus in Richtung way auf Ebene i sieht; mit way ist man genau an der Karte. at: wo im Kasten, wie in js/room-glsl.js · walled: ob er Wände und
-// Boden hat; der Boden steigt nach hinten an
-vec4 boxed_(int i, vec3 eye, vec3 way, float spot, bool walled, out vec3 at) {
-  float t = 1. + LAYER[i].x / eye.z; at = eye + way * t;
-  return drift(at.xy + vec2(.5, TALL * .5), float(i) + 5., LAYER[i].y, LAYER[i].z, 1., spot * t, SUN_, walled ? walls_(i) : vec2(9.));
-}
-`;
-const LIGHT = `
-uniform bool boxed;         // Design mit Raum: Es fällt hinter dem Rahmen, auch wenn nur das fertige Bild da ist
-// Licht der Jahreszeit auf der Karte: ein breiter, weicher Schein
-vec3 season(vec3 c) {
-  int m = month; float l = lum(c);
-  vec3 tint = snowy() ? vec3(.84, .91, 1.) : glowing() ? vec3(.62, .68, .86) : rainy() ? vec3(.74, .80, .90) : m > 8 ? vec3(1., .93, .82) : vec3(1., .96, .95);
-  if (boxed) tint = mix(tint, vec3(1.08), .7);                    // der Raum hat schon sein eigenes Licht
-  else if (glowing()) tint = mix(tint, vec3(.90, .92, .96), .8 * smoothstep(.55, .95, l)); // Nacht, aber Mond und Weiß bleiben hell
-  vec3 n = normalize(vec3((vec2(noise(p * 1.4 + seed), noise(p * 1.4 + 20.)) - .5) * .5, 1.)); float r = room(n);
-  return c * tint * (.80 + .24 * r) + pastel(dot((L + V).xy, dir(.8)) * 1.6 + p.y * .4) * (.03 + .07 * l) * r;
-}
-`;
-const SEASON = `${UNDER}${MONTH}${LIGHT}
-vec4 design() { return vec4(gloss(season(art_())), 1.); }`;
-
-// Was vor der Karte oder in ihr fällt: Jedes Blatt hat ein eigenes kleines Viereck, und gerechnet wird nur dort. Früher fragte jeder Bildpunkt der Karte alle Felder
-// ringsum, für jede Ebene und für jeden Schatten noch einmal; das kostete die Grafikkarte ein Mehrfaches. Eine Ebene ist ein einziger Auftrag, s. leaves() in js/foil.js
-const SHEET = `
-uniform int kind;           // 0: Schatten auf der Karte, 1: Blätter davor, 2: Blätter im Kasten
-uniform int which;          // die wievielte Ebene
-const vec3 FRONT_[3] = vec3[3](${FRONT.map((l) => `vec3(${l.map(float)})`)}); // davor
-vec3 layer() { return kind == 2 ? LAYER[which] : FRONT_[which]; }
-float softly() { return kind == 0 ? vec3(.10, .16, .30)[which] : kind == 1 && which == 2 ? .07 : 0.; }
-float beyond() { return kind == 2 ? 1. + layer().x / eye.z : 1.; } // was hinter der Karte liegt, sieht man kleiner
-`;
-const LEAF_VERTEX = `#version 300 es
-precision highp float; precision highp int;
-in vec2 at; out vec2 uv; out vec2 d; flat out vec4 how; flat out float there;
-uniform vec2 tilt; uniform float seed, px; uniform vec3 eye; uniform ivec2 grid; // grid: so viele Felder nebeneinander und untereinander
-const float TALL = 1.63867, PI = 3.14159265;
-float hash(vec2 q) { q = fract(q * vec2(123.34, 456.21)); q += dot(q, q + 45.32); return fract(q.x * q.y); }
-vec2 hash2(vec2 q) { return vec2(hash(q), hash(q + 17.17)); }
-vec2 dir(float a) { return vec2(cos(a), sin(a)); }
-${FALLING}${SHEET}
-vec3 toCard(vec3 w) { float c = cos(tilt.x), s = sin(tilt.x); w = vec3(c * w.x - s * w.z, w.y, s * w.x + c * w.z); c = cos(tilt.y); s = sin(tilt.y); return vec3(w.x, c * w.y - s * w.z, s * w.y + c * w.z); }
-void main() {
-  vec3 l = layer(); vec2 half_ = vec2(.5, TALL * .5), size = fields(), fallen = gone(kind == 2 ? 1. : 1. + .35 * float(which));
-  // Von der Stelle p auf der Karte zu der in der Ebene: p * wide + off. Die nahe wandert beim Neigen weiter als die fernen
-  float wide = 1.; vec2 off = vec2(-.39, -.74) * l.x * .45;
-  if (kind == 1) { vec3 e = toCard(vec3(0, 0, ${EYE})); float k = l.x * 1.4 / e.z; wide = 1. - k; off = (e.xy + half_) * k; }
-  if (kind == 2) { wide = beyond(); off = half_ + eye.xy - (half_ + eye.xy) * wide; }
-  vec2 low = off - fallen; if (rainy()) low.x -= .13 * (off.y + TALL * wide - fallen.y);
-  vec2 k = floor(low * l.y / size) - 1. + vec2(gl_InstanceID % grid.x, gl_InstanceID / grid.x), mid;
-  uv = d = vec2(0); how = vec4(0); there = 0.; gl_Position = vec4(2., 2., 0., 1.); // kein Blatt: nichts zu malen
-  if (!leaf_(k, float(kind == 2 ? which + 5 : which), l.z, mid, how)) return;
-  there = there_(mid, how.x, l.y, fallen, kind == 2 ? walls_(which) : vec2(9.)); if (there <= 0.) return;
-  // So groß, dass alles hineinpasst, samt weichem Rand
-  float spot = px * wide * l.y, s = softly() + spot / how.x; vec2 c = at * 2. - 1.;
-  if (rainy()) d = c * vec2(.02 * how.x + spot, .95);
-  else if (glowing()) d = c * .56;
-  else if (snowy()) d = c * how.x * (.20 + s);
-  else d = turn(-how.y) * (c * vec2(1., thin(how.z)) * (.6 + 1.75 * s) * how.x);
-  vec2 q = (mid * size + d) / l.y; if (rainy()) q.x += .13 * q.y;
-  vec2 p = (q + fallen - off) / wide; uv = p / vec2(1., TALL); gl_Position = vec4(uv.x * 2. - 1., 1. - uv.y * 2., 0., 1.);
-}`;
-const LEAF = `${COMMON}uniform vec3 eye;          // dort steht das Auge, wie in js/room.js
-${UNDER}${FALLING}${LIGHT}${SHEET}
-in vec2 d; flat in vec4 how; flat in float there;
-uniform float edge;         // Breite des Rahmens
-uniform vec3 pane;          // was außer dem Rahmen davor hängt, in Kartenbreiten: links ein Vorhang, oben ein Gitter; z: 1 = Rahmen aus goldenen Wolken
-uniform float front;        // wie viel davon hier zu malen ist, 0 bis 1; den Rest hat schon der Raum
-void main() {${PLACE}
-  vec4 a = look_(d, how, softly(), px * beyond() * layer().y, kind == 2 ? SUN_ : H); a.a *= there;
-  if (kind == 0) { result = vec4(vec3(1., .92, .80) * a.a * vec3(.20, .24, .22)[which], 0.); return; }
-  if (kind == 1) { a.a *= which == 2 ? .94 : 1.; if (!glowing()) a.rgb = gloss(a.rgb); }
-  else {
-    vec2 at0 = p - vec2(pane.x - .046 * p.y * step(.001, pane.x), pane.y), b = min(p, vec2(1., TALL) - p); vec3 near = textureLod(art, onArt(src), .8).rgb;
-    float gilt = pane.z * smoothstep(.16, .30, near.r - near.b) * smoothstep(.12, .24, near.g - near.b) * max(step(b.x, .085), step(b.y, .22));
-    a.a *= smoothstep(edge, edge + .004, inside()) * smoothstep(.0, .008, min(at0.x, at0.y)) * (1. - gilt) * front;
-    if (glowing()) a.rgb = season(a.rgb) - season(vec3(0));
-    else a.rgb = gloss(season(a.rgb * mix(.50, 1.05, smoothstep(.0, .5, lum(textureLod(art, onArt(src), 5.).rgb))))); // nicht heller als die Karte dort
-  }
-  result = vec4(clamp(a.rgb, 0., 1.) * a.a, a.a);
-}`;
-export const LEAVES = { vertex: LEAF_VERTEX, fragment: LEAF };
-// Welche Ebenen zu malen sind, der Reihe nach: { kind, which, grid }, s. SHEET
-export function sheets(month, boxed) {
-  const rain = month === 11, glow = month === 6 || month === 8, [w, h] = rain ? [.55, 2.6] : [1, 1];
-  const list = (kind, layers, wide) => layers.map(([, scale], which) => ({ kind, which, grid: [Math.ceil((wide + (rain ? .25 : 0)) * scale / w) + 3, Math.ceil(1.63867 * wide * scale / h) + 3] }));
-  if (boxed) return list(2, BOX, 1.3).reverse();
-  return [...(rain || glow ? [] : list(0, FRONT, 1)), ...list(1, FRONT, 1)];
-}
-
 // ---- Ohne Veredelung: nur das bewegte Bild, s. js/alive.js, das Licht im Buntglas oder das Funkeln der Stickerei
 const PLAIN = "vec4 design() { return vec4(0); }";
 
-export const FRAGMENTS = Object.fromEntries(Object.entries({ plain: PLAIN, perlglanz: PEARL, goldstaub: DUST, eissplitter: ICE, goldlack: LACQUER, jahreszeit: SEASON }).map(([id, code]) => [id, COMMON + code + MAIN]));
+export const FRAGMENTS = Object.fromEntries(Object.entries({ plain: PLAIN, perlglanz: PEARL, goldstaub: DUST, eissplitter: ICE, goldlack: LACQUER }).map(([id, code]) => [id, COMMON + code + MAIN]));

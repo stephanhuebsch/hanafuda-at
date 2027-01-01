@@ -62,8 +62,6 @@ const offer = (kind) => (item) => localize({ ...item, kind, price: item.free ? 0
 // from: nimmt die Bilder eines anderen Decks · alive: Das Bild bewegt sich, s. js/alive.js; nur für die Karten von mantia
 // light: „glass“: In der Großansicht wandert Licht hinter den Scheiben · „thread“: Goldfäden funkeln, s. lit() in js/foil-glsl.js
 // room: Hinter der Karte liegt ein Raum, in den man in der Großansicht beim Neigen hineinsieht, s. js/room.js; die Dateien dazu in raum/
-//   Darin steht, was vor dem Fenster ist, in Kartenbreiten: rim der Rahmen, left ein Vorhang, top ein Gitter oder Volant, gold: Der Rahmen sind goldene Wolken.
-//   Dahinter fällt auf den kleinen Bildern, was zur Veredelung „Jahreszeit“ gehört
 // leap: In der Großansicht tritt beim Neigen etwas aus der Karte heraus, auch über ihren Rand, s. js/leap.js
 // by: Urheber und Lizenz, wenn sie verlangt, genannt zu werden; steht auf dem Bild eines geteilten Decks, s. js/deck-share.js
 // Neues Deck: hier, in js/lang/ und in sw.js (DECKS) eintragen, dazu lichter.webp und tane.webp (s. designPreview)
@@ -92,9 +90,9 @@ export const DESIGNS = [
   { id: "manga", group: "modern", type: "webp", edge: "#f9f7f1" },
   { id: "strich", group: "modern", type: "webp", edge: "#2f625d" }, // dieses und das nächste zeichnet tools/kartendesigns/ mit linien.py
   { id: "plakat", group: "modern", type: "webp", edge: "#e23d28" },
-  { id: "buehne", group: "3d", type: "webp", edge: "#241a17", dark: true, room: { rim: .042, left: .215, top: .20 } }, // dieses und die nächsten zeichnet tools/tatebanko/
-  { id: "goldwolken", group: "3d", type: "webp", edge: "#8a5a20", room: { rim: .042, gold: true } },
-  { id: "laterne", group: "3d", type: "webp", edge: "#33231b", dark: true, room: { rim: .042, top: .185 } },
+  { id: "buehne", group: "3d", type: "webp", edge: "#241a17", dark: true, room: true }, // dieses und die nächsten zeichnet tools/tatebanko/
+  { id: "goldwolken", group: "3d", type: "webp", edge: "#8a5a20", room: true },
+  { id: "laterne", group: "3d", type: "webp", edge: "#33231b", dark: true, room: true },
   { id: "nebuta", group: "3d", type: "webp", edge: "#17122b", dark: true, leap: true }, // dieses und die nächsten zeichnet tools/leap/ mit js/leap.js
   { id: "blech", group: "3d", type: "webp", edge: "#c8452e", leap: true },
   { id: "kanzashi", group: "3d", type: "webp", edge: "#7a1f2b", leap: true },
@@ -363,7 +361,7 @@ export const designTane = (design) => deckFile(design, "tane.webp");
 // Veredelung: Wer eine Karte so oft von der Hand gespielt hat (from), darf ihr diese geben, der Reihe nach. Sie gilt für
 // die Karte in jedem Design. Gemalt wird sie in js/foil.js. from nie erhöhen: Sonst verlöre jemand, was er schon hat
 export const FINISHES = [
-  { id: "perlglanz", from: 100 }, { id: "goldstaub", from: 200 }, { id: "eissplitter", from: 500 }, { id: "goldlack", from: 1000 }, { id: "jahreszeit", from: 2000 },
+  { id: "perlglanz", from: 100 }, { id: "goldstaub", from: 200 }, { id: "eissplitter", from: 500 }, { id: "goldlack", from: 1000 },
 ];
 export const playsOf = (card) => store.get("plays")[card.id] || 0;
 export const finishesOf = (card) => FINISHES.filter((f) => playsOf(card) >= f.from || (testing() && store.get("testOpen")));
@@ -373,7 +371,7 @@ function refine(face, card, design, big) {
   if (!finish || (finish === "plain" && !canFoil())) return;
   if (!canFoil()) return face.append(el("i", "rim")); // Browser ohne WebGL
   const file = (big) => design.type && cardFile(card, design, big);
-  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, room: big && design.room && deckFile(design, "raum/"), leap: big && design.leap && design.id, boxed: design.room }));
+  face.append(foil(finish, { id: `${design.id} ${card.id}`, card: card.id, src: file(false), big: file(true), alive: design.alive, light: design.light, room: big && design.room && deckFile(design, "raum/"), leap: big && design.leap && design.id }));
 }
 // Ändert sich, sobald Karten auf dem Tisch anders aussehen müssen
 export const lookOfCards = () => ({ deck: JSON.stringify([currentDesign().id, currentDesign().deck?.cards, currentSleeve().id]), finishes: DECK.map(finishOf) });

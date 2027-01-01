@@ -1,4 +1,4 @@
-// Veredelte Karten: malt Perlglanz, Goldstaub, Eissplitter, Goldlack und Jahreszeit (Aussehen: js/foil-glsl.js) auf eine Leinwand über dem Kartenbild.
+// Veredelte Karten: malt Perlglanz, Goldstaub, Eissplitter und Goldlack (Aussehen: js/foil-glsl.js) auf eine Leinwand über dem Kartenbild.
 //
 // Ein einziger, unsichtbarer WebGL-Bereich malt alle Karten nacheinander, das Ergebnis wird auf die Leinwand der Karte kopiert
 // (Browser erlauben nur wenige WebGL-Bereiche). Neu gemalt wird eine Karte nur, wenn sie sich neigt, und je Bild nur so viel,
@@ -6,8 +6,7 @@
 //
 // Im animierten Design (js/alive.js) bewegt sich außerdem das Bild: in der Großansicht immer, auf dem Tisch reihum einige wenige
 // Karten für ein paar Sekunden, s. choose(). Unveredelt haben sie die Veredelung „plain“; ihre Leinwand ist leer, solange sie ruhen.
-// Beim Buntglas ist es das Licht hinter den Scheiben, nur in der Großansicht, bei der Stickerei das Funkeln der Goldfäden, bei der Veredelung
-// „Jahreszeit“ fallen Blüten, Laub oder Schnee
+// Beim Buntglas ist es das Licht hinter den Scheiben, nur in der Großansicht, bei der Stickerei das Funkeln der Goldfäden
 //
 // Hinter den Karten der Designs mit room öffnet sich in der Großansicht ein Raum (js/room.js), sobald man einen Augenblick bei der Karte bleibt.
 // Ungeneigt sieht er genauso aus wie das Kartenbild darunter. Veredelt wird dann, was man in ihm sieht, statt des Bildes
@@ -16,7 +15,7 @@
 // um PAD größer als die Karte (.leaps in style.css). Für alles hier ist es sonst ein Raum wie jeder andere
 import { pose } from "./alive.js";
 import { note } from "./log.js";
-import { eyeAt, FRAGMENTS, LEAVES, PAD, sheets, VERTEX } from "./foil-glsl.js";
+import { FRAGMENTS, PAD, VERTEX } from "./foil-glsl.js";
 
 const RATIO = 1.63867;
 const BUDGET = 700000; // Bildpunkte je Bild; eine Karte wird immer gemalt
@@ -24,7 +23,7 @@ const STEP = .012; // Neigung in Bogenmaß, ab der es sich zu malen lohnt
 const SMALL = 400, BIG = 1000; // Breite des Kartenbilds am Tisch und in der Großansicht
 const LEAP = [1440, 1200]; // größte Breite einer Leinwand mit PAD, am Computer und an Geräten mit Touchscreen
 const KEEP = { small: 56, big: 6 }; // so viele bleiben im Speicher der Grafikkarte, s. clean()
-const AT_ONCE = 3, PACE = 30, SLOW = 50, IDLE = 28; // so viele kleine Karten bewegen sich gleichzeitig, und so viele ms liegen zwischen ihren Bildern; SLOW: s. pace(), IDLE: s. resting()
+const AT_ONCE = 3, PACE = 30, IDLE = 28; // so viele kleine Karten bewegen sich gleichzeitig, und so viele ms liegen zwischen ihren Bildern; IDLE: s. resting()
 const EASE = 800; // ms, bis eine Bewegung voll da ist oder wieder ruht
 const REST = [.10, -.08]; // So liegt eine Karte, die niemand neigt
 const BARE = "goldstaub"; // liegt nur auf Teilen der Karte und braucht ihr Bild nicht
@@ -37,7 +36,6 @@ const states = new WeakMap();
 const movers = new Set(); // Leinwände auf der Seite, auf denen sich von Zeit zu Zeit etwas bewegt, s. choose()
 const rooms = new Set(); // Leinwände, hinter denen ein Raum offen ist oder sich gerade öffnet: höchstens zwei
 const waiting = new Set(), seeds = new Map(), looks = new Map();
-const clocks = new Map(); // Karte → wie viele Sekunden es auf ihr schon geschneit oder geblüht hat. So geht es weiter, wo es aufgehört hat, auch auf einer neuen Leinwand
 let gl, board, frame = 0, living = null, view = [innerWidth, innerHeight], quality = 1, slow = 0, smooth = 26; // smooth: so viele ms darf ein Bild dauern
 let stuck = 0, flat = false; // so oft hintereinander stand mit offenem Raum die Seite; ob das Gerät zu langsam für Räume ist
 
@@ -46,10 +44,10 @@ export const canFoil = () => !!context();
 // Übersetzt schon die Shader dieser Veredelungen, das dauert bis zu einer Sekunde. Für Ansichten, in denen man sie wählt
 export function warmUp(finishes) { finishes.forEach(program); }
 
-// Leinwand für eine Karte. look: { id, card, src, big, alive, light, room, boxed }. Gleiche id heißt gleiches Bild, das
+// Leinwand für eine Karte. look: { id, card, src, big, alive, light, room, leap }. Gleiche id heißt gleiches Bild, das
 // teilen sich alle · card: ihre Karte · src, big: Bilddatei klein und groß; Schriftdecks haben keine, dann malt write() die
 // Schrift ab · alive: animiertes Design · light: „glass“ für Buntglas, „thread“ für
-// Goldfäden · room: Ordner mit dem Raum dahinter, leap: id des Designs, aus dem etwas heraustritt, beide nur in der Großansicht · boxed: hat das Design einen, was dort vor dem Fenster ist, s. room bei DESIGNS in js/designs.js
+// Goldfäden · room: Ordner mit dem Raum dahinter, leap: id des Designs, aus dem etwas heraustritt, beide nur in der Großansicht
 export function foil(finish, look) {
   const canvas = document.createElement("canvas");
   canvas.className = `foil foil-${finish}`;
@@ -96,16 +94,11 @@ export function copyFoils(from, to) {
   from.querySelectorAll("canvas.foil").forEach((c, i) => { if (c.width > 1) copies[i].getContext("2d").drawImage(c, 0, 0); });
 }
 
-const falls = (s) => s.finish === "jahreszeit";
-// Klein sinken Blüten, Laub und Schnee nur ein paar Bildpunkte in der Sekunde: Öfter zu malen sähe niemand. Regen ist schnell
-const pace = (s) => (falls(s) && !s.look.alive && !s.look.light && parseInt(s.look.card, 10) !== 11 ? SLOW : PACE);
 // Hält man eine Karte ruhig, aus der etwas heraustritt, wiegt es sich nur noch ganz langsam: Dafür genügt jedes zweite Bild, und das Handy bleibt kühl. Heiß gelaufen, würde es langsamer
-const resting = (s, room) => s.look.leap && room?.idle && s.force === 1 && !falls(s) && s.shown?.every((a, i) => Math.abs(a - s.turn[i]) < .04);
+const resting = (s, room) => s.look.leap && room?.idle && s.force === 1 && s.shown?.every((a, i) => Math.abs(a - s.turn[i]) < .04);
 const deep = (s) => s.look.room || s.look.leap;
 const padOf = (s) => (s.look.leap ? [PAD, PAD / RATIO] : [0, 0]);
 const ratioOf = (s) => RATIO * (1 + 2 * padOf(s)[1]) / (1 + 2 * padOf(s)[0]);
-const opening = (s) => deep(s) && !flat && !s.room?.failed && !s.room?.ready; // Der Raum dahinter kommt erst: So lange liegt alles still
-const clockOf = (s) => (clocks.get(s.look.card) || 0) % 3600;
 const off = (s) => Math.hypot(s.lean[0] - s.drawn[0], s.lean[1] - s.drawn[1]);
 const key = (s) => `${s.finish} ${s.look.id}`;
 function request(s) { waiting.add(s); wake(); }
@@ -117,7 +110,7 @@ document.addEventListener("visibilitychange", () => { if (living && !document.hi
 const sizes = new ResizeObserver((entries) => {
   for (const { target, contentRect: r } of entries) {
     const s = states.get(target), w = Math.min(Math.round(r.width * Math.min(devicePixelRatio, 3)), s.look.leap ? LEAP[+touch.matches] : BIG);
-    if ((s.look.alive || s.look.light === "thread" || falls(s)) && r.width) { movers.add(s); choosing ||= setTimeout(choose, 1500); }
+    if ((s.look.alive || s.look.light === "thread") && r.width) { movers.add(s); choosing ||= setTimeout(choose, 1500); }
     if (!r.width || w === s.w) continue;
     if (s.finish === "plain") { // liegt still: Das Kartenbild darunter genügt
       Object.assign(s, { w, h: Math.round(w * ratioOf(s)), drawn: REST });
@@ -135,12 +128,12 @@ const sizes = new ResizeObserver((entries) => {
   }
 });
 
-// ---- Animiertes Design, Goldfäden und Jahreszeit: Welche Karte am Tisch bewegt sich als Nächste? Nur eine, die man auch sieht
+// ---- Animiertes Design und Goldfäden: Welche Karte am Tisch bewegt sich als Nächste? Nur eine, die man auch sieht
 let choosing = 0, tired = 0, pause = 0; // tired: So oft kam die Grafikkarte dabei nicht nach. Dann bleibt der Tisch eine Minute still
 function choose() {
   for (const s of movers) if (!s.canvas.isConnected) movers.delete(s);
   choosing = movers.size ? setTimeout(choose, 500 + Math.random() * 1300) : 0;
-  if (document.hidden || calm.matches || performance.now() < pause || living?.look.alive || living?.look.light || (living && deep(living)) || (living && falls(living)) || !context()) return;
+  if (document.hidden || calm.matches || performance.now() < pause || living?.look.alive || living?.look.light || (living && deep(living)) || !context()) return;
   const list = [...movers], busy = list.filter((s) => s.left > 0);
   if (busy.length >= AT_ONCE || !list.length) return; // leer: Die Karten sind inzwischen weg
   for (let tries = 0; tries < 8; tries++) {
@@ -183,7 +176,7 @@ async function open(s) {
       return;
     }
     const { openRoom } = await (roomFile ||= import("./room.js"));
-    if (s.room === mine) s.room = openRoom(gl, s.look.room, s.look.card, touch.matches ? 704 : 832, falls(s));
+    if (s.room === mine) s.room = openRoom(gl, s.look.room, s.look.card, touch.matches ? 704 : 832);
   } catch (e) { roomFile = leapFile = null; mine.failed = true; note("Raum geht nicht:", e.message); } // etwa offline: Es bleibt beim Bild
 }
 function shut(s) {
@@ -212,7 +205,7 @@ function flatten() {
 
 // Für veredelte Karten: malt den Raum in ein Bild, das die Folie dann statt des Kartenbilds nimmt
 let seenThrough = null;
-function through(room, w, h, how, falling) {
+function through(room, w, h, how) {
   if (seenThrough?.w !== w) {
     if (seenThrough) { gl.deleteTexture(seenThrough.tex); gl.deleteFramebuffer(seenThrough.target); }
     const tex = gl.createTexture(), target = gl.createFramebuffer();
@@ -227,7 +220,7 @@ function through(room, w, h, how, falling) {
   gl.bindTexture(gl.TEXTURE_2D, null);
   gl.bindFramebuffer(gl.FRAMEBUFFER, seenThrough.target);
   gl.viewport(0, 0, w, h);
-  room.draw(w, h, ...how, -1, falling);
+  room.draw(w, h, ...how, -1);
   gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   return seenThrough.tex;
 }
@@ -258,10 +251,10 @@ function tick(now) {
   for (const s of list) {
     if (left <= 0) break;
     if (!s.canvas.isConnected || !s.w || s.failed) { waiting.delete(s); continue; }
-    if (!ready(program(s.finish)) || (falls(s) && !ready(program("leaves")) && !program("leaves").failed)) continue;
-    const room = roomOf(s, now), alive = (s.look.alive || s.look.light || room || (falls(s) && !opening(s))) && (s === living || s.left > 0 || s.force > 0);
+    if (!ready(program(s.finish))) continue;
+    const room = roomOf(s, now), alive = (s.look.alive || s.look.light || room) && (s === living || s.left > 0 || s.force > 0);
     if (s.finish === "plain" && !alive) { waiting.delete(s); continue; }
-    if (alive && s.at && now - s.at < (s !== living ? pace(s) : resting(s, room) ? IDLE : 0)) { s.passed = (s.passed || 0) + dt; continue; }
+    if (alive && s.at && now - s.at < (s !== living ? PACE : resting(s, room) ? IDLE : 0)) { s.passed = (s.passed || 0) + dt; continue; }
     let look = null;
     if ((s.finish !== BARE || alive) && !(room && s.finish === "plain")) {
       look = lookOf(s);
@@ -274,8 +267,7 @@ function tick(now) {
     }
     waiting.delete(s);
     if (alive) {
-      const passed = s.at ? dt + (s.passed || 0) : 0, on = stir(s, passed);
-      if (falls(s) && !calm.matches) clocks.set(s.look.card, (clocks.get(s.look.card) || 0) + passed / 1000 * s.force);
+      const on = stir(s, s.at ? dt + (s.passed || 0) : 0);
       Object.assign(s, { passed: 0, at: on ? now : 0 });
       if (on) waiting.add(s);
       else if (s.finish === "plain") { s.canvas.width = s.canvas.height = 1; continue; }
@@ -289,12 +281,11 @@ function tick(now) {
   if (waiting.size) wake();
 }
 
-// Auf dem Tisch in doppelter Auflösung malen und verkleinern, sonst flimmern feine Muster. „Jahreszeit“ hat keine, und auf den dichten Bildschirmen der
-// Handys genügt die einfache. Liefert, wie viel gemalt wurde
+// Auf dem Tisch in doppelter Auflösung malen und verkleinern, sonst flimmern feine Muster. Liefert, wie viel gemalt wurde
 function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
-  const finer = s.w <= 170 ? 2 : s.w <= SMALL ? (falls(s) && devicePixelRatio > 2.5 ? 1 : 1.5) : quality, w = Math.round(s.w * finer), h = Math.round(w * ratioOf(s));
+  const finer = s.w <= 170 ? 2 : s.w <= SMALL ? 1.5 : quality, w = Math.round(s.w * finer), h = Math.round(w * ratioOf(s));
   if (board.width < w || board.height < h) Object.assign(board, { width: Math.max(w, board.width), height: Math.max(h, board.height) });
-  const { p, at } = program(s.finish), seed = seedOf(s.look.card);
+  const { p, at } = program(s.finish);
   const force = look || room ? s.force * s.force * (3 - 2 * s.force) : 0, pad = padOf(s), leaps = room && s.look.leap;
   let art = look?.art;
   if (room) {
@@ -302,7 +293,7 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
     room.since ||= t;
     const how = [...s.turn.map((a) => a * force), ...(calm.matches ? [0, 0] : [t - room.since, force])];
     if (leaps) art = room.draw(w, h, ...how.slice(0, 2), t - room.since, force);
-    else if (look) art = through(room, w, h, how, falls(s) && { month: parseInt(s.look.card, 10), clock: clockOf(s), seed, much: force });
+    else if (look) art = through(room, w, h, how);
     else { gl.viewport(0, board.height - h, w, h); room.draw(w, h, ...how); return copy(s, w, h); }
   }
   gl.viewport(0, board.height - h, w, h);
@@ -311,40 +302,17 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
   gl.uniform2fv(at.pad, pad); gl.uniform2fv(at.held, leaps ? pad : [0, 0]); gl.uniform1f(at.outside, leaps ? force : 0);
   const moves = force > 0 && s.look.alive && pose(s.look.card, t, force * (s.w <= SMALL ? 1.35 : 1)); // klein sähe man es sonst kaum
   gl.uniform1f(at.lamp, s.look.light === "glass" ? force : 0); gl.uniform1f(at.thread, s.look.light === "thread" ? force : 0); gl.uniform1f(at.time, t % 3600); gl.uniform1i(at.opened, +!!room);
-  if (falls(s)) { gl.uniform1i(at.month, parseInt(s.look.card, 10)); gl.uniform1i(at.boxed, +!!s.look.boxed); }
   gl.uniform1i(at.zones, moves ? moves.count : 0); gl.uniform1f(at.flash, moves ? moves.flash : 0);
   if (moves) gl.uniform4fv(at["zone[0]"], moves.zones);
   gl.uniform1i(at.art, 0);
   gl.uniform2f(at.tilt, s.lean[0] + dx, s.lean[1] + dy);
-  gl.uniform1f(at.seed, seed); gl.uniform1f(at.px, (1 + 2 * pad[0]) / w);
+  gl.uniform1f(at.seed, seedOf(s.look.card)); gl.uniform1f(at.px, (1 + 2 * pad[0]) / w);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  if (falls(s)) leaves(s, w, h, seed, [s.lean[0] + dx, s.lean[1] + dy], room && !leaps ? 1 - force : 1, leaps ? pad : [0, 0], eyeAt(...s.turn.map((a) => a * (room ? force : +!opening(s)))));
   if (s.w <= SMALL && !force) {
     seeds.delete(key(s)); seeds.set(key(s), s.canvas);
     if (seeds.size > 100) seeds.delete(seeds.keys().next().value);
   }
   return copy(s, w, h);
-}
-// Veredelung „Jahreszeit“: Blüten, Laub oder Schnee über die Karte malen, die schon daliegt. front: wie viel davon, den Rest hat der Raum
-function leaves(s, w, h, seed, tilt, front, held, eye) {
-  const prog = program("leaves"), month = parseInt(s.look.card, 10), glows = month === 6 || month === 8, { boxed } = s.look;
-  if (!front || !ready(prog)) return;
-  const { p, at } = prog, { rim = 0, left = 0, top = 0, gold = false } = boxed || {}, own = s.look.leap, [left0, top0] = padOf(s), wide = w / (1 + 2 * left0), high = h / (1 + 2 * top0);
-  gl.viewport(left0 * wide, board.height - h + top0 * high, wide, high); // nur auf der Karte, auch wenn etwas aus ihr herausragt
-  gl.useProgram(p); // das Kartenbild ist noch gebunden
-  gl.uniform1i(at.art, 0); gl.uniform1i(at.month, month); gl.uniform1f(at.clock, clockOf(s)); gl.uniform1f(at.seed, seed); gl.uniform1f(at.px, 1 / wide); gl.uniform2fv(at.tilt, tilt); gl.uniform2fv(at.held, held);
-  gl.uniform1i(at.boxed, +!!boxed); gl.uniform1f(at.edge, rim); gl.uniform3f(at.pane, left, top, +gold); gl.uniform1f(at.front, front); gl.uniform3fv(at.eye, eye);
-  gl.enable(gl.BLEND);
-  for (const { kind, which, grid } of sheets(month, !!boxed)) {
-    // Schatten dunkeln ab, was leuchtet, hellt auf, alles andere verdeckt. Die Karte selbst bleibt überall gleich dicht
-    if (!kind) gl.blendFuncSeparate(gl.ZERO, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE);
-    else if (glows) gl.blendFuncSeparate(own ? gl.DST_ALPHA : gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ZERO, gl.ONE);
-    else if (own) gl.blendFuncSeparate(gl.DST_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE); // ihre runden Ecken bleiben frei
-    else gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.uniform1i(at.kind, kind); gl.uniform1i(at.which, which); gl.uniform2iv(at.grid, grid);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, grid[0] * grid[1]);
-  }
-  gl.disable(gl.BLEND);
 }
 function copy(s, w, h) {
   if (s.canvas.width !== s.w) Object.assign(s.canvas, { width: s.w, height: s.h });
@@ -491,9 +459,8 @@ function setup() {
 }
 function program(finish) {
   if (!context() || programs[finish]) return programs[finish];
-  if (finish === "jahreszeit") program("leaves"); // gehört dazu
-  const p = gl.createProgram(), { vertex, fragment } = finish === "leaves" ? LEAVES : { vertex: VERTEX, fragment: FRAGMENTS[finish] };
-  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+  const p = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENTS[finish]]]) {
     const shader = gl.createShader(type);
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
@@ -517,7 +484,7 @@ function ready(prog) {
     }
     return false;
   }
-  prog.at = Object.fromEntries(["art", "tilt", "seed", "edge", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened", "month", "clock", "boxed", "pane", "front", "eye", "kind", "which", "grid", "pad", "held", "outside"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
+  prog.at = Object.fromEntries(["art", "tilt", "seed", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened", "pad", "held", "outside"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
   return true;
 }
 function texture(fill) {

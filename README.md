@@ -58,8 +58,8 @@ blossoms swing when you tilt the card. In Wool everything is knitted, crocheted 
 eyes, the ribbons are scarves, and the moon is a ball of yarn. Crayon looks as if a child had drawn it, with rosy cheeks, a rainbow and a
 sleeping moon. Watercolour shows a single large subject on white paper, painted with plenty of water. In Panorama, One Line, Poster, Mist
 and Rinpa, the four cards of a month form one picture when you lay them side by side. In the ukiyo-e deck, every card is a detail from a
-real Japanese woodblock print. And cards you have played often enough can be given one of five finishes: pearl sheen, gold dust, cracked
-ice, gold lacquer and, the rarest of them, the season of the card, with cherry blossoms falling in March and maple leaves in October.
+real Japanese woodblock print. And cards you have played often enough can be given one of four finishes: pearl sheen, gold dust, cracked ice
+and, the rarest of them, gold lacquer.
 
 - **46 card designs:** classic, ukiyo-e, origami, Bauhaus, manga, neon, pixel art and more
 - **Backgrounds, card sleeves, profile pictures and accessories:** all for coins you earn by playing. Nothing costs real money. Some backgrounds move ever so slightly on the home page: Clouds drift by, lanterns sway and koi fan their fins

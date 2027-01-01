@@ -76,40 +76,23 @@ class Veredelung(Browser):
         self.assertLess(sum(abs(a - b) > 6 for a, b in zip(*looks)), len(looks[0]) * .01)
 
     def test_alte_staende(self):
-        """Wer Goldrand, Milchstraße oder Kintsugi hatte, hat jetzt die Veredelung mit derselben Schwelle und ihren Erfolg, und wird damit nicht begrüßt wie mit etwas Neuem"""
+        """Wer Goldrand, Milchstraße oder Kintsugi hatte, hat jetzt die Veredelung mit derselben Schwelle, wer „Jahreszeit“ hatte, die höchste, samt ihrem Erfolg, und wird damit nicht begrüßt wie mit etwas Neuem"""
         page = self.world.device("Alt", **SMALL)
         page.evaluate("""async () => {
-          const { DECK } = await import("./js/cards.js"), [a, b, c] = DECK.map((card) => card.id), old = JSON.parse(localStorage.getItem("hanafuda") || "{}");
-          localStorage.setItem("hanafuda", JSON.stringify({ ...old, rev: 2, plays: { [a]: 100, [b]: 500, [c]: 1000 }, finish: { [a]: "gold", [b]: "holo", [c]: "kintsugi" }, marks: { done: ["gold", "holo", "kintsugi"], finished: [a, b, c] } }));
+          const { DECK } = await import("./js/cards.js"), [a, b, c, d] = DECK.map((card) => card.id), old = JSON.parse(localStorage.getItem("hanafuda") || "{}");
+          localStorage.setItem("hanafuda", JSON.stringify({ ...old, rev: 2, plays: { [a]: 100, [b]: 500, [c]: 1000, [d]: 2000 }, finish: { [a]: "gold", [b]: "holo", [c]: "kintsugi", [d]: "jahreszeit" }, marks: { done: ["gold", "holo", "kintsugi", "jahreszeit"], finished: [a, b, c, d] } }));
         }""")
         page.reload()
         ready(page)
         have = page.evaluate("""async () => {
           await import("./js/app.js");
           const { DECK } = await import("./js/cards.js"), { finishOf } = await import("./js/designs.js"), { earned } = await import("./js/achievements.js");
-          return [DECK.slice(0, 3).map(finishOf), earned().map((e) => e.id)];
+          return [DECK.slice(0, 4).map(finishOf), earned().map((e) => e.id)];
         }""")
-        self.assertEqual(have[0], ["perlglanz", "eissplitter", "goldlack"])
+        self.assertEqual(have[0], ["perlglanz", "eissplitter", "goldlack", "goldlack"])
         for finish in have[0]: self.assertIn(finish, have[1])
         page.wait_for_timeout(600)
         self.assertEqual(page.locator(".notice:not([hidden])").count(), 0)
-
-    def test_jahreszeit(self):
-        """Die Blüten fallen in der Großansicht, mit „Bewegung reduzieren“ stehen sie still"""
-        for calm in ("no-preference", "reduce"):
-            page = self.world.device(calm, reduced_motion=calm, **SMALL)
-            run(page, "const { DECK } = await import('./js/cards.js'), { id } = DECK.find((c) => c.month === 2); store.set('plays', { [id]: 2000 }); store.set('finish', { [id]: 'jahreszeit' })")
-            page.click("#collectionBtn")
-            page.wait_for_timeout(600)
-            page.locator(".mini").nth(8).click()
-            until(page, "() => document.querySelector('.near canvas.foil-jahreszeit')?.width > 150", seconds=30)
-            page.evaluate("async () => { const { painted } = await import('./js/foil.js'), near = document.querySelector('.near'); await Promise.all(near.getAnimations({ subtree: true }).map((a) => a.finished)); await painted(near, 20000); }")
-            page.evaluate(f"() => {{ window.look = {LOOK}; window.before = look(); }}")
-            moved = "() => look().filter((v, i) => Math.abs(v - before[i]) > 40).length > before.length * .01"
-            if calm == "no-preference": until(page, moved, seconds=30)
-            else:
-                page.wait_for_timeout(1500)
-                self.assertFalse(page.evaluate(moved))
 
     def test_hand_auf_der_startseite(self):
         """Ändert man die Veredelung einer Handkarte, bleibt die Hand liegen: Keine Karte sinkt weg oder verschwindet, und die eine sieht gleich anders aus"""
