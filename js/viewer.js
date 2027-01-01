@@ -1376,6 +1376,7 @@ export function setupViewer(onLook) {
     hush();
     unsway?.();
     unsway = null;
+    warmUp([]);
     putBack(); // falls der Browser die Ansicht ohne close() geschlossen hat, etwa beim zweiten „Zurück“ kurz nacheinander
     view.stop?.();
     view.runs?.forEach((r) => r.cancel()); // sonst bliebe alles unsichtbar

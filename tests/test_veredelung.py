@@ -55,6 +55,25 @@ class Veredelung(Browser):
         done = run(page, "return store.get('marks').done")
         for finish in ("perlglanz", "goldstaub", "eissplitter"): self.assertIn(finish, done)
 
+    def test_vorbereiten(self):
+        """Die Shader der Veredelungen, die man wählen könnte, kommen erst an die Reihe, wenn die Karte ruhig daliegt: Sonst stockte eine, die sich bewegt, jedes Mal"""
+        for design, still in (("mantia", True), ("animiert", False)):
+            with self.subTest(design=design):
+                page = self.world.device(design, **SMALL)
+                run(page, "const { DECK } = await import('./js/cards.js'); store.set('owned', ['design:' + given]); store.set('design', given); store.set('plays', { [DECK[0].id]: 5000 })", design)
+                page.add_init_script("window.ice = 0; { const P = WebGL2RenderingContext.prototype, f = P.shaderSource; P.shaderSource = function (s, text) { if (text.includes('vec4 crack(')) window.ice++; return f.call(this, s, text); }; }")
+                page.reload()
+                ready(page)
+                page.click("#collectionBtn")
+                page.wait_for_timeout(600)
+                page.locator(".mini").first.click()
+                page.wait_for_selector("#viewerFinish .more")
+                self.assertEqual(page.evaluate("ice"), 0) # noch fliegt sie
+                if still: until(page, "() => ice === 1", seconds=30)
+                else:
+                    page.wait_for_timeout(3500)
+                    self.assertEqual(page.evaluate("ice"), 0)
+
     def test_grosse_bilder(self):
         """Große Kartenbilder entpackt ein Worker, sonst hinge das Blättern bei jeder Karte. Geht er nicht, geht es wie früher, und beides sieht gleich aus"""
         looks = []

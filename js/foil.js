@@ -28,6 +28,7 @@ const EASE = 800; // ms, bis eine Bewegung voll da ist oder wieder ruht
 const REST = [.10, -.08]; // So liegt eine Karte, die niemand neigt
 const BARE = "goldstaub"; // liegt nur auf Teilen der Karte und braucht ihr Bild nicht
 const STAY = 250; // ms, bis sich ein Raum öffnet: Wer blättert, braucht ihn nicht
+const WARM = 1500; // ms, bis die übrigen Veredelungen an die Reihe kommen, s. warmUp()
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), touch = matchMedia("(pointer: coarse)");
 
 // Leinwand → { canvas, finish, look, w, h, lean, drawn }; im animierten Design dazu force: wie stark es sich gerade bewegt (0 bis
@@ -41,8 +42,19 @@ let stuck = 0, flat = false; // so oft hintereinander stand mit offenem Raum die
 
 export const canFoil = () => !!context();
 
-// Übersetzt schon die Shader dieser Veredelungen, das dauert bis zu einer Sekunde. Für Ansichten, in denen man sie wählt
-export function warmUp(finishes) { finishes.forEach(program); }
+// Übersetzt schon die Shader dieser Veredelungen, für Ansichten, in denen man sie wählt; [] hört damit auf. Jeder hält die Grafikkarte bis zu einer Viertelsekunde auf, und so lange stünde
+// eine Karte, die sich bewegt. Darum erst, wenn die Karte angekommen ist und ruhig daliegt, und einen nach dem anderen. Wählt man eine Veredelung vorher, kommt ihrer gleich an die Reihe
+let cold = [], warming = 0;
+export function warmUp(finishes) {
+  cold = [...finishes];
+  clearTimeout(warming);
+  if (cold.length) warming = setTimeout(heat, WARM);
+}
+function heat() {
+  cold = cold.filter((finish) => !programs[finish]);
+  if (!living && cold.length) program(cold.shift());
+  if (cold.length) warming = setTimeout(heat, living ? WARM : 250);
+}
 
 // Leinwand für eine Karte. look: { id, card, src, big, alive, light, room, leap }. Gleiche id heißt gleiches Bild, das
 // teilen sich alle · card: ihre Karte · src, big: Bilddatei klein und groß; Schriftdecks haben keine, dann malt write() die
