@@ -267,7 +267,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   das Bild jeder Karte und wie es gemacht ist (jeder Faden einzeln gezogen, jede Scheibe in Blei gefasst) stehen im Skript selbst. Zur Probe nur einzelne Karten oder Monate: `python tools/kartendesigns/stickerei.py ORDNER 01 05-tane`
   Porzellan kennt nur Kobaltblau, Eisenrot, Gold und das Weiß des Scherbens, alles andere ist verdünnt
   Tusche kommt mit wenigen Strichen aus Schwarz, Zinnober und etwas Indigo aus. Der Kranich dort ist nur eine Linie, durch ihn scheint die Sonne: So will es Stephan, nie wieder weiß ausmalen. Alle anderen
-  Figuren sind genauso gemacht (`pinsel()` in `tusche.py`): freie, offene Züge, das Papier ist der Körper. Geschlossene Umrisse mit Grau darin sehen nach Comic aus, nicht nach Tusche
+  Figuren sind genauso gemacht (`pinsel()` in `tusche.py`): freie, offene Züge, das Papier ist der Körper. Geschlossene Umrisse mit Grau darin sehen nach Comic aus, nicht nach Tusche.
+  Die vier Karten eines Monats sind ein einziges breites Bild (`monat()`), meist hält es ein Ast, ein Ufer oder ein Zaun zusammen. Darin keine einzelnen Striche, die zu nichts gehören. Das Siegel jeder Karte darf nichts Wichtiges verdecken (`SIEGEL`)
   Panorama: Die vier Karten eines Monats ergeben in der Reihenfolge der Sammlung (`REIHE`) eine durchgehende Landschaft; Zufall darf darum nie vom Ausschnitt einer Karte abhängen. Alles ist Papier in vielen Lagen
   mit Schatten (`blatt()`, `lage()`), nie Umrisse oder bunte Verläufe, sonst sieht es nach Clipart aus. Ändert sich etwas, alle vier Karten des Monats nebeneinander ansehen
   Ein Strich, Plakat, Nebel und Rinpa sind ebenfalls eigen (Apache 2.0) und sehr reduziert; auch bei ihnen ergeben die vier Karten eines Monats ein Bild. Gemeinsam haben sie nur das Werkzeug zum Rechnen (`linien.py`), nie Formen: Jedes zeichnet seine
