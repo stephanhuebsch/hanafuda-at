@@ -4,16 +4,15 @@
 // (Browser erlauben nur wenige WebGL-Bereiche). Neu gemalt wird eine Karte nur, wenn sie sich neigt, und je Bild nur so viel,
 // wie BUDGET erlaubt; am längsten überholte zuerst. Bis eine Leinwand gemalt ist, sieht man darunter die schlichte Karte.
 //
-// Im animierten Design (js/alive.js) bewegt sich außerdem das Bild: in der Großansicht immer, auf dem Tisch reihum einige wenige
+// Bei der Stickerei funkeln außerdem die Goldfäden: in der Großansicht immer, auf dem Tisch reihum bei einigen wenigen
 // Karten für ein paar Sekunden, s. choose(). Unveredelt haben sie die Veredelung „plain“; ihre Leinwand ist leer, solange sie ruhen.
-// Beim Buntglas ist es das Licht hinter den Scheiben, nur in der Großansicht, bei der Stickerei das Funkeln der Goldfäden
+// Beim Buntglas ist es das Licht hinter den Scheiben, nur in der Großansicht
 //
 // Hinter den Karten der Designs mit room öffnet sich in der Großansicht ein Raum (js/room.js), sobald man einen Augenblick bei der Karte bleibt.
 // Ungeneigt sieht er genauso aus wie das Kartenbild darunter. Veredelt wird dann, was man in ihm sieht, statt des Bildes
 //
 // Bei den Designs mit leap tritt stattdessen etwas aus der Karte heraus (js/leap.js), auch über ihren Rand. Ihre Leinwand ist in der Großansicht darum ringsum
 // um PAD größer als die Karte (.leaps in style.css). Für alles hier ist es sonst ein Raum wie jeder andere
-import { pose } from "./alive.js";
 import { note } from "./log.js";
 import { FRAGMENTS, PAD, VERTEX } from "./foil-glsl.js";
 
@@ -31,7 +30,7 @@ const STAY = 250; // ms, bis sich ein Raum öffnet: Wer blättert, braucht ihn n
 const WARM = 1500; // ms, bis die übrigen Veredelungen an die Reihe kommen, s. warmUp()
 const calm = matchMedia("(prefers-reduced-motion: reduce)"), touch = matchMedia("(pointer: coarse)");
 
-// Leinwand → { canvas, finish, look, w, h, lean, drawn }; im animierten Design dazu force: wie stark es sich gerade bewegt (0 bis
+// Leinwand → { canvas, finish, look, w, h, lean, drawn }; mit Licht oder Goldfäden dazu force: wie stark man sie gerade sieht (0 bis
 // 1), left: wie lange noch (ms), at: wann zuletzt gemalt; mit Raum dazu room, turn: Neigung in Grad, since: seit wann sie in der Mitte liegt
 const states = new WeakMap();
 const movers = new Set(); // Leinwände auf der Seite, auf denen sich von Zeit zu Zeit etwas bewegt, s. choose()
@@ -60,10 +59,9 @@ function heat() {
   if (open.length) warming = setTimeout(heat, living ? WARM : 250);
 }
 
-// Leinwand für eine Karte. look: { id, card, src, big, alive, light, room, leap }. Gleiche id heißt gleiches Bild, das
+// Leinwand für eine Karte. look: { id, card, src, big, light, room, leap }. Gleiche id heißt gleiches Bild, das
 // teilen sich alle · card: ihre Karte · src, big: Bilddatei klein und groß; Schriftdecks haben keine, dann malt write() die
-// Schrift ab · alive: animiertes Design · light: „glass“ für Buntglas, „thread“ für
-// Goldfäden · room: Ordner mit dem Raum dahinter, leap: id des Designs, aus dem etwas heraustritt, beide nur in der Großansicht
+// Schrift ab · light: „glass“ für Buntglas, „thread“ für Goldfäden · room: Ordner mit dem Raum dahinter, leap: id des Designs, aus dem etwas heraustritt, beide nur in der Großansicht
 export function foil(finish, look) {
   const canvas = document.createElement("canvas");
   canvas.className = `foil foil-${finish}`;
@@ -83,7 +81,7 @@ export function lean(canvas, turnY, turnX, x = view[0] / 2, y = view[1] / 2) {
   if (s.finish !== "plain" && (!s.drawn || off(s) > STEP)) request(s);
 }
 
-// Bei dieser Karte wandert das Licht langsam von selbst, und im animierten Design bewegt sie sich; null: bei keiner
+// Bei dieser Karte wandert das Licht langsam von selbst; null: bei keiner
 export function enliven(canvas) {
   const next = canvas ? states.get(canvas) : null;
   if (living && living !== next && living.force) request(living); // kommt zur Ruhe
@@ -112,8 +110,8 @@ export function copyFoils(from, to) {
 }
 
 // Hält man eine Karte ruhig, wandert nur noch ganz langsam das Licht: Dafür genügt jedes zweite Bild, und das Handy bleibt kühl. Heiß gelaufen,
-// würde es langsamer. Nur wo sich im Bild selbst etwas bewegt (animiertes Design, Räume), braucht es alle
-const resting = (s) => !s.look.alive && !s.look.room && (!s.look.leap || s.force === 1) && s.drawn && off(s) < .0007;
+// würde es langsamer. Nur wo sich im Bild selbst etwas bewegt (Räume), braucht es alle
+const resting = (s) => !s.look.room && (!s.look.leap || s.force === 1) && s.drawn && off(s) < .0007;
 const gradeOf = (s) => (s.look.leap ? "leap" : s.look.room ? "room" : "foil");
 const deep = (s) => s.look.room || s.look.leap;
 const padOf = (s) => (s.look.leap ? [PAD, PAD / RATIO] : [0, 0]);
@@ -129,7 +127,7 @@ document.addEventListener("visibilitychange", () => { if (living && !document.hi
 const sizes = new ResizeObserver((entries) => {
   for (const { target, contentRect: r } of entries) {
     const s = states.get(target), w = Math.min(Math.round(r.width * Math.min(devicePixelRatio, 3)), s.look.leap ? LEAP[+touch.matches] : BIG);
-    if ((s.look.alive || s.look.light === "thread") && r.width) { movers.add(s); choosing ||= setTimeout(choose, 1500); }
+    if (s.look.light === "thread" && r.width) { movers.add(s); choosing ||= setTimeout(choose, 1500); }
     if (!r.width || w === s.w) continue;
     if (s.finish === "plain") { // liegt still: Das Kartenbild darunter genügt
       Object.assign(s, { w, h: Math.round(w * ratioOf(s)), drawn: REST });
@@ -147,12 +145,12 @@ const sizes = new ResizeObserver((entries) => {
   }
 });
 
-// ---- Animiertes Design und Goldfäden: Welche Karte am Tisch bewegt sich als Nächste? Nur eine, die man auch sieht
+// ---- Goldfäden: Welche Karte am Tisch funkelt als Nächste? Nur eine, die man auch sieht
 let choosing = 0, tired = 0, pause = 0; // tired: So oft kam die Grafikkarte dabei nicht nach. Dann bleibt der Tisch eine Minute still
 function choose() {
   for (const s of movers) if (!s.canvas.isConnected) movers.delete(s);
   choosing = movers.size ? setTimeout(choose, 500 + Math.random() * 1300) : 0;
-  if (document.hidden || calm.matches || performance.now() < pause || living?.look.alive || living?.look.light || (living && deep(living)) || !context()) return;
+  if (document.hidden || calm.matches || performance.now() < pause || living?.look.light || (living && deep(living)) || !context()) return;
   const list = [...movers], busy = list.filter((s) => s.left > 0);
   if (busy.length >= AT_ONCE || !list.length) return; // leer: Die Karten sind inzwischen weg
   for (let tries = 0; tries < 8; tries++) {
@@ -248,7 +246,7 @@ function patternOf(s, w, h, pad, now) {
     const { p, at } = program(s.finish);
     gl.viewport(0, 0, w, h);
     gl.useProgram(p);
-    gl.uniform1i(at.mode, 1); gl.uniform1i(at.zones, 0);
+    gl.uniform1i(at.mode, 1);
     gl.uniform2fv(at.pad, pad); gl.uniform1f(at.seed, seedOf(s.look.card)); gl.uniform1f(at.px, (1 + 2 * pad[0]) / w);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.uniform1i(at.mode, 0);
@@ -335,7 +333,7 @@ function tick(now) {
     if (left <= 0) break;
     if (!s.canvas.isConnected || !s.w || s.failed) { waiting.delete(s); continue; }
     if (!ready(program(s.finish))) continue;
-    const room = roomOf(s, now), alive = (s.look.alive || s.look.light || room) && (s === living || s.left > 0 || s.force > 0);
+    const room = roomOf(s, now), alive = (s.look.light || room) && (s === living || s.left > 0 || s.force > 0);
     if (s.finish === "plain" && !alive) { waiting.delete(s); continue; }
     const last = alive ? s.at : s === living && s.drawn ? s.last : 0;
     if (last && now - last < (s !== living ? PACE : resting(s) ? IDLE : 0)) { s.passed = (s.passed || 0) + dt; continue; }
@@ -390,10 +388,7 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
   }
   if (art) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, art); }
   gl.uniform2fv(at.pad, pad); gl.uniform2fv(at.held, leaps ? pad : [0, 0]); gl.uniform1f(at.outside, leaps ? force : 0);
-  const moves = force > 0 && s.look.alive && pose(s.look.card, t, force * (s.w <= SMALL ? 1.35 : 1)); // klein sähe man es sonst kaum
   gl.uniform1f(at.lamp, s.look.light === "glass" ? force : 0); gl.uniform1f(at.thread, s.look.light === "thread" ? force : 0); gl.uniform1f(at.time, t % 3600); gl.uniform1i(at.opened, +!!room);
-  gl.uniform1i(at.zones, moves ? moves.count : 0); gl.uniform1f(at.flash, moves ? moves.flash : 0);
-  if (moves) gl.uniform4fv(at["zone[0]"], moves.zones);
   gl.uniform1i(at.art, 0);
   gl.uniform2f(at.tilt, s.lean[0] + dx, s.lean[1] + dy);
   gl.uniform1f(at.seed, seedOf(s.look.card)); gl.uniform1f(at.px, (1 + 2 * pad[0]) / w);
@@ -575,7 +570,7 @@ function ready(prog) {
     }
     return false;
   }
-  prog.at = Object.fromEntries(["art", "tilt", "seed", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened", "pad", "held", "outside", "mode", "first", "second", "low"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
+  prog.at = Object.fromEntries(["art", "tilt", "seed", "px", "lamp", "thread", "time", "opened", "pad", "held", "outside", "mode", "first", "second", "low"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
   return true;
 }
 function texture(fill) {

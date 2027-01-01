@@ -1,5 +1,5 @@
-// Was sich in einem Hintergrund leicht bewegt: Flossen, Laternen, Zweige. Gezeichnet wird dafür nichts, ein Shader verbiegt das fertige Bild an diesen Stellen, wie beim
-// animierten Kartendesign (js/alive.js). Wann es sich bewegt, sagt js/breeze.js. Welche Stellen es sind, weiß die Zeichnung selbst (S.moves in js/prints.js), alles in CSS-Pixeln:
+// Was sich in einem Hintergrund leicht bewegt: Flossen, Laternen, Zweige. Gezeichnet wird dafür nichts, ein Shader verbiegt das fertige Bild an diesen Stellen.
+// Wann es sich bewegt, sagt js/breeze.js. Welche Stellen es sind, weiß die Zeichnung selbst (S.moves in js/prints.js), alles in CSS-Pixeln:
 //   { a, b, wide, far }                                   biegt sich von der Wurzel a zur Spitze b, die um far nach der Seite ausschlägt; wide: so weit links und rechts macht es mit
 //   { at: [x, y, rx, ry], pivot, turn, lift, core }       eine Ellipse dreht sich um pivot, turn im Bogenmaß, und schwebt um lift auf und ab; innerhalb von core ganz, zum Rand hin immer weniger
 //   dazu T: Dauer in Sekunden, f: Versatz, damit nicht alles im Takt geht

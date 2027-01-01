@@ -57,16 +57,16 @@ const CHECKS = {
 const valid = (key, value) => !CHECKS[key] || CHECKS[key](value);
 
 // Kartendesigns, die es nicht mehr gibt, und welches dafür gilt, auch in geteilten Decks (js/deck-share.js). „Nachtgarten“ hatte bis Version 119 dieselben
-// Bilder wie „Lack“, „Schiefer“ und „Nachtblau“ waren bis Version 294 weitere dunkle Fassungen neben „Tiefschwarz“. Wer das andere schon hatte, bekommt den
-// Preis zurück. Käufe und Siege in marks bleiben, sonst ginge ein Erfolg verloren
-const GONE = { nachtgarten: "lack", schiefer: "schwarz", nachtblau: "schwarz" }, PAID = 200;
+// Bilder wie „Lack“, „Schiefer“ und „Nachtblau“ waren bis Version 294 weitere dunkle Fassungen neben „Tiefschwarz“, „Animiert“ bis
+// Version 415 „Klassisch“ in Bewegung. Wer das andere schon hatte, bekommt den Preis zurück, bei „Klassisch“ also alle: Das hat jeder von Anfang an. Käufe und Siege in marks bleiben, sonst ginge ein Erfolg verloren
+const GONE = { nachtgarten: "lack", schiefer: "schwarz", nachtblau: "schwarz", animiert: "mantia" }, FREE = "design:mantia", PAID = 200;
 export const designNow = (id) => (Object.hasOwn(GONE, id) ? GONE[id] : id);
 function withoutGone(saved) {
   if (saved.design) saved.design = designNow(saved.design);
   if (saved.decks) saved.decks = saved.decks.map((d) => ({ ...d, cards: Object.fromEntries(Object.entries(d.cards).map(([card, id]) => [card, designNow(id)])) }));
   if (!saved.owned) return;
   const before = [...new Set(saved.owned)], kept = Object.fromEntries(Object.entries(GONE).map(([id, now]) => [`design:${id}`, `design:${now}`]));
-  saved.owned = [...new Set(before.map((item) => kept[item] ?? item))];
+  saved.owned = [...new Set(before.map((item) => kept[item] ?? item))].filter((item) => item !== FREE || before.includes(FREE));
   if (before.length > saved.owned.length) saved.coins = (saved.coins || 0) + (before.length - saved.owned.length) * PAID;
 }
 

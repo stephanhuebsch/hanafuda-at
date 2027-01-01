@@ -629,7 +629,7 @@ function markStory() {
   $("viewerMore").setAttribute("aria-expanded", String(reading()));
 }
 
-// Für die Erfolge: gelesene Geschichten, und Tiere, die sich im animierten Design bewegt haben
+// Für die Erfolge: gelesene Geschichten und die Tiere, die man groß gesehen hat. Bis Version 415 zählten sie nur im Design „Animiert“, darum heißt die Liste alive
 // Beim schnellen Durchblättern zählt nichts
 const SEEN = 1200; // Millisekunden
 let seeing = 0;
@@ -640,7 +640,7 @@ function markSeen() {
 }
 function sawCard(card) {
   if (reading()) store.mark("stories", storyId(card));
-  if (card.type === "tane" && designOf(card)?.alive && !calm.matches) store.mark("alive", card.id);
+  if (card.type === "tane") store.mark("alive", card.id);
 }
 
 function showStory(card) {

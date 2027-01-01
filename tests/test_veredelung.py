@@ -110,7 +110,7 @@ class Veredelung(Browser):
 
     def test_vorbereiten(self):
         """Die Shader der Veredelungen, die man wählen könnte, kommen erst an die Reihe, wenn die Karte ruhig daliegt: Sonst stockte eine, die sich bewegt, jedes Mal"""
-        for design, still in (("mantia", True), ("animiert", False)):
+        for design, still in (("mantia", True), ("stickerei", False)):
             with self.subTest(design=design):
                 page = self.world.device(design, **SMALL)
                 run(page, "const { DECK } = await import('./js/cards.js'); store.set('owned', ['design:' + given]); store.set('design', given); store.set('plays', { [DECK[0].id]: 5000 })", design)

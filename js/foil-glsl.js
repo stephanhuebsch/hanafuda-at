@@ -1,6 +1,5 @@
 // Die Veredelungen als Shader (GLSL) für js/foil.js, von Perlglanz bis Goldlack. Hier steht nur, wie sie aussehen.
-// Dazu live(): verbiegt das Kartenbild im animierten Design, und lit(): Licht hinter den Scheiben von „Buntglas“,
-// Funkeln auf den Goldfäden von „Stickerei“. Alles drei geht mit und ohne Veredelung.
+// Dazu lit(): Licht hinter den Scheiben von „Buntglas“, Funkeln auf den Goldfäden von „Stickerei“. Beides geht mit und ohne Veredelung.
 //
 // Jede Veredelung hat zwei Teile. pattern(): wo Flocken, Splitter und Falten liegen. Das ist viel Arbeit und ändert sich nie, darum legt js/foil.js es für die große Karte einmal in zwei Bilder
 // ab. design(): das Licht darauf, in jedem Bild neu. Was pattern() weitergibt, steht gepackt in A und B, immer: So sieht die Karte auf beiden Wegen gleich aus.
@@ -30,14 +29,10 @@ uniform bool opened;         // das Bild zeigt den Raum hinter der Karte (js/roo
 uniform vec2 pad, held;     // so weit reicht das, was gemalt wird, und das Bild art über die Karte hinaus
 uniform float outside;      // wie viel man davon neben der Karte sieht, 0 bis 1
 uniform float px;           // Größe eines Bildpunkts
-uniform vec4 zone[64];      // Bewegungen im animierten Design, je vier Vektoren, s. pose() in js/alive.js
-uniform int zones;          // wie viele
-uniform float flash;        // Blitz
 uniform float lamp;         // Buntglas: wie stark man das Licht dahinter sieht, 0 bis 1
 uniform float thread;       // Stickerei: wie stark die Goldfäden funkeln, 0 bis 1
 uniform float time;         // Sekunden
 const float TALL = 1.63867, PI = 3.14159265;
-vec2 src;                   // diese Stelle im Kartenbild, s. live()
 vec2 p; vec3 V, L, H;       // Stelle auf der Karte; Richtung zum Auge, zur Lampe, dazwischen
 
 float hash(vec2 q) { q = fract(q * vec2(123.34, 456.21)); q += dot(q, q + 45.32); return fract(q.x * q.y); }
@@ -51,37 +46,8 @@ float unpack(vec2 b) { b = floor(b * 255. + .5); return (b.x * 256. + b.y) / 655
 vec2 onArt(vec2 at) { return (at + held) / (1. + 2. * held); }
 float inCard(vec2 at) { vec2 q = abs(vec2(at.x - .5, (at.y - .5) * TALL)) - vec2(.45, TALL * .5 - .05); float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .05; return clamp(.5 - d / fwidth(d), 0., 1.); }
 
-// Welche Stelle des Bildes hier zu sehen ist: macht die Bewegungen rückwärts, die äußerste zuerst. Am Rahmen steht alles still
-vec2 live(vec2 at) {
-  if (zones == 0) return at;
-  vec2 c = vec2(at.x, at.y * TALL), from = c, k = min(c, vec2(1., TALL) - c); float free = smoothstep(.052, .16, min(k.x, k.y));
-  if (free <= 0.) return at;
-  for (int i = 0; i < zones; i++) {
-    vec4 a = zone[i * 4], b = zone[i * 4 + 1], m = zone[i * 4 + 2], n = zone[i * 4 + 3];
-    if (b.w == 1.) {                                              // biegen
-      vec2 way = a.zw - a.xy; float l = length(way); way /= l; vec2 d = c - a.xy, side = vec2(-way.y, way.x);
-      float s = dot(d, way) / l, w = abs(dot(d, side)) / b.x; if (s <= 0. || w >= 1.) continue;
-      s = s < 1. ? s * s * (1.6 - .6 * s) : 1. - smoothstep(.1, 1., (s - 1.) * l / (b.x * 1.8)); // hinter der Spitze klingt es weich aus, sonst knickt sie
-      c -= side * m.x * s * (1. - smoothstep(.32, 1., w));
-    } else {
-      vec2 d = c - a.xy, e = b.w == 0. ? vec2(b.x * d.x + b.y * d.y, -b.y * d.x + b.x * d.y) : d; float r = length(e / a.zw); if (r >= 1.) continue;
-      if (b.w == 3.) {                                            // zudrücken: innen gestaucht, dafür außen gedehnt, so reißt nichts
-        vec2 u = d / a.zw; float s = mix(n.w, 1., smoothstep(.5, 1., r)), y = abs(u.y), k = .6;
-        c.y = a.y + sign(u.y) * a.w * (y < k * s ? y / s : k + (y - k * s) * (1. - k) / (1. - k * s)); continue;
-      }
-      float force = 1. - smoothstep(b.z, 1., r);
-      if (b.w == 2.) { c -= m.xy * sin(dot(d, b.xy) - m.z) * force; continue; } // Wellen
-      vec2 q = c - m.xy - n.xy; float s = sin(m.z), o = cos(m.z); // drehen, wachsen, verschieben
-      q = vec2(o * q.x + s * q.y, -s * q.x + o * q.y); q = vec2(b.x * q.x + b.y * q.y, -b.y * q.x + b.x * q.y) / n.zw;
-      c = mix(c, m.xy + vec2(b.x * q.x - b.y * q.y, b.y * q.x + b.x * q.y), force);
-    }
-  }
-  c = clamp(mix(from, c, free), min(from, vec2(.059)), max(from, vec2(.941, TALL - .059))); // nichts vom Rahmen hereinziehen
-  return vec2(c.x, c.y / TALL);
-}
 vec3 picture(vec2 at) {
-  vec4 k = texture(art, onArt(at)); vec3 c = held.x > 0. ? k.rgb / max(k.a, .004) : k.rgb;
-  return flash > 0. ? mix(c, vec3(1., .95, .62), flash * .8 * smoothstep(.25, .6, c.r - c.b)) : c;
+  vec4 k = texture(art, onArt(at)); return held.x > 0. ? k.rgb / max(k.a, .004) : k.rgb;
 }
 
 // Buntglas: Hinter dem Fenster steht die Sonne, davor bewegt sich Laub. Beim Neigen bleibt sie, wo sie ist, und scheint durch andere
@@ -159,8 +125,7 @@ vec3 lit(vec3 c, vec2 at) { return lamp > 0. ? window(c, at) : thread > 0. ? thr
 const PLACE = `
   p = vec2(uv.x, uv.y * TALL);
   vec3 q = vec3(p - vec2(.5, TALL * .5), 0.);
-  V = normalize(toCard(vec3(0, 0, ${EYE})) - q); L = normalize(toCard(vec3(-.9, -1.7, 2.3)) - q); H = normalize(L + V);
-  src = live(uv);`;
+  V = normalize(toCard(vec3(0, 0, ${EYE})) - q); L = normalize(toCard(vec3(-.9, -1.7, 2.3)) - q); H = normalize(L + V);`;
 // Woher das Muster kommt. WHOLE rechnet es selbst, und mit mode 1 legt es nur das ab; READY holt das fertige
 const WHOLE = { top: "layout(location = 1) out vec4 rest; uniform int mode;", how: "pattern(); if (mode == 1) { result = A; rest = B; return; }" };
 const READY = { top: "uniform highp sampler2D first, second; uniform float low;", how: "ivec2 dot_ = ivec2(gl_FragCoord.xy - vec2(0., low)); A = texelFetch(first, dot_, 0); B = texelFetch(second, dot_, 0);" }; // low: So weit unten beginnt, was gemalt wird
@@ -169,9 +134,9 @@ ${top}
 void main() {${PLACE}
   ${how}
   vec4 c = design();
-  if (zones > 0 || opened || lamp + thread > 0.) c = vec4(mix(lit(picture(src), src), c.rgb, c.a), 1.); // sonst sähe man zwischen dem Goldstaub das unbewegte Bild
+  if (opened || lamp + thread > 0.) c = vec4(mix(lit(picture(uv), uv), c.rgb, c.a), 1.); // sonst sähe man zwischen dem Goldstaub das Bild ohne Licht
   c.rgb = clamp(c.rgb, 0., 1.);
-  if (held.x > 0.) { float a = texture(art, onArt(src)).a; c.rgb = mix(picture(src), c.rgb, smoothstep(.5, .9, a)); c.a *= a; } // Schatten neben der Karte bleiben Schatten
+  if (held.x > 0.) { float a = texture(art, onArt(uv)).a; c.rgb = mix(picture(uv), c.rgb, smoothstep(.5, .9, a)); c.a *= a; } // Schatten neben der Karte bleiben Schatten
   if (pad.x > 0.) c.a *= mix(outside, 1., inCard(uv));
   result = vec4(c.rgb * c.a, c.a);
 }`;
@@ -180,7 +145,7 @@ const GLOSS = "vec3 gloss(vec3 c) { return mix(c, vec3(1), .10 * pow(max(dot(ref
 
 // Die Folien liegen unter der Farbe und kennen nur sie. Was Motiv und was Hintergrund ist, müssen sie nicht wissen, darum passen sie auf jedes Design
 const UNDER = `${GLOSS}
-vec3 art_() { return lit(picture(src), src); }
+vec3 art_() { return lit(picture(uv), uv); }
 float lum(vec3 c) { return dot(c, vec3(.30, .59, .11)); }
 vec3 pastel(float u) { return .5 + .5 * cos(2. * PI * (u + vec3(0., .33, .67))); }
 `;
@@ -281,7 +246,7 @@ vec4 design() {
   vec3 c = art_(); float hi = max(c.r, max(c.g, c.b)), lo = min(c.r, min(c.g, c.b)), sat = (hi - lo) / max(hi, .2), l = lum(c);
   float warm = c.r >= c.g && c.g >= c.b ? smoothstep(.40, .62, (c.g - c.b) / max(c.r - c.b, .02)) : 0., yellow = warm * smoothstep(.62, .74, (c.g - c.b) / max(c.r - c.b, .02)); // gelbliches Papier ist auch blass, blasses Rosa oder Violett nicht
   float email = mix(smoothstep(.10, .24, sat), smoothstep(.46, .66, sat), warm) * smoothstep(.10, .25, hi) * (1. - yellow), leaf = smoothstep(.34, .66, hi) * (1. - email);
-  vec2 g = slope(src, max(.0026, px * 1.2), 0.) * .9 + slope(src, .008, 2.5) * .7;
+  vec2 g = slope(uv, max(.0026, px * 1.2), 0.) * .9 + slope(uv, .008, 2.5) * .7;
   vec3 n = normalize(vec3(vec2(unpack(A.xy), unpack(A.zw)) + g, 1.)); vec3 metal = gold(n);
   metal = mix(metal, vec3(.86, .60, .20) * (.62 + .45 * room(n)), .52) * (.52 + .54 * l) * (1. - .13 * B.z); // ruhiger als eine polierte Leiste
   vec3 up = normalize(vec3(g * .7 + (B.xy - .5) * .10, 1.)); float r = room(up);
@@ -291,7 +256,7 @@ vec4 design() {
   return vec4(gloss(c), 1.);
 }`];
 
-// ---- Ohne Veredelung: nur das bewegte Bild, s. js/alive.js, das Licht im Buntglas oder das Funkeln der Stickerei
+// ---- Ohne Veredelung: nur das Licht im Buntglas oder das Funkeln der Stickerei
 const PLAIN = ["void pattern() { A = B = vec4(0); }", "vec4 design() { return vec4(0); }"];
 
 // Je Veredelung zwei Shader: <id> rechnet alles, <id>+ nur das Licht auf dem fertigen Muster

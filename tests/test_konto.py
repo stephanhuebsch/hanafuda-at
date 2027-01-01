@@ -64,7 +64,7 @@ class Konto(Browser):
         a.wait_for_selector("#accountIn:not([hidden])")
         account(b); sign(b, 0, "Yanagi")
         b.wait_for_selector("#accountIn:not([hidden])")
-        old = dict(rev=2, coins=100, owned=["design:schiefer", "design:nachtblau"])
+        old = dict(rev=2, coins=100, owned=["design:schiefer", "design:nachtblau", "design:animiert"])
         for page, won in ((a, 0), (b, 10)): # der Stand vor dem Update, auch der gemeinsame; am Rechner kamen danach noch zehn Münzen dazu
             page.context.set_offline(True)
             page.evaluate("""([old, won]) => { const info = JSON.parse(localStorage.getItem("hanafuda-konto")), change = (s, more) => Object.assign(s, old, { coins: old.coins + more }); change(info.base, 0);
@@ -74,9 +74,9 @@ class Konto(Browser):
             page.reload(); ready(page)
             coins_are(page, n)
             until(page, "async () => { const { coins } = JSON.parse(localStorage.getItem('hanafuda-konto')).base; return coins === (await import('./js/store.js')).get('coins'); }") # abgeglichen
-        update(a, 300)
-        update(b, 310)
-        update(a, 310)
+        update(a, 500)
+        update(b, 510)
+        update(a, 510)
         self.assertEqual(run(a, "return store.get('owned')"), ["design:schwarz"])
 
     def pair(self, name, start):

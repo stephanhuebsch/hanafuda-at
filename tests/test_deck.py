@@ -90,6 +90,10 @@ class Deck(Browser):
         self.assertEqual(run(page, "return store.get('coins')"), 430)
         after(owned=["design:nachtblau"], decks=[dict(id="eigen-1", name="Nacht", cards={"01-hikari": "nachtblau", "01-tanzaku": "schiefer", "01-kasu-1": "mantia"})])
         self.assertEqual(run(page, "return store.get('decks')[0].cards"), {"01-hikari": "schwarz", "01-tanzaku": "schwarz", "01-kasu-1": "mantia"})
+        # „Animiert“ zeigte die Bilder von „Klassisch“, und das hat jeder: Der Preis kommt ganz zurück, und auch das nur einmal
+        self.assertEqual(after(design="animiert", owned=["design:animiert", "design:gold"], coins=30), ["mantia", ["design:gold"], 230])
+        page.reload(); ready(page)
+        self.assertEqual(run(page, "return store.get('coins')"), 230)
         # Geteilte Links gelten weiter
         page.goto("about:blank"); page.goto(f"{self.world.url}#deck/Nacht/schiefer.nachtblau.mantia/" + "012" * 16)
         page.wait_for_selector("#duelDialog[open] .deck-spread")
