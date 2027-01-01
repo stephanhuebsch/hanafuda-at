@@ -181,6 +181,9 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   „Wolle“ besteht nur aus Garn, Filz und Knopfaugen: Leiber strickt `knit()` aus einzelnen Maschen (`blob()` für alles Pralle, `vessel()` für Gefäße), Blüten und Blätter sind gehäkelt (`petal()`, `leaf()`), Bäume und Wolken Pompons, der Gedichtstreifen ist ein Schal (`scarf()`).
   Hängt etwas Gestricktes herab (`flow()`), biegt sich der dunkle Stoff unter den Maschen Ecke für Ecke mit.
   Was sonst glatt wäre, bekommt Filz (`soft()`). Maschen nie schmaler als 26, Fäden nie dünner als 7, dann flimmert auch nichts. Wie weit eine Gruppe heraustritt, rechnet `out()`; ein ganzes Tier macht `grow()` größer. Muster auf Schals ohne Kreuz auf Rot, das liest man als Flagge
+- **Flüssig geht vor fein** (`govern()` in `js/foil.js`): Kommt die Grafikkarte bei der großen Karte nicht mit, malt sie nach etwa zehn Bildern gröber, gleich so viel, wie fehlt, und je Art für sich (`grades`: Veredelungen, Räume,
+  was heraustritt). Unter `PLAIN` bekommen auch die Körper nur ein Viertel der Dreiecke (`few`); reicht das Gröbste nicht, bleibt es beim fertigen Bild. Wie schnell das Display ist, misst sie, bevor sich ein Raum öffnet: Im Stromsparmodus
+  zeigt es nur 30 Bilder je Sekunde, das ist kein Grund, gröber zu malen. Im Protokoll steht dann „Großansicht gröber“. Liegt eine veredelte Karte ruhig, genügt jedes zweite Bild (`resting()`)
 - **Funkelnde Goldfäden** (Kartendesign „Stickerei“; `light: "thread"` in `DESIGNS`): Wo Goldfaden liegt, ist das Bild um einen Hauch durchsichtig (`SPUR` in `stickerei.py`), sonst sähe
   die App ihn nicht von gelber Seide unterschieden. `threads()` in `js/foil-glsl.js` lässt genau diese Stellen aufblitzen, in der Großansicht immer, am Tisch reihum bei wenigen Karten
 - **Abgenutzte Karten** (Schalter unter Design): `fray()` in `js/designs.js` gibt jeder Karte einen Umriss und ein halb durchsichtiges Bild mit

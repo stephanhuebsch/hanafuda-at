@@ -235,10 +235,10 @@ export function openLeap(gl, design, card) {
       items.forEach((it) => unload(gl, it));
       if (!--kit.open) drop(gl, kit);
     },
-    // turnX, turnY: Neigung in Grad · force: wie weit es schon heraustritt, 0 (wie das fertige Bild) bis 1
-    draw(w, h, turnX, turnY, force) {
-      const pop = REST + (OUT - REST) * force, wish = [w, h, turnX, turnY, pop].join();
-      if (kit.shown !== leap || seen !== wish) picture = paint(gl, kit, look, items, { w, h, turnX, turnY, pop }); // sonst liegt genau dieses Bild noch da
+    // turnX, turnY: Neigung in Grad · force: wie weit es schon heraustritt, 0 (wie das fertige Bild) bis 1 · rough: mit einem Viertel der Dreiecke, für Geräte, die es sonst nicht schaffen
+    draw(w, h, turnX, turnY, force, rough = false) {
+      const pop = REST + (OUT - REST) * force, wish = [w, h, turnX, turnY, pop, rough].join();
+      if (kit.shown !== leap || seen !== wish) picture = paint(gl, kit, look, items, { w, h, turnX, turnY, pop, rough }); // sonst liegt genau dieses Bild noch da
       kit.shown = leap; seen = wish;
       return picture;
     },
@@ -273,7 +273,7 @@ export function openLeap(gl, design, card) {
 // Fängt die Schatten neben der Karte auf
 const table = () => ({ mesh: grid(1, 1, (u, v) => [u * 2 - 1, v * 2.6 - 1.3, -.17]), kind: "table", cast: false, free: true });
 
-function paint(gl, kit, look, items, { w, h, turnX, turnY, pop }) {
+function paint(gl, kit, look, items, { w, h, turnX, turnY, pop, rough }) {
   const a = turnX * RAD, b = turnY * RAD, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
   const turn = [cb, -sa * sb, -ca * sb, 0, ca, -sa, sb, sa * cb, ca * cb], [ex, ey, ez] = eyeAt(turnX, turnY); // Spalten von Rx · Ry
   const back = (v) => [0, 1, 2].map((i) => turn[i * 3] * v[0] + turn[i * 3 + 1] * v[1] + turn[i * 3 + 2] * v[2]);
@@ -341,7 +341,7 @@ function paint(gl, kit, look, items, { w, h, turnX, turnY, pop }) {
     gl.uniform1i(at.windowed, it.free ? 0 : 1); gl.uniform1f(at.gloss, it.gloss || 0); gl.uniform1f(at.glow, it.glow || 0); gl.uniform1f(at.fade, 1);
     gl.depthMask(!!it.solid);
     if (it.dense) gl.disable(gl.BLEND); else gl.enable(gl.BLEND);
-    show(at, it);
+    show(at, it, rough ? it.mesh.few : null);
   }
   gl.bindVertexArray(null);
   gl.depthMask(true); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);

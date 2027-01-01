@@ -21,7 +21,7 @@ const RATIO = 1.63867;
 const BUDGET = 700000; // Bildpunkte je Bild; eine Karte wird immer gemalt
 const STEP = .012; // Neigung in Bogenmaß, ab der es sich zu malen lohnt
 const SMALL = 400, BIG = 1000; // Breite des Kartenbilds am Tisch und in der Großansicht
-const LEAP = [1440, 1200]; // größte Breite einer Leinwand mit PAD, am Computer und an Geräten mit Touchscreen
+const LEAP = [1440, 1000]; // größte Breite einer Leinwand mit PAD, am Computer und an Geräten mit Touchscreen
 const KEEP = { small: 56, big: 6 }; // so viele bleiben im Speicher der Grafikkarte, s. clean()
 const AT_ONCE = 3, PACE = 30, IDLE = 28; // so viele kleine Karten bewegen sich gleichzeitig, und so viele ms liegen zwischen ihren Bildern; IDLE: s. resting()
 const EASE = 800; // ms, bis eine Bewegung voll da ist oder wieder ruht
@@ -37,7 +37,10 @@ const states = new WeakMap();
 const movers = new Set(); // Leinwände auf der Seite, auf denen sich von Zeit zu Zeit etwas bewegt, s. choose()
 const rooms = new Set(); // Leinwände, hinter denen ein Raum offen ist oder sich gerade öffnet: höchstens zwei
 const waiting = new Set(), seeds = new Map(), looks = new Map();
-let gl, board, frame = 0, living = null, view = [innerWidth, innerHeight], quality = 1, slow = 0, smooth = 26; // smooth: so viele ms darf ein Bild dauern
+let gl, board, frame = 0, living = null, view = [innerWidth, innerHeight];
+// Wie fein die große Karte gemalt wird, je Art für sich: 1 ist ganz fein, COARSE das Gröbste, s. govern()
+const grades = { leap: 1, room: 1, foil: 1 }, COARSE = .42, PLAIN = .7; // unter PLAIN bekommen auch die Körper weniger Dreiecke
+let beat = 17, sure = false, watched = null, slow = 0, pace = 17, steps = [], best = 99; // beat: so viele ms liegen am Display zwischen zwei Bildern, sure: gemessen
 let stuck = 0, flat = false; // so oft hintereinander stand mit offenem Raum die Seite; ob das Gerät zu langsam für Räume ist
 
 export const canFoil = () => !!context();
@@ -106,8 +109,10 @@ export function copyFoils(from, to) {
   from.querySelectorAll("canvas.foil").forEach((c, i) => { if (c.width > 1) copies[i].getContext("2d").drawImage(c, 0, 0); });
 }
 
-// Hält man eine veredelte Karte ruhig, aus der etwas heraustritt, wandert nur noch ganz langsam das Licht: Dafür genügt jedes zweite Bild, und das Handy bleibt kühl. Heiß gelaufen, würde es langsamer
-const resting = (s, room) => s.look.leap && room && s.force === 1 && s.shown?.every((a, i) => Math.abs(a - s.turn[i]) < .04);
+// Hält man eine Karte ruhig, wandert nur noch ganz langsam das Licht: Dafür genügt jedes zweite Bild, und das Handy bleibt kühl. Heiß gelaufen,
+// würde es langsamer. Nur wo sich im Bild selbst etwas bewegt (animiertes Design, Räume), braucht es alle
+const resting = (s) => !s.look.alive && !s.look.room && (!s.look.leap || s.force === 1) && s.drawn && off(s) < .0007;
+const gradeOf = (s) => (s.look.leap ? "leap" : s.look.room ? "room" : "foil");
 const deep = (s) => s.look.room || s.look.leap;
 const padOf = (s) => (s.look.leap ? [PAD, PAD / RATIO] : [0, 0]);
 const ratioOf = (s) => RATIO * (1 + 2 * padOf(s)[1]) / (1 + 2 * padOf(s)[0]);
@@ -237,6 +242,33 @@ function through(room, w, h, how) {
   return seenThrough.tex;
 }
 
+// Kommt die Grafikkarte bei der großen Karte nicht mit, malt sie gröber, und zwar gleich so viel, wie fehlt: Flüssig geht vor fein. took: ms seit dem letzten Bild
+function govern(took) {
+  const kind = gradeOf(living), inside = living.room?.ready, grade = grades[kind];
+  if (watched !== living) { watched = living; slow = stuck = 0; steps = []; best = 99; pace = beat; }
+  if (deep(living) && !inside && !flat) { // noch liegt nur das fertige Bild da, das kostet nichts: So schnell ist also das Display. Im Stromsparmodus sind es oft nur 30 Bilder je Sekunde
+    slow = 0;
+    if (living.finish !== "plain" || [...rooms].some((s) => s !== living)) return; // beim Blättern malt noch die Karte davor
+    steps = [...steps, took].slice(-3);
+    if (steps.length === 3) best = Math.min(best, (steps[0] + steps[1] + steps[2]) / 3);
+    return;
+  }
+  if (best < 60) { beat = Math.min(Math.max(best, 16.7), 34); pace = beat; sure = true; best = 99; }
+  pace += (Math.min(took, 120) - pace) * .2;
+  if (pace < beat * .8) beat = Math.max(pace, 16.7); // das Display kann mehr als gedacht, etwa weil es beim Messen gerade stockte
+  slow = took > beat * 1.5 ? slow + 1 : Math.max(0, slow - .25); // mehr als jedes fünfte Bild fällt aus
+  stuck = inside && took > (grade > .5 ? 200 : 100) ? stuck + 1 : 0;
+  if (stuck > 2) return flatten();
+  if (slow <= 8) return;
+  if (grade > COARSE) {
+    grades[kind] = Math.max(COARSE, grade * Math.min(Math.max(Math.sqrt(beat / pace) * .95, .5), .85));
+    note("Großansicht gröber:", kind, grades[kind].toFixed(2), `${Math.round(pace)} ms`);
+    slow = 0;
+  // Auch grob nicht schneller, aber gleichmäßig, und das Display ist nicht gemessen: Dann zeigt es wohl selbst nur 30 Bilder je Sekunde. Also wieder fein
+  } else if (!sure && pace < 40 && beat < 30) { beat = 33.4; grades[kind] = 1; slow = 0; }
+  else if (inside && slow > 30 && pace > beat * 2.2) flatten();
+}
+
 // ---- Malen
 let then = 0;
 function tick(now) {
@@ -245,14 +277,7 @@ function tick(now) {
   if (living && (!living.canvas.isConnected || (calm.matches && !deep(living)))) { living.force = 0; living = null; }
   if (living) {
     if (!document.hidden) { waiting.add(living); wake(); }
-    // Kommt die Grafikkarte bei der großen Karte nicht mit, malt sie gröber
-    const took = now - then, inside = living.room?.ready;
-    slow = deep(living) && !inside ? 0 : took > smooth ? slow + 1 : Math.max(0, slow - .5); // solange ein Raum lädt, zählt es nicht
-    if (slow > 14 && quality > .5) { quality *= .75; slow = 0; }
-    // Auch grob nicht schneller, aber gleichmäßig: Dann zeigt das Gerät nur 30 Bilder je Sekunde, etwa im Stromsparmodus. Also wieder fein
-    else if (slow > 14 && took < 40 && smooth < 40) { quality = 1; smooth = 40; slow = 0; }
-    stuck = inside && took > (quality > .5 ? 200 : 100) ? stuck + 1 : 0;
-    if (stuck > 2) flatten();
+    govern(now - then);
   }
   if (!living && now - then < 1000) for (const s of waiting) if (s.at) { tired = now - then > 70 ? tired + 1 : Math.max(0, tired - .2); break; }
   if (tired > 25) { tired = 0; pause = now + 60000; }
@@ -266,7 +291,8 @@ function tick(now) {
     if (!ready(program(s.finish))) continue;
     const room = roomOf(s, now), alive = (s.look.alive || s.look.light || room) && (s === living || s.left > 0 || s.force > 0);
     if (s.finish === "plain" && !alive) { waiting.delete(s); continue; }
-    if (alive && s.at && now - s.at < (s !== living ? PACE : resting(s, room) ? IDLE : 0)) { s.passed = (s.passed || 0) + dt; continue; }
+    const last = alive ? s.at : s === living && s.drawn ? s.last : 0;
+    if (last && now - last < (s !== living ? PACE : resting(s) ? IDLE : 0)) { s.passed = (s.passed || 0) + dt; continue; }
     let look = null;
     if ((s.finish !== BARE || alive) && !(room && s.finish === "plain")) {
       look = lookOf(s);
@@ -288,6 +314,7 @@ function tick(now) {
     if (room?.still && s.finish === "plain" && s.force === 1 && s.canvas.width === s.w && s.shown?.every((a, i) => Math.abs(a - s.turn[i]) < .02)) continue; // nichts hat sich gerührt
     const at = s === living && !calm.matches ? [Math.sin(now / 2300) * .11, Math.sin(now / 3100 + 1) * .08] : [0, 0];
     left -= draw(s, look, at, now / 1000, room);
+    s.last = now;
   }
   for (const s of rooms) if (!s.canvas.isConnected || (s !== living && !s.force)) shut(s);
   if (waiting.size) wake();
@@ -295,7 +322,7 @@ function tick(now) {
 
 // Auf dem Tisch in doppelter Auflösung malen und verkleinern, sonst flimmern feine Muster. Liefert, wie viel gemalt wurde
 function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
-  const finer = s.w <= 170 ? 2 : s.w <= SMALL ? 1.5 : quality, w = Math.round(s.w * finer), h = Math.round(w * ratioOf(s));
+  const grade = s.w > SMALL || s === living || rooms.has(s) ? grades[gradeOf(s)] : 1, finer = s.w <= 170 ? 2 : s.w <= SMALL ? 1.5 * grade : grade, w = Math.round(s.w * finer), h = Math.round(w * ratioOf(s));
   if (board.width < w || board.height < h) Object.assign(board, { width: Math.max(w, board.width), height: Math.max(h, board.height) });
   const { p, at } = program(s.finish);
   const force = look || room ? s.force * s.force * (3 - 2 * s.force) : 0, pad = padOf(s), leaps = room && s.look.leap;
@@ -304,7 +331,7 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
     s.shown = s.turn;
     room.since ||= t;
     const how = [...s.turn.map((a) => a * force), ...(calm.matches ? [0, 0] : [t - room.since, force])];
-    if (leaps) art = room.draw(w, h, how[0], how[1], force);
+    if (leaps) art = room.draw(w, h, how[0], how[1], force, grade < PLAIN);
     else if (look) art = through(room, w, h, how);
     else { gl.viewport(0, board.height - h, w, h); room.draw(w, h, ...how); return copy(s, w, h); }
   }

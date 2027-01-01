@@ -192,6 +192,38 @@ class Heraus(Browser):
             pictures.append(page.evaluate(shot))
         self.assertEqual(*pictures)
 
+    def paced(self, cost, beat, pictures):
+        """Neigt eine große Karte an einer erfundenen Grafikkarte hin und her: So viele ms kostet ein Bild in voller Größe, kleinere entsprechend weniger, und alle beat ms zeigt das Display
+        eines. Liefert, wie breit jedes gemalt wurde, und die Abstände der letzten. Hier malt der Prozessor, und jedes Bild dauert lange: nur so viele, wie es braucht"""
+        page = self.look("nebuta", viewport=dict(width=320, height=560))
+        page.evaluate("""([cost, beat]) => {
+          const P = WebGL2RenderingContext.prototype, blit = P.blitFramebuffer; let due = 0, full = 0, clock = performance.now(), calls = []; window.sizes = []; window.gaps = [];
+          P.blitFramebuffer = function (...a) { full ||= a[2] * a[3]; due = cost * a[2] * a[3] / full; sizes.push(a[2]); return blit.apply(this, a); };
+          const tilt = () => { const el = document.querySelector(".near .big-card"), r = el.getBoundingClientRect(), t = gaps.length; el.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, pointerId: 7, pointerType: "mouse", isPrimary: true, clientX: r.left + r.width * (.5 + .35 * Math.sin(t / 7)), clientY: r.top + r.height * (.5 + .35 * Math.cos(t / 9)) })); };
+          const run = () => { const gap = Math.max(beat, Math.ceil(due / beat) * beat), now = calls; due = 0; clock += gap; if (sizes.length) { gaps.push(gap); tilt(); } calls = []; now.forEach((f) => f(clock)); setTimeout(run, 12); };
+          window.requestAnimationFrame = (f) => calls.push(f); run();
+        }""", [cost, beat])
+        self.big(page)
+        until(page, f"() => sizes.length > {pictures}", seconds=60)
+        return page.evaluate("[sizes, gaps.slice(-12)]")
+
+    def test_schwaches_handy(self):
+        """Schafft die Grafikkarte es fein nicht, wird die Karte rasch gröber und läuft dann flüssig"""
+        sizes, gaps = self.paced(50, 16.7, 32)
+        self.assertLessEqual(max(gaps), 16.8) # am Ende fällt kein Bild mehr aus
+        self.assertLess(sizes[-1], sizes[0] * .7)
+        self.assertLess(sum(w > sizes[-1] for w in sizes), 20) # und bis dahin dauert es keine Sekunde
+
+    def test_stromsparmodus(self):
+        """Zeigt das Display selbst nur 30 Bilder je Sekunde, bleibt die Karte fein"""
+        sizes, _ = self.paced(5, 33.3, 20)
+        self.assertEqual(sizes[-1], sizes[0])
+
+    def test_starkes_handy(self):
+        """Kommt die Grafikkarte mit, bleibt die Karte fein"""
+        sizes, _ = self.paced(5, 16.7, 20)
+        self.assertEqual(sizes[-1], sizes[0])
+
     def test_ohne_server(self):
         """Wer ein solches Design gewählt hat, kann es auch ohne Netz groß ansehen"""
         page = self.look("nebuta", workers="allow")
