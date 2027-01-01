@@ -62,7 +62,7 @@ ergeben die vier Karten eines Monats nebeneinander ein gemeinsames Bild. Bei Uki
 japanischen Farbholzschnitt. Und Karten, die du oft genug gespielt hast, kannst du auf vier Arten veredeln: mit Perlglanz, Goldstaub,
 Eissplittern und, am seltensten, mit Goldlack.
 
-- **45 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
+- **46 Kartendesigns:** klassisch, Ukiyo-e, Origami, Mosaik, Bauhaus, Manga, Neon, Pixel und mehr
 - **Hintergründe, Kartenhüllen, Profilbilder und Accessoires:** alles mit Münzen, die man beim Spielen verdient. Für echtes Geld gibt es nichts. Manche Hintergründe bewegen sich auf der Startseite ganz leicht: Wolken ziehen vorbei, Laternen schaukeln, und Koi fächeln mit den Flossen
 - **Kartensammlung:** alle 48 Karten groß ansehen, die Designs vergleichen und daraus ein eigenes Deck zusammenstellen, das du als Link oder als Bild teilen kannst. Am Handy und Tablet neigt sich die Karte mit dem Gerät
 - **Zum Anfassen:** Trink den Matcha aus, iss das Ramen auf, harke den Kies im Steingarten oder wirf auf der Spielwiese alle 48 Karten durcheinander

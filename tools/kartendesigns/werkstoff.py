@@ -79,11 +79,11 @@ def _probe(auftrag):
     male(k).convert("RGB").save(ziel, compress_level=1)
 
 
-def aufruf(id, male, quellen, guete=84):
+def aufruf(id, male, quellen, guete=84, **mehr):
     """Ohne Angaben das ganze Deck; mit ORDNER [KARTE oder MONAT …] nur zur Probe dorthin, dazu ein Bogen mit allen gezeichneten"""
     from ausgabe import KARTEN, schreibe
     if len(sys.argv) < 2:
-        return schreibe(id, male, quellen, guete)
+        return schreibe(id, male, quellen, guete, **mehr)
     from concurrent.futures import ProcessPoolExecutor
     ordner = pathlib.Path(sys.argv[1])
     ordner.mkdir(parents=True, exist_ok=True)

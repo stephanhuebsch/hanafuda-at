@@ -56,11 +56,14 @@ def _eine(auftrag):
     im.resize((400, 656), Image.LANCZOS).save(ordner / "klein" / f"{k}.webp", "WEBP", method=6, **klein)
 
 
-def schreibe(id, male, quellen, guete=84, flach=False, verlustfrei=False):
+def schreibe(id, male, quellen, guete=84, flach=False, verlustfrei=False, guete_klein=None):
     """male(karte) → Bild in 976 × 1600; flach: große Flächen in kräftigen Farben, deren Kanten beim Verkleinern nicht ausfransen sollen;
-    verlustfrei: für reines Schwarz auf Weiß, das wird so sogar nur halb so groß (die kleinen Bilder nicht, sie haben viele Grautöne)"""
+    verlustfrei: für reines Schwarz auf Weiß, das wird so sogar nur halb so groß (die kleinen Bilder nicht, sie haben viele Grautöne);
+    guete_klein: eigene Güte für klein/, wenn es dort lauter feine Steine gibt, die viel Platz brauchen"""
     klein = {"quality": 90, "use_sharp_yuv": True} if flach else {"quality": guete}
     wie = {"lossless": True, "quality": 80} if verlustfrei else klein
+    if guete_klein:
+        klein = {"quality": guete_klein}
     rastern()
     ordner = VENDOR / f"cards-{id}"
     (ordner / "klein").mkdir(parents=True, exist_ok=True)

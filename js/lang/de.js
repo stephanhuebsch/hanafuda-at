@@ -58,6 +58,7 @@ export default {
   "design.stickerei.name": "Stickerei",
   "design.buntglas.name": "Buntglas",
   "design.porzellan.name": "Porzellan",
+  "design.mosaik.name": "Mosaik",
   "design.tusche.name": "Tusche",
   "design.buntstift.name": "Buntstift",
   "design.aquarell.name": "Aquarell",

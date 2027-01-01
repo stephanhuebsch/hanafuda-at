@@ -1,0 +1,7 @@
+Kartendesign „Mosaik“: 48 WebP-Dateien (dazu klein/), Glassteine und Blattgold wie in den Kirchen von Ravenna
+
+Urheber:  Louie Mantia; bearbeitet von すけじょ (Fassungen "Alt"); für diese App Stein für Stein als Mosaik nachgelegt und neu gefärbt
+Lizenz:   Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0), wie die Vorlage
+          https://creativecommons.org/licenses/by-sa/4.0/
+Vorlagen: vendor/cards-mantia, Quellen dort in SOURCES.txt
+Quelle:   erzeugt mit hanafuda/tools/kartendesigns/mosaik.py

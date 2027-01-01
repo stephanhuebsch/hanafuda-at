@@ -277,6 +277,8 @@ const PICTURES = {
   "backgrounds/abgenutzt/12-spuren.webp": "fb11463e",
 };
 const CHANGED = {
+  "cards-mosaik": "d00671a5",
+  "vendor/cards-mosaik/SOURCES.txt": "a6948ac7",
   "cards-tusche": "ade9e963",
   "cards-buntstift": "c68a2e2f",
   "vendor/cards-buntstift/SOURCES.txt": "c31052a5",

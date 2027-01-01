@@ -98,6 +98,7 @@ export const DESIGNS = [
   { id: "stickerei", group: "besonders", type: "webp", edge: "#6a1518", dark: true, light: "thread" }, // dieses und die nächsten zeichnet tools/kartendesigns/
   { id: "buntglas", group: "besonders", type: "webp", edge: "#17191d", dark: true, light: "glass" },
   { id: "porzellan", group: "besonders", type: "webp", edge: "#1d2f7d" },
+  { id: "mosaik", group: "besonders", type: "webp", edge: "#9b1f26", dark: true, by: MANTIA },
   { id: "tusche", group: "besonders", type: "webp", edge: "#e9e1cf" },
   { id: "buntstift", group: "besonders", type: "webp", edge: "#3a80c4" },
   { id: "aquarell", group: "besonders", type: "webp", edge: "#6c9fa8" },
