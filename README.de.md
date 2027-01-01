@@ -52,8 +52,8 @@ Deine Punkte bringen dir Münzen, und mit ihnen richtest du dir im Shop deinen T
 entstanden, etwa Stickerei, Buntglas und Tusche. Die 3D-Designs haben im Shop einen eigenen Abschnitt. Bei Bühne, Goldwolken und Laterne
 steht hinter jeder Karte ein kleiner Raum aus Papier, wie in den japanischen Guckkästen namens Tatebanko: Neigst du die Karte in der
 Großansicht, siehst du hinein. Bei Nebuta ist es umgekehrt: Da springen dir leuchtende Figuren wie auf den Festwagen von Aomori aus der
-Karte entgegen. Bei Blech sitzt alles auf Federn wie an altem Blechspielzeug und wackelt nach. Bei Kanzashi ist jedes Blütenblatt und jede
-Feder ein gefaltetes Stück Seide wie beim Haarschmuck der Maiko in Kyōto, und die Blütenstränge schwingen mit. Bei Wolle ist alles
+Karte entgegen. Bei Blech ist alles aus glänzend bemaltem Blech und sitzt auf Federn wie an altem Spielzeug. Bei Kanzashi ist jedes Blütenblatt
+und jede Feder ein gefaltetes Stück Seide wie beim Haarschmuck der Maiko in Kyōto. Bei Wolle ist alles
 gestrickt, gehäkelt oder aus Filz geschnitten: Die Tiere sind Kuscheltiere mit Knopfaugen, die Gedichtstreifen sind Schals, und der Mond ist
 ein Wollknäuel. Buntstift sieht aus wie von einem Kind gemalt, mit roten Backen, Regenbogen und schlafendem Mond. Aquarell zeigt auf weißem
 Papier ein einziges großes Motiv, gemalt mit viel Wasser. Bei Panorama, Ein Strich, Plakat, Nebel und Rinpa ergeben die vier Karten eines

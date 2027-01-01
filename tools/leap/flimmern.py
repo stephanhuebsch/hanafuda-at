@@ -21,7 +21,7 @@ MESSEN = """async ([design, name]) => {
   const gl = document.createElement("canvas").getContext("webgl2", { alpha: true, antialias: false }), fb = gl.createFramebuffer(), l = openLeap(gl, design, name);
   while (!l.ready) { if (l.failed) throw new Error(l.why); await new Promise((r) => setTimeout(r, 4)); }
   const hell = (f, x, y) => { // wie hell jeder Punkt ist, gemalt f-mal so groß
-    const W = w * f, H = h * f, bild = l.draw(W, H, x, y, 0, 1), px = new Uint8Array(W * H * 4), o = new Float32Array(w * h);
+    const W = w * f, H = h * f, bild = l.draw(W, H, x, y, 1), px = new Uint8Array(W * H * 4), o = new Float32Array(w * h);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, bild, 0);
     gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = (j * W + i) * 4; o[Math.floor(j / f) * w + Math.floor(i / f)] += (px[k] * .3 + px[k + 1] * .59 + px[k + 2] * .11) / f / f; }

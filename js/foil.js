@@ -106,8 +106,8 @@ export function copyFoils(from, to) {
   from.querySelectorAll("canvas.foil").forEach((c, i) => { if (c.width > 1) copies[i].getContext("2d").drawImage(c, 0, 0); });
 }
 
-// Hält man eine Karte ruhig, aus der etwas heraustritt, wiegt es sich nur noch ganz langsam: Dafür genügt jedes zweite Bild, und das Handy bleibt kühl. Heiß gelaufen, würde es langsamer
-const resting = (s, room) => s.look.leap && room?.idle && s.force === 1 && s.shown?.every((a, i) => Math.abs(a - s.turn[i]) < .04);
+// Hält man eine veredelte Karte ruhig, aus der etwas heraustritt, wandert nur noch ganz langsam das Licht: Dafür genügt jedes zweite Bild, und das Handy bleibt kühl. Heiß gelaufen, würde es langsamer
+const resting = (s, room) => s.look.leap && room && s.force === 1 && s.shown?.every((a, i) => Math.abs(a - s.turn[i]) < .04);
 const deep = (s) => s.look.room || s.look.leap;
 const padOf = (s) => (s.look.leap ? [PAD, PAD / RATIO] : [0, 0]);
 const ratioOf = (s) => RATIO * (1 + 2 * padOf(s)[1]) / (1 + 2 * padOf(s)[0]);
@@ -285,7 +285,7 @@ function tick(now) {
       else if (s.finish === "plain") { s.canvas.width = s.canvas.height = 1; continue; }
       else if (s.finish === BARE) look = null;
     }
-    if (room?.still && s.finish === "plain" && s.force === 1 && s.shown?.every((a, i) => Math.abs(a - s.turn[i]) < .02)) continue; // nichts hat sich gerührt
+    if (room?.still && s.finish === "plain" && s.force === 1 && s.canvas.width === s.w && s.shown?.every((a, i) => Math.abs(a - s.turn[i]) < .02)) continue; // nichts hat sich gerührt
     const at = s === living && !calm.matches ? [Math.sin(now / 2300) * .11, Math.sin(now / 3100 + 1) * .08] : [0, 0];
     left -= draw(s, look, at, now / 1000, room);
   }
@@ -304,7 +304,7 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
     s.shown = s.turn;
     room.since ||= t;
     const how = [...s.turn.map((a) => a * force), ...(calm.matches ? [0, 0] : [t - room.since, force])];
-    if (leaps) art = room.draw(w, h, ...how.slice(0, 2), t - room.since, force);
+    if (leaps) art = room.draw(w, h, how[0], how[1], force);
     else if (look) art = through(room, w, h, how);
     else { gl.viewport(0, board.height - h, w, h); room.draw(w, h, ...how); return copy(s, w, h); }
   }

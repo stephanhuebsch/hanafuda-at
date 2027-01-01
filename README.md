@@ -52,9 +52,8 @@ The points you score earn you coins, and in the shop you can spend them on a new
 just for this app, such as Embroidery, Stained Glass and Ink Painting. The 3D designs have a section of their own in the shop. Behind every
 card of Paper Stage, Golden Clouds and Lantern there is a real little room made of paper, as in the Japanese peep boxes called tatebanko:
 tilt the card in the large view and you look inside. With Nebuta it is the other way round: glowing figures like those on the festival
-floats of Aomori leap out of the card towards you. With Tin Toy everything sits on springs like an old Japanese tin toy and keeps wobbling.
-In Kanzashi every petal and every feather is a folded piece of silk, as in the hair ornaments of the maiko of Kyoto, and the strands of
-blossoms swing when you tilt the card. In Wool everything is knitted, crocheted or cut from felt: The animals are cuddly toys with button
+floats of Aomori leap out of the card towards you. With Tin Toy everything is made of shiny painted tin, mounted on springs like an old
+Japanese toy. In Kanzashi every petal and every feather is a folded piece of silk, as in the hair ornaments of the maiko of Kyoto. In Wool everything is knitted, crocheted or cut from felt: The animals are cuddly toys with button
 eyes, the ribbons are scarves, and the moon is a ball of yarn. Crayon looks as if a child had drawn it, with rosy cheeks, a rainbow and a
 sleeping moon. Watercolour shows a single large subject on white paper, painted with plenty of water. In Panorama, One Line, Poster, Mist
 and Rinpa, the four cards of a month form one picture when you lay them side by side. In the ukiyo-e deck, every card is a detail from a

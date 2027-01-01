@@ -42,7 +42,7 @@ async function auf(design, karte) {
 }
 // Liest das Bild samt Rand aus; b: Breite der Karte. Doppelt so groß gemalt und verkleinert
 function lies(l, b, x, y, force) {
-  const s = 2, w = Math.round(b * 1.44 * s), h = Math.round(b * 2.07867 * s), bild = l.draw(w, h, x, y, 0, force), px = new Uint8ClampedArray(w * h * 4);
+  const s = 2, w = Math.round(b * 1.44 * s), h = Math.round(b * 2.07867 * s), bild = l.draw(w, h, x, y, force), px = new Uint8ClampedArray(w * h * 4);
   gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, bild, 0);
   gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   for (let i = 0; i < px.length; i += 4) { const a = px[i + 3] / 255; if (a > 0 && a < 1) { px[i] /= a; px[i + 1] /= a; px[i + 2] /= a; } }

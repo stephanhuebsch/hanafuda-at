@@ -1,4 +1,6 @@
 # Kartendesigns, aus denen etwas heraustritt (js/leap.js): In der Großansicht steht es über den Rand der Karte hinaus, überall sonst liegt nur das fertige Bild.
+import math
+
 from tests.helfer import *
 
 PAINTED = "() => { const c = document.querySelector('.near canvas.foil'); return c?.height > c?.width; }"
@@ -10,7 +12,7 @@ DRAW = """async ([design, card]) => {
   while (!leap.ready && !leap.failed) await new Promise(requestAnimationFrame);
   if (leap.failed) return leap.why;
   const paint = (x, y, force) => {
-    const px = new Uint8ClampedArray(w * h * 4), picture = leap.draw(w, h, x, y, 0, force);
+    const px = new Uint8ClampedArray(w * h * 4), picture = leap.draw(w, h, x, y, force);
     gl.bindFramebuffer(gl.FRAMEBUFFER, into);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, picture, 0);
     gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
@@ -40,7 +42,7 @@ COUNT = """async ([design, card]) => {
   gl.drawElementsInstanced = (mode, count, type, from, many) => { n += count / 3 * many; draw(mode, count, type, from, many); };
   while (!leap.ready && !leap.failed) await new Promise(requestAnimationFrame);
   if (leap.failed) throw new Error(leap.why);
-  leap.draw(144, 208, 8, 12, 0, 1);
+  leap.draw(144, 208, 8, 12, 1);
   leap.close();
   return n;
 }"""
@@ -108,7 +110,7 @@ class Heraus(Browser):
             with self.subTest(card=card):
                 differ, beside, apart = page.evaluate(DRAW, [design, card])
                 self.assertGreater(differ, 8)
-                self.assertGreater(beside, 100)
+                self.assertGreater(beside, 20)
                 self.assertLess(apart, 9)
 
     def test_nebuta(self): self.leaps_out("nebuta", "01-hikari", "07-tane", "11-kasu")
@@ -166,6 +168,29 @@ class Heraus(Browser):
         self.big(page)
         until(page, "() => document.querySelector('.near canvas.foil').width === 1", seconds=30)
         self.assertIn("zu langsam", page.evaluate("async () => (await import('./js/log.js')).report()"))
+
+    def turn(self, page, steps, wide=60):
+        """Neigt die große Karte mit der Maus hin und her"""
+        box = page.locator(".near .big-card").bounding_box()
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        for i in range(steps): page.mouse.move(x + wide * math.sin(i / 4), y + wide * math.cos(i / 5))
+
+    def test_starr(self):
+        """Was heraustritt, steht starr: Hält man die Karte ruhig, wird nichts mehr gemalt, auch kurz nach einer schnellen Bewegung nicht, und wieder gleich geneigt sieht sie wieder gleich aus"""
+        page = self.look("wolle")
+        page.evaluate("() => { const P = WebGL2RenderingContext.prototype, blit = P.blitFramebuffer; window.n = 0; P.blitFramebuffer = function (...a) { window.n++; return blit.apply(this, a); }; }")
+        self.big(page)
+        still = "async () => { const before = n; await new Promise((r) => setTimeout(r, 300)); return n > 0 && n === before; }"
+        shot = "() => document.querySelector('.near canvas.foil').toDataURL()"
+        box = page.locator(".near .big-card").bounding_box()
+        goal = box["x"] + box["width"] * .7, box["y"] + box["height"] * .4
+        pictures = []
+        for _ in range(2):
+            self.turn(page, 30)
+            page.mouse.move(*goal)
+            until(page, still, seconds=30)
+            pictures.append(page.evaluate(shot))
+        self.assertEqual(*pictures)
 
     def test_ohne_server(self):
         """Wer ein solches Design gewählt hat, kann es auch ohne Netz groß ansehen"""

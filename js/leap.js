@@ -1,5 +1,5 @@
 // Kartendesigns, aus denen etwas heraustritt („Nebuta“, „Blech“, „Kanzashi“ und „Wolle“): In der Großansicht ist die Karte ein Fenster, hinter dem es in die Tiefe geht, und davor stehen
-// echte Körper. Neigt man sie, kommen sie einem entgegen und schwingen nach. Wie die Stoffe aussehen, steht in js/leap-glsl.js, was auf den Karten ist, in js/leap-<design>.js,
+// echte Körper. Sie stehen starr da, beim Neigen sieht man um sie herum. Wie die Stoffe aussehen, steht in js/leap-glsl.js, was auf den Karten ist, in js/leap-<design>.js,
 // gezeichnet mit js/leap-draw.js. js/foil.js lädt all das erst, wenn eine solche Karte groß zu sehen ist; überall sonst liegen fertige Bilder. Auch die malt dieses Skript, in
 // tools/leap/karten.py.
 //
@@ -7,18 +7,17 @@
 // mit until() eine, in der ein Worker rechnet, s. bulge() in js/leap-draw.js:
 //   mesh    Form, aus grid() oder Sheet.item() · canvas: das Bild darauf · kind: Stoff, s. KINDS in js/leap-glsl.js
 //   rows    mehrere Stück derselben Form, je eines aus place() · cols, more: je Stück Farbe und Eigenes (more[0]: hebt sich beim Heraustreten so weit)
-//   rise    was vor der Karte steht, tritt mit pop heraus, von REST bis 1 · free: nicht nur im Fenster zu sehen · solid: verdeckt auch, was danach gemalt wird
-//   cast    false: wirft keinen Schatten · glow: leuchtet selbst · gloss: Glanz · move(teil, { pop, time, swing }): bewegt es vor jedem Bild
+//   rise    was vor der Karte steht, tritt mit pop heraus, von REST bis OUT · free: nicht nur im Fenster zu sehen · solid: verdeckt auch, was danach gemalt wird
+//   cast    false: wirft keinen Schatten · glow: leuchtet selbst · gloss: Glanz · move(teil, { pop, time, swing }): stellt es hin, solange es heraustritt; time und swing sind immer 0
 // Zurück gibt sie { night, sun, win, winR, soft }: Farbe von Schatten und Licht, das Fenster in Zeichenmaßen, seine runden Ecken, wie weich Schatten sind.
 import { cross, grid, H, norm, ort, place, TALL, W } from "./leap-draw.js";
 import { eyeAt, PAD } from "./foil-glsl.js";
 import { CELL, CELLS, CHART, DUST, fragment, MILD, SHADE, SHRINK, vertex } from "./leap-glsl.js";
 
-export const REST = .30;       // so weit steht alles schon heraus, wenn die Karte gerade liegt; so zeigen es auch die fertigen Bilder
-const MOST = 14;               // Grad Neigung, bei denen alles ganz heraustritt, s. TILT in js/viewer.js
+export const REST = .30;       // so weit steht alles auf den fertigen Bildern heraus
+const OUT = .80;                // und so weit, sobald die Karte groß ist. Dann steht es starr, nichts schwingt oder federt
 const LIGHT = norm([-.5, .85, 1.25]), SHADOW = [1536, 384, 128], RAD = Math.PI / 180;
 const HALF = [.5 + PAD, (TALL / 2) * (1 + 2 * PAD / 1.63867)];
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const frame = () => new Promise(requestAnimationFrame);
 
 // ---- Was sich alle Karten teilen, je WebGL-Bereich
@@ -222,32 +221,26 @@ function order(items) {
 function unload(gl, it) { it.buffers.forEach((b) => gl.deleteBuffer(b)); gl.deleteVertexArray(it.vao); if (it.tex) gl.deleteTexture(it.tex); }
 const refill = (gl, buffer, data) => { gl.bindBuffer(gl.ARRAY_BUFFER, buffer); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data); };
 
-const spring = (k, c, value = 0) => ({ value, speed: 0, step(to, dt) { this.speed += ((to - this.value) * k - this.speed * c) * dt; this.value += this.speed * dt; } });
-
 // Baut eine Karte auf. ready: Sie ist fertig · failed: Es geht hier nicht · draw(): malt sie und liefert das Bild, um PAD größer als die Karte und oben beginnend, wie ein Kartenbild
 export function openLeap(gl, design, card) {
   const kit = kitOf(gl), items = [];
-  let look = null, closed = false, then = 0;
-  const out = spring(120, 9, REST), sideways = spring(70, 4.6), upward = spring(70, 4.6);
+  let look = null, closed = false, picture = null, seen = "";
   kit.open++;
   const leap = {
     ready: false, failed: false,
-    get still() { return calm.matches; },
-    get idle() { return Math.abs(out.speed) < .1 && Math.hypot(sideways.speed, upward.speed) < 1.5; }, // nichts schwingt mehr nach, es wiegt sich nur noch
+    still: true, // bewegt sich nur, wenn man die Karte neigt
     close() {
       if (closed) return;
       closed = true;
       items.forEach((it) => unload(gl, it));
       if (!--kit.open) drop(gl, kit);
     },
-    // turnX, turnY: Neigung in Grad · time: Sekunden · force: wie weit sie sich schon rührt, 0 (wie das fertige Bild) bis 1
-    draw(w, h, turnX, turnY, time, force) {
-      const strong = Math.min(1, Math.hypot(turnX, turnY) / (MOST * .55)), to = REST + (1 - REST) * strong * strong * (3 - 2 * strong), dt = Math.min(Math.max(time - then, 0), .05);
-      then = time;
-      if (calm.matches) { out.value = to; sideways.value = turnY; upward.value = turnX; }
-      else for (let i = 0; i < 4; i++) { out.step(to, dt / 4); sideways.step(turnY, dt / 4); upward.step(turnX, dt / 4); }
-      const pop = Math.max(0, REST + (out.value - REST) * force), swing = [(sideways.value - turnY) / MOST * .55 * force, (turnX - upward.value) / MOST * .55 * force];
-      return paint(gl, kit, look, items, { w, h, turnX, turnY, pop, time: calm.matches ? 0 : time, swing });
+    // turnX, turnY: Neigung in Grad · force: wie weit es schon heraustritt, 0 (wie das fertige Bild) bis 1
+    draw(w, h, turnX, turnY, force) {
+      const pop = REST + (OUT - REST) * force, wish = [w, h, turnX, turnY, pop].join();
+      if (kit.shown !== leap || seen !== wish) picture = paint(gl, kit, look, items, { w, h, turnX, turnY, pop }); // sonst liegt genau dieses Bild noch da
+      kit.shown = leap; seen = wish;
+      return picture;
     },
   };
   (async () => {
@@ -280,14 +273,15 @@ export function openLeap(gl, design, card) {
 // Fängt die Schatten neben der Karte auf
 const table = () => ({ mesh: grid(1, 1, (u, v) => [u * 2 - 1, v * 2.6 - 1.3, -.17]), kind: "table", cast: false, free: true });
 
-function paint(gl, kit, look, items, { w, h, turnX, turnY, pop, time, swing }) {
+function paint(gl, kit, look, items, { w, h, turnX, turnY, pop }) {
   const a = turnX * RAD, b = turnY * RAD, ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
   const turn = [cb, -sa * sb, -ca * sb, 0, ca, -sa, sb, sa * cb, ca * cb], [ex, ey, ez] = eyeAt(turnX, turnY); // Spalten von Rx · Ry
   const back = (v) => [0, 1, 2].map((i) => turn[i * 3] * v[0] + turn[i * 3 + 1] * v[1] + turn[i * 3 + 2] * v[2]);
   const lx = norm(cross([0, 1, 0], LIGHT)), ly = cross(LIGHT, lx), sunny = [...back(lx), ...back(ly), ...back(LIGHT)];
   surface(gl, kit, w, h);
-  for (const it of items) if (it.move) {
-    it.move(it, { pop, time, swing });
+  for (const it of items) if (it.move && it.at !== pop) { // alles ist starr und rührt sich nur, solange es heraustritt
+    it.move(it, { pop, time: 0, swing: [0, 0] });
+    it.at = pop;
     if (it.mesh.changed) { refill(gl, it.points, it.mesh.p); refill(gl, it.normals, it.mesh.n); it.mesh.changed = false; }
     if (it.changed) { refill(gl, it.places, it.rows); it.changed = false; }
   }
