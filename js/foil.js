@@ -48,15 +48,16 @@ export const canFoil = () => !!context();
 // Übersetzt schon die Shader dieser Veredelungen, für Ansichten, in denen man sie wählt; [] hört damit auf. Jeder hält die Grafikkarte bis zu einer Viertelsekunde auf, und so lange stünde
 // eine Karte, die sich bewegt. Darum erst, wenn die Karte angekommen ist und ruhig daliegt, und einen nach dem anderen. Wählt man eine Veredelung vorher, kommt ihrer gleich an die Reihe
 let cold = [], warming = 0;
+const lights = new Set(); // die kleinen Shader der Veredelungen, die zu sehen sind: Wer so eine Karte groß macht, hat ihren dann schon, s. patternOf()
 export function warmUp(finishes) {
   cold = [...finishes];
   clearTimeout(warming);
-  if (cold.length) warming = setTimeout(heat, WARM);
+  warming = setTimeout(heat, WARM);
 }
 function heat() {
-  cold = cold.filter((finish) => !programs[finish]);
-  if (!living && cold.length) program(cold.shift());
-  if (cold.length) warming = setTimeout(heat, living ? WARM : 250);
+  const open = [...lights, ...cold].filter((id) => !programs[id]);
+  if (!living && open.length) program(open.shift());
+  if (open.length) warming = setTimeout(heat, living ? WARM : 250);
 }
 
 // Leinwand für eine Karte. look: { id, card, src, big, alive, light, room, leap }. Gleiche id heißt gleiches Bild, das
@@ -69,6 +70,7 @@ export function foil(finish, look) {
   canvas.width = canvas.height = 1;
   states.set(canvas, { canvas, finish, look, w: 0, h: 0, lean: REST, turn: [0, 0], drawn: null, force: 0, left: 0, at: 0, room: null });
   program(finish); // fängt schon an zu übersetzen
+  if (finish !== "plain" && !programs[`${finish}+`]) { lights.add(`${finish}+`); clearTimeout(warming); warming = setTimeout(heat, WARM); }
   sizes.observe(canvas);
   return canvas;
 }
@@ -87,7 +89,7 @@ export function enliven(canvas) {
   if (living && living !== next && living.force) request(living); // kommt zur Ruhe
   if (next && next !== living) next.since = performance.now();
   living = next;
-  if (living || rooms.size) wake();
+  if (living || rooms.size || patterns.size) wake();
 }
 
 // Fertig, sobald unter root alle Kartenbilder geladen und alle Leinwände gemalt sind, spätestens nach most Millisekunden
@@ -220,6 +222,50 @@ function flatten() {
   }
 }
 
+// Das Muster einer Veredelung, für die große Karte einmal gerechnet und aufgehoben: wo Flocken, Splitter und Falten liegen. Es kostet das meiste und ändert sich nie. Danach genügt der
+// kleine Shader, der nur das Licht darauf setzt. Solange er noch übersetzt wird und für alle kleinen Karten, rechnet der große alles. Zwei Karten, damit man hin und her blättern kann
+const patterns = new Map(); // Veredelung, Karte und Größe → { first, second, target }
+const PATTERNS = 2, SETTLED = 700; // ms, bis der kleine Shader übersetzt wird: vorher fliegt die Karte noch
+function patternOf(s, w, h, pad, now) {
+  if (s !== living || s.finish === "plain" || (!programs[`${s.finish}+`] && now - s.since < SETTLED) || !ready(program(`${s.finish}+`))) return null;
+  const id = `${s.finish} ${s.look.card} ${w} ${h} ${pad[0]}`;
+  let made = patterns.get(id);
+  if (!made) {
+    const sheet = () => {
+      const tex = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h);
+      for (const name of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, name, gl.NEAREST);
+      return tex;
+    };
+    gl.activeTexture(gl.TEXTURE0);
+    made = { first: sheet(), second: sheet(), target: gl.createFramebuffer() };
+    gl.bindTexture(gl.TEXTURE_2D, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, made.target);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, made.first, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, made.second, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    const { p, at } = program(s.finish);
+    gl.viewport(0, 0, w, h);
+    gl.useProgram(p);
+    gl.uniform1i(at.mode, 1); gl.uniform1i(at.zones, 0);
+    gl.uniform2fv(at.pad, pad); gl.uniform1f(at.seed, seedOf(s.look.card)); gl.uniform1f(at.px, (1 + 2 * pad[0]) / w);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1i(at.mode, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  }
+  patterns.delete(id); patterns.set(id, made); // zuletzt gebraucht
+  forget(PATTERNS);
+  return made;
+}
+function forget(left) {
+  for (const [id, made] of patterns) {
+    if (patterns.size <= left) return;
+    gl.deleteTexture(made.first); gl.deleteTexture(made.second); gl.deleteFramebuffer(made.target);
+    patterns.delete(id);
+  }
+}
+
 // Für veredelte Karten: malt den Raum in ein Bild, das die Folie dann statt des Kartenbilds nimmt
 let seenThrough = null;
 function through(room, w, h, how) {
@@ -317,6 +363,7 @@ function tick(now) {
     s.last = now;
   }
   for (const s of rooms) if (!s.canvas.isConnected || (s !== living && !s.force)) shut(s);
+  if (!living) forget(0);
   if (waiting.size) wake();
 }
 
@@ -324,7 +371,6 @@ function tick(now) {
 function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
   const grade = s.w > SMALL || s === living || rooms.has(s) ? grades[gradeOf(s)] : 1, finer = s.w <= 170 ? 2 : s.w <= SMALL ? 1.5 * grade : grade, w = Math.round(s.w * finer), h = Math.round(w * ratioOf(s));
   if (board.width < w || board.height < h) Object.assign(board, { width: Math.max(w, board.width), height: Math.max(h, board.height) });
-  const { p, at } = program(s.finish);
   const force = look || room ? s.force * s.force * (3 - 2 * s.force) : 0, pad = padOf(s), leaps = room && s.look.leap;
   let art = look?.art;
   if (room) {
@@ -335,8 +381,13 @@ function draw(s, look, [dx, dy] = [0, 0], t = 0, room = null) {
     else if (look) art = through(room, w, h, how);
     else { gl.viewport(0, board.height - h, w, h); room.draw(w, h, ...how); return copy(s, w, h); }
   }
+  const made = patternOf(s, w, h, pad, t * 1000), { p, at } = program(made ? `${s.finish}+` : s.finish);
   gl.viewport(0, board.height - h, w, h);
   gl.useProgram(p);
+  if (made) {
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, made.first); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, made.second);
+    gl.uniform1i(at.first, 1); gl.uniform1i(at.second, 2); gl.uniform1f(at.low, board.height - h);
+  }
   if (art) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, art); }
   gl.uniform2fv(at.pad, pad); gl.uniform2fv(at.held, leaps ? pad : [0, 0]); gl.uniform1f(at.outside, leaps ? force : 0);
   const moves = force > 0 && s.look.alive && pose(s.look.card, t, force * (s.w <= SMALL ? 1.35 : 1)); // klein sähe man es sonst kaum
@@ -479,6 +530,7 @@ function context() {
   board.addEventListener("webglcontextrestored", () => {
     note("WebGL wieder da");
     programs = {};
+    patterns.clear();
     looks.clear();
     for (const s of rooms) s.room = null;
     rooms.clear();
@@ -523,7 +575,7 @@ function ready(prog) {
     }
     return false;
   }
-  prog.at = Object.fromEntries(["art", "tilt", "seed", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened", "pad", "held", "outside"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
+  prog.at = Object.fromEntries(["art", "tilt", "seed", "px", "zone[0]", "zones", "flash", "lamp", "thread", "time", "opened", "pad", "held", "outside", "mode", "first", "second", "low"].map((n) => [n, gl.getUniformLocation(prog.p, n)]));
   return true;
 }
 function texture(fill) {

@@ -2,6 +2,9 @@
 // Dazu live(): verbiegt das Kartenbild im animierten Design, und lit(): Licht hinter den Scheiben von „Buntglas“,
 // Funkeln auf den Goldfäden von „Stickerei“. Alles drei geht mit und ohne Veredelung.
 //
+// Jede Veredelung hat zwei Teile. pattern(): wo Flocken, Splitter und Falten liegen. Das ist viel Arbeit und ändert sich nie, darum legt js/foil.js es für die große Karte einmal in zwei Bilder
+// ab. design(): das Licht darauf, in jedem Bild neu. Was pattern() weitergibt, steht gepackt in A und B, immer: So sieht die Karte auf beiden Wegen gleich aus.
+//
 // Gerechnet wird in den Achsen der Karte, eine Kartenbreite ist 1. Lampe und Raum stehen still, die Karte dreht sich: Darum
 // wandern Glanz und Farben beim Neigen so wie bei einer echten Folie. Jede Veredelung ist eine Funktion design(); sie liefert
 // Farbe und Deckkraft. Das Kartenbild liegt über der Folie, die Linien der Zeichnung bleiben deshalb scharf und dunkel.
@@ -19,7 +22,7 @@ in vec2 at; out vec2 uv; uniform vec2 pad; void main() { uv = vec2(at.x, 1. - at
 const COMMON = `#version 300 es
 precision highp float; precision highp int;
 in vec2 uv;                 // auf der Karte 0..1, y nach unten; tritt etwas aus ihr heraus (js/leap.js), auch darüber hinaus
-out vec4 result;
+layout(location = 0) out vec4 result;
 uniform sampler2D art;      // das Kartenbild
 uniform vec2 tilt;          // Neigung im Bogenmaß: nach rechts, nach unten
 uniform float seed;         // je Karte anders
@@ -41,6 +44,10 @@ float hash(vec2 q) { q = fract(q * vec2(123.34, 456.21)); q += dot(q, q + 45.32)
 vec2 hash2(vec2 q) { return vec2(hash(q), hash(q + 17.17)); }
 float noise(vec2 q) { vec2 i = floor(q), f = fract(q); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
 vec2 dir(float a) { return vec2(cos(a), sin(a)); }
+vec4 A, B;                  // das Muster an dieser Stelle, acht Bytes
+float byte(float v) { return floor(clamp(v, 0., 1.) * 255. + .5) / 255.; }                         // 0 bis 1 in einem
+vec2 pack(float v) { float k = floor(clamp(v * .5 + .5, 0., 1.) * 65535. + .5), h = floor(k / 256.); return vec2(h, k - h * 256.) / 255.; } // −1 bis 1 in zweien, sonst sähe man Stufen
+float unpack(vec2 b) { b = floor(b * 255. + .5); return (b.x * 256. + b.y) / 65535. * 2. - 1.; }
 vec2 onArt(vec2 at) { return (at + held) / (1. + 2. * held); }
 float inCard(vec2 at) { vec2 q = abs(vec2(at.x - .5, (at.y - .5) * TALL)) - vec2(.45, TALL * .5 - .05); float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - .05; return clamp(.5 - d / fwidth(d), 0., 1.); }
 
@@ -154,8 +161,13 @@ const PLACE = `
   vec3 q = vec3(p - vec2(.5, TALL * .5), 0.);
   V = normalize(toCard(vec3(0, 0, ${EYE})) - q); L = normalize(toCard(vec3(-.9, -1.7, 2.3)) - q); H = normalize(L + V);
   src = live(uv);`;
-const MAIN = `
+// Woher das Muster kommt. WHOLE rechnet es selbst, und mit mode 1 legt es nur das ab; READY holt das fertige
+const WHOLE = { top: "layout(location = 1) out vec4 rest; uniform int mode;", how: "pattern(); if (mode == 1) { result = A; rest = B; return; }" };
+const READY = { top: "uniform highp sampler2D first, second; uniform float low;", how: "ivec2 dot_ = ivec2(gl_FragCoord.xy - vec2(0., low)); A = texelFetch(first, dot_, 0); B = texelFetch(second, dot_, 0);" }; // low: So weit unten beginnt, was gemalt wird
+const main = ({ top, how }) => `
+${top}
 void main() {${PLACE}
+  ${how}
   vec4 c = design();
   if (zones > 0 || opened || lamp + thread > 0.) c = vec4(mix(lit(picture(src), src), c.rgb, c.a), 1.); // sonst sähe man zwischen dem Goldstaub das unbewegte Bild
   c.rgb = clamp(c.rgb, 0., 1.);
@@ -174,12 +186,15 @@ vec3 pastel(float u) { return .5 + .5 * cos(2. * PI * (u + vec3(0., .33, .67)));
 `;
 
 // ---- Perlglanz: Glimmer im Papier, wie beim Kirazuri der Farbholzschnitte
-const PEARL = `${UNDER}
+const PEARL = [`
+void pattern() {
+  vec2 big = vec2(noise(p * 1.7 + seed), noise(p * 1.7 + seed + 40.)) - .5, fine = vec2(noise(p * 150.), noise(p * 150. + 9.)) - .5, n = big * .55 + fine * .16;
+  A = vec4(pack(n.x), pack(n.y)); B = vec4(pack(big.x), 0., 0.);
+}`, `${UNDER}
 vec4 design() {
   vec3 c = art_(); float b = smoothstep(.12, .80, lum(c));
-  vec2 big = vec2(noise(p * 1.7 + seed), noise(p * 1.7 + seed + 40.)) - .5, fine = vec2(noise(p * 150.), noise(p * 150. + 9.)) - .5;
-  vec3 n = normalize(vec3(big * .55 + fine * .16, 1.));
-  float r = room(n), u = dot((L + V).xy, dir(.9)) * 1.5 + big.x * .5 + p.y * .22;
+  vec3 n = normalize(vec3(unpack(A.xy), unpack(A.zw), 1.));
+  float r = room(n), u = dot((L + V).xy, dir(.9)) * 1.5 + unpack(B.xy) * .5 + p.y * .22;
   vec3 pearl = mix(vec3(1), pastel(u), .18);
   vec3 foil = (.76 + .22 * min(r, 1.1)) * pearl;
   float s = 0.;
@@ -189,57 +204,77 @@ vec4 design() {
   }
   c = mix(c * (.90 + .14 * r), c * foil, b) + s * pearl * (.12 + .42 * b);
   return vec4(gloss(c), 1.);
-}`;
+}`];
 
 // ---- Goldstaub: gestreutes Blattgold wie beim Sunago auf alten Papieren, dichter am Rand und in Schwaden. Der Rest bleibt durchsichtig
-const DUST = `
+const DUST = [`
 mat2 turn(float a) { return mat2(cos(a), sin(a), -sin(a), cos(a)); }
-vec4 flakes(float scale, float size, float density, float rough) {
-  vec2 q = p * scale, c = floor(q); vec4 o = vec4(0);
+vec3 flakes(float scale, float size, float density, float rough) { // Neigung der Flocke, Deckkraft
+  vec2 q = p * scale, c = floor(q); vec3 o = vec3(0);
   for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) {
     vec2 k = c + vec2(x, y), h = hash2(k + scale + seed), at0 = k + .15 + .7 * h, where = at0 / scale;
     float s = size * (.45 + .75 * hash(k + 3.1)), reach = 1.4143 * (s * (1. + .5 * rough) + px * scale); if (dot(q - at0, q - at0) > reach * reach) continue; // reicht nie bis hierher, wie bei den meisten
-    float e = min(min(where.x, 1. - where.x), min(where.y, TALL - where.y));
-    float mist = smoothstep(.50, .74, noise(where * vec2(1.6, 4.6) + seed * 1.7) * .7 + .3 * noise(where * 9. + seed));
-    float want = density * (1.25 * exp(-e * 10.) + .50 * mist * smoothstep(.62, .20, e) + .015); if (hash(k + 7.7 + seed) > want) continue;
+    float e = min(min(where.x, 1. - where.x), min(where.y, TALL - where.y)), luck = hash(k + 7.7 + seed);
+    float rim = density * (1.25 * exp(-e * 10.) + .015), cloud = density * .50 * smoothstep(.62, .20, e); if (luck > rim + cloud) continue; // auch im dichtesten Schwaden läge hier keine
+    float mist = smoothstep(.50, .74, noise(where * vec2(1.6, 4.6) + seed * 1.7) * .7 + .3 * noise(where * 9. + seed)); if (luck > rim + cloud * mist) continue;
     vec2 d = turn(h.x * 6.3) * (q - at0); d.y *= 1. + .7 * h.y;
-    float r = max(abs(d.x), abs(d.y)) + (noise(d * 6. / size + k) - .5) * rough * s, m = smoothstep(s + px * scale, s - px * scale, r); if (m <= o.a) continue;
-    vec2 t = hash2(k + 19.) - .5; vec3 n = normalize(vec3(t * .62 + (vec2(noise(q * 3.), noise(q * 3. + 8.)) - .5) * .20, 1.));
-    o = vec4(gold(n) + vec3(1., .92, .70) * shine(n, 120.) * 1.2, m);
+    float r = max(abs(d.x), abs(d.y)) + (noise(d * 6. / size + k) - .5) * rough * s, m = smoothstep(s + px * scale, s - px * scale, r); if (m <= o.z) continue;
+    o = vec3((hash2(k + 19.) - .5) * .62 + (vec2(noise(q * 3.), noise(q * 3. + 8.)) - .5) * .20, m);
   }
   return o;
 }
+// Drei Größen übereinander. Mehr als zwei Flocken sieht man an keiner Stelle: eine, und an ihrem Rand die darunter
+void pattern() {
+  vec3 a = flakes(74., .32, .56, .5), b = flakes(30., .35, .36, .6), c = flakes(13., .30, .22, .5);
+  vec3 w = vec3(a.z > 0. ? (1. - b.z) * (1. - c.z) : 0., b.z * (1. - c.z), c.z); // wie viel jede zeigt
+  vec3 top = vec3(a.xy, w.x), low = vec3(b.xy, w.y), last = vec3(c.xy, w.z), x;
+  if (low.z > top.z) { x = top; top = low; low = x; } if (last.z > low.z) low = last; if (low.z > top.z) { x = top; top = low; low = x; }
+  A = vec4(pack(top.x), pack(top.y));
+  B = vec4(byte(low.x + .5), byte(low.y + .5), (floor(top.z * 15. + .5) * 16. + floor(low.z * 15. + .5)) / 255., byte(1. - (1. - a.z) * (1. - b.z) * (1. - c.z)));
+}`, `
+vec3 flake(vec2 t) { vec3 n = normalize(vec3(t, 1.)); return gold(n) + vec3(1., .92, .70) * shine(n, 120.) * 1.2; }
 vec4 design() {
-  vec4 a = flakes(74., .32, .56, .5), b = flakes(30., .35, .36, .6), c = flakes(13., .30, .22, .5);
-  vec4 o = a; o = mix(o, vec4(b.rgb, 1.), b.a); o = mix(o, vec4(c.rgb, 1.), c.a);
-  return vec4(o.rgb, o.a);
-}`;
+  if (B.w == 0.) return vec4(0);
+  float k = floor(B.z * 255. + .5), top = floor(k / 16.), low = k - top * 16.;
+  vec3 o = flake(vec2(unpack(A.xy), unpack(A.zw))) * top / 15.; if (low > 0.) o += flake(B.xy - .5) * low / 15.;
+  return vec4(o, B.w);
+}`];
 
 // ---- Eissplitter: gesprungenes Eis, jedes Stück spiegelt anders, und manche sind noch einmal zersprungen
-const ICE = `${UNDER}
-// Folie unter der Farbe: Helles lässt sie ganz durch, Dunkles kaum
-vec3 under(vec3 c, vec3 foil) { return c * foil + max(foil - 1., 0.) * (.10 + .25 * lum(c)); }
+const ICE = [`
 vec4 crack(vec2 g, float salt) {                                  // Kennung, Abstand zur Fuge, Mitte
   vec2 c = floor(g), cell = c, mid = c; float near = 9., next = 9.;
   for (int y = -1; y < 2; y++) for (int x = -1; x < 2; x++) { vec2 o = c + vec2(x, y), s = o + .06 + .88 * hash2(o + seed + salt); float d = distance(g, s); if (d < near) { next = near; near = d; cell = o; mid = s; } else next = min(next, d); }
   float gap = 9.; if (next - near < .102 + px * 51.) for (int y = -2; y < 3; y++) for (int x = -2; x < 3; x++) { vec2 o = cell + vec2(x, y), s = o + .06 + .88 * hash2(o + seed + salt); if (o != cell) gap = min(gap, dot(.5 * (s + mid) - g, normalize(s - mid))); }
   return vec4(cell, gap, near);                                    // weit weg von jeder Fuge ist gap 9: Genau braucht man ihn nur, wo man sie sieht
 }
-vec4 design() {
-  vec3 c = art_(); vec2 w = p + .012 * (vec2(noise(p * 5. + seed), noise(p * 5. + 30.)) - .5);
+void pattern() {                                                  // zwei Zufallszahlen für das Stück, zwei für den Splitter darin, ob es einen gibt, Fuge
+  vec2 w = p + .012 * (vec2(noise(p * 5. + seed), noise(p * 5. + 30.)) - .5);
   vec4 a = crack(w * vec2(3.7, 3.3), 0.); float fine = step(.42, hash(a.xy + 8.)); // manche Stücke sind noch einmal zersprungen
-  vec4 b = fine > 0. ? crack(w * 8.4, 50.) : vec4(0); vec2 h = hash2(a.xy + 5.5) - .5, k = hash2(b.xy + 1.5) - .5;
+  vec4 b = fine > 0. ? crack(w * 8.4, 50.) : vec4(0); vec2 h = hash2(a.xy + 5.5) - .5, k = hash2(b.xy + 1.5);
+  A = vec4(pack(h.x), pack(h.y)); B = vec4(byte(k.x), byte(k.y), fine, byte(max(smoothstep(.012 + px * 4., .0, a.z / 3.5 * 1.), fine * .6 * smoothstep(.006 + px * 3., .0, b.z / 8.4))));
+}`, `${UNDER}
+// Folie unter der Farbe: Helles lässt sie ganz durch, Dunkles kaum
+vec3 under(vec3 c, vec3 foil) { return c * foil + max(foil - 1., 0.) * (.10 + .25 * lum(c)); }
+vec4 design() {
+  vec3 c = art_(); vec2 h = vec2(unpack(A.xy), unpack(A.zw)), k = B.xy - .5; float fine = B.z, seam = B.w;
   vec3 n = normalize(vec3(h * .62 + k * .42 * fine, 1.)); float s = shine(n, 24.);
   vec3 rainbow = diffract(dot((L + V).xy + n.xy * 1.5, dir(h.x * 6.3 + k.y * 2. * fine)) + dot(p, dir(h.y * 9.)) * .55, 2.3);
   vec3 foil = vec3(.70 + .20 * room(n) + .26 * s) + rainbow * (.20 + .50 * s);
-  float seam = max(smoothstep(.012 + px * 4., .0, a.z / 3.5 * 1.), fine * .6 * smoothstep(.006 + px * 3., .0, b.z / 8.4));
   c = under(c, foil) + (1. - lum(c)) * rainbow * (.04 + .16 * s);
   c = mix(c, c * .72 + vec3(.95, 1., 1.) * .26 * room(normalize(vec3(h.yx, 1.))), seam * .85);
   return vec4(gloss(c), 1.);
-}`;
+}`];
 
 // ---- Goldlack: Blasses wird Blattgold, Kräftiges bleibt als Email stehen, Dunkles wird Lack, wie beim Maki-e
-const LACQUER = `${UNDER}
+const LACQUER = [`
+void pattern() {                                                  // Falten und Ränder des Blattgolds, die Wellen im Lack
+  // Blattgold liegt in Blättern, die sich an den Rändern ein wenig überlappen
+  vec2 q = (p + vec2(.07, .11) + .006 * (vec2(noise(p * 9.), noise(p * 9. + 4.)) - .5)) / .335, id = floor(q), f = fract(q); vec2 h = hash2(id + seed) - .5;
+  float lap = max(smoothstep(.035, .030, f.x) * smoothstep(-.01, .004, f.x), smoothstep(.035, .030, f.y));
+  vec2 crease = (vec2(noise(p * 5. + id * 3.), noise(p * 5. + id * 3. + 9.)) - .5) * .23 + (vec2(noise(p * 26.), noise(p * 26. + 3.)) - .5) * .10 + h * .16;
+  A = vec4(pack(crease.x), pack(crease.y)); B = vec4(byte(noise(p * 2.4)), byte(noise(p * 2.4 + 6.)), byte(lap), 1.);
+}`, `${UNDER}
 float light(vec2 at, float lod) { return lum(textureLod(art, onArt(at), lod).rgb); }
 vec2 slope(vec2 at, float r, float lod) { return vec2(light(at + vec2(r, 0), lod) - light(at - vec2(r, 0), lod), light(at + vec2(0, r / TALL), lod) - light(at - vec2(0, r / TALL), lod)); }
 vec4 design() {
@@ -247,20 +282,21 @@ vec4 design() {
   float warm = c.r >= c.g && c.g >= c.b ? smoothstep(.40, .62, (c.g - c.b) / max(c.r - c.b, .02)) : 0., yellow = warm * smoothstep(.62, .74, (c.g - c.b) / max(c.r - c.b, .02)); // gelbliches Papier ist auch blass, blasses Rosa oder Violett nicht
   float email = mix(smoothstep(.10, .24, sat), smoothstep(.46, .66, sat), warm) * smoothstep(.10, .25, hi) * (1. - yellow), leaf = smoothstep(.34, .66, hi) * (1. - email);
   vec2 g = slope(src, max(.0026, px * 1.2), 0.) * .9 + slope(src, .008, 2.5) * .7;
-  // Blattgold liegt in Blättern, die sich an den Rändern ein wenig überlappen
-  vec2 q = (p + vec2(.07, .11) + .006 * (vec2(noise(p * 9.), noise(p * 9. + 4.)) - .5)) / .335, id = floor(q), f = fract(q); vec2 h = hash2(id + seed) - .5;
-  float lap = max(smoothstep(.035, .030, f.x) * smoothstep(-.01, .004, f.x), smoothstep(.035, .030, f.y));
-  vec2 crease = (vec2(noise(p * 5. + id * 3.), noise(p * 5. + id * 3. + 9.)) - .5) * .23 + (vec2(noise(p * 26.), noise(p * 26. + 3.)) - .5) * .10;
-  vec3 n = normalize(vec3(h * .16 + crease + g * 1.0, 1.)); vec3 metal = gold(n);
-  metal = mix(metal, vec3(.86, .60, .20) * (.62 + .45 * room(n)), .52) * (.52 + .54 * l) * (1. - .13 * lap); // ruhiger als eine polierte Leiste
-  vec3 up = normalize(vec3(g * .7 + (vec2(noise(p * 2.4), noise(p * 2.4 + 6.)) - .5) * .10, 1.)); float r = room(up);
+  vec3 n = normalize(vec3(vec2(unpack(A.xy), unpack(A.zw)) + g, 1.)); vec3 metal = gold(n);
+  metal = mix(metal, vec3(.86, .60, .20) * (.62 + .45 * room(n)), .52) * (.52 + .54 * l) * (1. - .13 * B.z); // ruhiger als eine polierte Leiste
+  vec3 up = normalize(vec3(g * .7 + (B.xy - .5) * .10, 1.)); float r = room(up);
   vec3 enamel = pow(c, vec3(1.12)) * (.84 + .24 * r) + shine(up, 70.) * .22;
   vec3 lacquer = c * .80 + vec3(.95, .80, .62) * (pow(r, 2.) * .055 + shine(up, 60.) * .14);
   c = mix(lacquer, enamel, smoothstep(.16, .40, hi) * (1. - leaf)); c = mix(c, enamel, email); c = mix(c, metal, leaf);
   return vec4(gloss(c), 1.);
-}`;
+}`];
 
 // ---- Ohne Veredelung: nur das bewegte Bild, s. js/alive.js, das Licht im Buntglas oder das Funkeln der Stickerei
-const PLAIN = "vec4 design() { return vec4(0); }";
+const PLAIN = ["void pattern() { A = B = vec4(0); }", "vec4 design() { return vec4(0); }"];
 
-export const FRAGMENTS = Object.fromEntries(Object.entries({ plain: PLAIN, perlglanz: PEARL, goldstaub: DUST, eissplitter: ICE, goldlack: LACQUER }).map(([id, code]) => [id, COMMON + code + MAIN]));
+// Je Veredelung zwei Shader: <id> rechnet alles, <id>+ nur das Licht auf dem fertigen Muster
+export const FRAGMENTS = {};
+for (const [id, [pattern, light]] of Object.entries({ plain: PLAIN, perlglanz: PEARL, goldstaub: DUST, eissplitter: ICE, goldlack: LACQUER })) {
+  FRAGMENTS[id] = COMMON + pattern + light + main(WHOLE);
+  if (id !== "plain") FRAGMENTS[`${id}+`] = COMMON + light + main(READY);
+}

@@ -22,6 +22,30 @@ PAINT = """async (design) => {
   return out;
 }"""
 
+# Malt jede Veredelung auf beiden Wegen: alles in einem, und nur das Licht auf dem Muster, das vorher abgelegt wurde (js/foil-glsl.js). Liefert je Veredelung den größten Unterschied, 0 bis 255
+BOTH = """async () => {
+  const { FRAGMENTS, VERTEX } = await import("./js/foil-glsl.js"), w = 240, h = 393, out = {}, c = Object.assign(document.createElement("canvas"), { width: w, height: h }), gl = c.getContext("webgl2", { antialias: false });
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  const sheet = (i, from) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, from); for (const n of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, n, gl.NEAREST); return t; };
+  sheet(0, Uint8Array.from({ length: w * h * 4 }, (_, i) => i % 4 === 3 ? 255 : 128 + 120 * Math.sin(i / 4 % w / 19 + (i % 4) * 2) * Math.cos(i / 4 / w / 23)));
+  const make = (fs) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, fs]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(p, x); } gl.bindAttribLocation(p, 0, "at"); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+  const paint = (p, given) => { gl.useProgram(p); for (const [n, v] of Object.entries({ seed: 42, px: 1 / w, ...given })) gl.uniform1f(gl.getUniformLocation(p, n), v); gl.uniform2f(gl.getUniformLocation(p, "tilt"), .2, -.1); gl.viewport(0, 0, w, h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  const read = () => { const px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
+  for (const id of Object.keys(FRAGMENTS).filter((id) => FRAGMENTS[id + "+"])) {
+    const whole = make(FRAGMENTS[id]), light = make(FRAGMENTS[id + "+"]), into = gl.createFramebuffer(), made = [sheet(1, null), sheet(2, null)];
+    paint(whole); const a = read();
+    for (const u of [1, 2]) { gl.activeTexture(gl.TEXTURE0 + u); gl.bindTexture(gl.TEXTURE_2D, null); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, into); made.forEach((t, i) => gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.TEXTURE_2D, t, 0)); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    gl.useProgram(whole); gl.uniform1i(gl.getUniformLocation(whole, "mode"), 1); paint(whole); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    made.forEach((t, i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+    gl.useProgram(light); gl.uniform1i(gl.getUniformLocation(light, "first"), 1); gl.uniform1i(gl.getUniformLocation(light, "second"), 2); gl.clear(gl.COLOR_BUFFER_BIT); paint(light); const b = read();
+    if (gl.getError()) throw new Error("WebGL: " + id);
+    out[id] = a.reduce((most, v, i) => Math.max(most, Math.abs(v - b[i])), 0);
+    if (!a.some((v) => v)) out[id] = 999;
+  }
+  return out;
+}"""
+
 # Jeder 397. Farbwert der großen Karte
 LOOK = "() => { const c = document.querySelector('.near canvas.foil'), px = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return [...px].filter((_, i) => i % 397 === 0); }"
 
@@ -54,6 +78,33 @@ class Veredelung(Browser):
         shot(page, "eissplitter")
         done = run(page, "return store.get('marks').done")
         for finish in ("perlglanz", "goldstaub", "eissplitter"): self.assertIn(finish, done)
+
+    def test_zwei_wege(self):
+        """Ob eine Veredelung ihr Muster selbst rechnet oder das fertige nimmt, sieht man nicht"""
+        apart = self.world.device("Tisch", **DESKTOP).evaluate(BOTH)
+        self.assertEqual(len(apart), 4)
+        for finish, most in apart.items():
+            with self.subTest(finish=finish): self.assertLessEqual(most, 2)
+
+    def test_muster_nur_einmal(self):
+        """Bei der großen Karte entsteht das Muster einer Veredelung nur einmal, auch wenn man sie lange neigt: Es jedes Mal neu zu rechnen, kostete bei Goldstaub das Achtfache"""
+        page = self.world.device("Sammlung", **SMALL)
+        run(page, "const { DECK } = await import('./js/cards.js'); store.set('plays', { [DECK[0].id]: 5000, [DECK[1].id]: 5000 }); store.set('finish', { [DECK[0].id]: 'goldstaub', [DECK[1].id]: 'eissplitter' })")
+        page.add_init_script("window.made = []; window.drawn = 0; { const P = WebGL2RenderingContext.prototype, { drawBuffers: many, drawArrays: draw, viewport: view } = P; let next = false; P.drawBuffers = function (list) { next = list.length === 2; return many.call(this, list); }; P.viewport = function (x, y, w, h) { if (next) made.push(w); next = false; return view.call(this, x, y, w, h); }; P.drawArrays = function (...a) { window.drawn++; return draw.apply(this, a); }; }")
+        page.reload()
+        ready(page)
+        page.click("#collectionBtn")
+        page.wait_for_selector(".mini")
+        page.locator(".mini").first.click()
+        until(page, "() => made.length", seconds=30)
+        box = page.locator(".near .big-card").bounding_box()
+        before = page.evaluate("drawn")
+        for i in range(20): page.mouse.move(box["x"] + box["width"] * (.2 + .03 * i), box["y"] + box["height"] * .4); page.wait_for_timeout(20)
+        until(page, "(n) => drawn > n + 12", before)
+        sizes = page.evaluate("made")
+        self.assertEqual(len(sizes), len(set(sizes))) # malt die App gröber, weil das Gerät nicht mitkommt (js/foil.js, govern()), braucht sie eines in der neuen Größe
+        page.keyboard.press("ArrowRight")
+        until(page, "(n) => made.length > n", len(sizes), seconds=30)
 
     def test_vorbereiten(self):
         """Die Shader der Veredelungen, die man wählen könnte, kommen erst an die Reihe, wenn die Karte ruhig daliegt: Sonst stockte eine, die sich bewegt, jedes Mal"""
