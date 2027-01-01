@@ -649,6 +649,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 /* Im Shop zeichnet der Browser nur, was zu sehen ist: Das öffnet ihn auf schwachen Geräten mehr als doppelt so schnell.
    Jedes Kästchen einzeln, nicht der ganze Abschnitt, sonst ruckelte es beim Scrollen. 111 px: seine übliche Höhe ohne Polster und Rand */
 .shop .choice { content-visibility: auto; contain-intrinsic-height: auto 111px; }
+.shop .choice.drawn { content-visibility: visible; } /* in Ruhe nachgeholt, s. drawRest() in js/shop.js */
 /* Unter Einstellungen, Design: eine Reihe zum Wischen; die nächste Kachel schaut immer halb herein */
 .owned { display: flex; gap: 10px; margin-inline: -20px; padding: 4px 20px 8px; overflow-x: auto; scroll-padding-inline: 20px; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .owned[hidden] { display: none; }

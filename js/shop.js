@@ -9,6 +9,7 @@ import { picture } from "./portrait.js";
 import { IOS, closeSheet, dragRow, element, fill, openSheet, setupSheet, stickyHeads } from "./sheet.js";
 import { play } from "./sound.js";
 import { openViewer } from "./viewer.js";
+import { idle } from "./stock.js";
 import * as store from "./store.js";
 
 const $ = (id) => document.getElementById(id);
@@ -61,6 +62,10 @@ function sleeved(sleeve) {
   s.append(renderFace(CRANE, undefined, false, sleeve), renderBack(currentDesign(), sleeve));
   return s;
 }
+
+// Zubehör auf dem gewählten Hintergrund, als kleines fertiges Bild (tools/vorschauen/zubehoer.py): Die Zeichnungen selbst einzulesen dauert, und hier wären es fünfzehn
+const tray = (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/klein/${a.id}.webp`)]), backgroundPreview(currentBackground())], "accessory");
+const drawing = (picture) => { picture.style.backgroundImage = picture.style.backgroundImage.replace(/tablett\/klein\/(\w+)\.webp/, "tablett/$1-links.svg"); return picture; }; // groß im Kauffenster doch die Zeichnung
 
 // Profilbild auf dem gewählten Hintergrund; ohne eines steht am Tisch nur „Du“
 function faced(avatar) {
@@ -121,7 +126,7 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
   const SECTIONS = {
     sleeves: [SLEEVES, currentSleeve, sleeved, "sleeve", onDesign],
     backgrounds: [BACKGROUNDS, currentBackground, scenery, "background", applyBackground],
-    accessories: [ACCESSORIES, currentAccessory, (a) => swatch([...(a.free ? [] : [file(`backgrounds/tablett/${a.id}-links.svg`)]), backgroundPreview(currentBackground())], "accessory"), "accessory", onAccessory],
+    accessories: [ACCESSORIES, currentAccessory, tray, "accessory", onAccessory],
     avatars: [AVATARS, currentAvatar, faced, "avatar", onAvatar],
     icons: [APP_ICONS, currentIcon, (i) => swatch([file(`icons/${i.id}/hell.svg`)], "app-icon"), "icon", applyIcon],
   };
@@ -144,6 +149,20 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
     }
     $("testBox").hidden = !testing();
     $("testOpen").checked = store.get("testOpen");
+    drawRest();
+  }
+
+  // Beim Öffnen zeichnet der Browser nur, was zu sehen ist (content-visibility in style.css), sonst dauerte es zu lang. Den Rest holt er hier nach, ein Kästchen nach dem anderen,
+  // wenn gerade nichts zu tun ist: Entstünden sie alle erst beim Scrollen, ruckelte das
+  let round = 0;
+  async function drawRest() {
+    const mine = ++round;
+    await new Promise((go) => setTimeout(go, 400)); // bis der Shop aufgegangen ist
+    for (const c of $("shopDialog").querySelectorAll(".choice")) {
+      await idle();
+      if (mine !== round || !$("shopDialog").open) return;
+      c.classList.add("drawn");
+    }
   }
 
   // Eine Reihe behält jeden Eintrag, an dem sich nichts geändert hat als höchstens, ob er gewählt ist. Ein neuer wäre einen Augenblick lang
@@ -215,7 +234,7 @@ export function setupShop({ onDesign, onAccessory, onAvatar }) {
     offered = item;
     const coins = store.get("coins"), missing = item.price - coins;
     $("buyTitle").textContent = item.name;
-    const picture = item.kind === "design" ? wideLights(item) : preview.cloneNode(true);
+    const picture = item.kind === "design" ? wideLights(item) : item.kind === "accessory" ? drawing(preview.cloneNode(true)) : preview.cloneNode(true);
     $("buyPicture").replaceChildren(picture);
     $("buyPrice").replaceChildren(icon("coins"), t("coins", item.price));
     $("buyText").textContent = missing > 0 ? t("tooExpensive", coins, missing) : t("leftAfter", coins, -missing);

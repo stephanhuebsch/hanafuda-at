@@ -151,6 +151,20 @@ class Start(Browser):
         held[0].continue_()
         page.wait_for_selector("#shopDialog[open]")
 
+    def test_shop_zeichnet_vor(self):
+        """Der Shop geht schnell auf und zeichnet den Rest danach in Ruhe, sonst ruckelte er auf schwachen Geräten beim ersten Scrollen. Die großen Zeichnungen des Zubehörs braucht erst das Kauffenster"""
+        page = self.world.device("Shop", **PHONE)
+        loaded = []
+        page.on("request", lambda r: "/tablett/" in r.url and loaded.append(r.url.split("/tablett/")[1]))
+        page.click("#shopBtn")
+        page.wait_for_selector("#shopDialog[open]")
+        self.assertGreater(page.locator("#shopDialog .choice:not(.drawn)").count(), 20)
+        until(page, "() => !document.querySelector('#shopDialog .choice:not(.drawn)')", seconds=20)
+        self.assertIn("klein/temari.webp", loaded) # liegt beim Scrollen schon bereit
+        self.assertFalse([f for f in loaded if f.endswith(".svg")])
+        with page.expect_request("**/tablett/temari-links.svg"): page.locator("#accessories .choice").last.click()
+        page.wait_for_selector("#buyDialog[open]")
+
     def test_alles_oeffnen(self):
         """Jedes Fenster der Startseite geht auf und wieder zu, und der Verlauf stimmt danach"""
         page = self.world.device("Rundgang", **DESKTOP)

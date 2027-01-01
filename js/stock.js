@@ -13,7 +13,7 @@ export async function stockUp() {
 
 // Karten als SVG muss der Browser erst einlesen, bevor er sie zum ersten Mal zeigt. Alle 48 auf einmal, das hielt die Seite auf schwachen Geräten gut eine
 // Viertelsekunde an, gerade wenn die Sammlung oder der Tisch aufging. Darum vorher, eine nach der anderen, wenn nichts anderes zu tun ist
-const idle = () => new Promise((go) => (window.requestIdleCallback ? requestIdleCallback(go) : setTimeout(go, 50)));
+export const idle = () => new Promise((go) => (window.requestIdleCallback ? requestIdleCallback(go) : setTimeout(go, 50)));
 export async function readAhead() {
   if (navigator.connection?.saveData) return;
   const design = currentDesign();

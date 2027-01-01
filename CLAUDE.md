@@ -229,6 +229,7 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Design, damit er auch mitten im Spiel erreichbar ist. Unter Design selbst stehen die
   echten Einstellungen (Erscheinungsbild, abgenutzte Karten) und je Abschnitt eine Reihe mit allem, was man schon hat, dazu die eigenen Decks (`renderOwned()`). Ein neuer
   Abschnitt im Shop braucht darum auch dort ein `data-owned` in `index.html`
+  Beim Öffnen zeichnet er nur, was zu sehen ist, den Rest holt `drawRest()` danach in Ruhe nach. In die Kacheln gehören kleine fertige Bilder, keine großen SVG: Die einzulesen, ließ ihn auf schwachen Geräten beim Scrollen stocken
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js` (Dialogblätter), `js/rules.js`
 - **Regeln zum Ausdrucken:** `regeln/<spiel>-<sprache>.pdf`, je eine Seite A4, macht `tools/regelblatt/` aus den Regeltexten der App. Ändern sich Regeltexte, Punktwerte oder
   Voreinstellungen, das Skript neu ausführen und die Blätter ansehen. Ein neues Spiel braucht auch eines
@@ -349,7 +350,7 @@ Lizenzen, die sich nicht mit Apache 2.0 vertragen. `cards-minimal` und `cards-po
   steht in `style.css` unter `.design-schrift`.
 - **Neuer Hintergrund:** eine Funktion in `SCENES` in `js/prints.js`, dazu `BACKGROUNDS` in `js/designs.js` (`color` ist die Farbe am
   oberen Rand, `tools/vorschauen/` nennt sie), Vorschauen, die Liste der `klein`-Bilder in `sw.js` und der Name in allen Sprachen.
-- **Neues Zubehör:** `ACCESSORIES` in `js/designs.js`, zwei Zeichnungen `backgrounds/tablett/<id>-links.svg` und `-rechts.svg`, die Liste in `sw.js`, der Name in allen Sprachen und in `PIECES` in
+- **Neues Zubehör:** `ACCESSORIES` in `js/designs.js`, zwei Zeichnungen `backgrounds/tablett/<id>-links.svg` und `-rechts.svg`, daraus mit `tools/vorschauen/zubehoer.py` das kleine Bild für den Shop (auch nach jeder Änderung an der linken), die Liste in `sw.js`, der Name in allen Sprachen und in `PIECES` in
   `js/accessory.js`, was beim Antippen geschieht. Danach nachmessen, s. „Tabletts und Karten“.
 - **Neues App-Icon:** `APP_ICONS` in `js/designs.js` und in `sw.js`, Ordner `icons/<id>/` mit denselben Dateien wie bei den anderen, Name in allen Sprachen, dazu eine gleichnamige Kartenhülle.
 - **Zahlen in Texten:** Kommt ein Kartendesign, ein Gegner oder ein Erfolg dazu, stimmen manche Texte nicht mehr. Alle drei Zahlen stehen in den drei README, die der Designs und Gegner auch in
