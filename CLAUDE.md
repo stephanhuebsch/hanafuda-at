@@ -278,7 +278,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Nebel: Tiefe entsteht nur daraus, wie deckend und wie weich eine Form aufgetragen ist (`ebene()`), nach unten verschwindet alles im Papier. Keine Umrisse, viel Leere
   Rinpa: flache Farben auf Blattgold, im August auf Silber; in jedem Monat läuft ein Ding durch alle vier Karten (Ast, Bach, Hügel, Steg). Kein Umriss, kein Verlauf, kein Schatten, und das Gold bleibt glatt, ohne die Stöße der Goldblätter
   Buntstift (`buntstift.py`, Werkzeug `wachs.py`) ist wie von einem Kind mit Wachsmalstiften gemalt: dicke Umrisse, lockere Schraffur, lachende Gesichter. Jeder Strich wird einzeln gezogen und bleibt am Korn des Papiers hängen. Nur reine
-  Farben aus der Schachtel, nichts mischen oder verlaufen lassen; was vorn liegt, bekommt vorher mit `frei()` leeres Papier. Die Zeichen auf Streifen und Schale kommen als Striche aus `schreiben.py`
+  Farben aus der Schachtel, nichts mischen oder verlaufen lassen; was vorn liegt, bekommt vorher mit `frei()` leeres Papier. Die Zeichen auf Streifen und Schale kommen als Striche aus `schreiben.py`.
+  Jeder Monat ist eine einzige Zeichnung über vier Karten (`monat()`), fast immer auf einer durchgehenden Wiese; Bäume, Wolken und Regenbogen dürfen über den Rand einer Karte reichen
   Aquarell (`aquarell.py`, Werkzeug `wasser.py`) zeigt auf weißem Papier je ein großes Motiv, dahinter höchstens einen blassen Fleck. Wasserfarbe deckt nicht, darum wird von vorn nach hinten gemalt und Fertiges mit `krepp()` abgedeckt. Streifen sind ein
   Zug mit dem Flachpinsel, ihr Ende bleibt fast geschlossen: Zu trocken sieht Rot nach herunterlaufendem Blut aus. Der Vorhang im März ist violett und weiß, mit Blau und Rot sah er aus wie die amerikanische Flagge
   `figuren.py` schneidet die Figuren aus den klassischen Karten aus, `ausgabe.py` schreibt die Dateien. Eine Figur braucht all ihre Linien, auch Umriss, Haare und Fühler:

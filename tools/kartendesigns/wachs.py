@@ -2,12 +2,15 @@
 
 Das Papier hat Höhen und Tiefen (zahn). Ein Stift färbt nur, was er mit seinem Druck erreicht: Mit wenig Druck bleiben überall helle Punkte
 stehen, mit viel Druck wird die Fläche satt. Jeder Strich wird einzeln gezogen, auch jede Linie einer Schraffur.
+Das Blatt ist vier Karten breit: ein Bild je Monat.
 """
 import math
 import numpy as np
 from scipy import ndimage as nd
-from linien import bogen, leg, pol, rohr, rund, senkrecht, spline
-from werkstoff import H, W, XX, YY, bild, gleich, hexf, kasten, laenge, maske_in, rausch
+from linien import B as BREIT, REIHE, bogen, leg, los, pol, rohr, rund, senkrecht, spline
+from werkstoff import H, bild, gleich, hexf, kasten, laenge, maske_in, rausch
+
+YY, XX = np.mgrid[0:H, 0:BREIT].astype(np.float32)
 
 
 def gleichmaessig(a):
@@ -19,7 +22,7 @@ def gleichmaessig(a):
 
 def papierkorn(fein, seed=1, lang=1.):
     r = np.random.default_rng(seed)
-    n = lambda s: (lambda z: z / z.std())(nd.gaussian_filter(r.normal(0, 1, (H, W)).astype(np.float32), (s, s * lang)))
+    n = lambda s: (lambda z: z / z.std())(nd.gaussian_filter(r.normal(0, 1, (H, BREIT)).astype(np.float32), (s, s * lang)))
     return gleichmaessig(n(fein) + .55 * n(fein * 2.1) + .28 * n(fein * 5))
 
 
@@ -36,16 +39,15 @@ class Blatt:
         self.papier = hexf(papier)
         self.zahn = papierkorn(fein, 7)
         self.hart = hart
-        self.b = np.ones((H, W, 3), np.float32) * self.papier * (.985 + .02 * rausch(240, 3, okt=3) + .012 * (1 - self.zahn))[..., None]
-        self.dick = np.zeros((H, W), np.float32)
-        self.ton = rausch(60, 5, okt=3) - .5
-        self.y0 = 0
+        self.b = np.ones((H, BREIT, 3), np.float32) * self.papier * (.985 + .02 * rausch(240, 3, w=BREIT, okt=3) + .012 * (1 - self.zahn))[..., None]
+        self.dick = np.zeros((H, BREIT), np.float32)
+        self.ton = rausch(60, 5, w=BREIT, okt=3) - .5
 
     # ------------------------------------------------ ein Strich
     def zug(self, p, farbe, b=20, druck=.8, zitter=1.2, glatt=True, an=.05, ab=.10, riefen=.28, deck=.93, zu=False, schnitt=None, breiten=None, druecke=None):
         """p: Stützpunkte; b: Breite; druck: 0 bis 1,2; an, ab: wie lange der Stift am Anfang und Ende leichter aufliegt; schnitt: Maske, in der er bleibt"""
         r = self.r
-        p = np.asarray(p, float) + [0, self.y0]
+        p = np.asarray(p, float)
         c = spline(p, 14, zu) if glatt and len(p) > 2 else p
         if zu:
             c = np.concatenate([c, c[:3]])
@@ -65,7 +67,7 @@ class Blatt:
             k = k * np.interp(np.linspace(0, 1, m), np.linspace(0, 1, len(breiten)), breiten)
         bb = max(k.max(), 1)
         x0, y0 = np.floor(q.min(0) - bb).astype(int); x1, y1 = np.ceil(q.max(0) + bb).astype(int) + 1
-        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, W), min(y1, H)
+        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, BREIT), min(y1, H)
         if x1 - x0 < 2 or y1 - y0 < 2:
             return
         h, w = y1 - y0, x1 - x0
@@ -101,16 +103,15 @@ class Blatt:
 
     def punkt(self, x, y, r, farbe, druck=1.15, platt=1.):
         """Ein Punkt, auf der Stelle gedreht"""
-        y = y + self.y0
-        k = (slice(max(int(y - r - 6), 0), min(int(y + r + 6), H)), slice(max(int(x - r - 6), 0), min(int(x + r + 6), W)))
+        k = (slice(max(int(y - r - 6), 0), min(int(y + r + 6), H)), slice(max(int(x - r - 6), 0), min(int(x + r + 6), BREIT)))
         w = np.arctan2(YY[k] - y, XX[k] - x)
         d = r * (1 + .05 * np.sin(2 * w + x) + .04 * np.sin(3 * w + y)) - np.hypot(XX[k] - x, (YY[k] - y) / platt)
         self.auftrag(k, druck * np.clip(d / 2.6 + .5, 0, 1), farbe, 1.)
 
     def frei(self, p, weich=.8):
         """Hier bleibt das Papier leer: Der Stift ist außen herum gefahren"""
-        p = np.asarray(p, float) + [0, self.y0]
-        k = kasten(p, 6)
+        p = np.asarray(p, float)
+        k = kasten(p, 6, BREIT)
         if k:
             a = (slice(k[1], k[3]), slice(k[0], k[2]))
             m = nd.gaussian_filter(maske_in(p, k), weich)[..., None]
