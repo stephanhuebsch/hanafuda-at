@@ -78,8 +78,8 @@ vec3 picture(vec2 at) {
 }
 
 // Buntglas: Hinter dem Fenster steht die Sonne, davor bewegt sich Laub. Beim Neigen bleibt sie, wo sie ist, und scheint durch andere
-// Scheiben. Blei hält das Licht auf; durch das Glas fallen farbige Strahlen in den Raum. Alles bleibt nah an den Farben des Bildes (etwa 0,8- bis
-// 1,2-fach): Früher ging es von halb so hell bis doppelt, da war Weiß grell und Blau düster
+// Scheiben. Blei hält das Licht auf. Alles bleibt nah an den Farben des Bildes (etwa 0,8- bis 1,2-fach): Früher ging es von halb so hell bis doppelt, da war Weiß
+// grell und Blau düster. Strahlen, die durch das Glas in den Raum fallen, gab es bis Version 396: Sie kosteten ein Drittel der Zeit, und man sah sie kaum
 vec3 window(vec3 c, vec2 at) {
   vec2 q = vec2(at.x, at.y * TALL), sun = vec2(.5 + .20 * sin(time * .21), .56 + .16 * sin(time * .16 + 1.)) + tilt * vec2(-.85, -.85), away = q - sun;
   float d2 = dot(away, away), near = exp(-d2 * 3.4), core = exp(-d2 * 16.);
@@ -91,18 +91,6 @@ vec3 window(vec3 c, vec2 at) {
   vec3 g = c * mix(1., level, pane);
   g += c * c * pane * near * leaves * .12;                         // satte Farben leuchten am stärksten
   g /= max(1., max(g.r, max(g.g, g.b)));                           // nichts brennt aus, der Farbton bleibt
-  // Strahlen: was in Richtung Sonne an Glas liegt, färbt sie; Blei wirft dunkle Streifen
-  vec3 ray = vec3(0); float all = 0., w = 1.;
-  for (int i = 0; i < 14; i++) {
-    vec2 s = sun + away * (1. - .052 * (float(i) + .6 * hash(gl_FragCoord.xy)));
-    ray += textureLod(art, vec2(s.x, s.y / TALL), 3.).rgb * w; all += w; w *= .93;
-  }
-  ray /= all;
-  vec2 to = away / sqrt(d2 + 1e-6); float fan = .55 * noise(to * 5. + time * .12) + .45 * noise(to * 13. - time * .17 + 3.); // rundum ohne Naht
-  float beam = smoothstep(.40, .66, fan) * smoothstep(.01, .12, d2) * exp(-d2 * 1.1);
-  vec3 halo = textureLod(art, at, 5.).rgb;                         // Überstrahlen, auch über die Ruten
-  vec3 air = ray * mix(ray, vec3(1), .12) * beam * .40 + halo * halo * (near * (.03 + .09 * leaves) + core * .07);
-  g = 1. - (1. - min(g, 1.)) * (1. - clamp(air, 0., 1.));
   vec2 b = min(q, vec2(1., TALL) - q);
   return mix(c, g, lamp * smoothstep(.012, .034, min(b.x, b.y)));  // der Rahmen gehört nicht zum Fenster
 }
