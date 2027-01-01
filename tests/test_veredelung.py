@@ -102,7 +102,9 @@ class Veredelung(Browser):
         for i in range(20): page.mouse.move(box["x"] + box["width"] * (.2 + .03 * i), box["y"] + box["height"] * .4); page.wait_for_timeout(20)
         until(page, "(n) => drawn > n + 12", before)
         sizes = page.evaluate("made")
-        self.assertEqual(len(sizes), len(set(sizes))) # malt die App gröber, weil das Gerät nicht mitkommt (js/foil.js, govern()), braucht sie eines in der neuen Größe
+# Kommt das Gerät nicht mit, malt die App gröber oder später wieder fein (js/foil.js, govern()) und braucht es in der neuen Größe, aber nie zweimal hintereinander in derselben
+        self.assertFalse([w for w, after in zip(sizes, sizes[1:]) if w == after], sizes)
+        self.assertLess(len(sizes), 6)
         page.keyboard.press("ArrowRight")
         until(page, "(n) => made.length > n", len(sizes), seconds=30)
 
