@@ -577,7 +577,7 @@ class Start(Browser):
                   document.querySelector(`.quiz-types button[value="${type}"]`).click();
                 }""")
                 until(p, "(row) => document.querySelector('#quizCount').textContent.startsWith(`${row} von 48`)", row)
-                if row < 12: p.evaluate("() => document.querySelector('.quiz-foot .btn').click()")
+                if row < 12: p.evaluate("() => document.querySelector('.quiz-foot .btn')?.click()") # auf einem ausgelasteten Rechner ist das Quiz schon von selbst weiter
             self.assertIn("12 in Folge", text(p, "#quizCount"))
             self.assertGreaterEqual(p.evaluate("""() => {
               const range = document.createRange();
