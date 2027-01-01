@@ -203,8 +203,8 @@ def hachihachi(d, p):
 # Schriftgröße, Kartenbreiten, Abstände, Spalten: von Hand eingestellt, damit jede Sprache die Seite füllt
 MASSE = {
     ("koi-koi", "de"): "--pt:8pt;--k:6.6mm;--mini:5.8mm;--luecke:2.3mm;--zeile:.5mm;--teilung:1fr 97mm;--fach:-.28",
-    ("koi-koi", "en"): "--pt:8.2pt;--k:6.6mm;--mini:5.8mm;--luecke:2.6mm;--zeile:.5mm;--teilung:1fr 97mm;--fach:-.28",
-    ("koi-koi", "ja"): "--pt:8.3pt;--k:6.6mm;--mini:5.9mm;--luecke:2.8mm;--zeile:.5mm;--teilung:1fr 97mm;--fach:-.28",
+    ("koi-koi", "en"): "--pt:8.1pt;--k:6.6mm;--mini:5.8mm;--luecke:2.3mm;--zeile:.5mm;--teilung:1fr 97mm;--fach:-.28",
+    ("koi-koi", "ja"): "--pt:8.2pt;--k:6.6mm;--mini:5.9mm;--luecke:2.3mm;--zeile:.5mm;--teilung:1fr 97mm;--fach:-.28",
     ("hachi-hachi", "de"): "--pt:7.1pt;--k:6.6mm;--mini:4.4mm;--luecke:1.6mm;--zeile:.35mm;--teilung:1fr 95mm;--fach:-.4;--namen:33mm",
     ("hachi-hachi", "en"): "--pt:7.2pt;--k:6.6mm;--mini:4.4mm;--luecke:1.7mm;--zeile:.35mm;--teilung:1fr 97mm;--fach:-.4;--namen:31mm",
     ("hachi-hachi", "ja"): "--pt:7.3pt;--k:6.6mm;--mini:4.4mm;--luecke:1.6mm;--zeile:.4mm;--teilung:1fr 93mm;--fach:-.4;--namen:18mm",
