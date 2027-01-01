@@ -283,14 +283,23 @@ class Start(Browser):
             self.assertEqual(page.evaluate("location.hash"), "")
 
     def test_zum_ausdrucken(self):
-        """Unter den beiden Spielen gibt es die Übersicht über alle Karten und Kombinationen, bei jedem Spiel sein Regelblatt. Klappt es nicht, steht es davor, und beim nächsten Mal geht es wieder"""
+        """Bei jedem Spiel gibt es sein Regelblatt und darunter die Übersicht über alle Karten und Kombinationen, sie auch in der Spielauswahl. Klappt es nicht, steht es davor, und beim nächsten Mal geht es wieder"""
         for locale, name, note in (("de-AT", "Hanafuda Karten und Kombinationen.pdf", "Zum Ausdrucken: alle 48 Karten"), ("en-US", "Hanafuda cards and combinations.pdf", "To print: all 48 cards"), ("ja-JP", "花札 札と役の一覧.pdf", "印刷用：48枚の札")):
             page = self.world.device(locale, locale=locale, **SMALL)
-            page.click("[data-rules=koi-koi]")
-            with page.expect_download() as got: page.click("[data-sheet=koi-koi]")
-            self.assertIn("Koi-Koi" if locale != "ja-JP" else "こいこい", got.value.suggested_filename)
+            for game, title in (("koi-koi", "こいこい" if locale == "ja-JP" else "Koi-Koi"), ("hachi-hachi", "八八" if locale == "ja-JP" else "Hachi-Hachi")):
+                page.click(f"[data-rules={game}]")
+                article = page.locator(f"#rulesDialog [data-page={game}]")
+                self.assertEqual(article.locator("[data-sheet]").evaluate_all("(all) => all.map((b) => b.dataset.sheet)"), [game, "uebersicht"])
+                with page.expect_download() as got: article.locator(f"[data-sheet={game}]").click()
+                self.assertIn(title, got.value.suggested_filename)
+                with page.expect_download() as got: article.locator("[data-sheet=uebersicht]").click()
+                self.assertEqual(got.value.suggested_filename, name)
+                self.assertIn(note, article.locator("[data-t=overviewNote]").text_content())
+                page.wait_for_timeout(300)
+                shot(page, f"regeln-{game}-{locale}")
+                if game == "koi-koi": page.click("#rulesDialog [data-close]")
             page.click("#rulesDialog [data-back]")
-            hint, button = page.locator(".games .hint"), page.locator("[data-sheet=uebersicht]")
+            hint, button = page.locator(".games .hint"), page.locator(".games [data-sheet=uebersicht]")
             self.assertIn(note, hint.text_content())
             shot(page, f"uebersicht-{locale}")
             page.route("**/regeln/*.pdf", lambda route: route.abort())

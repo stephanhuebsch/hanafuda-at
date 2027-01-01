@@ -240,8 +240,8 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   Beim Öffnen zeichnet er nur, was zu sehen ist, den Rest holt `drawRest()` danach in Ruhe nach. In die Kacheln gehören kleine fertige Bilder, keine großen SVG: Die einzulesen, ließ ihn auf schwachen Geräten beim Scrollen stocken
 - **Einstellungen und Regeln zum Lesen:** `js/settings.js`, `js/sheet.js` (Dialogblätter), `js/rules.js`
 - **Regeln zum Ausdrucken:** `regeln/<spiel>-<sprache>.pdf`, je eine Seite A4, macht `tools/regelblatt/regelblatt.py` aus den Regeltexten der App. Dazu `uebersicht-<sprache>.pdf` aus `uebersicht.py`, ein Blatt quer
-  für beide Seiten: vorn alle Karten so groß wie möglich, hinten alle Kombinationen beider Spiele. Ändern sich Regeltexte, Punktwerte oder Voreinstellungen, beide Skripte neu ausführen und die Blätter ansehen.
-  Ein neues Spiel braucht auch ein Regelblatt und seine Punkte in der Übersicht
+  für beide Seiten: vorn alle Karten so groß wie möglich, hinten alle Kombinationen beider Spiele; ihr Knopf steht in der Spielauswahl und in den Regeln jedes Spiels. Ändern sich Regeltexte, Punktwerte oder Voreinstellungen, beide Skripte neu ausführen und die Blätter ansehen.
+  Ein neues Spiel braucht auch ein Regelblatt, seine Punkte in der Übersicht und beide Knöpfe
 - **Gefunden werden:** Die App ist eine einzige Adresse und braucht Skripte. Damit Suchmaschinen und KIs sie finden, gibt es in `de/`, `en/` und `ja/` fertige Seiten (Einstieg, Regeln, Karten,
   Glossar, Impressum), dazu `sitemap.xml` und `llms.txt`. Alles macht `node tools/seiten/seiten.mjs` aus den Texten der App: **nach jeder Änderung an Regeltexten, Glossar, Kartengeschichten,
   Impressum oder an dem, was die App kann (`tools/seiten/texte.mjs`), neu ausführen**, sonst scheitert `tests/projekt.test.mjs`, und nichts geht online. Ihre Adressen nie ändern und nie auf `/` enden lassen.
