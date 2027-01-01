@@ -1,16 +1,17 @@
-"""Kartendesign „Aquarell“: auf weißem Papier ein einziges Motiv, groß und mit viel Wasser gemalt.
+"""Kartendesign „Aquarell“: auf weißem Papier je ein Motiv, groß und mit viel Wasser gemalt, und die vier Karten eines Monats sind ein Bild.
 
     python tools/kartendesigns/aquarell.py                 schreibt vendor/cards-aquarell
-    python tools/kartendesigns/aquarell.py ORDNER [KARTE oder MONAT …]  zeichnet zur Probe nur dorthin
+    python tools/kartendesigns/aquarell.py ORDNER [MONAT …]  zeichnet zur Probe nur einen Bogen dorthin
 
-Die Farben laufen nass ineinander und trocknen am Rand dunkler auf, dahinter steht höchstens ein blasser Fleck in der Farbe des Monats, dazu Spritzer
-und dünne Striche vom Bleistift. Die Bänder sind ein einziger Zug mit dem Flachpinsel. Wie Wasserfarbe sich verhält, rechnet wasser.py.
+Jeder Monat ist ein breites Blatt, in der Reihenfolge der Sammlung (REIHE in linien.py): Ein Ast, ein Bach oder der Wind führt von Karte zu Karte, und
+hinter allem läuft ein einziger blasser, nasser Zug (schleier). Was den Wert einer Karte zeigt, steht ganz auf ihr.
+Die Farben laufen nass ineinander und trocknen am Rand dunkler auf, dazu Spritzer und dünne Striche vom Bleistift. Die Bänder sind ein einziger Zug mit dem Flachpinsel. Wie Wasserfarbe sich verhält, rechnet wasser.py.
 Gemalt wird von vorn nach hinten: Was fertig ist, deckt krepp() ab, denn Wasserfarbe deckt nicht, und zwei Lagen übereinander würden trüb.
 Alles ist für dieses Deck gezeichnet, ohne Vorlage. Braucht numpy, scipy und pillow.
 """
+from functools import lru_cache
 from schreiben import SPRUCH, striche
 from wasser import *
-from werkstoff import aufruf
 
 ZINNOBER, KARMIN, ORANGE, OCKER, GELB = "#dc3a22", "#c2264a", "#ee8a35", "#dba23c", "#f4cf45"
 SIENA, UMBRA, SEPIA, INDIGO, PAYNE = "#b5602f", "#7d5a3c", "#4a342a", "#34476f", "#46536a"
@@ -345,10 +346,10 @@ def boden(B, striche_, farben=((SAFT, 1), (OLIV, .8), ("#a8a04a", .5)), d=.7):
         B.pinsel([(x0, y), ((x0 + x1) / 2, y + 8), (x1, y - 4)], (4, b, b * .8, 3), list(farben), d, trocken=.6, verloren=.2)
 
 
-def regen(B, n, frei=(), farbe=SCHATTEN, d=.75, neig=-46, y1=1480):
+def regen(B, n, frei=(), farbe=SCHATTEN, d=.75, neig=-46, y1=1480, x0=30, x1=970, y0=40):
     r = B.r
     for _ in range(n):
-        x, y = r.uniform(30, 970), r.uniform(40, y1)
+        x, y = r.uniform(x0, x1), r.uniform(y0, y1)
         if not any(a < x < c and b < y < e for a, b, c, e in frei):
             L = r.uniform(.6, 1.3); B.pinsel([(x, y), (x + neig * L, y + 128 * L)], (1, 4.5, 2), farbe, d * r.uniform(.6, 1.2), franse=.3)
 
@@ -383,17 +384,14 @@ def klee(B, p, n, g=1., blatt=(SAFT, TANNE, OLIV), bluete=(ROSE, MAGENTA, VIOLET
 
 # ---------------------------------------------------------------- Figuren
 def kranich(B):
-    r = B.r
+    r = B.r; vor = B.frei.copy(); weg = []
     leib = spline([(306, 812), (236, 900), (232, 1012), (306, 1108), (440, 1160), (590, 1150), (712, 1090), (760, 1010), (690, 900), (590, 826), (470, 776), (380, 764)], 12, True)
     hals = spline([(330, 880), (254, 770), (224, 630), (262, 492), (372, 420), (474, 448)], 14)
     u_hals = rohr(hals, (150, 92, 66, 56, 52, 60))
     kopf = spline([(438, 404), (486, 396), (530, 428), (540, 474), (512, 500), (462, 494), (430, 456)], 10, True)
-    # Sonne und nasser Hintergrund, der Vogel bleibt ausgespart
+    # Sonne
     B.blei(rund(712, 300, 176, 30), ton=.30)
     B.lavur(rund(708, 300, 172), [(ZINNOBER, 1), ("#e8552c", .8)], .92, [(640, 250, 90, ORANGE, .9), (780, 390, 80, KARMIN, .9)], rand=.45, wolke=.35, blueten=2, verloren=.12)
-    B.krepp([leib, u_hals, kopf])
-    B.lavur(spline([(90, 700), (60, 900), (120, 1100), (300, 1240), (560, 1270), (800, 1240), (930, 1080), (900, 860), (760, 700), (560, 640), (420, 660), (330, 560), (180, 560)], 12, True), [("#a8cfd2", 1), ("#b9cbe6", 1), ("#dcd6b8", .7)], .62, [(840, 980, 130, "#8fc0bd", 1.0), (150, 900, 110, "#9fb6dc", 1)], verloren=.75, blueten=3, rand=.35, wolke=.4)
-    B.krepp(None, weg=True)
     # Gefieder: nur Schatten
     B.lavur(spline([(244, 960), (330, 1060), (470, 1100), (640, 1080), (742, 1020), (700, 1100), (590, 1146), (440, 1156), (310, 1104), (240, 1016)], 12, True), [(SCHATTEN, 1), ("#b7a9cf", .6)], .72, [(640, 1110, 70, "#8f9cc4", 1), (380, 1130, 60, "#d8c9a8", .8)], verloren=.55, rand=.5)
     for i, (x, y, L, w, b) in enumerate(((430, 880, 150, 24, 54), (500, 850, 160, 28, 52), (560, 880, 170, 30, 50), (400, 950, 170, 20, 54), (480, 960, 180, 24, 52), (560, 980, 170, 26, 46), (350, 1020, 160, 16, 46), (450, 1040, 170, 18, 44))):
@@ -401,7 +399,7 @@ def kranich(B):
         B.pinsel(q, (6, b * .8, b, b * .55, 4), [(SCHATTEN, 1), ("#c3cbdc", 1), ("#d9cdb4", .35)], .46, verloren=.35, rand=.8, franse=.7)
     # Schmuckfedern: nass in nass, fast schwarz
     for q, b in (([(600, 880), (760, 930), (872, 1070), (900, 1190)], 62), ([(580, 930), (720, 1000), (800, 1130), (812, 1250)], 62), ([(620, 850), (800, 870), (920, 970), (958, 1080)], 52), ([(560, 980), (660, 1070), (722, 1190), (718, 1290)], 54), ([(540, 1030), (600, 1120), (640, 1230)], 42)):
-        x, y = q[-2]
+        x, y = q[-2]; weg.append(rohr(spline(q, 12), (14, b * .96, b * .9, b * .5, 3)))
         B.pinsel(q, (14, b, b * .95, b * .55, 5), [("#2c3550", 1), ("#23242c", 1.1)], 1.0, [(x, y, 60, INDIGO, .9), (q[1][0], q[1][1], 46, "#5b5f8c", .6), (q[-1][0], q[-1][1] - 20, 36, SIENA, .45)], rand=.6, wolke=.42, franse=.8, trocken=.22)
     # Hals: Der weiße Nacken bleibt ausgespart
     nacken = rohr(spline([(516, 436), (456, 420), (372, 400), (256, 474), (212, 590), (206, 690)], 12), (36, 34, 30, 28, 18, 2))
@@ -412,7 +410,7 @@ def kranich(B):
         k = int(len(hals) * r.uniform(.10, .30)); o = r.uniform(-1, 1); P = hals[k] + th[k] * o * (88 - 1.5 * k) * .5
         w = math.degrees(math.atan2(th[k][0], -th[k][1])) + 180 - 14 * o; L = r.uniform(34, 62)
         B.pinsel([P, pol(L * .5, w + 3, *P), pol(L, w - 4, *P)], (2, r.uniform(6, 11), 1), r.choice(["#2b3148", "#3b4568", "#23242c", "#5b688f"]), r.uniform(.3, .8), franse=.3, rand=.3)
-    B.krepp(None, weg=True)
+    B.frei = vor
     B.lavur(nacken, SCHATTEN, .30, rand=1.0)
     # Kopf
     B.lavur(spline([(420, 440), (470, 454), (520, 472), (538, 488), (508, 504), (446, 486), (400, 462)], 8, True), "#23242c", 1.1, rand=.5)
@@ -429,13 +427,9 @@ def kranich(B):
             B.pinsel([(x, y - 4), (x + dx * .5, y + dy * .2), (x + dx, y + dy)], (10, 8, 3), "#3c4250", 1.0, franse=.3)
     for x0, x1, y, b in ((300, 720, 1512, 26), (220, 480, 1540, 14), (520, 820, 1548, 16)):
         B.pinsel([(x0, y), ((x0 + x1) / 2, y + 6), (x1, y - 4)], (4, b, b * .8, 3), [("#9fc4d8", 1), (SCHATTEN, .8)], .6, trocken=.55, verloren=.3)
-    # Kiefernzweig oben links
-    B.pinsel([(-20, 130), (90, 150), (190, 210), (270, 226)], (26, 20, 13, 5), [(UMBRA, 1), (SEPIA, .8)], .95, trocken=.4, rand=.6)
-    for x, y, R, w in ((70, 140, 130, -100), (40, 150, 120, 80), (160, 190, 130, -60), (150, 196, 120, 100), (262, 226, 120, 10), (250, 226, 100, -80)):
-        nadelbusch(B, x, y, R, w, 130, 22)
-    B.spritzer(700, 620, 9, 160, [ZINNOBER, ORANGE], 8); B.spritzer(820, 1260, 14, 110, ["#2c3550", INDIGO, SCHATTEN], 9); B.spritzer(160, 1180, 12, 90, ["#8fc0bd", "#2c3550"], 8); B.spritzer(210, 330, 10, 90, [TANNE, OLIV], 7)
     for q in ([(236, 900), (228, 1010), (300, 1110), (430, 1166)], [(600, 826), (690, 892), (762, 1000)], [(410, 860), (480, 870), (560, 920)]):
         B.blei(q, 2.6, .5)
+    return weg + [leib, u_hals, kopf, sch]
 
 
 def eber(B):
@@ -478,16 +472,7 @@ def eber(B):
     B.feder([(800, 690), (766, 716), (716, 730)], 4, zitter=.8); B.feder([(782, 560), (820, 551), (858, 590), (863, 640), (836, 668)], 3.6)
     B.deckweiss(rohr(spline([(776, 716), (792, 680), (772, 644)], 8), (18, 13, 2)), 1); B.feder([(786, 716), (800, 680), (774, 642)], 2.8); B.feder([(766, 714), (780, 682), (770, 644)], 2.2)
     B.lavur(rund(716, 652, 22), "#c98a5a", .7, weich=5); B.klecks(rund(718, 652, 11)); B.deckweiss(rund(722, 647, 3.4), 1); B.feder([(694, 648), (714, 634), (740, 646)], 3.4)
-    # Boden
-    for x0, x1, y, b in ((90, 420, 1424, 22), (400, 760, 1432, 26), (220, 620, 1462, 14), (640, 860, 1470, 10)):
-        B.pinsel([(x0, y), ((x0 + x1) / 2, y + 8), (x1, y - 4)], (4, b, b * .8, 3), [(SAFT, 1), (OLIV, .8), ("#a8a04a", .5)], .7, trocken=.6, verloren=.2)
-    for i in range(34):
-        x = r.choice([r.uniform(90, 300), r.uniform(440, 820)]); y = 1430 + r.normal(0, 12)
-        B.pinsel([(x, y), (x + r.normal(4, 8), y - 30), (x + r.normal(12, 18), y - r.uniform(50, 96))], (5, 5, 1), r.choice([SAFT, OLIV, TANNE]), .8, franse=.2)
-    klee(B, [(1000, 90), (900, 130), (820, 220), (806, 340), (830, 450)], 17, 1.1); klee(B, [(1000, 250), (930, 300), (900, 400), (916, 500)], 11, 1.0); klee(B, [(760, -20), (640, 60), (570, 180), (560, 300)], 13, 1.05)
-    B.spritzer(880, 470, 16, 90, [ROSE, MAGENTA], 9); B.spritzer(110, 720, 15, 80, [SEPIA, SIENA, "#33364a"], 9); B.spritzer(720, 1300, 12, 110, [SIENA, SAFT, MAGENTA], 8); B.spritzer(420, 420, 8, 120, [MAGENTA, OCKER], 7)
-
-
+    return [leib]
 
 
 def auge(B, x, y, R=11, glanz=True):
@@ -520,7 +505,7 @@ def grasmuecke(B, x, y, g=1., w=36.):
 
 def kuckuck(B, x, y, g=1., w=-14.):
     """Mitten im Flügelschlag, beide Flügel unten"""
-    r = B.r; f = lambda p: leg(np.array(p, float), x, y, g, w)
+    r = B.r; vor = B.frei.copy(); f = lambda p: leg(np.array(p, float), x, y, g, w)
     fern = f(sp([(150, -30), (236, 60), (262, 190), (226, 330), (196, 300), (176, 250), (150, 240), (120, 120), (96, 40)]))
     B.lavur(fern, [("#8d9dba", 1), (PAYNE, .7)], .85, [(*f([(226, 290)])[0], 60 * g, INDIGO, 1)], rand=.9)
     leib = f(sp([(-206, 0), (-120, -62), (0, -82), (120, -80), (206, -96), (266, -70), (276, -24), (236, 12), (150, 58), (20, 84), (-110, 60)]))
@@ -535,7 +520,7 @@ def kuckuck(B, x, y, g=1., w=-14.):
         for u in (.45, .68, .90):
             q = c[int(u * (len(c) - 1))]; B.deckweiss(leg(sp(rund(0, 0, 9 * g, 8) * [1.3, .7]), *q, 1, w), .9)
     nah = f(sp([(122, -50), (108, 80), (66, 240), (-30, 380), (-170, 486), (-176, 420), (-214, 390), (-196, 330), (-224, 290), (-180, 240), (-186, 190), (-120, 150), (-76, 90), (-40, 10), (20, -50)]))
-    B.krepp(None, weg=True); B.deckweiss(nah, .9, "#dfe4ee")
+    B.frei = vor.copy(); B.deckweiss(nah, .9, "#dfe4ee")
     B.lavur(nah, [(INDIGO, 1), (PAYNE, 1), ("#6f86b0", .8)], .95, [(*f([(60, 20)])[0], 110 * g, "#8fa6cc", 1), (*f([(-130, 420)])[0], 90 * g, "#23242c", 1.15), (*f([(-20, 240)])[0], 80 * g, VIOLETT, .6)], rand=.8, wolke=.45, blueten=1)
     for (a, b, c_) in (((100, 120), (30, 280), (-150, 470)), ((70, 110), (0, 250), (-190, 384)), ((40, 90), (-40, 210), (-200, 288)), ((10, 60), (-60, 150), (-170, 190))):
         B.lavur(rohr(spline(f([a, b, c_]), 10), (1, 7 * g, 6 * g, 2)), SCHWARZ, .85, franse=.4, rand=.3)
@@ -567,10 +552,11 @@ def falter_offen(B, x, y, g, w, innen_, rand, hinten, schmal=.84):
 
 def falter_zu(B, x, y, g, w=0.):
     """Sitzt mit zusammengelegten Flügeln"""
+    vor = B.frei.copy()
     f = lambda p: leg(np.array(p, float), x, y, g, w)
     h = f(sp([(4, 0), (-40, -60), (-60, -150), (-20, -200), (60, -190), (140, -120), (130, -40), (60, 0)])); v = f(sp([(0, -4), (-110, -90), (-210, -220), (-230, -310), (-170, -330), (-70, -270), (20, -180), (40, -80)]))
     B.lavur(v, [(ORANGE, 1), (GELB, 1), ("#e5692c", .7)], 1.0, [(*f([(-180, -280)])[0], 50 * g, SEPIA, 1.1)], rand=.9); B.krepp(v)
-    B.lavur(h, [(GELB, 1), (ORANGE, .8)], .9, [(*f([(100, -110)])[0], 50 * g, SIENA, 1.1)], rand=.9); B.krepp(None, weg=True)
+    B.lavur(h, [(GELB, 1), (ORANGE, .8)], .9, [(*f([(100, -110)])[0], 50 * g, SIENA, 1.1)], rand=.9); B.frei = vor.copy()
     for p in ([(0, -10), (-90, -130), (-190, -290)], [(0, -10), (-60, -130), (-110, -290)], [(0, -10), (-120, -120), (-214, -240)], [(10, -8), (20, -100), (30, -186)], [(10, -8), (60, -90), (100, -150)], [(10, -8), (70, -50), (128, -80)]):
         B.lavur(rohr(spline(f(p), 8), (4, 3.4, 2.4)), SEPIA, .9, franse=.3, rand=.2)
     B.pinsel(f([(-206, -210), (-232, -300), (-170, -326), (-80, -276)]), (6, 20 * g, 20 * g, 5), [(SEPIA, 1), (SCHWARZ, .6)], .95); B.pinsel(f([(40, -190), (132, -126), (132, -44)]), (4, 16 * g, 5), [(SEPIA, 1), (SIENA, .6)], .9)
@@ -584,7 +570,7 @@ def falter_zu(B, x, y, g, w=0.):
 
 def gans(B, x, y, g=1., w=0.):
     """Setzt zur Landung an: Flügel hoch, Füße nach vorn"""
-    r = B.r; f = lambda p: leg(np.array(p, float), x, y, g, w)
+    r = B.r; vor = B.frei.copy(); f = lambda p: leg(np.array(p, float), x, y, g, w)
     vorn = f(sp([(-20, -50), (-70, -220), (-40, -400), (40, -560), (112, -640), (126, -560), (170, -540), (166, -450), (214, -420), (200, -330), (246, -290), (220, -200), (230, -130), (150, -40), (60, -20)])); fern = f(sp([(-60, -60), (-170, -190), (-250, -350), (-290, -510), (-220, -470), (-200, -400), (-150, -370), (-110, -260), (-50, -180), (-10, -90)]))
     leib = f(sp([(-150, -30), (-60, -84), (90, -76), (214, -20), (300, 46), (210, 76), (70, 108), (-70, 84), (-150, 30)]))
     B.lavur(vorn, [("#a58a72", 1), (UMBRA, 1), ("#c2a98c", .8)], .9, [(*f([(80, -520)])[0], 120 * g, SEPIA, 1.15), (*f([(60, -130)])[0], 110 * g, "#c9b49a", 1), (*f([(170, -300)])[0], 80 * g, PAYNE, .8)], rand=.8, wolke=.45, blueten=2)
@@ -601,7 +587,7 @@ def gans(B, x, y, g=1., w=0.):
     B.krepp(leib)
     for p in ([(140, -10), (290, 20), (370, 44)], [(140, 16), (290, 50), (360, 84)], [(140, 40), (270, 78), (330, 112)]):
         B.pinsel(f(p), (30 * g, 32 * g, 12 * g), [(SEPIA, 1), (SCHWARZ, .7)], .95, rand=.7)
-    B.krepp(None, weg=True)
+    B.frei = vor.copy()
     for i in range(7):
         q = f([(-96 + i * 34, 20), (-84 + i * 34, 48), (-92 + i * 34, 76)]); B.pinsel(q, (3, 9 * g, 3), [(UMBRA, 1), (SEPIA, .5)], .65, franse=.5)
     hals = spline(f([(-90, -20), (-206, -70), (-318, -54), (-404, 2)]), 14)
@@ -722,7 +708,7 @@ def frosch(B, x, y, g=1.):
 
 def phoenix(B):
     """Sitzt oben auf dem Ast und lässt den Schweif bis zum unteren Rand fallen"""
-    r = B.r; bunt = [("#d8452f", ORANGE), ("#2f8f8a", SAFT), (ULTRA, VIOLETT), (OCKER, GELB), (MAGENTA, VIOLETT), ("#d8452f", GELB), (TUERKIS, ULTRA)]
+    r = B.r; vor = B.frei.copy(); bunt = [("#d8452f", ORANGE), ("#2f8f8a", SAFT), (ULTRA, VIOLETT), (OCKER, GELB), (MAGENTA, VIOLETT), ("#d8452f", GELB), (TUERKIS, ULTRA)]
     # Kopf, Hals
     kopf = sp([(392, 196), (440, 176), (486, 196), (498, 236), (470, 268), (420, 270), (388, 240)]); B.lavur(kopf, [(ZINNOBER, 1), (KARMIN, .8)], 1.0, [(440, 250, 30, GELB, 1)], rand=.9)
     B.lavur(sp([(490, 206), (540, 210), (580, 250), (566, 262), (530, 240), (492, 240)], 7), [(OCKER, 1), (GELB, .8)], 1.0, rand=1.); B.feder([(494, 226), (530, 228), (566, 252)], 2.8, zitter=.3); auge(B, 462, 218, 9.5); B.feder([(444, 216), (462, 204), (482, 214)], 3.2, zitter=.3)
@@ -735,7 +721,7 @@ def phoenix(B):
         u = r.uniform(.12, .85); q = hals[int(u * (len(hals) - 1))] + [r.normal(0, 20 + 30 * u), 0]; B.lavur(rohr(spline([q, q + [-6, 18], q + [-2, 38]], 6), (2, 10, 3)), r.choice([KARMIN, ZINNOBER, SIENA]), .6, franse=.3)
     # Flügel, vorn
     fl = sp([(392, 480), (470, 440), (560, 470), (650, 560), (730, 690), (760, 800), (690, 770), (600, 720), (500, 670), (420, 590)])
-    B.krepp(fl); leib = sp([(330, 470), (400, 440), (520, 460), (610, 560), (640, 680), (580, 760), (470, 760), (380, 690), (330, 580)]); B.lavur(leib, [(ZINNOBER, 1), (KARMIN, 1), (ORANGE, .7)], .98, [(390, 560, 80, ORANGE, 1), (480, 730, 80, "#8e1733", 1.1)], rand=.8, wolke=.45, blueten=1); B.krepp(None, weg=True)
+    B.krepp(fl); leib = sp([(330, 470), (400, 440), (520, 460), (610, 560), (640, 680), (580, 760), (470, 760), (380, 690), (330, 580)]); B.lavur(leib, [(ZINNOBER, 1), (KARMIN, 1), (ORANGE, .7)], .98, [(390, 560, 80, ORANGE, 1), (480, 730, 80, "#8e1733", 1.1)], rand=.8, wolke=.45, blueten=1); B.frei = vor.copy()
     B.lavur(fl, [(TUERKIS, 1), (ULTRA, .9), (SAFT, .5)], .9, [(440, 510, 80, GELB, 1.1), (540, 560, 80, "#3a8f86", 1), (720, 750, 90, INDIGO, 1.2), (640, 660, 70, VIOLETT, 1)], rand=.9, wolke=.45)
     for i in range(7):
         a = [(430 + i * 20, 486 + i * 6), (540 + i * 14, 560 + i * 12), (742 - i * 34, 786 - i * 18)]; B.lavur(rohr(spline(a, 10), (1, 8, 7, 2)), INDIGO, .75, franse=.4, rand=.3)
@@ -758,309 +744,297 @@ def phoenix(B):
         B.lavur(fed, [(c1, 1), (c2, .9)], .9, [(*c[int(n * u)], 70, k, 1) for u, k in ((.25, c1), (.5, c2), (.75, c1))], rand=.6, franse=.5, wolke=.45); B.lavur(rohr(c, (16, 9, 8, 6)), [(c1, 1), (SEPIA, .7)], 1.0, franse=.4); B.krepp(rohr(c, (12, 54, 66, 40)))
 
 
-# ---------------------------------------------------------------- die 48 Karten
-def m01(B, art, n):
-    if art == "hikari":
-        kranich(B)
-    elif art == "tanzaku":
-        band(B, 690, ROTBAND, 1, neig=-10); q = zapfen(B, 330, 690, 1.05, 12) + zapfen(B, 200, 780, .95, -8); B.krepp(q)
-        aeste(B, (([(-30, 250), (130, 330), (280, 470), (430, 540)], (60, 46, 32, 12)), ([(140, 340), (150, 500), (110, 680), (150, 860)], (34, 26, 18, 8)), ([(290, 480), (320, 560), (330, 630)], (18, 12, 8))), False)
-        for x, y, R, w in ((120, 300, 170, -90), (250, 430, 170, -60), (420, 536, 170, -10), (400, 530, 150, 90), (270, 460, 150, -130), (60, 300, 150, 120), (140, 560, 150, 10), (120, 660, 160, 170), (150, 850, 180, 80), (140, 840, 160, 190), (150, 850, 160, 0)):
-            nadeln(B, x, y, R, w, 130, 30)
-        B.spritzer(300, 1180, 16, 120, [TANNE, OLIV, TUERKIS], 9)
-    elif n == 1:
-        q = zapfen(B, 430, 930, 1.5, -14) + zapfen(B, 590, 860, 1.25, 16); B.krepp(q)
-        aeste(B, (([(-30, 1360), (180, 1190), (380, 960), (600, 760), (790, 440)], (84, 66, 50, 34, 10)), ([(380, 960), (330, 760), (210, 600)], (38, 26, 10)), ([(190, 1180), (400, 1180), (600, 1240)], (36, 24, 10)), ([(600, 760), (760, 760), (860, 800)], (28, 18, 8))), False)
-        for x, y, R, w in ((790, 440, 240, -60), (760, 500, 210, -170), (770, 500, 210, 10), (210, 600, 230, -110), (240, 640, 190, 170), (230, 630, 200, -20), (600, 1240, 220, 20), (560, 1230, 190, 110), (560, 1220, 180, -60), (860, 800, 200, 30), (840, 790, 180, -60), (600, 740, 190, -100)):
-            nadeln(B, x, y, R, w, 130, 36, 6)
-        fleck(B, 520, 720, 400, 420, ["#cfe3dc", "#dbe6ee", "#ece7cc"], .42); B.spritzer(770, 1180, 18, 120, [TANNE, OLIV, SIENA], 10)
-    else:
-        aeste(B, (([(1000, 60), (820, 200), (640, 300), (430, 560), (380, 900)], (70, 54, 42, 28, 10)), ([(640, 300), (760, 520), (800, 760)], (30, 22, 8)), ([(820, 200), (600, 130), (420, 150)], (28, 20, 8))), False)
-        for x, y, R, w in ((380, 900, 300, 95), (385, 860, 260, 175), (390, 850, 260, 10), (420, 640, 220, 190), (430, 620, 220, -10), (800, 760, 260, 85), (796, 720, 220, 0), (790, 710, 220, 170), (420, 150, 220, 185), (440, 150, 180, 110), (600, 140, 180, 80)):
-            nadeln(B, x, y, R, w, 126, 40, 6.5)
-        q = zapfen(B, 560, 560, 1.3, 20); B.spritzer(560, 1320, 22, 150, [TANNE, OLIV, "#2f5560"], 10)
+# ---------------------------------------------------------------- die zwölf Bilder. Karte i beginnt bei i * 976
+K1, K2, K3 = 976, 1952, 2928
+ROSA = ((ROSE, 1), (MAGENTA, .8))
 
 
-def m02(B, art, n):
-    zweig = lambda *a: aeste(B, a)
-    if art == "tane":
-        q = pflaume(B, 804, 1180, 104) + pflaume(B, 900, 900, 78) + pflaume(B, 300, 1270, 88) + pflaume(B, 620, 400, 62, kipp=.75) + knospe(B, 760, 620, 24, -70) + knospe(B, 470, 1330, 24, 60) + knospe(B, 120, 880, 24, 110)
-        v = grasmuecke(B, 440, 690, 1.02, 34); B.krepp(q + v)
-        zweig(([(-30, 560), (180, 660), (420, 880), (640, 1040), (1000, 1230)], (40, 46, 48, 52, 66)), ([(660, 1050), (790, 900), (760, 640)], (26, 16, 8)), ([(800, 890), (900, 900)], (12, 8)), ([(400, 860), (360, 1060), (310, 1230)], (22, 14, 8)), ([(370, 1060), (440, 1200), (466, 1310)], (12, 8, 6)), ([(160, 650), (150, 760), (126, 860)], (16, 11, 7)), ([(760, 640), (700, 500), (630, 410)], (12, 9, 6)))
-        fleck(B, 470, 660, 400, 400, ["#f4dcc0", "#f2d2cf", "#e3e6c0"], .5, [(.5, .3, "#f0c4c0"), (-.5, -.4, "#e9e4a8")]); B.spritzer(620, 1400, 20, 120, [KARMIN, ZINNOBER, OLIV], 10)
-    elif art == "tanzaku":
-        band(B, 268, ROTBAND, 2, neig=12); q = pflaume(B, 640, 300, 118) + pflaume(B, 850, 560, 96) + pflaume(B, 560, 760, 90) + pflaume(B, 800, 920, 116) + pflaume(B, 590, 1180, 92) + knospe(B, 870, 250, 24, -60) + knospe(B, 700, 560, 22, 200) + knospe(B, 900, 1140, 22, 30); B.krepp(q)
-        zweig(([(1000, 1420), (800, 1260), (700, 1020), (730, 720), (740, 480), (650, 320)], (66, 52, 42, 30, 20, 8)), ([(730, 720), (600, 770)], (18, 8)), ([(740, 500), (850, 400), (872, 280)], (18, 12, 6)), ([(700, 1030), (800, 940)], (18, 10)), ([(740, 1160), (600, 1180)], (20, 8)), ([(750, 640), (850, 570)], (14, 8)), ([(800, 1260), (890, 1200), (900, 1150)], (18, 12, 6))); B.spritzer(560, 1420, 14, 100, [KARMIN, ZINNOBER], 9)
-    elif n == 1:
-        q = pflaume(B, 300, 380, 150) + pflaume(B, 690, 300, 120) + pflaume(B, 560, 680, 165) + pflaume(B, 250, 860, 124) + pflaume(B, 800, 960, 130) + knospe(B, 470, 220, 30, -80) + knospe(B, 860, 560, 30, -20) + knospe(B, 130, 620, 28, 190) + knospe(B, 560, 1020, 28, -40); B.krepp(q)
-        zweig(([(470, 1640), (440, 1320), (500, 1060), (440, 820), (420, 560), (460, 250)], (86, 68, 52, 40, 24, 8)), ([(470, 1180), (660, 1080), (800, 980)], (40, 26, 10)), ([(450, 880), (340, 880), (260, 860)], (26, 16, 8)), ([(430, 620), (560, 440), (690, 320)], (24, 16, 8)), ([(420, 560), (300, 560), (150, 620)], (18, 12, 6)), ([(700, 1060), (840, 800), (858, 590)], (20, 12, 6)))
-        fleck(B, 500, 620, 420, 440, ["#f6dfd0", "#f3d2d4", "#f4e8c4"], .45); B.spritzer(700, 1330, 20, 120, [KARMIN, ZINNOBER, UMBRA], 10)
-    else:
-        q = pflaume(B, 380, 560, 265, 10) + pflaume(B, 720, 1080, 205, 30) + pflaume(B, 800, 300, 120, kipp=.8) + knospe(B, 180, 1120, 46, 200) + knospe(B, 560, 1400, 42, 70); B.krepp(q)
-        zweig(([(1000, 720), (760, 800), (520, 900), (300, 1120), (120, 1480), (60, 1640)], (30, 44, 56, 66, 76, 84)), ([(330, 1080), (220, 1110)], (22, 14)), ([(760, 800), (820, 560), (800, 340)], (26, 18, 8)), ([(250, 1220), (420, 1280), (540, 1370)], (28, 20, 10))); B.spritzer(300, 250, 18, 130, [KARMIN, ZINNOBER], 11)
+def schleier(B, oben, unten, farben, d=.55, tr=(), verloren=.75, **m):
+    """Ein einziger blasser, nasser Zug durch alle vier Karten, hinter allem; oben, unten: seine Ränder"""
+    q = np.concatenate([spline(oben, 14), spline(unten, 14)[::-1]])
+    B.lavur(q, [(f, 1) for f in farben], d, tr, **{**dict(verloren=verloren, blueten=9, rand=.35, wolke=.4), **m})
 
 
-def m03(B, art, n):
-    zweig = lambda *a: aeste(B, a)
-    rosa = ["#f8d6de", "#f4dfe8", "#dfe6f4"]
-    if art == "hikari":
-        q = kirsche(B, 250, 330, 150) + kirsche(B, 560, 200, 128) + kirsche(B, 800, 400, 144) + kirsche(B, 500, 500, 112) + kirsche(B, 110, 560, 92, kipp=.8) + kirsche(B, 850, 680, 82) + knospe(B, 360, 120, 26, -80, ((ROSE, 1), (MAGENTA, .8))) + knospe(B, 690, 560, 26, 80, ((ROSE, 1), (MAGENTA, .8))); B.krepp(q)
-        zweig(([(1000, 180), (760, 250), (520, 330), (280, 440), (90, 480)], (54, 42, 32, 20, 8)), ([(760, 250), (800, 400)], (18, 8)), ([(520, 330), (510, 480)], (16, 8)), ([(540, 320), (560, 220)], (14, 8)), ([(300, 430), (110, 550)], (14, 6)), ([(400, 380), (366, 150)], (12, 6)), ([(800, 400), (790, 560), (846, 670)], (12, 9, 6)), ([(650, 290), (700, 420), (692, 530)], (12, 9, 6)))
-        # Der Vorhang, vom Wind gehoben
-        o = spline([(-20, 790), (240, 850), (520, 850), (760, 800), (996, 720)], 30); u = spline([(-20, 1420), (110, 1480), (230, 1400), (350, 1470), (470, 1380), (600, 1430), (720, 1310), (850, 1330), (996, 1190)], 20)
-        g = lambda c, t: np.stack([np.interp(t, np.linspace(0, 1, len(c)), c[:, i]) for i in (0, 1)], -1)
-        P = lambda a, v: g(o, a) * (1 - v)[:, None] + g(u, a) * v[:, None] + np.stack([26 * v * np.sin(v * 3 + a * 9), 0 * a], -1)
-        N = 9; z = np.linspace(0, 1, 14)
-        for i in range(7):
-            a = (i + .5) / 7; m = P(np.array([a]), np.array([.13]))[0]
-            bl = [leg(sp(rund(0, 0, 15, 8) * [1, 1]), *pol(17, w - 90, *m)) for w in range(0, 360, 72)]; B.lavur(bl, [(GELB, 1), ("#f0b532", .6)], 1.0, rand=.8); B.krepp(bl)
-        kopf = np.concatenate([P(np.linspace(0, 1, 40), np.zeros(40)), P(np.linspace(1, 0, 40), np.full(40, .26))]); B.lavur(kopf, [(ZINNOBER, 1), (KARMIN, 1), ("#ee6a3c", .7)], 1.05, rand=.8, wolke=.5, blueten=2); B.krepp(kopf)
-        for i in range(N):
-            a0, a1 = i / N, (i + 1) / N; q = np.concatenate([P(np.full(14, a0), .24 + .76 * z), P(np.linspace(a0, a1, 8), np.ones(8)), P(np.full(14, a1), 1 - .76 * z)])
-            if i % 2 == 0:
-                B.lavur(q, [(VIOLETT, 1), ("#6a4a9a", 1), ("#a070b8", .8)], 1.1, [(*P(np.array([a1 - .03]), np.array([.9]))[0], 90, "#3f3478", 1.1)], rand=.8, wolke=.5, blueten=1)
-            else:
-                B.lavur(q, [("#e7e3ee", 1), ("#f1eadb", 1)], .42, rand=1.2); B.lavur(np.concatenate([P(np.full(14, a0), .24 + .76 * z), P(np.full(14, a0 + .035), 1 - .76 * z)]), SCHATTEN, .55, verloren=.5)
-        B.pinsel(o[::12] - [0, 4], (9, 9), [(SEPIA, 1)], 1.0, franse=.5); fleck(B, 520, 420, 470, 330, ["#cfe2f2", "#dbe6f4", "#f4dfe8"], .5); faellt(B, 9, ((ROSE, 1), ("#f5b3c9", 1)), (60, 1480, 940, 1560)); B.spritzer(700, 1500, 10, 120, [MAGENTA, ROSE], 8)
-    elif art == "tanzaku":
-        band(B, 700, ROTBAND, 3, neig=-12); q = kirsche(B, 220, 250, 128) + kirsche(B, 440, 420, 104) + kirsche(B, 150, 620, 124) + kirsche(B, 400, 800, 112) + kirsche(B, 200, 1010, 104) + kirsche(B, 420, 1180, 88, kipp=.8) + knospe(B, 470, 200, 26, -60, ((ROSE, 1), (MAGENTA, .8))) + knospe(B, 90, 820, 24, 120, ((ROSE, 1), (MAGENTA, .8))) + knospe(B, 260, 1250, 24, 90, ((ROSE, 1), (MAGENTA, .8))); B.krepp(q)
-        zweig(([(-30, 120), (120, 360), (290, 560), (290, 820), (330, 1040), (270, 1230)], (52, 42, 32, 24, 14, 6)), ([(190, 440), (360, 330), (456, 220)], (20, 12, 6)), ([(290, 560), (430, 430)], (16, 8)), ([(290, 600), (160, 620)], (14, 8)), ([(290, 800), (400, 800)], (14, 8)), ([(300, 900), (200, 1000)], (14, 8)), ([(320, 1040), (420, 1170)], (12, 6)), ([(290, 760), (110, 800)], (12, 6))); faellt(B, 10, ((ROSE, 1), ("#f5b3c9", 1)), (90, 1300, 560, 1520))
-    elif n == 1:
-        q = kirsche(B, 500, 640, 235, 8) + kirsche(B, 230, 330, 160) + kirsche(B, 760, 330, 165) + kirsche(B, 220, 1000, 140) + kirsche(B, 790, 980, 150, kipp=.86) + knospe(B, 500, 250, 32, -80, ((ROSE, 1), (MAGENTA, .8))) + knospe(B, 510, 1080, 30, 90, ((ROSE, 1), (MAGENTA, .8))); B.krepp(q)
-        zweig(([(-30, 1500), (200, 1260), (480, 940), (760, 660), (1000, 540)], (80, 64, 50, 36, 26)), ([(480, 940), (350, 700), (240, 350)], (30, 22, 8)), ([(760, 660), (770, 350)], (22, 10)), ([(260, 1200), (230, 1010)], (22, 10)), ([(480, 940), (700, 1020), (790, 990)], (22, 16, 8)), ([(600, 830), (520, 560), (500, 290)], (18, 14, 6)), ([(420, 1010), (500, 1060)], (14, 8)))
-        fleck(B, 500, 640, 430, 470, rosa, .5); faellt(B, 9, ((ROSE, 1), ("#f5b3c9", 1)), (420, 1240, 900, 1500)); B.spritzer(650, 1380, 12, 130, [MAGENTA, ROSE], 9)
-    else:
-        orte = ((260, 760, 112), (440, 860, 118), (640, 760, 112), (350, 1010, 116), (560, 1040, 122), (740, 960, 108), (470, 1210, 108), (680, 1190, 92)); q = []
-        for x, y, R in orte:
-            q += kirsche(B, x, y, R, kipp=.92); B.krepp(q[-5:])
-        q += knospe(B, 250, 1160, 30, 120, ((ROSE, 1), (MAGENTA, .8))) + knospe(B, 860, 1110, 30, 60, ((ROSE, 1), (MAGENTA, .8))); B.krepp(q[-2:])
-        ast(B, [(1000, 120), (760, 220), (500, 260), (200, 200), (-30, 260)], (74, 60, 50, 40, 30)); 
-        for x, y, _ in orte + ((250, 1150, 0), (850, 1100, 0)):
-            B.pinsel([(500 + (x - 500) * .06, 270), (500 + (x - 500) * .6, 480), (x, y - 20)], (10, 8, 9), [(SAFT, 1), (SIENA, .9)], .9, franse=.4)
-        for x, y, L, w in ((470, 270, 260, 160), (530, 270, 250, 20), (700, 230, 170, -40), (300, 215, 180, -130)):
-            blatt(B, x, y, L, w, .44, [("#a8604a", 1), (SAFT, .9), (SIENA, .7)], .85)
-        B.spritzer(480, 1420, 20, 160, [MAGENTA, ROSE], 10)
+def verschoben(p, dx, dy=0):
+    return [(x + dx, y + dy) for x, y in p]
 
 
-def m04(B, art, n):
-    def ranke(p, b, tr, bl):
-        for t in tr:
-            traube(B, *t)
-        for t in bl:
-            fieder(B, *t)
-        ast(B, p, b)
-    if art == "tane":
-        v = kuckuck(B, 470, 820, .98, -14); B.krepp(v)
-        ranke([(1000, 110), (820, 160), (640, 110), (470, 130)], (40, 32, 22, 8), ((880, 190, 500, 84), (700, 170, 320, 70), (560, 160, 200, 52)), ((780, 150, 190, 150), (640, 120, 170, 170), (900, 120, 150, 40), (500, 130, 150, 160)))
-        mond = rund(270, 430, 190); B.lavur(mond, [("#f6e7ae", 1), ("#f0d690", 1)], .62, rand=.7, blueten=2, wolke=.4); B.krepp(mond)
-        fleck(B, 420, 700, 440, 520, ["#c9c6e6", "#b9cbe6", "#e6d3dc"], .62, [(-.4, -.3, "#a9b1dc"), (.4, .5, "#d9cfe8")]); B.spritzer(700, 1400, 18, 130, [VIOLETT, INDIGO, SAFT], 10)
-    elif art == "tanzaku":
-        band(B, 290, ROTBAND, neig=10); ranke([(1000, 130), (760, 190), (560, 150), (460, 190)], (44, 34, 22, 8), ((870, 220, 900, 96), (670, 210, 620, 84), (520, 190, 340, 54)), ((790, 180, 200, 30), (660, 160, 180, 165), (920, 140, 170, -40), (540, 160, 150, 200))); B.spritzer(620, 1250, 18, 130, [VIOLETT, MAGENTA, SAFT], 9)
-    elif n == 1:
-        ranke([(-30, 190), (260, 150), (560, 210), (1000, 130)], (56, 46, 36, 24), ((180, 230, 640, 92), (420, 240, 1010, 112), (650, 230, 560, 84), (850, 210, 800, 98)), ((330, 170, 230, 160), (130, 180, 190, 200), (640, 200, 230, 20), (880, 160, 200, 150), (560, 190, 180, -70)))
-        fleck(B, 490, 700, 430, 560, ["#ded6ee", "#d5dff0", "#eedfe6"], .42); B.spritzer(780, 1300, 18, 130, [VIOLETT, MAGENTA, ULTRA], 10)
-    else:
-        traube(B, 610, 330, 1020, 136, -60); traube(B, 300, 300, 420, 74, 20)
-        for t in ((560, 300, 320, 200), (640, 290, 300, -20), (420, 250, 260, -140), (800, 220, 220, 60)):
-            fieder(B, *t)
-        ast(B, [(1000, 60), (800, 200), (600, 270), (330, 260), (120, 130)], (58, 46, 34, 20, 6)); B.pinsel([(330, 260), (190, 330), (130, 470), (210, 520), (230, 450)], (9, 8, 6, 5, 3), [(SAFT, 1), (OLIV, .8)], .9, franse=.4); B.spritzer(300, 1200, 20, 140, [VIOLETT, MAGENTA, SAFT], 10)
+def wellen(B, l, farben=(("#8fc6d4", 1), (SCHATTEN, .7), (TUERKIS, .6)), d=.7):
+    for x0, x1, y, b in l:
+        B.pinsel([(x0, y), ((x0 + x1) / 2, y + 7), (x1, y - 4)], (4, b, b * .8, 3), list(farben), d, trocken=.5, verloren=.25)
 
 
-def m05(B, art, n):
-    wasser = ["#b9dcd8", "#c6dcf0", "#d9e6c8"]
-    def wellen(l):
-        for x0, x1, y, b in l:
-            B.pinsel([(x0, y), ((x0 + x1) / 2, y + 7), (x1, y - 4)], (4, b, b * .8, 3), [("#8fc6d4", 1), (SCHATTEN, .7), (TUERKIS, .6)], .7, trocken=.5, verloren=.25)
-    if art == "tane":
-        # Der Steg: zwei Bohlen, gegeneinander versetzt
-        for (x0, y0, x1, y1), h in (((330, 1226, 1010, 1170), 80), ((-30, 1390, 690, 1334), 88)):
-            for a in (.16, .52, .86):
-                px = x0 + (x1 - x0) * a; py = y0 + (y1 - y0) * a; B.pinsel([(px, py + h * .7), (px + 2, py + h + 92)], (30, 26), [(SEPIA, 1), (UMBRA, 1)], .95, rand=.7)
-            for k in range(2):
-                q = [(x0, y0 + k * h * .52), (x1, y1 + k * h * .52), (x1, y1 + (k + .94) * h * .52), (x0, y0 + (k + .94) * h * .52)]; B.lavur(q, [(SIENA, 1), ("#c98a5a", 1), (UMBRA, .8)], .9 + .15 * k, [(x0 + (x1 - x0) * B.r.uniform(.2, .8), y0, 110, SEPIA, 1)], rand=.9, franse=1.3, wolke=.5)
-                for j in range(4):
-                    a = B.r.uniform(0, .7); xx = x0 + (x1 - x0) * a; yy = y0 + (y1 - y0) * a + (k + B.r.uniform(.2, .8)) * h * .52; B.feder([(xx, yy), (xx + 70, yy - 3), (xx + 150, yy - 11)], 2.4, zitter=.6, ton=.7)
-            B.krepp([(x0, y0), (x1, y1), (x1, y1 + h), (x0, y0 + h)])
-        iris(B, 610, 470, 1.08, 4, (620, 1300)); iris(B, 260, 640, .84, -8, (290, 1420))
-        for p, b in (([(560, 1300), (500, 960), (420, 700)], 46), ([(660, 1300), (740, 940), (860, 700)], 48), ([(240, 1420), (170, 1000), (80, 860)], 38), ([(330, 1420), (390, 1060), (370, 860)], 36), ([(700, 1300), (800, 1060), (930, 980)], 40)):
-            halm(B, p, b); B.krepp(rohr(spline(p, 12), (b * .5, b * .9, b * .5, 2)))
-        wellen(((40, 300, 1290, 16), (720, 960, 1380, 20), (200, 700, 1530, 22), (640, 940, 1500, 14), (60, 300, 1556, 14))); fleck(B, 480, 760, 420, 460, wasser, .42); B.spritzer(840, 380, 12, 90, [VIOLETT, ULTRA], 9)
-    elif art == "tanzaku":
-        band(B, 262, ROTBAND, neig=-10); iris(B, 690, 460, 1.0, 6, (680, 1400))
-        for p, b in (([(630, 1400), (560, 1080), (500, 840)], 44), ([(730, 1400), (800, 1060), (900, 760)], 50), ([(690, 1400), (720, 1120), (700, 860)], 40), ([(780, 1400), (880, 1220), (950, 1140)], 38)):
-            halm(B, p, b); B.krepp(rohr(spline(p, 12), (b * .5, b * .9, b * .5, 2)))
-        wellen(((470, 930, 1420, 20), (560, 840, 1460, 14))); B.spritzer(520, 300, 12, 80, [VIOLETT, ULTRA], 9)
-    elif n == 1:
-        iris(B, 480, 420, 1.28, -3, (490, 1420)); iris(B, 800, 860, .72, 14, (720, 1420))
-        for p, b in (([(420, 1420), (330, 1060), (170, 700)], 56), ([(560, 1420), (640, 1080), (660, 760)], 52), ([(370, 1420), (230, 1200), (90, 1080)], 46), ([(640, 1420), (800, 1250), (930, 1200)], 44), ([(460, 1420), (420, 1160), (360, 920)], 44)):
-            halm(B, p, b); B.krepp(rohr(spline(p, 12), (b * .5, b * .9, b * .5, 2)))
-        wellen(((200, 800, 1440, 24), (100, 480, 1490, 16), (540, 900, 1496, 16))); fleck(B, 480, 660, 420, 480, wasser, .42); B.spritzer(180, 420, 14, 100, [VIOLETT, ULTRA, INDIGO], 10)
-    else:
-        iris(B, 490, 800, 1.86, 2, (500, 1640)); halm(B, [(330, 1640), (230, 1300), (70, 900)], 70); halm(B, [(660, 1640), (780, 1320), (930, 1060)], 66)
-        kn = leg(sp([(0, 0), (-34, -70), (-26, -160), (4, -230), (30, -150), (32, -70)]), 850, 420, 1.1, 10); B.lavur(kn, [(VIOLETT, 1), (INDIGO, .8)], 1.0, rand=.9); B.pinsel([(852, 410), (870, 700), (830, 1000)], (22, 15, 14), GRUEN, .9); B.spritzer(160, 300, 18, 120, [VIOLETT, ULTRA, INDIGO], 11)
+def m01(B):
+    """Ein Kiefernast kommt von links oben über den Kranich und senkt sich bis ganz nach rechts"""
+    B.krepp(kranich(B)); B.krepp(rund(708, 300, 176))
+    band(B, K1 + 690, ROTBAND, 1, neig=-10)
+    for x, y, g, w in ((1332, 662, 1.05, 12), (1200, 780, .95, -8), (2440, 890, 1.5, -14), (2600, 840, 1.25, 16), (3500, 990, 1.3, 20), (3380, 1060, 1.1, -10)):
+        B.krepp(zapfen(B, x, y, g, w))
+    aeste(B, (([(-40, 30), (300, 66), (700, 50), (1060, 180), (1500, 300), (1980, 420), (2400, 640), (2850, 760), (3300, 800), (3700, 960), (3800, 1160)], (22, 32, 40, 48, 54, 58, 56, 50, 42, 30, 10)),
+              ([(1060, 180), (1120, 420), (1090, 660), (1130, 860)], (30, 24, 17, 8)), ([(1280, 250), (1320, 430), (1330, 620)], (20, 14, 8)),
+              ([(2040, 440), (2080, 640), (2180, 820)], (34, 24, 9)), ([(2420, 644), (2440, 470), (2560, 300)], (36, 24, 9)), ([(2520, 680), (2560, 980), (2520, 1160)], (32, 22, 9)),
+              ([(2880, 764), (2920, 560), (3060, 400)], (32, 22, 9)), ([(3340, 806), (3440, 600), (3460, 380)], (34, 24, 9)), ([(3100, 790), (3140, 1000), (3120, 1130)], (28, 20, 8)), ([(3700, 960), (3800, 860), (3850, 760)], (22, 15, 8)), ([(3440, 846), (3480, 890), (3494, 930)], (14, 11, 9)), ([(3380, 826), (3390, 920), (3382, 1006)], (14, 11, 9)), ([(2550, 850), (2500, 810), (2450, 820)], (14, 11, 9))), False)
+    for x, y, R, w in ((60, 50, 130, 100), (200, 60, 130, -70), (330, 60, 130, 70), (470, 50, 130, -110), (880, 110, 140, -60), (980, 150, 150, 100),
+                       (1110, 400, 160, 10), (1096, 640, 160, 176), (1130, 850, 180, 80), (1120, 840, 160, 190), (1130, 850, 160, 0), (1240, 240, 160, -90), (1460, 290, 150, -80), (1860, 390, 170, -100),
+                       (2180, 820, 220, 90), (2170, 800, 200, 190), (2170, 800, 200, 0), (2070, 600, 180, 176), (2560, 300, 240, -60), (2530, 350, 210, -170), (2540, 350, 210, 10), (2520, 1160, 220, 90), (2520, 1140, 200, 180), (2530, 1140, 200, 0), (2240, 550, 180, -90), (2720, 740, 180, -70),
+                       (3060, 400, 250, -60), (3030, 450, 220, -160), (3050, 450, 210, 30), (3460, 380, 270, -90), (3456, 420, 240, 180), (3460, 420, 240, 0), (3120, 1130, 240, 95), (3120, 1110, 210, 180), (3126, 1110, 210, 10), (3800, 1160, 260, 95), (3796, 1130, 230, 180), (3800, 1130, 220, 0), (3850, 760, 190, -60), (3836, 790, 170, 30), (3300, 790, 170, 90)):
+        nadeln(B, x, y, R, w, 130, 34, 5.8)
+    schleier(B, [(-40, 760), (300, 560), (700, 660), (1200, 900), (1700, 980), (2200, 980), (2700, 900), (3200, 720), (3960, 760)], [(-40, 1180), (500, 1280), (1100, 1240), (1700, 1290), (2300, 1330), (2900, 1290), (3400, 1330), (3960, 1260)],
+             ["#a8cfd2", "#b9cbe6", "#dcd6b8"], .55, [(840, 980, 160, "#8fc0bd", 1), (1900, 1100, 220, "#9fb6dc", 1), (3300, 1080, 240, "#8fc0bd", .9)])
+    B.spritzer(700, 560, 9, 130, [ZINNOBER, ORANGE], 8); B.spritzer(820, 1330, 14, 110, ["#2c3550", INDIGO, SCHATTEN], 9); B.spritzer(2300, 1380, 18, 130, [TANNE, OLIV, SIENA], 10); B.spritzer(3400, 1420, 18, 150, [TANNE, OLIV, "#2f5560"], 10)
 
 
-def m06(B, art, n):
-    def stiele(l, bl):
-        for t in bl:
-            blatt(B, *t, .46, [(TANNE, 1), (SAFT, .9), ("#5b7f86", .5)], .9); 
-        for p, b in l:
-            B.pinsel(p, b, GRUEN, .95, rand=.7)
-    if art == "tane":
-        q = falter_zu(B, 690, 824, .86, 10); B.krepp(q); q = falter_offen(B, 366, 380, .96, -24, ((COELIN, 1), (ULTRA, 1), (TUERKIS, .7)), INDIGO, (("#9a8ad0", 1), (ULTRA, .8), (ROSE, .7))); B.krepp(q)
-        rose(B, 540, 1130, 340); stiele([], ((280, 1290, 260, 150), (800, 1290, 240, 30), (420, 1440, 220, 110), (690, 1440, 220, 62), (250, 1040, 210, 200)))
-        fleck(B, 440, 620, 440, 440, ["#f6ecc0", "#f2dccb", "#dfe8cf"], .46); B.spritzer(820, 330, 14, 100, [ULTRA, ORANGE, KARMIN], 10)
-    elif art == "tanzaku":
-        band(B, 262, BLAUBAND, neig=10); rose(B, 680, 590, 250); kn = sp([(640, 1120), (600, 1040), (640, 960), (710, 950), (760, 1030), (720, 1110)]); B.lavur(kn, [(KARMIN, 1), (ROSE, .8)], .95, rand=.9); B.krepp(kn)
-        stiele([([(690, 800), (720, 1100), (700, 1440)], (22, 24, 28)), ([(680, 1110), (690, 1200), (710, 1290)], (18, 18, 18))], ((710, 980, 230, 24), (712, 1240, 230, 30), (706, 1300, 220, 160), (700, 900, 190, 150), (704, 1400, 170, 20))); B.spritzer(520, 300, 14, 80, [KARMIN, ROSE, BLAUBAND[0][0]], 9)
-    elif n == 1:
-        rose(B, 490, 620, 420); stiele([([(500, 980), (520, 1260), (490, 1640)], (30, 34, 40))], ((520, 1240, 340, 20), (510, 1330, 340, 158), (300, 980, 230, 140), (700, 980, 230, 40), (500, 1470, 230, 40))); fleck(B, 490, 660, 450, 480, ["#f6e6d0", "#f2d6d8", "#e6ead0"], .42); B.spritzer(190, 1340, 16, 110, [KARMIN, ROSE, TANNE], 10)
-    else:
-        rose(B, 350, 440, 270, (("#f6dfa6", 1), ("#f2c9a0", 1)), (("#fbe9d8", 1), ("#f6d3d0", 1), (ROSE, .25))); rose(B, 660, 940, 290, ((MAGENTA, 1), (KARMIN, .8)), ((MAGENTA, .7), (ROSE, 1), ("#c77fc0", .5)))
-        stiele([([(380, 690), (460, 1000), (470, 1640)], (24, 28, 36)), ([(650, 1210), (600, 1400), (560, 1640)], (24, 26, 30))], ((430, 890, 250, 165), (456, 1120, 260, 150), (468, 1290, 260, 200), (600, 1400, 260, 20), (560, 1500, 220, 160), (640, 560, 200, 10))); B.spritzer(800, 300, 16, 110, [MAGENTA, ROSE, SAFT], 10)
+def m02(B):
+    """Ein Pflaumenast sinkt von links durch das Tal der vier Karten und steigt nach rechts wieder auf"""
+    q = []
+    for x, y, R, *k in ((804, 1210, 104), (900, 900, 78), (300, 1270, 88), (620, 400, 62, .75), (1640, 300, 112), (1846, 560, 92), (1540, 760, 88), (1790, 900, 110), (1560, 1130, 88),
+                        (2240, 360, 150), (2640, 290, 120), (2480, 690, 165), (2160, 850, 120), (2760, 760, 126)):
+        q += pflaume(B, x, y, R, **(dict(kipp=k[0]) if k else {})); B.krepp(q[-5:])
+    q = pflaume(B, K3 + 390, 620, 262, 10); B.krepp(q); q = pflaume(B, K3 + 730, 1010, 190, 30) + pflaume(B, K3 + 800, 250, 118, kipp=.8) + pflaume(B, K3 + 230, 1180, 120); B.krepp(q)
+    for x, y, R, w in ((760, 620, 24, -70), (470, 1340, 24, 60), (120, 880, 24, 110), (1860, 250, 24, -60), (1690, 560, 22, 200), (2420, 210, 30, -80), (2800, 480, 30, -20), (2060, 600, 28, 190), (3070, 280, 34, -70), (3560, 1290, 34, 70)):
+        B.krepp(knospe(B, x, y, R, w))
+    B.krepp(grasmuecke(B, 440, 690, 1.02, 34)); band(B, K1 + 268, ROTBAND, 2, neig=12)
+    aeste(B, (([(-40, 556), (180, 660), (420, 880), (640, 1040), (1000, 1250), (1400, 1400), (1800, 1400), (2200, 1250), (2600, 1080), (2960, 940), (3300, 820), (3640, 600), (3960, 440)], (38, 44, 48, 52, 62, 70, 74, 72, 66, 60, 52, 42, 34)),
+              ([(660, 1050), (790, 900), (760, 640)], (26, 16, 8)), ([(800, 890), (900, 900)], (12, 8)), ([(400, 860), (360, 1060), (310, 1230)], (22, 14, 8)), ([(370, 1060), (440, 1200), (466, 1320)], (12, 8, 6)), ([(160, 650), (150, 760), (126, 860)], (16, 11, 7)), ([(760, 640), (700, 500), (630, 410)], (12, 9, 6)),
+              ([(1740, 1404), (1690, 1180), (1700, 980), (1730, 700), (1740, 480), (1650, 320)], (48, 40, 34, 28, 19, 8)), ([(1730, 720), (1590, 770)], (18, 8)), ([(1740, 500), (1840, 400), (1862, 280)], (18, 12, 6)), ([(1700, 1000), (1780, 920)], (18, 10)), ([(1690, 1160), (1580, 1140)], (18, 8)), ([(1740, 640), (1840, 570)], (14, 8)), ([(1736, 600), (1700, 580)], (9, 6)),
+              ([(2330, 1196), (2420, 1000), (2390, 760), (2370, 520), (2410, 240)], (52, 42, 32, 22, 8)), ([(2400, 900), (2280, 880), (2170, 860)], (24, 15, 8)), ([(2380, 620), (2500, 440), (2640, 310)], (24, 16, 8)), ([(2374, 560), (2240, 560), (2080, 600)], (18, 12, 6)), ([(2420, 1000), (2600, 900), (2760, 780)], (32, 22, 9)), ([(2700, 830), (2790, 660), (2798, 510)], (16, 11, 6)),
+              ([(3330, 806), (3230, 1000), (3160, 1170)], (26, 18, 8)), ([(3680, 576), (3750, 420), (3730, 270)], (28, 19, 8)), ([(3560, 660), (3640, 840), (3660, 990)], (26, 18, 9)), ([(3100, 890), (3080, 600), (3068, 310)], (20, 13, 7)), ([(3640, 1100), (3600, 1200), (3566, 1270)], (14, 10, 7))))
+    schleier(B, [(-40, 380), (460, 330), (900, 620), (1400, 900), (2000, 640), (2500, 330), (3100, 300), (3960, 620)], [(-40, 980), (500, 1060), (1000, 1330), (1600, 1480), (2200, 1300), (2800, 1060), (3300, 1100), (3960, 1180)],
+             ["#f4dcc0", "#f2d2cf", "#e3e6c0", "#f4e8c4"], .48, [(660, 760, 180, "#f0c4c0", 1), (240, 520, 150, "#e9e4a8", 1), (2500, 760, 240, "#f0c4c0", 1)])
+    B.spritzer(620, 1430, 20, 120, [KARMIN, ZINNOBER, OLIV], 10); B.spritzer(2640, 1330, 20, 120, [KARMIN, ZINNOBER, UMBRA], 10); B.spritzer(3200, 1420, 14, 110, [KARMIN, ZINNOBER], 11)
 
 
-def m07(B, art, n):
-    if art == "tane":
-        eber(B)
-    elif art == "tanzaku":
-        band(B, 268, ROTBAND, neig=10)
-        for p, k, g in (([(1000, 1180), (860, 820), (740, 540), (560, 400), (500, 520)], 30, 1.25), ([(960, 1500), (820, 1180), (680, 920), (520, 800), (470, 900)], 30, 1.25), ([(1000, 700), (900, 420), (760, 250), (640, 230)], 20, 1.2)):
-            klee(B, p, k, g)
-        B.spritzer(560, 1250, 18, 110, [ROSE, MAGENTA, SAFT], 9)
-    elif n == 1:
-        for p, k, g in (([(440, 1560), (420, 1100), (460, 640), (620, 300), (800, 260)], 42, 1.45), ([(400, 1560), (300, 1200), (200, 860), (120, 640), (60, 700)], 34, 1.4), ([(480, 1560), (620, 1240), (760, 1020), (900, 980)], 28, 1.4), ([(430, 1100), (330, 700), (280, 420), (360, 250)], 28, 1.35)):
-            klee(B, p, k, g)
-        fleck(B, 480, 720, 420, 500, ["#f2dfe6", "#e9e6cf", "#e2e0ef"], .42); B.spritzer(760, 720, 20, 130, [ROSE, MAGENTA, VIOLETT], 10)
-    else:
-        for p, k, g in (([(-20, 300), (240, 180), (520, 260), (700, 560), (740, 920)], 34, 1.9), ([(-20, 620), (180, 560), (360, 700), (430, 980), (420, 1260)], 30, 1.8), ([(640, -20), (800, 120), (900, 360), (900, 620)], 20, 1.7)):
-            klee(B, p, k, g)
-        faellt(B, 12, ((ROSE, 1), (MAGENTA, .9)), (460, 1180, 900, 1500), (26, 40)); B.spritzer(660, 1300, 14, 130, [ROSE, MAGENTA, VIOLETT], 9)
+def vorhang(B):
+    """Der Vorhang, vom Wind gehoben; rechts ist er mit einer Schnur an den Ast gebunden"""
+    o = spline([(-20, 790), (240, 850), (520, 850), (760, 800), (1040, 700)], 30); u = spline([(-20, 1420), (110, 1480), (230, 1400), (350, 1470), (470, 1380), (600, 1430), (720, 1310), (850, 1330), (1040, 1170)], 20)
+    g = lambda c, t: np.stack([np.interp(t, np.linspace(0, 1, len(c)), c[:, i]) for i in (0, 1)], -1)
+    P = lambda a, v: g(o, a) * (1 - v)[:, None] + g(u, a) * v[:, None] + np.stack([26 * v * np.sin(v * 3 + a * 9), 0 * a], -1)
+    N = 9; z = np.linspace(0, 1, 14)
+    for i in range(7):
+        a = (i + .5) / 7; m = P(np.array([a]), np.array([.13]))[0]
+        bl = [leg(sp(rund(0, 0, 15, 8) * [1, 1]), *pol(17, w - 90, *m)) for w in range(0, 360, 72)]; B.lavur(bl, [(GELB, 1), ("#f0b532", .6)], 1.0, rand=.8); B.krepp(bl)
+    kopf = np.concatenate([P(np.linspace(0, 1, 40), np.zeros(40)), P(np.linspace(1, 0, 40), np.full(40, .26))]); B.lavur(kopf, [(ZINNOBER, 1), (KARMIN, 1), ("#ee6a3c", .7)], 1.05, rand=.8, wolke=.5, blueten=2); B.krepp(kopf)
+    for i in range(N):
+        a0, a1 = i / N, (i + 1) / N; q = np.concatenate([P(np.full(14, a0), .24 + .76 * z), P(np.linspace(a0, a1, 8), np.ones(8)), P(np.full(14, a1), 1 - .76 * z)])
+        if i % 2 == 0:
+            B.lavur(q, [(VIOLETT, 1), ("#6a4a9a", 1), ("#a070b8", .8)], 1.1, [(*P(np.array([a1 - .03]), np.array([.9]))[0], 90, "#3f3478", 1.1)], rand=.8, wolke=.5, blueten=1)
+        else:
+            B.lavur(q, [("#e7e3ee", 1), ("#f1eadb", 1)], .42, rand=1.2); B.lavur(np.concatenate([P(np.full(14, a0), .24 + .76 * z), P(np.full(14, a0 + .035), 1 - .76 * z)]), SCHATTEN, .55, verloren=.5)
+        B.krepp(q)
+    B.pinsel(o[::12] - [0, 4], (9, 9), [(SEPIA, 1)], 1.0, franse=.5); B.pinsel([(1034, 698), (1090, 560), (1116, 330)], (9, 7, 7), [(SEPIA, 1)], 1.0, franse=.5)
 
 
-def m08(B, art, n):
-    nacht = [INDIGO, "#2b3a6b", PAYNE]
-    if art == "hikari":
-        q = []
-        for t in ((170, 1560, 900, 150), (330, 1580, 1080, 190), (820, 1560, 860, -170), (700, 1580, 620, -120), (90, 1580, 560, 90)):
-            q += susuki(B, *t, ("#ead2a0", "#dcb98c", "#e3c0b4"), 2, 1.1)
-        B.krepp(q); mond = rund(510, 560, 300, 90); B.lavur(mond, [("#fbf0c4", 1), ("#f4dfa0", 1), ("#f3e6cf", .7)], .62, [(620, 680, 90, "#e6c98a", 1), (430, 450, 80, "#efdcae", 1)], rand=.6, wolke=.4, blueten=4); B.krepp(mond)
-        fleck(B, 490, 640, 450, 590, nacht, 1.1, [(-.5, -.5, VIOLETT), (.5, -.3, ULTRA), (-.4, .5, "#3f7f96"), (.4, .6, "#6a5a9c")], .55, 12, .05); B.krepp(None, weg=True); B.spritzer(150, 180, 16, 80, nacht, 11)
-    elif art == "tane":
-        v = gans(B, 560, 840, .92, -4); B.krepp(v)
-        for x, y, s in ((800, 190, .8), (900, 300, .62)):
-            f = lambda p: np.array(p) * s + [x, y]; B.pinsel(f([(-110, 20), (-40, -6), (70, 10)]), (4, 26 * s, 6), [(SEPIA, 1), (PAYNE, 1)], 1.0); B.pinsel(f([(0, 0), (20, -70), (70, -120)]), (24 * s, 18 * s, 3), [(SEPIA, 1), (PAYNE, 1)], 1.0); B.pinsel(f([(-10, 0), (-30, -60), (-20, -120)]), (18 * s, 14 * s, 3), PAYNE, .8)
-        q = []
-        for t in ((200, 1570, 420, 90), (330, 1580, 330, 90), (800, 1570, 380, -90), (100, 1580, 300, 70)):
-            q += susuki(B, *t, blaetter=2, g=.9)
-        B.krepp(q); fleck(B, 480, 760, 440, 480, ["#f3c8a8", "#efb9b0", "#f4dfae"], .6, [(-.4, .4, "#e9a08c"), (.5, -.3, "#d9c0dc")]); B.spritzer(820, 1200, 14, 100, [SIENA, ORANGE, SEPIA], 9)
-    elif n == 1:
-        for t in ((380, 1580, 1260, 190), (480, 1580, 1040, -230), (300, 1580, 900, -130), (600, 1580, 1100, 210), (520, 1580, 760, 130)):
-            susuki(B, *t, blaetter=3, g=1.35)
-        fleck(B, 490, 620, 420, 480, ["#f1dcc0", "#ecd0c8", "#e6e2c6"], .42); B.spritzer(180, 1180, 18, 110, [OCKER, SIENA, OLIV], 10)
-    else:
-        for t in ((180, 1330, 940, 330), (330, 1360, 820, 360), (90, 1340, 640, 210), (560, 1420, 560, 260)):
-            susuki(B, *t, blaetter=3, g=1.35)
-        h = np.concatenate([spline([(-20, 1290), (260, 1270), (560, 1360), (1000, 1480)], 14), [(1000, 1620), (-20, 1620)]]); B.lavur(h, [(INDIGO, 1), (TANNE, .9), (PAYNE, .8)], .85, [(300, 1420, 200, VIOLETT, .7)], verloren=.3, wolke=.5, blueten=3); B.spritzer(760, 1150, 14, 110, [OCKER, SIENA, INDIGO], 10)
+def m03(B):
+    """Zwei Kirschäste: Der eine hängt von oben über den Vorhang, der andere steigt von unten nach rechts und trägt das Blütenbüschel"""
+    for x, y, R, *k in ((250, 330, 150), (560, 200, 128), (800, 400, 140), (500, 500, 112), (110, 560, 92, .8), (1110, 300, 112), (1400, 330, 120), (1210, 620, 120), (1440, 760, 108), (1240, 980, 104), (1430, 1150, 88, .8)):
+        B.krepp(kirsche(B, x, y, R, **(dict(kipp=k[0]) if k else {})))
+    for x, y, R, *k in ((2452, 620, 235), (2180, 330, 158), (2700, 300, 160), (2160, 940, 138), (2760, 920, 148, .86)):
+        B.krepp(kirsche(B, x, y, R, **(dict(kipp=k[0]) if k else {})))
+    orte = [(x + K3 + 20, y + 30, R) for x, y, R in ((260, 760, 112), (440, 860, 118), (640, 760, 112), (350, 1010, 116), (560, 1040, 122), (740, 960, 108), (470, 1210, 108), (680, 1190, 92))]
+    for x, y, R in orte:
+        B.krepp(kirsche(B, x, y, R, kipp=.92))
+    for x, y, R, w in ((360, 120, 26, -80), (690, 560, 26, 80), (1290, 150, 24, -60), (1100, 800, 24, 120), (1290, 1240, 24, 90), (2440, 230, 32, -80), (2470, 1090, 30, 90), (K3 + 250, 1190, 30, 120), (K3 + 870, 1140, 30, 60)):
+        B.krepp(knospe(B, x, y, R, w, ROSA))
+    band(B, K1 + 700, ROTBAND, 3, neig=-12); vorhang(B)
+    aeste(B, (([(1420, -40), (1240, 110), (1000, 180), (760, 250), (520, 330), (280, 440), (90, 480)], (66, 62, 54, 42, 32, 20, 8)), ([(760, 250), (800, 400)], (18, 8)), ([(520, 330), (510, 480)], (16, 8)), ([(540, 320), (560, 220)], (14, 8)), ([(300, 430), (110, 550)], (14, 6)), ([(400, 380), (366, 150)], (12, 6)), ([(650, 290), (700, 420), (692, 530)], (12, 9, 6)),
+              ([(1300, 70), (1290, 360), (1310, 600), (1290, 820), (1340, 1040), (1296, 1220)], (40, 34, 28, 22, 14, 6)), ([(1290, 360), (1390, 340)], (16, 8)), ([(1306, 560), (1220, 610)], (14, 8)), ([(1290, 780), (1430, 770)], (14, 8)), ([(1306, 900), (1240, 970)], (14, 8)), ([(1336, 1030), (1420, 1140)], (12, 6)), ([(1290, 760), (1120, 790)], (12, 6)), ([(1200, 126), (1130, 260)], (16, 8)), ([(1296, 300), (1292, 170)], (9, 6))))
+    aeste(B, (([(1560, 1660), (1900, 1440), (2200, 1200), (2440, 940), (2720, 640), (2980, 400), (3240, 260), (3560, 210), (3960, 90)], (104, 92, 78, 64, 54, 50, 50, 46, 40)), ([(2440, 940), (2310, 700), (2190, 350)], (32, 23, 8)), ([(2730, 630), (2716, 330)], (24, 10)), ([(2220, 1180), (2180, 960)], (24, 10)), ([(2450, 930), (2660, 980), (2750, 930)], (24, 16, 8)), ([(2560, 810), (2480, 560), (2440, 260)], (20, 14, 6)), ([(2380, 1010), (2460, 1070)], (14, 8))))
+    sx = K3 + 520
+    for x, y, _ in orte + [(K3 + 250, 1180, 0), (K3 + 860, 1130, 0)]:
+        B.pinsel([(sx + (x - sx) * .06, 244), (sx + (x - sx) * .6, 480), (x, y - 20)], (10, 8, 9), [(SAFT, 1), (SIENA, .9)], .9, franse=.4)
+    for x, y, L, w in ((sx - 30, 240, 250, 160), (sx + 30, 236, 240, 24), (K3 + 700, 196, 170, -40), (K3 + 290, 250, 170, -130)):
+        blatt(B, x, y, L, w, .44, [("#a8604a", 1), (SAFT, .9), (SIENA, .7)], .85)
+    schleier(B, [(-40, 200), (500, 90), (1000, 330), (1500, 480), (2000, 420), (2500, 230), (3000, 560), (3500, 620), (3960, 480)], [(-40, 700), (500, 760), (1000, 820), (1500, 1120), (2000, 1160), (2500, 1120), (3000, 1260), (3500, 1330), (3960, 1160)],
+             ["#cfe2f2", "#dbe6f4", "#f4dfe8", "#f8d6de"], .48)
+    faellt(B, 10, ((ROSE, 1), ("#f5b3c9", 1)), (1030, 1340, 1620, 1540)); faellt(B, 9, ((ROSE, 1), ("#f5b3c9", 1)), (2420, 1240, 2860, 1500)); faellt(B, 8, ((ROSE, 1), ("#f5b3c9", 1)), (3050, 1400, 3760, 1540)); B.spritzer(2600, 1380, 12, 130, [MAGENTA, ROSE], 9); B.spritzer(3420, 1460, 16, 160, [MAGENTA, ROSE], 10)
 
 
-def m09(B, art, n):
-    weiss = (("#fbe7e0", 1), ("#f3c9d0", 1), (ROSE, .5)); rot = (("#d6402c", 1), (KARMIN, 1), (ORANGE, .4))
-    def stiel(p, b, bl):
-        for t in bl:
-            kikublatt(B, *t)
+def m04(B):
+    """Die Ranke schwingt wie eine Girlande durch alle vier Karten, und der Kuckuck fliegt auf sie zu"""
+    B.krepp(kuckuck(B, 470, 900, .98, -14)); band(B, K1 + 290, ROTBAND, neig=10)
+    ranke = [(-40, 130), (300, 180), (640, 110), (1000, 130), (1400, 230), (1750, 200), (2050, 120), (2450, 220), (2860, 190), (3160, 110), (3560, 250), (3800, 250), (3960, 190)]; c = spline(ranke, 40); auf = lambda x: float(np.interp(x, c[:, 0], c[:, 1]))
+    for x, L, b, *n in ((620, 220, 54), (760, 340, 70), (900, 500, 84), (1120, 420, 62), (1510, 380, 56), (1660, 640, 84), (1846, 880, 96), (2130, 640, 92), (2370, 1010, 112), (2610, 560, 84), (2804, 800, 96), (3200, 420, 74, 20), (3510, 1000, 136, -40), (3760, 480, 70)):
+        traube(B, x, auf(x) + 50, L, b, *n)
+    for x, L, w in ((470, 150, 150), (560, 160, -140), (700, 150, -40), (840, 170, -130), (1000, 190, -50), (1190, 200, -120), (1420, 190, -60), (1420, 170, 110), (1570, 200, -140), (1750, 210, -50), (1990, 170, -130), (2030, 180, 60), (2240, 210, -60), (2500, 230, -120), (2710, 200, -40), (2900, 190, -130), (2950, 190, 80), (3090, 200, -150), (3330, 250, -60), (3340, 230, 110), (3640, 250, -110), (3860, 210, -50)):
+        fieder(B, x, auf(x), L, w)
+    ast(B, ranke, (22, 30, 34, 42, 46, 50, 52, 50, 50, 46, 42, 38, 34)); B.pinsel([(3180, 116), (3060, 260), (3010, 400), (3080, 460), (3110, 390)], (10, 8, 6, 5, 3), [(SAFT, 1), (OLIV, .8)], .9, franse=.4)
+    mond = rund(270, 450, 190); B.lavur(mond, [("#f6e7ae", 1), ("#f0d690", 1)], .62, rand=.7, blueten=2, wolke=.4); B.krepp(mond)
+    schleier(B, [(-40, 260), (400, 190), (1000, 330), (1600, 420), (2200, 300), (2800, 330), (3400, 420), (3960, 380)], [(-40, 1040), (460, 1290), (1000, 1120), (1600, 1220), (2200, 1330), (2800, 1160), (3400, 1290), (3960, 1120)],
+             ["#c9c6e6", "#b9cbe6", "#e6d3dc", "#ded6ee"], .56, [(120, 420, 200, "#a9b1dc", 1), (700, 1040, 200, "#d9cfe8", 1), (2500, 900, 300, "#b9cbe6", 1), (3400, 700, 260, "#d9cfe8", 1)])
+    B.spritzer(700, 1410, 18, 130, [VIOLETT, INDIGO, SAFT], 10); B.spritzer(1640, 1350, 18, 130, [VIOLETT, MAGENTA, SAFT], 9); B.spritzer(2700, 1400, 18, 130, [VIOLETT, MAGENTA, ULTRA], 10); B.spritzer(3260, 1410, 16, 130, [VIOLETT, MAGENTA, SAFT], 10)
+
+
+def m05(B):
+    """Schwertlilien stehen in einem Bach, der durch alle vier Karten fließt; der Steg führt von links hinein"""
+    for (x0, y0, x1, y1), h in (((330, 1226, 934, 1176), 80), ((-30, 1390, 690, 1334), 88)):
+        for a in (.16, .52, .86):
+            px = x0 + (x1 - x0) * a; py = y0 + (y1 - y0) * a; B.pinsel([(px, py + h * .7), (px + 2, py + h + 92)], (30, 26), [(SEPIA, 1), (UMBRA, 1)], .95, rand=.7)
+        for k in range(2):
+            q = [(x0, y0 + k * h * .52), (x1, y1 + k * h * .52), (x1, y1 + (k + .94) * h * .52), (x0, y0 + (k + .94) * h * .52)]; B.lavur(q, [(SIENA, 1), ("#c98a5a", 1), (UMBRA, .8)], .9 + .15 * k, [(x0 + (x1 - x0) * B.r.uniform(.2, .8), y0, 110, SEPIA, 1)], rand=.9, franse=1.3, wolke=.5)
+            for j in range(4):
+                a = B.r.uniform(0, .7); xx = x0 + (x1 - x0) * a; yy = y0 + (y1 - y0) * a + (k + B.r.uniform(.2, .8)) * h * .52; B.feder([(xx, yy), (xx + 70, yy - 3), (xx + 150, yy - 11)], 2.4, zitter=.6, ton=.7)
+        B.krepp([(x0, y0), (x1, y1), (x1, y1 + h), (x0, y0 + h)])
+    band(B, K1 + 262, ROTBAND, neig=-10)
+    for x, y, g, w, st in ((610, 470, 1.08, 4, (620, 1300)), (260, 640, .84, -8, (290, 1420)), (1650, 430, 1.0, 5, (1640, 1440)), (2250, 620, .94, -6, (2270, 1440)), (2606, 400, 1.2, 4, (2610, 1450)), (3400, 620, 1.56, 2, (3415, 1480))):
+        iris(B, x, y, g, w, st)
+    for x, y, g, w, st in ((1800, 900, .55, 8, (1800, 1440)), (3084, 1060, .58, -8, (3090, 1460)), (3746, 1050, .54, 8, (3740, 1460))):
+        iris(B, x, y, g, w, st)
+    for p, b in (([(560, 1300), (500, 960), (420, 700)], 46), ([(660, 1300), (740, 940), (860, 700)], 48), ([(240, 1420), (170, 1000), (80, 860)], 38), ([(330, 1420), (390, 1060), (370, 860)], 36), ([(700, 1300), (800, 1060), (930, 980)], 40),
+                 ([(1590, 1440), (1520, 1120), (1480, 860)], 44), ([(1690, 1440), (1760, 1080), (1830, 740)], 48), ([(1740, 1440), (1880, 1240), (2010, 1130)], 40), ([(1850, 1450), (1900, 1180), (1900, 1010)], 36), ([(2180, 1440), (2090, 1120), (2010, 860)], 46),
+                 ([(2320, 1440), (2390, 1140), (2400, 860)], 44), ([(2540, 1450), (2450, 1180), (2400, 980)], 44), ([(2680, 1450), (2780, 1100), (2850, 780)], 54), ([(2740, 1450), (2880, 1260), (3000, 1190)], 42), ([(3320, 1480), (3220, 1180), (3080, 800)], 62), ([(3500, 1480), (3610, 1180), (3730, 740)], 62), ([(3590, 1480), (3700, 1290), (3900, 1160)], 48), ([(3040, 1460), (2990, 1260), (2960, 1120)], 38), ([(3800, 1470), (3850, 1280), (3930, 1150)], 40)):
+        halm(B, p, b); B.krepp(rohr(spline(p, 12), (b * .5, b * .9, b * .5, 2)))
+    wellen(B, ((40, 300, 1290, 16), (720, 1180, 1400, 20), (200, 700, 1530, 22), (760, 1300, 1510, 16), (1400, 2000, 1470, 22), (1560, 2160, 1530, 15), (2100, 2860, 1478, 24), (2420, 3000, 1540, 16), (2960, 3700, 1500, 24), (3300, 3930, 1556, 16)))
+    schleier(B, [(-40, 1180), (480, 1130), (1000, 1270), (1500, 1380), (2000, 1350), (2500, 1390), (3000, 1370), (3500, 1410), (3960, 1380)], [(-40, 1660), (1000, 1640), (2000, 1660), (3000, 1640), (3960, 1660)],
+             ["#a9d4d4", "#b6d2ea", "#cfe0c4"], .72, [(900, 1480, 180, "#8fc0d8", 1), (2200, 1500, 220, "#8fc0d8", 1), (3500, 1500, 200, "#a9d4c4", 1)], .4)
+    B.spritzer(840, 380, 12, 90, [VIOLETT, ULTRA], 9); B.spritzer(2160, 300, 14, 100, [VIOLETT, ULTRA, INDIGO], 10); B.spritzer(3060, 340, 16, 110, [VIOLETT, ULTRA, INDIGO], 11)
+
+
+def m06(B):
+    """Ein einziger Pfingstrosenstrauch: Alle Stiele kommen aus derselben Mitte und neigen sich nach beiden Seiten"""
+    B.krepp(falter_zu(B, 690, 824, .86, 10)); B.krepp(falter_offen(B, 366, 380, .96, -24, ((COELIN, 1), (ULTRA, 1), (TUERKIS, .7)), INDIGO, (("#9a8ad0", 1), (ULTRA, .8), (ROSE, .7)))); band(B, K1 + 262, BLAUBAND, neig=10)
+    rose(B, 540, 1130, 320); rose(B, 1650, 560, 244); rose(B, 2440, 600, 392); rose(B, 3270, 430, 262, (("#f6dfa6", 1), ("#f2c9a0", 1)), (("#fbe9d8", 1), ("#f6d3d0", 1), (ROSE, .25))); rose(B, 3600, 960, 284, ((MAGENTA, 1), (KARMIN, .8)), ((MAGENTA, .7), (ROSE, 1), ("#c77fc0", .5)))
+    kn = sp([(1810, 1060), (1770, 980), (1810, 900), (1880, 890), (1926, 970), (1888, 1050)]); B.lavur(kn, [(KARMIN, 1), (ROSE, .8)], .95, rand=.9); B.krepp(kn)
+    gr = [(TANNE, 1), (SAFT, .9), ("#5b7f86", .5)]
+    stiele = (([(2130, 1660), (1700, 1560), (1260, 1500), (900, 1470), (640, 1390)], (44, 38, 32, 28, 24)), ([(2160, 1660), (1960, 1440), (1760, 1120), (1660, 770)], (40, 34, 28, 22)), ([(2240, 1660), (2330, 1420), (2440, 960)], (46, 38, 30)), ([(2300, 1660), (2640, 1480), (2960, 1180), (3180, 900), (3260, 660)], (42, 36, 32, 28, 22)), ([(2340, 1660), (2760, 1560), (3160, 1460), (3460, 1330), (3590, 1200)], (40, 36, 32, 28, 24)), ([(1850, 1270), (1870, 1160), (1856, 1040)], (18, 17, 16)))
+    for t in ((250, 1060, 210, 200), (330, 1370, 250, 150), (770, 1330, 230, 20), (960, 1470, 230, 204), (1130, 1484, 230, -36), (1330, 1506, 230, 30), (1500, 1530, 210, -50), (1730, 1060, 220, 196), (1690, 900, 190, -14), (1820, 1230, 220, 168), (1930, 1400, 210, -30),
+              (2380, 1290, 330, 200), (2390, 1250, 320, -24), (2310, 1480, 260, 168), (2216, 876, 210, 142), (2700, 890, 210, 40), (2760, 1390, 260, -70), (2880, 1260, 250, 30), (3060, 1070, 250, 190), (3110, 1000, 250, 10), (3230, 760, 200, 200), (2960, 1510, 260, 30), (3180, 1450, 250, -60), (3370, 1376, 250, 40)):
+        blatt(B, *t, .46, gr, .9)
+    for p, b in stiele:
         B.pinsel(p, b, GRUEN, .95, rand=.7)
-    if art == "tane":
-        # Flache Schale, darin ein Zeichen und ein Blatt
-        o = (470, 1170); rd_ = lambda a, b, dy=0, k=60: rund(0, 0, 1, k) * [a, b] + [o[0], o[1] + dy]
-        for s in striche("寿", o[0] + 6, o[1] + 6, 190):
-            p = (s - [o[0], o[1]]) * [1.25, .62] + [o[0], o[1]]; q = rohr(spline(p, 6) if len(p) > 2 else p, (16, 19, 15)); B.lavur(q, [(GELB, 1), (OCKER, .8)], 1.15, franse=.4, rand=.3); B.krepp(q)
-        B.lavur(rd_(318, 108), [(ZINNOBER, 1), (KARMIN, 1), ("#ee6a3c", .7)], .92, [(300, 1130, 120, ORANGE, 1), (620, 1210, 120, "#8e1733", 1.1)], rand=.9, wolke=.45, blueten=3); B.krepp(rd_(322, 111))
-        B.lavur(rd_(372, 140), [("#8e1733", 1), (KARMIN, 1)], 1.05, rand=.9, wolke=.4); B.krepp(rd_(372, 140)); bauch = np.concatenate([spline([(o[0] - 370, o[1] + 20), (o[0] - 270, o[1] + 170), (o[0] - 110, o[1] + 226), (o[0] + 110, o[1] + 226), (o[0] + 270, o[1] + 170), (o[0] + 370, o[1] + 20)], 12)]); B.lavur(bauch, [(ZINNOBER, 1), (KARMIN, 1)], 1.1, [(300, 1330, 90, ORANGE, 1)], rand=.9, wolke=.45); B.krepp(bauch)
-        B.lavur([(360, 1380), (580, 1380), (610, 1446), (330, 1446)], [("#8e1733", 1), (ZINNOBER, .7)], 1.05, rand=.9)
-        chrysantheme(B, 420, 440, 330); chrysantheme(B, 800, 760, 170, weiss, MAGENTA, tief=MAGENTA); stiel([(440, 760), (500, 900), (520, 1060)], (22, 20, 18), ((520, 880, 260, 196), (760, 920, 200, 70), (700, 560, 190, -30), (236, 690, 200, 140)))
-        fleck(B, 480, 620, 440, 420, ["#e6dcf0", "#f2e4c8", "#dfe8d8"], .45); B.spritzer(850, 360, 14, 90, [OCKER, ZINNOBER, ORANGE], 10)
-    elif art == "tanzaku":
-        band(B, 262, BLAUBAND, neig=-10); chrysantheme(B, 680, 480, 250); chrysantheme(B, 740, 990, 176, rot, "#8e1733", tief="#8e1733"); stiel([(690, 720), (600, 1100), (700, 1480)], (20, 24, 28), ((620, 860, 200, 200), (610, 1180, 220, 190), (700, 1300, 230, 20), (640, 1420, 170, 170))); B.spritzer(520, 230, 14, 80, [OCKER, ORANGE, BLAUBAND[0][0]], 9)
-    elif n == 1:
-        chrysantheme(B, 490, 580, 420); stiel([(500, 980), (470, 1260), (500, 1640)], (30, 34, 40), ((480, 1180, 340, 164), (480, 1240, 340, 14), (486, 1440, 280, 180), (500, 1470, 260, 30))); fleck(B, 490, 660, 450, 480, ["#f3ead0", "#e6e0f0", "#e4ead4"], .42); B.spritzer(180, 1150, 16, 100, [OCKER, ORANGE, TANNE], 10)
-    else:
-        chrysantheme(B, 330, 420, 260, weiss, MAGENTA, tief=MAGENTA); chrysantheme(B, 660, 900, 300, rot, "#8e1733", tief="#8e1733"); chrysantheme(B, 800, 300, 130); stiel([(340, 670), (400, 1000), (520, 1640)], (24, 28, 36), ((380, 900, 270, 170), (410, 1100, 290, 190), (460, 1320, 260, 200), (640, 1230, 260, 40), (520, 1480, 230, 20), (560, 560, 180, -60))); B.pinsel([(660, 1180), (620, 1400), (560, 1640)], (24, 26, 30), GRUEN, .95); B.pinsel([(800, 420), (780, 540), (740, 640)], (14, 14, 14), GRUEN, .95); B.spritzer(180, 1380, 16, 100, [KARMIN, MAGENTA, OCKER], 10)
+    schleier(B, [(-40, 420), (460, 260), (1000, 620), (1500, 880), (2000, 520), (2450, 180), (3000, 360), (3500, 330), (3960, 560)], [(-40, 1000), (500, 1240), (1000, 1290), (1500, 1360), (2000, 1240), (2450, 1100), (3000, 1200), (3500, 1290), (3960, 1200)],
+             ["#f6ecc0", "#f2dccb", "#dfe8cf", "#f2d6d8"], .46)
+    B.spritzer(820, 330, 14, 100, [ULTRA, ORANGE, KARMIN], 10); B.spritzer(1480, 300, 14, 80, [KARMIN, ROSE, BLAUBAND[0][0]], 9); B.spritzer(2130, 1180, 12, 90, [KARMIN, ROSE, TANNE], 9); B.spritzer(3760, 340, 14, 100, [MAGENTA, ROSE, SAFT], 10)
 
 
-def m10(B, art, n):
+def m07(B):
+    """Ein Hang steigt von links nach rechts; der Buschklee fällt in langen Zweigen zu dem Eber hinunter"""
+    B.krepp(eber(B)); band(B, K1 + 268, ROTBAND, neig=10)
+    for p, k, g in (([(1010, 60), (900, 110), (820, 210), (806, 330), (830, 440)], 17, 1.1), ([(1010, 240), (930, 300), (900, 400), (916, 500)], 11, 1.0), ([(760, -20), (640, 60), (570, 180), (560, 300)], 13, 1.05)):
+        klee(B, p, k, g)
+    hang = [(-40, 1450), (500, 1440), (1000, 1430), (1500, 1370), (2000, 1260), (2500, 1180), (3000, 1060), (3500, 900), (3960, 800)]; c = spline(hang, 30); h = lambda x: float(np.interp(x, c[:, 0], c[:, 1]))
+    for p, k, g in (([(1960, h(1960) + 20), (1880, 860), (1740, 560), (1560, 410), (1490, 530)], 32, 1.25), ([(1900, h(1900) + 30), (1800, 1130), (1660, 930), (1520, 820), (1470, 920)], 24, 1.25), ([(2060, h(2060) + 20), (2000, 700), (1900, 380), (1750, 210), (1630, 200)], 32, 1.2),
+                    ([(2460, h(2460) + 30), (2400, 840), (2420, 480), (2580, 200), (2760, 180)], 36, 1.4), ([(2420, h(2420) + 30), (2300, 900), (2200, 620), (2110, 500), (2060, 580)], 28, 1.35), ([(2500, h(2500) + 30), (2620, 940), (2760, 760), (2890, 720)], 24, 1.35), ([(2440, h(2440) + 30), (2360, 800), (2270, 420), (2240, 220)], 26, 1.3),
+                    ([(3900, h(3900) + 20), (3780, 420), (3540, 180), (3240, 190), (3060, 420), (3030, 700)], 40, 1.7), ([(3700, h(3700) + 30), (3640, 620), (3490, 440), (3310, 480), (3230, 700), (3220, 860)], 32, 1.6), ([(3960, 760), (3890, 500), (3800, 400), (3720, 470)], 14, 1.5)):
+        klee(B, p, k, g)
+    graeser(B, 90, 300, 1436, 14); graeser(B, 440, 820, 1436, 20)
+    for x in np.arange(1000, 3900, 150):
+        graeser(B, x - 60, x + 60, h(x) + 26, 4)
+    schleier(B, hang, [(-40, 1670), (1000, 1660), (2500, 1680), (3960, 1670)], ["#cfdc9c", "#b9cf9a", "#dcd6a0", "#a9c8b0"], .72, [(1700, 1480, 200, "#9fbf7a", 1), (2800, 1330, 260, "#8fb58a", 1), (3600, 1200, 260, "#d9cf8a", 1)], .22)
+    B.spritzer(880, 560, 14, 80, [ROSE, MAGENTA], 9); B.spritzer(110, 720, 15, 80, [SEPIA, SIENA, "#33364a"], 9); faellt(B, 12, ((ROSE, 1), (MAGENTA, .9)), (3000, 960, 3560, 1420), (24, 36)); faellt(B, 8, ((ROSE, 1), (MAGENTA, .9)), (1420, 1060, 1760, 1480), (20, 30)); B.spritzer(2240, 1400, 18, 130, [ROSE, MAGENTA, VIOLETT], 10)
+
+
+def m08(B):
+    """Die Nacht um den Mond verläuft nach rechts in den Abend, in einem einzigen nassen Zug; davor läuft ein dunkler Hügel"""
+    hell, mittel, warm = ("#ead2a0", "#dcb98c", "#e3c0b4"), ("#e0bd8c", "#c99f78", "#d8b0a6"), ("#d9b27a", "#b98f74", "#cfa3a0")
+    B.krepp(gans(B, K1 + 560, 800, .92, -4))
+    for x, y, s in ((800, 170, .8), (900, 280, .62)):
+        f = lambda p: np.array(p) * s + [K1 + x, y]; B.pinsel(f([(-110, 20), (-40, -6), (70, 10)]), (4, 26 * s, 6), [(SEPIA, 1), (PAYNE, 1)], 1.0); B.pinsel(f([(0, 0), (20, -70), (70, -120)]), (24 * s, 18 * s, 3), [(SEPIA, 1), (PAYNE, 1)], 1.0); B.pinsel(f([(-10, 0), (-30, -60), (-20, -120)]), (18 * s, 14 * s, 3), PAYNE, .8)
+    h = spline([(-40, 1480), (420, 1440), (900, 1500), (1400, 1480), (1900, 1430), (2440, 1450), (2940, 1330), (3300, 1290), (3650, 1340), (3960, 1420)], 30); auf = lambda x: float(np.interp(x, h[:, 0], h[:, 1])) + 40
+    for x, L, n, k, fa, g in ((170, 820, 150, 2, hell, 1.1), (330, 980, 190, 2, hell, 1.1), (820, 780, -170, 2, hell, 1.1), (700, 540, -120, 2, hell, 1.1), (90, 480, 90, 2, hell, 1.1),
+                              (1140, 380, 90, 2, mittel, .9), (1290, 300, 90, 2, mittel, .9), (1780, 360, -90, 2, mittel, .9), (1060, 260, 70, 2, mittel, .9), (1900, 560, 110, 2, mittel, 1.1)):
+        B.krepp(susuki(B, x, auf(x), L, n, fa, k, g))
+    for x, L, n, k in ((2330, 1160, 190, 3), (2430, 940, -230, 3), (2250, 800, -130, 3), (2550, 1000, 210, 3), (2470, 660, 130, 2), (2760, 620, 190, 2), (3110, 900, 330, 3), (3260, 780, 360, 3), (3020, 600, 210, 2), (3490, 540, 260, 3), (3680, 700, 150, 2)):
+        B.krepp(susuki(B, x, auf(x), L, n, warm, k, 1.3))
+    boden_ = np.concatenate([h, [(BREIT + 40, 1660), (-40, 1660)]]); B.lavur(boden_, [(INDIGO, 1), (TANNE, .9), (PAYNE, .8)], .85, [(600, 1540, 200, VIOLETT, .7), (1800, 1540, 200, TANNE, .8), (3200, 1450, 220, VIOLETT, .7)], verloren=.2, wolke=.5, blueten=8); B.krepp(boden_)
+    mond = rund(510, 560, 300, 90); B.lavur(mond, [("#fbf0c4", 1), ("#f4dfa0", 1), ("#f3e6cf", .7)], .62, [(620, 680, 90, "#e6c98a", 1), (430, 450, 80, "#efdcae", 1)], rand=.6, wolke=.4, blueten=4); B.krepp(mond)
+    # Zwei Lagen: Die Nacht wird nach rechts immer dünner, und der Abend beginnt schon unter ihr
+    nacht = [(-40, 40), (460, 20), (900, 90), (1300, 330), (1620, 560)], [(-40, 1330), (460, 1420), (900, 1390), (1300, 1260), (1620, 980)]
+    schleier(B, *nacht, [INDIGO, "#2b3a6b", PAYNE], 1.15, [(260, 240, 220, VIOLETT, 1), (720, 380, 220, ULTRA, 1), (260, 940, 200, "#3f7f96", 1), (760, 1000, 220, "#6a5a9c", 1), (1150, 760, 260, "#8a5a9c", 1)], .35, verlauf=(880, 700, 1560, 760, 1, 0))
+    schleier(B, [(880, 300), (1300, 330), (1900, 420), (2500, 330), (3100, 420), (3960, 560)], [(880, 1350), (1400, 1330), (1950, 1280), (2500, 1250), (3100, 1160), (3960, 1120)], ["#f3c8a8", "#efb9b0", "#f4dfae"], .62, [(1500, 900, 300, "#e9a08c", 1), (1250, 600, 260, "#d9b0dc", 1), (2300, 700, 320, "#f1c8a0", 1), (3300, 800, 380, "#f4e2b0", 1)], verlauf=(960, 700, 1500, 720, .15, 1))
+    B.spritzer(140, 110, 10, 60, [INDIGO, "#2b3a6b"], 9); B.spritzer(2140, 1180, 14, 110, [OCKER, SIENA, OLIV], 10); B.spritzer(3760, 1100, 14, 90, [OCKER, SIENA, INDIGO], 10)
+
+
+def m09(B):
+    """Der Bach mit den Chrysanthemen: Die Schale treibt darin, und wer aus ihm trinkt, wird alt"""
+    weiss = (("#fbe7e0", 1), ("#f3c9d0", 1), (ROSE, .5)); rot = (("#d6402c", 1), (KARMIN, 1), (ORANGE, .4)); gold = ((GELB, 1), ("#f0b532", 1), (ORANGE, .35))
+    o = (470, 1170); rd_ = lambda a, b, dy=0, k=60: rund(0, 0, 1, k) * [a, b] + [o[0], o[1] + dy]
+    for s in striche("寿", o[0] + 6, o[1] + 6, 190):
+        p = (s - [o[0], o[1]]) * [1.25, .62] + [o[0], o[1]]; q = rohr(spline(p, 6) if len(p) > 2 else p, (16, 19, 15)); B.lavur(q, [(GELB, 1), (OCKER, .8)], 1.15, franse=.4, rand=.3); B.krepp(q)
+    B.lavur(rd_(318, 108), [(ZINNOBER, 1), (KARMIN, 1), ("#ee6a3c", .7)], .92, [(300, 1130, 120, ORANGE, 1), (620, 1210, 120, "#8e1733", 1.1)], rand=.9, wolke=.45, blueten=3); B.krepp(rd_(322, 111))
+    B.lavur(rd_(372, 140), [("#8e1733", 1), (KARMIN, 1)], 1.05, rand=.9, wolke=.4); B.krepp(rd_(372, 140)); bauch = np.concatenate([spline([(o[0] - 370, o[1] + 20), (o[0] - 270, o[1] + 170), (o[0] - 110, o[1] + 226), (o[0] + 110, o[1] + 226), (o[0] + 270, o[1] + 170), (o[0] + 370, o[1] + 20)], 12)]); B.lavur(bauch, [(ZINNOBER, 1), (KARMIN, 1)], 1.1, [(300, 1330, 90, ORANGE, 1)], rand=.9, wolke=.45); B.krepp(bauch)
+    band(B, K1 + 262, BLAUBAND, neig=-10)
+    chrysantheme(B, 420, 440, 330); chrysantheme(B, 800, 760, 166, weiss, MAGENTA, tief=MAGENTA); chrysantheme(B, 1650, 460, 246); chrysantheme(B, 1740, 940, 172, rot, "#8e1733", tief="#8e1733"); chrysantheme(B, 2440, 540, 400)
+    chrysantheme(B, 3240, 390, 250, weiss, MAGENTA, tief=MAGENTA); chrysantheme(B, 3590, 850, 290, rot, "#8e1733", tief="#8e1733"); chrysantheme(B, 3730, 290, 128)
+    for x, y, R, f, k in ((1180, 1466, 84, rot, "#8e1733"), (1960, 1480, 96, gold, ORANGE), (2780, 1500, 88, weiss, MAGENTA), (3180, 1420, 96, gold, ORANGE)):  # Blüten, die im Wasser treiben
+        chrysantheme(B, x, y, R, f, k, .52, SIENA if f is gold else k)
+    for t in ((520, 880, 260, 196), (760, 950, 180, 80), (700, 560, 190, -30), (236, 690, 200, 140), (1590, 830, 200, 200), (1580, 1100, 210, 190), (1690, 1180, 210, 20), (2420, 1080, 320, 166), (2430, 1130, 320, 12), (2430, 1270, 220, 176), (3290, 820, 260, 170), (3310, 1020, 270, 190), (3330, 1230, 220, 200), (3560, 1180, 250, 40), (3470, 540, 180, -60), (3760, 560, 170, 60)):
+        kikublatt(B, *t)
+    for p, b in (([(440, 760), (500, 900), (520, 1060)], (22, 20, 18)), ([(806, 900), (796, 1000), (770, 1090)], (16, 15, 14)), ([(1660, 700), (1580, 1060), (1660, 1400)], (20, 24, 28)), ([(2450, 920), (2420, 1180), (2450, 1420)], (30, 34, 38)), ([(3250, 630), (3300, 960), (3400, 1380)], (24, 28, 34)), ([(3590, 1130), (3550, 1260), (3490, 1380)], (24, 26, 30)), ([(3730, 410), (3710, 530), (3690, 620)], (14, 14, 14))):
+        B.pinsel(p, b, GRUEN, .95, rand=.7)
+    wellen(B, ((-30, 380, 1450, 20), (560, 1060, 1420, 20), (240, 900, 1530, 22), (1290, 1820, 1440, 22), (1180, 1800, 1540, 18), (2080, 2680, 1450, 24), (2120, 2640, 1560, 16), (2880, 3060, 1480, 16), (3300, 3930, 1430, 24), (2940, 3600, 1540, 20), (3660, 3940, 1510, 16)))
+    schleier(B, [(-40, 1300), (460, 1260), (1000, 1360), (1500, 1370), (2000, 1390), (2500, 1370), (3000, 1370), (3500, 1340), (3960, 1300)], [(-40, 1660), (1000, 1640), (2000, 1660), (3000, 1640), (3960, 1660)], ["#a9cfe0", "#b9c8e8", "#cfe0d4"], .75, [(1300, 1500, 220, "#8fb6dc", 1), (2500, 1520, 240, "#8fb6dc", 1)], .35)
+    schleier(B, [(-40, 420), (460, 240), (1000, 500), (1500, 620), (2000, 420), (2450, 230), (3000, 460), (3500, 420), (3960, 300)], [(-40, 860), (460, 980), (1000, 1040), (1500, 1120), (2000, 1060), (2450, 1000), (3000, 1090), (3500, 1100), (3960, 900)], ["#f6e6bc", "#f4dcd8", "#e6e8c8"], .44)
+    B.spritzer(850, 360, 14, 90, [OCKER, ZINNOBER, ORANGE], 10); B.spritzer(1480, 220, 12, 80, [OCKER, ORANGE, BLAUBAND[0][0]], 9); B.spritzer(2100, 1100, 14, 90, [OCKER, ORANGE, TANNE], 10)
+
+
+def m10(B):
+    """Der Wind nimmt die Blätter vom Ast rechts oben mit und weht sie in weitem Bogen bis zum Hirsch"""
     rot = ((ZINNOBER, 1), (ORANGE, .8), (KARMIN, .7)); gold = ((GELB, 1), (ORANGE, 1), (SAFT, .4)); dunkel = ((KARMIN, 1), ("#9c2436", 1), (ZINNOBER, .6))
     fa = ((rot, (GELB, KARMIN)), (gold, (ZINNOBER, SAFT)), (dunkel, (ORANGE, "#6a1a3a")))
-    blaetter = lambda l: [ahorn(B, x, y, R, w, *((fa[i % 3][0], 1., fa[i % 3][1])), stiel=s) for i, (x, y, R, w, s) in enumerate(l)]
-    zweig = lambda *a: aeste(B, a)
-    if art == "tane":
-        blaetter(((860, 250, 120, 120, .6), (130, 300, 104, 60, .6), (900, 560, 92, 100, 1), (110, 720, 84, 30, 1), (180, 1420, 96, 20, 1), (880, 1470, 104, 200, 1), (330, 1500, 70, 110, 1))); hirsch(B)
-        fleck(B, 500, 860, 430, 470, ["#f3dcae", "#efc8a0", "#e6e0bc"], .55, [(-.5, .3, "#eab88a"), (.5, -.4, "#e9d9a0")]); boden(B, ((180, 560, 1480, 24), (480, 860, 1492, 20), (300, 700, 1530, 14)), ((OCKER, 1), (OLIV, .8), (SIENA, .5))); B.spritzer(820, 760, 10, 80, [ZINNOBER, OCKER], 9)
-    elif art == "tanzaku":
-        band(B, 262, BLAUBAND, neig=10); blaetter(((720, 330, 170, 150, .4), (560, 640, 130, 190, .4), (850, 700, 150, 60, .4), (640, 980, 160, 130, .4), (870, 1100, 120, 80, .4), (600, 1390, 100, 100, 1))); zweig(([(1000, 180), (860, 340), (790, 600), (760, 860), (720, 1120)], (46, 36, 26, 18, 6)), ([(860, 330), (740, 300)], (16, 8)), ([(800, 560), (640, 610)], (16, 6)), ([(770, 800), (660, 920)], (14, 6)), ([(765, 840), (860, 1040)], (12, 6)))
-        B.spritzer(820, 1380, 16, 100, [ZINNOBER, ORANGE, GELB], 9)
-    elif n == 1:
-        blaetter(((500, 640, 260, 100, .3), (190, 380, 160, 200, .3), (560, 250, 150, -50, .3), (830, 420, 170, 20, .3), (220, 860, 160, 150, .3), (800, 900, 176, 60, .3), (470, 1130, 140, 110, .3)))
-        zweig(([(1000, 700), (780, 640), (560, 480), (330, 470), (210, 400)], (52, 42, 32, 20, 8)), ([(560, 480), (520, 560), (500, 640)], (18, 12, 8)), ([(600, 510), (540, 360), (552, 262)], (20, 13, 7)), ([(780, 640), (760, 520), (820, 430)], (20, 13, 7)), ([(400, 480), (300, 640), (230, 840)], (20, 14, 7)), ([(830, 655), (850, 780), (806, 890)], (18, 13, 7)), ([(330, 590), (380, 900), (460, 1110)], (13, 10, 6)))
-        fleck(B, 490, 640, 440, 500, ["#f6e2b8", "#f2cfb0", "#eadfc4"], .45); B.spritzer(640, 1330, 20, 140, [ZINNOBER, ORANGE, KARMIN], 11)
-    else:
-        blaetter(((430, 620, 400, 62, 1), (760, 1210, 250, 150, 1), (190, 1260, 170, 30, 1), (800, 230, 150, 110, 1))); B.spritzer(470, 1400, 22, 160, [ZINNOBER, ORANGE, GELB, KARMIN], 12)
+    band(B, K1 + 262, BLAUBAND, neig=10)
+    for i, (x, y, R, w, s) in enumerate(((3400, 720, 390, 72, .5), (3700, 1180, 220, 150, 1), (3090, 1160, 168, 30, 1), (3760, 420, 150, 110, .3), (3060, 250, 150, -70, .3),
+                                         (2500, 700, 250, 100, .3), (2160, 330, 160, 200, .3), (2560, 230, 150, -50, .3), (2810, 420, 160, 20, .3), (2200, 900, 156, 150, 1), (2780, 940, 170, 60, .3), (2420, 1150, 140, 110, 1), (2080, 620, 116, 170, .3), (2690, 1340, 110, 40, 1), (2070, 1310, 110, 200, 1),
+                                         (1700, 380, 150, 150, 1), (1560, 690, 128, 190, 1), (1840, 800, 136, 60, 1), (1640, 1010, 140, 130, 1), (1850, 1160, 112, 80, 1), (1560, 1330, 104, 100, 1), (1130, 1430, 92, 20, 1), (1800, 1450, 84, 170, 1), (3330, 1420, 104, 200, 1),
+                                         (870, 260, 110, 120, 1), (130, 300, 98, 60, 1), (900, 580, 92, 100, 1), (110, 720, 84, 30, 1), (170, 1430, 92, 20, 1), (880, 1470, 104, 200, 1), (330, 1510, 66, 110, 1))):
+        ahorn(B, x, y, R, w, fa[i % 3][0], 1., fa[i % 3][1], stiel=s)
+    hirsch(B)
+    aeste(B, (([(3960, 120), (3700, 220), (3400, 260), (3080, 420), (2780, 590), (2540, 490), (2320, 430), (2180, 350)], (72, 62, 54, 48, 42, 32, 20, 8)), ([(3400, 260), (3440, 420), (3410, 600)], (32, 22, 10)), ([(3640, 236), (3740, 320), (3758, 400)], (26, 18, 8)), ([(3190, 360), (3100, 340), (3064, 270)], (20, 14, 7)), ([(2540, 490), (2520, 580), (2506, 680)], (20, 13, 8)), ([(2600, 510), (2560, 380), (2560, 250)], (20, 13, 7)), ([(2800, 580), (2770, 500), (2804, 430)], (20, 13, 7)), ([(2830, 570), (2860, 760), (2790, 920)], (22, 15, 7)), ([(2340, 436), (2200, 500), (2090, 600)], (16, 11, 6))))
+    schleier(B, [(-40, 480), (460, 500), (900, 760), (1400, 900), (1900, 640), (2500, 300), (3100, 280), (3960, 420)], [(-40, 1260), (500, 1340), (1000, 1330), (1500, 1370), (2000, 1290), (2600, 1160), (3200, 1270), (3960, 1330)], ["#f3dcae", "#efc8a0", "#e6e0bc", "#f2cfb0"], .5, [(240, 1120, 200, "#eab88a", 1), (720, 680, 180, "#e9d9a0", 1), (2400, 800, 300, "#eab88a", 1), (3400, 900, 300, "#f0d49a", 1)])
+    boden(B, ((180, 560, 1480, 24), (480, 900, 1492, 20), (300, 700, 1530, 14)), ((OCKER, 1), (OLIV, .8), (SIENA, .5)))
+    B.spritzer(820, 780, 10, 80, [ZINNOBER, OCKER], 9); B.spritzer(1740, 1330, 14, 100, [ZINNOBER, ORANGE, GELB], 9); B.spritzer(2560, 1420, 18, 140, [ZINNOBER, ORANGE, KARMIN], 11); B.spritzer(3460, 1180, 14, 130, [ZINNOBER, ORANGE, GELB, KARMIN], 11)
 
 
-def m11(B, art, n):
-    if art == "hikari":
-        dichter(B); q = frosch(B, 190, 1440, .86); B.krepp(q)
-        for x, L, d in ((60, 860, 60), (150, 1060, 40), (930, 620, -30), (850, 380, -20)):
-            weide(B, x, -20, L, d)
-        regen(B, 46, ((60, 300, 760, 640),)); fleck(B, 480, 820, 440, 560, ["#c3d2df", "#cfd4e6", "#d3dfd8"], .55, [(-.4, -.4, "#a9bdd0"), (.4, .4, "#bcc4de")])
-        for x0, x1, y, b in ((60, 420, 1490, 26), (380, 920, 1504, 24), (200, 640, 1540, 14)):
-            B.pinsel([(x0, y), ((x0 + x1) / 2, y + 6), (x1, y - 4)], (4, b, b * .8, 3), [("#8fb6cc", 1), (SCHATTEN, .8)], .8, trocken=.45, verloren=.3)
-    elif art == "tane":
-        v = schwalbe(B, 500, 760, .92, 24); B.krepp(v)
-        for x, L, d in ((90, 760, 50), (200, 480, 40), (900, 1060, -50), (790, 420, -20), (310, 300, 20)):
-            weide(B, x, -20, L, d)
-        regen(B, 24, y1=1400); fleck(B, 480, 820, 430, 440, ["#c9dbe6", "#d2d8ec", "#dbe6dc"], .5); B.spritzer(300, 1330, 18, 130, [INDIGO, ULTRA, SAFT], 10)
-    elif art == "tanzaku":
-        band(B, 290, ROTBAND, neig=10)
-        for x, L, d in ((560, 1020, 60), (680, 1330, 30), (800, 1120, 20), (900, 1380, -20)):
-            weide(B, x, -20, L, d, .95)
-        B.spritzer(560, 1360, 16, 90, [SAFT, TANNE, TUERKIS], 9)
-    else:
-        bl = [(590, 470), (372, 880), (520, 872), (350, 1400), (760, 760), (604, 770), (790, 470)]; B.lavur(bl, [(GELB, 1), (ORANGE, .8)], 1.0, [(700, 520, 120, ZINNOBER, 1), (420, 860, 80, ZINNOBER, 1), (390, 1260, 120, ZINNOBER, 1)], rand=1., franse=1.2); B.krepp(bl)
-        for x, L, d in ((70, 1060, 150), (190, 820, 130), (880, 1000, 120), (960, 1240, 60)):
-            weide(B, x, 330, L, d, 1.0, farben=((TANNE, 1), (OLIV, 1), (SAFT, .5)))
-        regen(B, 54, farbe=INDIGO, d=.8)
-        wo = sp([(-20, -20), (996, -20), (996, 420), (880, 540), (720, 470), (600, 590), (440, 500), (290, 610), (150, 500), (-20, 560)]); B.lavur(wo, [(INDIGO, 1), (SCHWARZ, .9), (VIOLETT, .8)], 1.15, [(250, 300, 200, "#5a5f96", 1), (720, 260, 210, SCHWARZ, 1.1), (520, 420, 130, VIOLETT, .9)], verloren=.5, wolke=.6, blueten=6)
-        fleck(B, 500, 900, 440, 460, ["#9fa9c4", "#a79fc4", "#8f9db4"], .7); B.krepp(None, weg=True); B.spritzer(480, 1470, 20, 170, [INDIGO, PAYNE, OCKER], 10)
+def m11(B):
+    """Das Gewitter kommt von rechts: Seine Wolke zieht schon bis über den Dichter, und der Wind treibt alle Weiden nach links"""
+    dichter(B); B.krepp(frosch(B, 190, 1440, .86)); B.krepp(schwalbe(B, K1 + 500, 800, .92, 24)); band(B, K2 + 300, ROTBAND, neig=10)
+    bl = np.array([(590, 470), (372, 880), (520, 872), (350, 1400), (760, 760), (604, 770), (790, 470)]) + [K3, 0]; B.lavur(bl, [(GELB, 1), (ORANGE, .8)], 1.0, [(K3 + 700, 520, 120, ZINNOBER, 1), (K3 + 420, 860, 80, ZINNOBER, 1), (K3 + 390, 1260, 120, ZINNOBER, 1)], rand=1., franse=1.2); B.krepp(bl)
+    for x, L, d in ((120, 760, -40), (210, 560, -34), (930, 560, -40), (880, 340, -30), (1100, 720, -60), (1220, 440, -50), (1340, 280, -40), (1790, 420, -60), (1900, 1060, -90)):
+        weide(B, x, -20, L, d)
+    for x, L, d in ((2070, 1120, -80), (2130, 760, -70), (2440, 1300, -50), (2580, 1040, -80), (2700, 1360, -130), (2840, 1160, -140), (2960, 900, -130)):
+        weide(B, x, -20, L, d, .95)
+    for x, L, d in ((3060, 840, -150), (3180, 620, -140), (3800, 800, -170), (3900, 1060, -210)):
+        weide(B, x, 330, L, d, 1.0, farben=((TANNE, 1), (OLIV, 1), (SAFT, .5)))
+    regen(B, 30, ((60, 300, 760, 640),), x1=976, y0=300); regen(B, 26, x0=976, x1=1952, y0=300, y1=1400); regen(B, 40, x0=1952, x1=2928, y0=320); regen(B, 54, farbe=INDIGO, d=.8, x0=2928, x1=3890, y0=420)
+    wellen(B, ((60, 420, 1490, 26), (380, 1020, 1504, 24), (200, 640, 1540, 14), (940, 1560, 1530, 20), (1480, 2060, 1500, 22), (1960, 2620, 1544, 20), (2540, 3100, 1506, 22), (3060, 3600, 1550, 20), (3480, 3930, 1510, 22)), (("#8fb6cc", 1), (SCHATTEN, .8)), .8)
+    wo = np.concatenate([[(BREIT + 30, -40), (-40, -40)], spline([(-40, 130), (260, 200), (560, 130), (860, 220), (1160, 170), (1480, 260), (1800, 200), (2120, 330), (2440, 270), (2760, 400), (3060, 520), (3220, 600), (3370, 490), (3530, 590), (3660, 470), (3810, 550), (BREIT + 30, 430)], 12)])
+    B.lavur(wo, [(INDIGO, 1), (SCHWARZ, .9), (VIOLETT, .8)], 1.15, [(K3 + 250, 300, 200, "#5a5f96", 1), (K3 + 720, 260, 210, SCHWARZ, 1.1), (K3 + 520, 420, 130, VIOLETT, .9), (2500, 160, 220, "#5a5f96", 1), (1500, 100, 220, "#8f9db4", 1)], verloren=.5, wolke=.6, blueten=14, verlauf=(300, 200, 3100, 260, .16, 1.05))
+    schleier(B, [(-40, 420), (460, 320), (1000, 420), (1500, 460), (2100, 480), (2700, 420), (3300, 440), (3960, 420)], [(-40, 1240), (500, 1370), (1000, 1260), (1500, 1240), (2100, 1330), (2700, 1290), (3300, 1360), (3960, 1260)], ["#c3d2df", "#cfd4e6", "#d3dfd8"], .56, [(160, 560, 200, "#a9bdd0", 1), (720, 1100, 200, "#bcc4de", 1)], verlauf=(2200, 800, 3000, 800, 1, .25))
+    schleier(B, [(2200, 500), (2700, 430), (3300, 440), (3960, 420)], [(2200, 1290), (2700, 1290), (3300, 1360), (3960, 1260)], ["#9fa9c4", "#a79fc4", "#8f9db4"], .78, verlauf=(2250, 800, 3000, 800, .05, 1))
+    B.spritzer(1300, 1400, 14, 110, [INDIGO, ULTRA, SAFT], 10); B.spritzer(3400, 1470, 20, 170, [INDIGO, PAYNE, OCKER], 10)
 
 
-def m12(B, art, n):
-    if art == "hikari":
-        phoenix(B)
-        for t in ((820, 700, 200, 60), (170, 760, 190, 120), (180, 1250, 0, 0)):
-            if t[3]:
-                kiri(B, *t)
-        rispe(B, 860, 640, 380, 20, .92); rispe(B, 120, 720, 330, -30, .85); ast(B, [(1000, 880), (760, 820), (500, 850), (250, 800), (-30, 860)], (54, 50, 46, 38, 30))
-        fleck(B, 500, 760, 450, 620, ["#f6e6b0", "#f3d9b8", "#efe3c8"], .5); B.spritzer(880, 1480, 14, 80, [OCKER, ZINNOBER, TUERKIS], 10)
-    elif n == 1:
-        kiri(B, 500, 940, 360, 92); rispe(B, 500, 900, 740, 20, 1.15); rispe(B, 250, 860, 500, -50, .95); rispe(B, 750, 860, 500, 50, .95); kiri(B, 300, 900, 300, 158); kiri(B, 690, 900, 300, 22)
-        fleck(B, 490, 560, 430, 430, ["#e6dcf0", "#f0e2d0", "#dfe6ee"], .42); B.spritzer(800, 1350, 16, 100, [VIOLETT, TANNE, OCKER], 10)
-    elif n == 2:
-        kiri(B, 380, 860, 330, 120); rispe(B, 330, 830, 640, -30, 1.1); rispe(B, 660, 800, 520, 40, 1.0); kiri(B, 680, 840, 310, 48)
-        B.lavur(np.concatenate([spline([(-20, 1170), (260, 1130), (560, 1180), (1000, 1110)], 14), [(1000, 1620), (-20, 1620)]]), [(GELB, 1), ("#f0b532", 1), ("#f8e08a", .7)], .95, [(250, 1420, 220, ORANGE, .9), (760, 1330, 200, "#f8e08a", 1)], wolke=.5, blueten=5, verloren=.15); B.krepp(None, weg=True); B.spritzer(820, 1060, 14, 90, [OCKER, VIOLETT], 10)
-    else:
-        rispe(B, 480, 1060, 940, 60, 1.75); kiri(B, 420, 1080, 340, 130); kiri(B, 600, 1090, 320, 40); B.spritzer(230, 420, 16, 110, [VIOLETT, "#a98fd6", OCKER], 11)
+def m12(B):
+    """Auf einem langen Ast sitzt links der Phönix, und darunter liegt ein goldener Schein"""
+    phoenix(B)
+    for t in ((820, 700, 200, 60), (170, 760, 190, 120)):
+        kiri(B, *t)
+    kiri(B, K1 + 500, 960, 350, 92); kiri(B, K1 + 290, 920, 290, 158); kiri(B, K1 + 700, 920, 290, 22)
+    kiri(B, K2 + 370, 890, 320, 120); kiri(B, K2 + 680, 870, 300, 48); kiri(B, K3 + 400, 1060, 340, 130); kiri(B, K3 + 610, 1070, 320, 40)
+    for x, y, h, n, g in ((860, 640, 380, 20, .92), (120, 720, 330, -30, .85), (K1 + 500, 920, 740, 20, 1.15), (K1 + 250, 880, 500, -50, .95), (K1 + 750, 880, 500, 50, .95), (K2 + 330, 860, 640, -30, 1.1), (K2 + 660, 830, 520, 40, 1.0), (K3 + 480, 1040, 900, 60, 1.7)):
+        rispe(B, x, y, h, n, g)
+    for t in ((1010, 870, 150, 120), (1950, 1000, 190, 80), (2860, 1090, 180, 70), (3000, 1060, 170, 160), (3830, 1120, 190, 70)):  # kleine, wo zwei Karten aneinanderstoßen
+        kiri(B, *t)
+    ast(B, [(-40, 860), (250, 800), (500, 850), (760, 820), (1000, 880), (1300, 970), (1700, 1000), (2050, 980), (2400, 960), (2800, 1080), (3200, 1110), (3600, 1160), (3960, 1120)], (30, 38, 46, 50, 54, 58, 60, 62, 64, 66, 70, 74, 80))
+    B.lavur(np.concatenate([spline([(1560, 1660), (1760, 1380), (2060, 1230), (2440, 1200), (2800, 1240), (3060, 1370), (3240, 1660)], 14)]), [(GELB, 1), ("#f0b532", 1), ("#f8e08a", .7)], .95, [(2200, 1440, 220, ORANGE, .9), (2700, 1400, 200, "#f8e08a", 1)], wolke=.5, blueten=5, verloren=.3)
+    schleier(B, [(-40, 330), (460, 160), (1000, 400), (1500, 260), (2000, 420), (2500, 340), (3000, 420), (3500, 330), (3960, 480)], [(-40, 1240), (500, 1380), (1000, 1330), (1500, 1300), (2000, 1160), (2500, 1120), (3000, 1230), (3500, 1400), (3960, 1330)], ["#f6e6b0", "#f3d9b8", "#efe3c8", "#e6dcf0"], .46)
+    B.spritzer(880, 1480, 14, 80, [OCKER, ZINNOBER, TUERKIS], 10); B.spritzer(1560, 1420, 16, 100, [VIOLETT, TANNE, OCKER], 10); B.spritzer(3160, 460, 16, 110, [VIOLETT, "#a98fd6", OCKER], 11)
 
 
-MONATE = dict(zip(range(1, 13), (m01, m02, m03, m04, m05, m06, m07, m08, m09, m10, m11, m12)))
-SAAT = {"01-hikari": 41, "07-tane": 47}
+MONATE = (m01, m02, m03, m04, m05, m06, m07, m08, m09, m10, m11, m12)
+SAAT = {1: 41, 7: 47}
+
+
+@lru_cache(1)
+def monat(m):
+    """Das ganze Bild eines Monats, vier Karten breit"""
+    B = Blatt(seed=SAAT.get(m, m * 100))
+    MONATE[m - 1](B)
+    return B.fertig()
 
 
 def male(k):
-    m, art, *n = k.split("-")
-    B = Blatt(seed=SAAT.get(k, int(m) * 100 + sum(map(ord, k))))
-    MONATE[int(m)](B, art, int(n[0]) if n else 1)
-    return B.fertig()
+    i = REIHE[int(k[:2])].index(k[3:])
+    return monat(int(k[:2])).crop((i * 976, 0, (i + 1) * 976, H))
 
 
 QUELLEN = """Kartendesign „Aquarell“: 48 WebP-Dateien (dazu klein/), wie mit Wasserfarben gemalt
@@ -1071,4 +1045,4 @@ Quelle:   erzeugt mit hanafuda/tools/kartendesigns/aquarell.py
 """
 
 if __name__ == "__main__":
-    aufruf("aquarell", male, QUELLEN)
+    los("aquarell", male, QUELLEN)

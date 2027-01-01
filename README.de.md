@@ -56,10 +56,10 @@ Karte entgegen. Bei Blech ist alles aus glänzend bemaltem Blech und sitzt auf F
 und jede Feder ein gefaltetes Stück Seide wie beim Haarschmuck der Maiko in Kyōto. Bei Wolle ist alles
 gestrickt, gehäkelt oder aus Filz geschnitten: Die Tiere sind Kuscheltiere mit Knopfaugen, die Gedichtstreifen sind Schals, und der Mond ist
 ein Wollknäuel. Buntstift sieht aus wie von einem Kind gemalt, mit roten Backen, Regenbogen und schlafendem Mond. Aquarell zeigt auf weißem
-Papier ein einziges großes Motiv, gemalt mit viel Wasser. Bei Tusche, Buntstift, Panorama, Ein Strich, Plakat, Nebel und Rinpa ergeben
-die vier Karten eines Monats nebeneinander ein gemeinsames Bild. Bei Ukiyo-e ist jede Karte ein Ausschnitt aus einem echten japanischen Farbholzschnitt. Und
-Karten, die du oft genug gespielt hast, kannst du auf vier Arten veredeln: mit Perlglanz, Goldstaub, Eissplittern und, am seltensten, mit
-Goldlack.
+Papier ein einziges großes Motiv, gemalt mit viel Wasser. Bei Tusche, Buntstift, Aquarell, Panorama, Ein Strich, Plakat, Nebel und Rinpa
+ergeben die vier Karten eines Monats nebeneinander ein gemeinsames Bild. Bei Ukiyo-e ist jede Karte ein Ausschnitt aus einem echten
+japanischen Farbholzschnitt. Und Karten, die du oft genug gespielt hast, kannst du auf vier Arten veredeln: mit Perlglanz, Goldstaub,
+Eissplittern und, am seltensten, mit Goldlack.
 
 - **46 Kartendesigns:** klassisch, Ukiyo-e, Origami, Bauhaus, Manga, Neon, Pixel und mehr
 - **Hintergründe, Kartenhüllen, Profilbilder und Accessoires:** alles mit Münzen, die man beim Spielen verdient. Für echtes Geld gibt es nichts. Manche Hintergründe bewegen sich auf der Startseite ganz leicht: Wolken ziehen vorbei, Laternen schaukeln, und Koi fächeln mit den Flossen

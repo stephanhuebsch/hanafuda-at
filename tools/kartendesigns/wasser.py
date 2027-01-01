@@ -3,15 +3,18 @@
 Gerechnet wird nicht mit Farben, sondern damit, wie viel Licht ein Farbauftrag schluckt: So mischen sich Lasuren wie echte, das Papier scheint durch,
 und wo mehr Farbe steht, wird sie satter statt nur dunkler. Ein Auftrag (lavur) trocknet am Rand dunkler auf, sammelt sich in den Tiefen des Papiers,
 und weitere Farben laufen in ihm auseinander. Umrisse sind nie glatt, und trockene Pinsel lassen das Papier blitzen.
+Das Blatt ist vier Karten breit: ein Bild je Monat.
 """
 import math
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
-from linien import bogen, leg, pol, rohr, rund, senkrecht, spline
-from werkstoff import H, W, XX, YY, bild, hexf, laenge
+from linien import B as BREIT, REIHE, bogen, leg, los, pol, rohr, rund, senkrecht, spline
+from werkstoff import H, bild, hexf, laenge
 
-M = 420  # so weit sind die Rauschfelder größer als die Karte: Jeder Auftrag nimmt einen anderen Ausschnitt
+YY, XX = np.mgrid[0:H, 0:BREIT].astype(np.float32)
+
+M = 420  # so weit sind die Rauschfelder größer als das Blatt: Jeder Auftrag nimmt einen anderen Ausschnitt
 
 
 def _feld(stufe, seed, okt=1):
@@ -19,15 +22,15 @@ def _feld(stufe, seed, okt=1):
     aus = 0
     for o in range(okt):
         s = stufe / 2 ** o
-        k = (int((H + M) / s) + 4, int((W + M) / s) + 4)
-        z = np.asarray(Image.fromarray(r.normal(0, 1, k).astype(np.float32)).resize((W + M, H + M), Image.BICUBIC))
+        k = (int((H + M) / s) + 4, int((BREIT + M) / s) + 4)
+        z = np.asarray(Image.fromarray(r.normal(0, 1, k).astype(np.float32)).resize((BREIT + M, H + M), Image.BICUBIC))
         aus = aus + z * .5 ** o
     return (aus / aus.std()).astype(np.float32)
 
 
 def _papier():
     r = np.random.default_rng(3)
-    n = lambda s: (lambda z: z / z.std())(nd.gaussian_filter(r.normal(0, 1, (H + M, W + M)).astype(np.float32), s))
+    n = lambda s: (lambda z: z / z.std())(nd.gaussian_filter(r.normal(0, 1, (H + M, BREIT + M)).astype(np.float32), s))
     return (lambda z: z / z.std())(n(3.4) + .55 * n(1.7) + .5 * n(7))
 
 
@@ -35,7 +38,7 @@ def _fluss(stufe, seed, zug):
     """Rauschen, das wie nasse Farbe in Schlieren verzogen ist"""
     a, u, v = _feld(stufe, seed), _feld(stufe * 1.5, seed + 1), _feld(stufe * 1.5, seed + 2)
     u2, v2 = _feld(stufe * .5, seed + 3), _feld(stufe * .5, seed + 4)
-    y, x = np.mgrid[0:H + M, 0:W + M].astype(np.float32)
+    y, x = np.mgrid[0:H + M, 0:BREIT + M].astype(np.float32)
     z = nd.map_coordinates(a, [y + zug * (u + .3 * u2), x + zug * (v + .3 * v2)], order=1, mode="reflect")
     return (z / z.std()).astype(np.float32)
 
@@ -55,11 +58,11 @@ def stufe(x):
 
 class Blatt:
     def __init__(self, papier="#fdfbf5", seed=0):
-        self.K = np.zeros((H, W, 3), np.float32)
+        self.K = np.zeros((H, BREIT, 3), np.float32)
         self.papier = hexf(papier)
         self.r = np.random.default_rng(seed)
-        self.frei = np.ones((H, W), np.float32)  # Rubbelkrepp: wo 0 steht, bleibt das Papier weiß
-        self.tinte = np.zeros((H, W), np.float32)
+        self.frei = np.ones((H, BREIT), np.float32)  # Rubbelkrepp: wo 0 steht, bleibt das Papier weiß
+        self.tinte = np.zeros((H, BREIT), np.float32)
         self.tintenfarbe = hexf("#15171d")
 
     # ------------------------------------------------ Masken
@@ -78,7 +81,7 @@ class Blatt:
     def _kasten(self, formen, rand):
         p = np.concatenate(formen)
         x0, y0 = np.floor(p.min(0) - rand).astype(int); x1, y1 = np.ceil(p.max(0) + rand).astype(int)
-        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, W), min(y1, H)
+        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, BREIT), min(y1, H)
         return (x0, y0, x1, y1) if x1 - x0 > 2 and y1 - y0 > 2 else None
 
     def _ausschnitt(self, k):
@@ -87,14 +90,16 @@ class Blatt:
         dx, dy = self.r.integers(0, M, 2)
         return lambda f: f[y0 + dy:y1 + dy, x0 + dx:x1 + dx]
 
-    def krepp(self, formen, weg=False):
-        """Rubbelkrepp: Was danach gemalt wird, lässt diese Formen frei; weg: wieder abziehen"""
-        if weg:
-            self.frei[:] = 1
+    def krepp(self, formen):
+        """Rubbelkrepp: Was danach gemalt wird, lässt diese Formen frei. Zum Abziehen vorher self.frei merken"""
+        formen = self._formen(formen)
+        k = self._kasten(formen, 16)
+        if not k:
             return
-        m = self.maske(self._formen(formen), (0, 0, W, H))
-        d = nd.gaussian_filter(m, 1.2) + .05 * RANDIG[40:40 + H, 60:60 + W] * (nd.gaussian_filter(m, 3) * (1 - nd.gaussian_filter(m, 3)) * 4)
-        self.frei *= 1 - stufe((d - .3) / .4)
+        a = (slice(k[1], k[3]), slice(k[0], k[2]))
+        m = self.maske(formen, k)
+        d = nd.gaussian_filter(m, 1.2) + .05 * RANDIG[40:, 60:][a] * (nd.gaussian_filter(m, 3) * (1 - nd.gaussian_filter(m, 3)) * 4)
+        self.frei[a] *= 1 - stufe((d - .3) / .4)
 
     # ------------------------------------------------ Farbauftrag
     def lavur(self, form, farbe, dichte=1., tropfen=(), rand=.55, wolke=.30, korn=.10, franse=1., weich=0., verloren=0., trocken=0., verlauf=None, blueten=0, hart=1.3, feld=None, schnitt=None):
@@ -118,11 +123,11 @@ class Blatt:
         d = d + franse * (2.3 * N(RANDIG) + .5 * N(FEIN)) + .22 * N(KORN)
         A = stufe(d / (2 * hart) + .5)
         if weich:
-            w = nd.gaussian_filter(np.pad(m, 40), weich)[40:-40, 40:-40]
+            w = nd.gaussian_filter(np.pad(m, 40, mode="edge"), weich)[40:-40, 40:-40]
             w = nd.map_coordinates(w, [np.arange(m.shape[0])[:, None] + N(MITTEL) * weich * .35, np.arange(m.shape[1])[None] + N(GROB) * weich * .35], order=1, mode="nearest")
             A = stufe(w * 1.25 - .12 + .05 * N(FEIN) * (w * (1 - w) * 4))
         elif verloren:
-            w = stufe(nd.gaussian_filter(np.pad(m, 30), 11)[30:-30, 30:-30] * 1.3 - .15)
+            w = stufe(nd.gaussian_filter(np.pad(m, 30, mode="edge"), 11)[30:-30, 30:-30] * 1.3 - .15)
             wo = stufe((N(GROB) * .55 + verloren * 2 - .5) * 1.4)
             A = A * (1 - wo) + w * wo
         else:
@@ -185,10 +190,14 @@ class Blatt:
         nq = senkrecht(q)
         x = np.round(q[:, 0][None] + nq[:, 0][None] * k[None] / 2 * o[:, None]).astype(int)
         y = np.round(q[:, 1][None] + nq[:, 1][None] * k[None] / 2 * o[:, None]).astype(int)
-        g = (x >= 0) & (x < W) & (y >= 0) & (y < H)
-        i = y[g] * W + x[g]
-        cnt = np.bincount(i, minlength=H * W)
-        return (np.bincount(i, auf[g], H * W) / np.maximum(cnt, 1)).reshape(H, W).astype(np.float32), rohr(q[::8], k[::8] if len(k) > 16 else k)
+        g = (x >= 0) & (x < BREIT) & (y >= 0) & (y < H)
+        feld = np.zeros((H, BREIT), np.float32)
+        if g.any():
+            x, y, auf = x[g], y[g], auf[g]
+            x0, y0 = x.min(), y.min(); b, h = x.max() - x0 + 1, y.max() - y0 + 1
+            i = (y - y0) * b + x - x0
+            feld[y0:y0 + h, x0:x0 + b] = (np.bincount(i, auf, h * b) / np.maximum(np.bincount(i, minlength=h * b), 1)).reshape(h, b)
+        return feld, rohr(q[::8], k[::8] if len(k) > 16 else k)
 
     def pinsel(self, p, breiten, farbe, dichte=1., tropfen=(), trocken=0., **m):
         """Ein Pinselstrich durch die Punkte p"""
@@ -274,9 +283,9 @@ class Blatt:
             self.tinte[a] *= 1 - m
 
     def fertig(self):
-        R = RELIEF[200:200 + H, 200:200 + W]
+        R = RELIEF[200:200 + H, 200:200 + BREIT]
         licht = np.clip(nd.sobel(R, 0) * .7 + nd.sobel(R, 1), -8, 8)
-        pap = self.papier * (1 + .0046 * licht + .008 * GROB[:H, :W])[..., None]
+        pap = self.papier * (1 + .0046 * licht + .008 * GROB[:H, :BREIT])[..., None]
         b = pap * np.exp(-self.K)
         t = self.tinte[..., None]
         b = b * (1 - t) + self.tintenfarbe * (.9 + .25 * (1 - self.tinte[..., None])) * t

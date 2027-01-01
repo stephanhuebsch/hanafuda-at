@@ -55,10 +55,10 @@ tilt the card in the large view and you look inside. With Nebuta it is the other
 floats of Aomori leap out of the card towards you. With Tin Toy everything is made of shiny painted tin, mounted on springs like an old
 Japanese toy. In Kanzashi every petal and every feather is a folded piece of silk, as in the hair ornaments of the maiko of Kyoto. In Wool everything is knitted, crocheted or cut from felt: The animals are cuddly toys with button
 eyes, the ribbons are scarves, and the moon is a ball of yarn. Crayon looks as if a child had drawn it, with rosy cheeks, a rainbow and a
-sleeping moon. Watercolour shows a single large subject on white paper, painted with plenty of water. In Ink Painting, Crayon, Panorama, One Line,
-Poster, Mist and Rinpa, the four cards of a month form one picture when you lay them side by side. In the ukiyo-e deck, every card is a detail from a
-real Japanese woodblock print. And cards you have played often enough can be given one of four finishes: pearl sheen, gold dust, cracked ice
-and, the rarest of them, gold lacquer.
+sleeping moon. Watercolour shows a single large subject on white paper, painted with plenty of water. In Ink Painting, Crayon,
+Watercolour, Panorama, One Line, Poster, Mist and Rinpa, the four cards of a month form one picture when you lay them side by side. In the
+ukiyo-e deck, every card is a detail from a real Japanese woodblock print. And cards you have played often enough can be given one of four
+finishes: pearl sheen, gold dust, cracked ice and, the rarest of them, gold lacquer.
 
 - **46 card designs:** classic, ukiyo-e, origami, Bauhaus, manga, neon, pixel art and more
 - **Backgrounds, card sleeves, profile pictures and accessories:** all for coins you earn by playing. Nothing costs real money. Some backgrounds move ever so slightly on the home page: Clouds drift by, lanterns sway and koi fan their fins
