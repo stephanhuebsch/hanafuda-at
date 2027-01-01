@@ -20,6 +20,23 @@ DRAW = """async ([design, card]) => {
   return straight.reduce((sum, v, i) => sum + Math.abs(v - turned[i]), 0) / straight.length;
 }"""
 
+# Malt den Raum zu einer Karte zweimal geneigt: wie die App, wo jedes Feld nur die Bögen durchgeht, die es für sichtbar hält (js/room-glsl.js, TILED), und so, dass jedes alle durchgeht.
+# Liefert, wie viele Farbwerte sich dabei um mehr als 8 unterscheiden
+FIELDS = """async ([design, card]) => {
+  const { openRoom } = await import("./js/room.js"), { SHADERS } = await import("./js/room-glsl.js"), [w, h] = [160, 262], shots = [];
+  for (const all of [false, true]) {
+    if (all) for (const s of Object.values(SHADERS)) { const was = s.tiled; s.tiled = was.replace("if (there(", "if (true || there("); if (s.tiled === was) return "nicht gefunden"; }
+    const gl = Object.assign(document.createElement("canvas"), { width: w, height: h }).getContext("webgl2", { antialias: false, depth: false });
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    const room = openRoom(gl, `vendor/cards-${design}/raum/`, card, 208);
+    while (!room.ready && !room.failed) await new Promise(requestAnimationFrame);
+    if (room.failed) return "geht nicht auf";
+    for (const [x, y] of [[9, -14], [-16, 12]]) { const px = new Uint8Array(w * h * 4); gl.viewport(0, 0, w, h); room.draw(w, h, x, y, 3, 1); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); shots.push(px); }
+    room.close();
+  }
+  return [0, 1].reduce((n, k) => n + shots[k].filter((v, i) => Math.abs(v - shots[k + 2][i]) > 8).length, 0);
+}"""
+
 
 class Raum(Browser):
     def look(self, design, **options):
@@ -50,6 +67,12 @@ class Raum(Browser):
     def test_buehne(self): self.looks_inside("buehne")
     def test_goldwolken(self): self.looks_inside("goldwolken")
     def test_laterne(self): self.looks_inside("laterne")
+
+    def test_felder(self):
+        """Gemalt wird in Feldern, die vorher wissen, welche Bögen dort zu sehen sind. Keines darf einen übersehen"""
+        for design, card in (("buehne", "11-hikari"), ("goldwolken", "01-hikari"), ("laterne", "11-hikari")):
+            with self.subTest(design=design):
+                self.assertLess(self.world.device(design, **DESKTOP).evaluate(FIELDS, [design, card]), 12)
 
     def test_grafikkarte_weg(self):
         """iOS nimmt Apps im Hintergrund die Grafikkarte weg: Kommt sie wieder, öffnet sich der Raum von Neuem und bleibt nicht leer"""

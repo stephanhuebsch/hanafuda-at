@@ -9,7 +9,7 @@
 //   sheets    nur bei der Karte: die Bögen von vorn nach hinten: p, u, v, m und e wie P, U, V, M, E im Shader, g: Gelenk [Punkt, Achse, [Grad, Tempo, Verzug]]
 //   look, warm, night, ring  nur bei der Karte: s. LOOKS und COMMON dort
 import { eyeAt } from "./foil-glsl.js";
-import { MOST, NAMES, SHADERS, VERTEX } from "./room-glsl.js";
+import { FIELDS, MOST, NAMES, SHADERS, VERTEX } from "./room-glsl.js";
 
 const SHADE = [224, 368]; // Schatten sind weich, dafür genügt ein kleines Bild
 const RAD = Math.PI / 180;
@@ -38,7 +38,7 @@ function program(gl, look, part) {
   const all = programs.get(gl), id = `${look} ${part}`;
   if (gl.isProgram(all.get(id)?.p || null)) return all.get(id); // sonst neu, auch nachdem das Gerät der App die Grafikkarte weggenommen hat: Dann gilt keines mehr
   const p = gl.createProgram();
-  for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, SHADERS[look][part]]]) {
+  for (const [type, source] of [[gl.VERTEX_SHADER, part === "paint" ? SHADERS[look].tiled : VERTEX], [gl.FRAGMENT_SHADER, SHADERS[look][part]]]) {
     const s = gl.createShader(type);
     gl.shaderSource(s, source);
     gl.compileShader(s);
@@ -66,7 +66,7 @@ async function linked(gl, made) {
 export function openRoom(gl, folder, card, wide = 832) {
   const size = [wide, Math.round(wide * 1344 / 832 / 16) * 16], room = { ready: false, failed: false, still: true, draw, close };
   let about, sheets, shades, paint, closed = false, last = null;
-  const P = new Float32Array(MOST * 3), U = new Float32Array(MOST * 3), V = new Float32Array(MOST * 3), M = new Float32Array(MOST * 4), E = new Float32Array(MOST);
+  const P = new Float32Array(MOST * 3), [U, V, N, M] = [1, 2, 3, 4].map(() => new Float32Array(MOST * 4)), X = new Float32Array(MOST * 3), Y = new Float32Array(MOST * 3), Z = new Float32Array(MOST * 4); // s. room-glsl.js
   build().catch((e) => { if (!closed) { room.failed = true; if (e.message && !gl.isContextLost()) console.warn(e.message); } });
   return room;
 
@@ -99,8 +99,8 @@ export function openRoom(gl, folder, card, wide = 832) {
     if (fine) gl.texParameterf(gl.TEXTURE_2D_ARRAY, fine.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(fine.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
     about.sheets.forEach((s, i) => place(s, i, 0));
     await linked(gl, bake);
-    // Schatten und Licht, die sich nie ändern, einmal für jeden Bogen
-    shades = array(gl.R8, SHADE, about.sheets.length, 1);
+    // Schatten und Licht, die sich nie ändern, und wo er leer ist, einmal für jeden Bogen
+    shades = array(gl.RG8, SHADE, about.sheets.length, 5);
     const target = gl.createFramebuffer();
     for (let i = 0; i < about.sheets.length; i++) {
       if (closed) return;
@@ -116,6 +116,9 @@ export function openRoom(gl, folder, card, wide = 832) {
       if (i % 3 === 2) await frame();
     }
     gl.deleteFramebuffer(target);
+    bind(1, shades);
+    gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+    bind(1, null);
     await linked(gl, paint);
     room.still = about.look !== "lantern" && !about.sheets.some((s) => s.g || s.m[1] === 6);
     room.ready = !closed;
@@ -138,14 +141,27 @@ export function openRoom(gl, folder, card, wide = 832) {
       const turn = (x) => { const d = (x[0] * axis[0] + x[1] * axis[1] + x[2] * axis[2]) * (1 - c), y = [axis[1] * x[2] - axis[2] * x[1], axis[2] * x[0] - axis[0] * x[2], axis[0] * x[1] - axis[1] * x[0]]; return x.map((k, j) => k * c + y[j] * s + axis[j] * d); };
       p = turn(p.map((x, j) => x - o[j])).map((x, j) => x + o[j]); u = turn(u); v = turn(v);
     }
-    P.set(p, i * 3); U.set(u, i * 3); V.set(v, i * 3); M.set(m, i * 4); E[i] = e;
+    const wide = Math.hypot(...u), high = Math.hypot(...v), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], long = Math.hypot(...n);
+    P.set(p, i * 3);
+    U.set([...u.map((x) => x / wide ** 2), wide], i * 4); V.set([...v.map((x) => x / high ** 2), high], i * 4); N.set([...n.map((x) => x / long), e], i * 4);
+    M.set(m, i * 4);
   }
   function send(at) {
     gl.uniform1i(at.sheets, 0); gl.uniform1i(at.shades, 1);
-    gl.uniform3fv(at.P, P); gl.uniform3fv(at.U, U); gl.uniform3fv(at.V, V); gl.uniform4fv(at.M, M); gl.uniform1fv(at.E, E);
+    gl.uniform3fv(at.P, P); gl.uniform4fv(at.U, U); gl.uniform4fv(at.V, V); gl.uniform4fv(at.N, N); gl.uniform4fv(at.M, M);
     gl.uniform1i(at.count, about.sheets.length); gl.uniform1i(at.sun, Math.max(0, about.sheets.findIndex((s) => s.m[1] === 3)));
     gl.uniform3fv(at.warm, about.warm); gl.uniform3fv(at.night, about.night); gl.uniform3fv(at.ring, about.ring || [0, 0, 0]);
     gl.uniform2fv(at.size, size);
+  }
+
+  // Für den Strahl vom Auge durch (x, y) der Karte: X, Y und Z mal (x, y, 1) sind Zähler und Nenner der Stelle auf dem Bogen
+  function aim(eye) {
+    for (let i = 0; i < about.sheets.length; i++) {
+      const from = [0, 1, 2].map((j) => eye[j] - P[i * 3 + j]), along = (a) => from[0] * a[i * 4] + from[1] * a[i * 4 + 1] + from[2] * a[i * 4 + 2];
+      const off = (a) => -(eye[0] * a[i * 4] + eye[1] * a[i * 4 + 1] + eye[2] * a[i * 4 + 2]), n = [N[i * 4], N[i * 4 + 1], off(N)], far = -along(N);
+      for (const [to, a] of [[X, U], [Y, V]]) { const at = along(a); to.set([at * n[0] + far * a[i * 4], at * n[1] + far * a[i * 4 + 1], at * n[2] + far * off(a)], i * 3); }
+      Z.set([...n, far], i * 4);
+    }
   }
 
   // Malt den Raum w × h Punkte groß dorthin, wohin gerade gemalt wird. turnX, turnY: Neigung in Grad wie in rotateX() und rotateY(), 0 ergibt genau das fertige
@@ -157,10 +173,12 @@ export function openRoom(gl, folder, card, wide = 832) {
     gl.useProgram(paint.p);
     bind(1, shades); bind(0, sheets);
     send(paint.at);
-    gl.uniform3fv(paint.at.eye, eyeAt(turnX, turnY));
+    const eye = eyeAt(turnX, turnY);
+    aim(eye);
+    gl.uniform3fv(paint.at.eye, eye); gl.uniform3fv(paint.at.X, X); gl.uniform3fv(paint.at.Y, Y); gl.uniform4fv(paint.at.Z, Z);
     gl.uniformMatrix3fv(paint.at.around, false, [cb, sa * sb, -ca * sb, 0, ca, sa, sb, -sa * cb, ca * cb]);
     gl.uniform1f(paint.at.px, 1 / w); gl.uniform1f(paint.at.time, time); gl.uniform1f(paint.at.turned, turned);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, FIELDS[0] * FIELDS[1]);
     bind(1, null); bind(0, null); // sonst hielten sie den Speicher auch nach close() fest
   }
   function close() {
