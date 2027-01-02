@@ -9,13 +9,17 @@
 //  - Wer im Browser „Do Not Track“ oder „Global Privacy Control“ einschaltet, widerspricht damit (Art. 21 Abs. 5 DSGVO) und wird nicht gezählt
 // So steht es auch in der Datenschutzerklärung (index.html, Seite „impressum“). Ändert sich hier etwas daran, dort auch, in allen Sprachen.
 //
+// KIs und Suchmaschinen sind keine Besucher. Die großen nennen in der Browserkennung ihren Namen und zählen getrennt (ROBOTS), nur über arrived(): welches Programm, und für sich, welche Seite.
+// Wer ihn verschweigt oder einen gewöhnlichen Browser bedient, ist von einem Menschen nicht zu unterscheiden.
+//
 // Zwei Quellen: Die App meldet sich, solange sie zu sehen ist, für die Anzeige „n online“ (js/online.js, seen()). Und Caddy erzählt, welche Seite geladen wurde und von wo der Link kam
 // (Caddyfile, arrived()), ohne IP-Adresse. Wer die App schon einmal offen hatte, bei dem kommt sie aus dem Speicher des Geräts: arrived() zählt also vor allem neue Besucher.
 //
 // visits: eine Zahl je Tag (Wiener Zeit), Art und Schlüssel:
 //   visitor all|account · visit all (nach einer halben Stunde Pause beginnt ein neuer) · time seconds · length 0|1|5|15|60 (Besuche, die mindestens so viele Minuten dauerten) ·
 //   hour 00…23 (Besucher in dieser Stunde) · peak all (höchstens so viele zugleich) · country AT · language de · device phone|tablet|desktop · system · browser · from <Website> · page <Pfad> ·
-//   play <Spiel>|<Spiel>.friends (Partien gegen Menschen). Ein leerer Schlüssel heißt: unbekannt, bei from: ohne Link, etwa selbst eingetippt
+//   play <Spiel>|<Spiel>.friends (Partien gegen Menschen) ·
+//   asked|gather|search <Programm> (s. ROBOTS) · asked.page|gather.page|search.page <Pfad>. Ein leerer Schlüssel heißt: unbekannt, bei from: ohne Link, etwa selbst eingetippt
 import { createHash, randomBytes } from "node:crypto";
 
 const DAY = 864e5, MINUTE = 6e4;
@@ -27,6 +31,27 @@ const RANGES = [1, 7, 30, 90, 365, 0]; // Tage, 0 für alles
 
 const BOT = /(?<!cu)bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|scan|fetch|python|curl|wget|java\/|http|archiv|facebookexternal/i; // Cubot baut Handys
 const PAGE = /^\/(?:(?:de|en|ja|regeln)\/[\w-]+\.(?:html|pdf))?$/;
+
+// Programme, die sagen, wer sie sind, so wie es die Anbieter selbst angeben (zuletzt nachgelesen im Januar 2027). Die erste Zeile, die passt, gilt. Die Namen stehen so in der
+// Datenbank, darum nicht mehr ändern.
+// asked: Eine KI liest nach, weil jemand sie gerade etwas fragt · gather: Eine KI sammelt, zum Lernen oder für ihre eigene Suche · search: Suchmaschinen
+const ROBOTS = [
+  ["asked", "ChatGPT", /ChatGPT-User/i], ["asked", "Claude", /Claude-(?:User|Agent)/i], ["asked", "Perplexity", /Perplexity-User/i], ["asked", "Mistral", /MistralAI-User/i],
+  ["asked", "Google-Agent", /Google-Agent/i], ["asked", "Gemini Notebook", /Google-(?:GeminiNotebook|NotebookLM)/i], ["asked", "Meta AI", /meta-externalfetcher/i], ["asked", "Alexa", /Amzn-User/i],
+  ["asked", "DuckDuckGo", /DuckAssistBot/i],
+  ["gather", "GPTBot (OpenAI)", /GPTBot/i], ["gather", "OAI-SearchBot (OpenAI)", /OAI-SearchBot/i], ["gather", "ClaudeBot", /ClaudeBot/i], ["gather", "Claude-SearchBot", /Claude-SearchBot/i],
+  ["gather", "PerplexityBot", /PerplexityBot/i], ["gather", "MistralAI-Index", /MistralAI-Index/i], ["gather", "MistralAI-Training", /MistralAI-Training/i],
+  ["gather", "meta-externalagent", /meta-externalagent/i], ["gather", "meta-webindexer", /meta-webindexer/i], ["gather", "Amazonbot", /Amazonbot/i], ["gather", "Amzn-SearchBot (Amazon)", /Amzn-SearchBot/i],
+  ["gather", "Google-CloudVertexBot", /Google-CloudVertexBot/i], ["gather", "GoogleOther", /GoogleOther/i], ["gather", "Bytespider (ByteDance)", /Bytespider/i], ["gather", "CCBot (Common Crawl)", /CCBot/i],
+  ["search", "Google", /Googlebot|Google-InspectionTool/i], ["search", "Bing", /bingbot/i], ["search", "Apple", /Applebot/i], ["search", "DuckDuckGo", /DuckDuckBot/i], ["search", "Yandex", /Yandex\w*Bot/i],
+  ["search", "Baidu", /Baiduspider/i], ["search", "Yahoo", /Slurp/i], ["search", "Naver", /\bYeti\//i], ["search", "Seznam", /SeznamBot/i], ["search", "Qwant", /Qwant/i], ["search", "Petal", /PetalBot/i],
+];
+// Welches Programm? { group, name }, oder null
+export function robotOf(agent) {
+  const [group, name] = ROBOTS.find(([, , r]) => r.test(agent)) || [];
+  return group ? { group, name } : null;
+}
+const isProgram = (agent) => BOT.test(agent) || !!robotOf(agent); // „Claude-User“ etwa kennt BOT nicht
 
 // Was für ein Gerät? Aus der Browserkennung, die jeder mitschickt. iPads geben sich als Mac aus und zählen darum als Computer
 export function machineOf(agent) {
@@ -69,7 +94,7 @@ export function openVisitors({ db, sql, now, country = () => "" }) {
   // Jemand hat die App offen, oder schließt sie gerade. net: der Anschluss · account: angemeldet
   function seen(headers, net, account) {
     const agent = headers["user-agent"] || "", t = now(), { day, hour } = moment(t);
-    if (!agent || BOT.test(agent) || refuses(headers)) return;
+    if (!agent || isProgram(agent) || refuses(headers)) return;
     const { salt, people } = open(day), digest = (...what) => createHash("sha256").update(salt).update(JSON.stringify(what)).digest("base64");
     const mark = digest(net, agent), own = account ? digest(account) : "";
     // Mit Konto erkennt man ihn auch am zweiten Gerät. Zwei Konten am selben Anschluss mit gleichen Handys sind zwei Menschen
@@ -119,8 +144,14 @@ export function openVisitors({ db, sql, now, country = () => "" }) {
     let e;
     try { e = JSON.parse(line); } catch { return; }
     const path = e?.path === "/index.html" ? "/" : e?.path;
-    if (typeof path !== "string" || !PAGE.test(path) || ![200, 304].includes(e.status) || e.mode !== "navigate" || !e.agent || BOT.test(e.agent) || refuses({ "sec-gpc": e.gpc, dnt: e.dnt })) return;
-    const { day } = moment(now()), site = siteOf(e.referer);
+    if (typeof path !== "string" || ![200, 304].includes(e.status) || typeof e.agent !== "string" || !e.agent || refuses({ "sec-gpc": e.gpc, dnt: e.dnt })) return;
+    const { day } = moment(now()), robot = robotOf(e.agent);
+    if (robot && (PAGE.test(path) || path === "/llms.txt")) { // sec-fetch-mode schicken sie meist nicht
+      count(day, robot.group, robot.name);
+      count(day, `${robot.group}.page`, path);
+    }
+    if (!PAGE.test(path) || e.mode !== "navigate" || isProgram(e.agent)) return;
+    const site = siteOf(e.referer);
     count(day, "page", path);
     if (site === null) return; // von einer Seite zur nächsten
     const known = sql("SELECT 1 FROM visits WHERE day = ? AND kind = 'from' AND key = ?").get(day, site);

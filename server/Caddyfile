@@ -16,9 +16,13 @@ hanafuda.at {
 		Content-Security-Policy "frame-ancestors 'none'"
 	}
 
-	# Jede geladene Seite (nicht ihre Bilder und Skripte) als eine Zeile JSON an den Dienst. Alles, was Caddy von sich aus dazuschriebe, fällt weg (delete), auch die
+	# Jede geladene Seite (nicht ihre Bilder und Skripte) als eine Zeile JSON an den Dienst. Browser sagen dazu „document“; KIs und Suchmaschinen sagen es nicht, darum zählt
+	# bei den Seiten selbst auch der Pfad. Was davon kein Mensch und kein bekanntes Programm war, lässt der Dienst weg. Alles, was Caddy von sich aus dazuschriebe, fällt weg (delete), auch die
 	# IP-Adresse; übrig bleibt, was log_append nennt, und der Status. Über UDP: Läuft der Dienst gerade nicht, hält das keine Seite auf
-	@dateien not header Sec-Fetch-Dest document
+	@dateien {
+		not header Sec-Fetch-Dest document
+		not path / /index.html /llms.txt /de/* /en/* /ja/* /regeln/*
+	}
 	log_skip @dateien
 	log_append path {http.request.uri.path}
 	log_append referer {http.request.header.Referer}

@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { DatabaseSync } from "node:sqlite";
-import { machineOf, siteOf } from "./besucher.mjs";
+import { machineOf, robotOf, siteOf } from "./besucher.mjs";
 import { openAccounts } from "./konten.mjs";
 import { network, readCountries } from "./laender.mjs";
 
@@ -135,10 +135,49 @@ test("Woher sie kommen und was sie lesen", async () => {
   assert.equal((await report()).lists.from.length, 200); // niemand füllt damit die Datenbank
 });
 
+test("KIs und Suchmaschinen zählen getrennt, nie als Besucher", async () => {
+  nextDay();
+  const CHATGPT = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot", CLAUDE = "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Claude-User/1.0)";
+  const fetched = (agent, path, more) => accounts.arrived(JSON.stringify({ path, status: 200, agent, ...more }));
+  fetched(CHATGPT, "/en/koikoi-rules.html");
+  fetched(CHATGPT, "/index.html");
+  fetched(CLAUDE, "/llms.txt");
+  fetched(CLAUDE, "/en/koikoi-rules.html", { mode: "navigate" }); // auch mit einem echten Browser
+  fetched("GPTBot/1.4", "/llms.txt", { status: 304 });
+  fetched("Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)", "/");
+  // Nicht: was es nicht gibt, was keine Seite ist, ein unbekanntes Programm, und ein Mensch zählt nur als Mensch
+  fetched(CHATGPT, "/de/nichts.html", { status: 404 });
+  for (const path of ["/robots.txt", "/sitemap.xml", "/js/app.js"]) fetched(CHATGPT, path);
+  for (const agent of ["curl/8", PHONE, 5, undefined]) fetched(agent, "/");
+  fetched(PHONE, "/llms.txt", { mode: "navigate" });
+  for (const agent of [CHATGPT, CLAUDE]) await device("10.0.0.1", agent).ping();
+  const r = await report();
+  assert.deepEqual(listOf(r, "asked"), { ChatGPT: 2, Claude: 2 });
+  assert.deepEqual(listOf(r, "asked.page"), { "/en/koikoi-rules.html": 2, "/": 1, "/llms.txt": 1 });
+  assert.deepEqual([listOf(r, "gather"), listOf(r, "gather.page")], [{ "GPTBot (OpenAI)": 1 }, { "/llms.txt": 1 }]);
+  assert.deepEqual([listOf(r, "search"), listOf(r, "search.page")], [{ Bing: 1 }, { "/": 1 }]);
+  assert.deepEqual([r.days[0].visitors, r.lists.page, r.lists.from], [0, undefined, undefined]);
+});
+
+test("Programme erkennen", () => {
+  const like = "AppleWebKit/537.36 (KHTML, like Gecko; compatible;";
+  for (const [agent, group, name] of [
+    ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36; compatible; OAI-SearchBot/1.4; +https://openai.com/searchbot", "gather", "OAI-SearchBot (OpenAI)"],
+    ["Mozilla/5.0 (compatible; Perplexity-User/1.0; +https://perplexity.ai/perplexity-user)", "asked", "Perplexity"], ["Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)", "gather", "PerplexityBot"],
+    [`Mozilla/5.0 ${like} MistralAI-User/1.0; +https://docs.mistral.ai/robots)`, "asked", "Mistral"], [`Mozilla/5.0 ${like} Amzn-User/0.1) Chrome/143.0.0.0 Safari/537.36`, "asked", "Alexa"],
+    [`Mozilla/5.0 (X11; Linux x86_64) ${like} Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent) Chrome/143.0.0.0 Safari/537.36`, "asked", "Google-Agent"],
+    ["Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/137.0.0.0 Safari/537.36 (compatible; Google-GeminiNotebook; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-gemininotebook)", "asked", "Gemini Notebook"],
+    ["DuckAssistBot/1.2; (+http://duckduckgo.com/duckassistbot.html)", "asked", "DuckDuckGo"], ["meta-externalagent/1.1 (+https://developers.facebook.com/docs/sharing/webmasters/web-crawlers)", "gather", "meta-externalagent"],
+    ["Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "search", "Google"],
+    ["Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.4 Safari/605.1.15 (Applebot/0.1; +http://www.apple.com/go/applebot)", "search", "Apple"],
+  ]) assert.deepEqual(robotOf(agent), { group, name }, agent);
+  for (const agent of [PHONE, DESK, "", "curl/8", "facebookexternalhit/1.1", "Mozilla/5.0 (Linux; Android 14; CUBOT X70) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36"]) assert.equal(robotOf(agent), null, agent);
+});
+
 test("Zeiträume", async () => {
   const days = (await report(0)).days;
   assert.equal(days[0].day, "2027-01-05"); // davor wurde noch nicht gezählt
-  assert.equal(days.length, 4);
+  assert.equal(days.length, 5);
   assert.deepEqual((await report(7)).days, days);
   assert.equal((await report(7)).before, null);
   for (const odd of ["abc", "-5", "1e9", "31"]) assert.deepEqual((await report(odd)).days, days);

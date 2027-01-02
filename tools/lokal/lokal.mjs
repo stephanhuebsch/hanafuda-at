@@ -29,7 +29,7 @@ const server = createServer((req, res) => {
   try { there = file.startsWith(ROOT) && !file.startsWith(DATA) && !file.includes(`${sep}.`) && statSync(file).isFile(); } catch { /* gibt es nicht */ }
   if (!there) return res.writeHead(404).end();
   const { referer, "user-agent": agent, "sec-fetch-dest": dest, "sec-fetch-mode": mode, "sec-gpc": gpc, dnt } = req.headers;
-  if (dest === "document") accounts.arrived(JSON.stringify({ path, referer, agent, mode, gpc, dnt, status: 200 })); // am Server schickt das Caddy (server/Caddyfile)
+  if (dest === "document" || /^\/(?:$|index\.html$|llms\.txt$|(?:de|en|ja|regeln)\/)/.test(path)) accounts.arrived(JSON.stringify({ path, referer, agent, mode, gpc, dnt, status: 200 })); // am Server schickt das Caddy (server/Caddyfile)
   res.writeHead(200, { "Content-Type": TYPES[extname(file)] || "application/octet-stream", "Cache-Control": "no-cache" });
   if (file === join(ROOT, "style.css")) return res.end(withIcons(readFileSync(file, "utf8"), ROOT));
   const version = process.env.FASSUNG, page = file.endsWith(".html");

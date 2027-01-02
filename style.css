@@ -842,6 +842,7 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .bars small { color: var(--ink-soft); font-size: .85rem; text-align: right; }
 .bars i { grid-column: 1 / -1; min-width: 2px; height: 6px; border-radius: 0 3px 3px 0; background: var(--data); }
 .bars-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 4px 28px; align-items: start; }
+#visitors h4 + .bars-pair { row-gap: 14px; }
 .visit-table { margin-top: 8px; }
 .visit-table summary { width: fit-content; padding: 8px 4px 8px 0; color: var(--ink-soft); font-size: .9rem; cursor: pointer; }
 .visit-table > div { overflow: auto; max-height: 320px; overscroll-behavior: contain; }

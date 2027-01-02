@@ -1,4 +1,5 @@
 # Besucherstatistik: Nur das Konto Admin kommt hin, und sie zeigt, wer da war. Was im Einzelnen zählt, prüft server/konten/besucher.test.mjs.
+import urllib.request
 from tests.helfer import *
 
 # Ohne eigene Kennung wäre es ein Browser ohne Fenster, und Programme zählen nicht
@@ -12,6 +13,10 @@ class Besucher(Browser):
         page = self.world.device("Admin", **{**DESKTOP, **options})
         run(page, "await (await import('./js/account.js')).login('Admin', given)", made.stdout.split()[-1])
         return page
+
+    def fetch(self, agent, path):
+        """Ein Programm holt eine Seite"""
+        urllib.request.urlopen(urllib.request.Request(self.world.url + path, headers={"User-Agent": agent})).close()
 
     def test_nur_admin(self):
         """Wer kein Konto hat oder ein anderes, sieht den Eintrag nicht und bekommt auch vom Server nichts"""
@@ -29,6 +34,7 @@ class Besucher(Browser):
         """Ein Handy schaut vorbei, und der Betreiber sieht es"""
         with_phone = self.world.device("Handy", **PHONE, **REAL)
         until(with_phone, "() => !document.querySelector('#online').hidden")
+        for agent, path in (("ChatGPT-User/1.0", "en/koi-koi-rules.html"), ("GPTBot/1.4", "llms.txt"), ("curl/8", "llms.txt")): self.fetch(agent, path)
         page = self.admin() # ohne eigene Kennung: Vor dem Anmelden zählte er sonst manchmal als Gast
         page.click("#homeSettingsBtn")
         page.click(ENTRY)
@@ -38,6 +44,9 @@ class Besucher(Browser):
         everything = text(page, "#visitors")
         for word in ("Android", "Chrome", "Handy", "Das Spiel selbst", "Deutsch", "Unter 1 Minute", "Unbekannt"): self.assertIn(word, everything)
         self.assertNotIn("Computer 1", everything) # das wäre er selbst
+        # KIs stehen für sich, Programme ohne bekannten Namen nirgends
+        for word in ("weil jemand sie fragt: 1", "für ihre Suche: 1", "Suchmaschinen: 0", "ChatGPT", "en/koi-koi-rules.html", "GPTBot (OpenAI)", "llms.txt"): self.assertIn(word, everything)
+        self.assertNotIn("curl", everything)
         shot(page, "besucher")
         # Mit der Maus und mit den Tasten zu jedem Wert
         self.assertFalse(page.locator("#visitors .tip").first.is_visible())
@@ -69,6 +78,7 @@ class Besucher(Browser):
 
     def test_schmal(self):
         """Auf kleinen Handys ragt nichts über den Rand, auch japanisch"""
+        for agent, path in (("ChatGPT-User", "en/play-hanafuda-online.html"), ("Google-CloudVertexBot", "regeln/hachi-hachi-de.pdf"), ("Googlebot", "")): self.fetch(agent, path)
         for device in (SMALL, WIDE_PHONE):
             page = self.admin(**device, locale="ja-JP")
             page.click("#homeSettingsBtn")

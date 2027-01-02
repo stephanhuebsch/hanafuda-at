@@ -177,12 +177,15 @@ function naming(type) {
   const names = new Intl.DisplayNames(currentLanguage().id, { type });
   return (code) => { try { return names.of(code); } catch { return code; } };
 }
+const ROBOTS = ["asked", "gather", "search"]; // s. ROBOTS in server/konten/besucher.mjs
 const LENGTHS = ["0", "1", "5", "15", "60"];
 
 function draw() {
   const { days: list, lists, hours, now, accounts, before } = data, all = sum(list, "visitors"), total = { visits: sum(list, "visits"), seconds: sum(list, "seconds") };
   const rows = (kind, nameOf = (key) => key) => bars((lists[kind] || []).map(([key, n]) => [key ? nameOf(key) : t("visitors.unknown"), n]));
   const today = days === 1, hoursToday = today && hours.find((row) => row.some(Boolean)) || Array(24).fill(0), lengths = Object.fromEntries(lists.length || []);
+  const named = (key, content) => element("div", {}, element("p", { className: "hint" }, t(`visitors.robots.${key}`)), content);
+  const pageName = (path) => (path === "/" ? t("visitors.app") : path.slice(1));
   const device = (key) => t(`visitors.device.${key}`), pair = (...parts) => element("div", { className: "bars-pair" }, ...parts);
   $("visitors").replaceChildren(
     element("section", {}, facts([
@@ -196,7 +199,11 @@ function draw() {
         : table([t("visitors.day"), t("visitors.all"), t("visitors.account"), t("visitors.visits"), t("visitors.stay"), t("visitors.peak")], [...list].reverse().map((d) => [dateOf(d.day, { dateStyle: "medium" }), number(d.visitors), number(d.accounts), number(d.visits), stay(d), number(d.peak)]))),
     section(t("visitors.countries"), rows("country", naming("region")), element("p", { className: "hint below" }, element("a", { href: "https://db-ip.com", target: "_blank", rel: "noopener" }, "IP Geolocation by DB-IP"))),
     section(t("visitors.from"), bars((lists.from || []).map(([site, n]) => [site || t("visitors.direct"), n])), element("p", { className: "hint below" }, t("visitors.fromNote"))),
-    section(t("visitors.pages"), rows("page", (path) => (path === "/" ? t("visitors.app") : path.slice(1)))),
+    section(t("visitors.pages"), rows("page", pageName)),
+    section(t("visitors.robots"), ...ROBOTS.flatMap((group) => {
+      const n = (lists[group] || []).reduce((all, [, count]) => all + count, 0);
+      return [element("h4", {}, `${t(`visitors.robots.${group}`)}: ${number(n)}`), n ? pair(named("which", rows(group)), named("read", rows(`${group}.page`, pageName))) : null];
+    }), element("p", { className: "hint below" }, t("visitors.robotsNote"))),
     ...(today ? [] : [section(t("visitors.when"), week(hours), legend(Math.max(...hours.flat())), table([t("visitors.hour"), ...hours.map((_, w) => weekday(w))], hours[0].map((_, h) => [clock(h), ...hours.map((row) => number(row[h]))])))]),
     section(t("visitors.lengths"), total.visits ? bars(LENGTHS.map((m) => [t(`visitors.length.${m}`), lengths[m] || 0])) : bars([])),
     section(t("visitors.devices"), pair(rows("device", device), rows("system")), element("p", { className: "hint below" }, t("visitors.ipad"))),
