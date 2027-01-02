@@ -269,3 +269,75 @@ class Klicken(Browser):
           return [r.x + r.width / 2, r.y + r.height / 2];
         }"""))
         page.wait_for_selector("#viewer[open]")
+
+    def piles(self, page, game, taken):
+        """An den Tisch, an dem jeder schon so viele Karten gewonnen hat. Liefert sie, je Spieler. Die zuletzt gewonnene liegt obenauf und ist kein Kasu: Von denen heißen manche gleich"""
+        won = run(page, """const [game, taken] = given, E = await import(`./js/${game}-engine.js`), R = await import(`./js/${game}-rules.js`), { DECK } = await import('./js/cards.js');
+          const s = E.newMatch({ ...R[game].rules(), instant: false }, 3, 0);
+          s.foes = ['leicht', 'mittel'].slice(0, s.hands.length - 1);
+          if (s.phase === 'hands') E.begin(s);
+          s.phase = 'play'; s.turn = 0; s.result = null;
+          taken.forEach((n, who) => s.taken[who].push(...s.deck.splice(0, n).sort((a, b) => (DECK[b].type === 'kasu') - (DECK[a].type === 'kasu'))));
+          store.setMatch(game, s); return s.taken;""", [game, taken])
+        table(page, game)
+        my_turn(page)
+        at_rest(page)
+        return won
+    def middle(self, page, card):
+        return page.evaluate("""async (c) => {
+          const { DECK, cardLabel } = await import("./js/cards.js");
+          const r = [...document.querySelectorAll("#table .card.placed[aria-hidden=true]")].find((e) => e.getAttribute("aria-label") === cardLabel(DECK[c])).getBoundingClientRect();
+          return [r.x + r.width / 2, r.y + r.height / 2];
+        }""", card)
+    def sections(self, page):
+        """Was im Raster liegt: je Abschnitt die Namen der Karten"""
+        return page.evaluate("[...document.querySelectorAll('#viewerGrid section')].map((s) => [...s.querySelectorAll('.mini')].map((m) => m.getAttribute('aria-label')))")
+    def expected(self, page, cards):
+        return run(page, """const { DECK, cardLabel } = await import('./js/cards.js'), { t } = await import('./js/i18n.js');
+          return ['hikari', 'tane', 'tanzaku', 'kasu'].map((type) => given.filter((c) => DECK[c].type === type).sort((a, b) => a - b).map((c) => t('viewLarge', cardLabel(DECK[c]))));""", cards)
+
+    def test_gewonnene_karten(self):
+        """Ein Klick auf einen Stoß gewonnener Karten zeigt alle, nach Arten geordnet, von jedem Spieler. Von dort geht es zu einer Karte und wieder zurück"""
+        page = self.world.device("Sammler", **DESKTOP)
+        won = self.piles(page, "hachihachi", [9, 0, 5])
+        at = self.middle(page, won[0][-1])
+        page.mouse.move(*at)
+        page.wait_for_selector(".pile-sign.on")
+        page.mouse.click(*at)
+        page.wait_for_selector("#viewer[open].as-grid.as-piles")
+        self.assertEqual(self.sections(page), self.expected(page, won[0]))
+        for who in (2, 1, 0):
+            page.locator("#pilesBar button").nth(who).click()
+            self.assertEqual([self.sections(page), page.locator("#pilesBar [aria-pressed=true]").count(), page.locator("#pilesBar button").nth(who).get_attribute("aria-pressed")], [self.expected(page, won[who]), 1, "true"])
+        page.locator("#viewerGrid .mini").nth(3).click()
+        page.wait_for_selector("#viewer:not(.as-grid) .slide.near .big-card > *")
+        self.assertEqual(page.locator("#viewerCount").text_content(), "4 von 9")
+        page.keyboard.press("Escape")
+        page.wait_for_selector("#viewer.as-grid.as-piles")
+        until(page, "() => !document.querySelector('.viewer-fly')")
+        self.assertEqual(self.sections(page), self.expected(page, won[0]))
+        page.keyboard.press("Escape")
+        until(page, "() => !document.querySelector('#viewer').open")
+        # Danach ist die Sammlung wieder wie immer
+        run(page, "const { openViewer } = await import('./js/viewer.js'), { DECK } = await import('./js/cards.js'); openViewer(DECK, { browse: true });")
+        self.assertEqual([page.locator("#viewerGrid .mini").count(), page.locator("#viewerModes").is_visible(), page.locator("#pilesBar").is_visible()], [48, True, False])
+
+    def test_gewonnene_karten_am_handy(self):
+        """Am Handy zeigt der erste Tipp nur, wie viele es sind, erst der zweite öffnet sie. Was der Gegner inzwischen gewinnt, kommt dazu"""
+        page = self.world.device("Tipper", **PHONE)
+        won = self.piles(page, "koikoi", [7, 4])
+        at = self.middle(page, won[1][-1])
+        page.touchscreen.tap(*at)
+        page.wait_for_selector(".pile-sign.on")
+        self.assertFalse(is_open(page, "#viewer"))
+        page.touchscreen.tap(*at)
+        page.wait_for_selector("#viewer[open].as-grid.as-piles")
+        self.assertEqual(self.sections(page), self.expected(page, won[1]))
+        page.tap("#viewerClose")
+        until(page, "() => !document.querySelector('#viewer').open")
+        # Jemand gewinnt eine Karte, während das Raster offen ist
+        run(page, """const { DECK } = await import('./js/cards.js'), { openPiles, refreshPiles } = await import('./js/viewer.js'), [a, b] = given;
+          window.now = [a, b]; openPiles({ who: 1, owners: () => window.now.map((cards, i) => ({ name: `${i}`, cards: cards.map((c) => DECK[c]) })), place: (card) => document.querySelectorAll('#table .card')[DECK.indexOf(card)] });
+          window.now = [a.slice(1), [...b, a[0]]]; refreshPiles();""", won)
+        self.assertEqual(self.sections(page), self.expected(page, [*won[1], won[0][0]]))
+        self.assertEqual([x.split("\n")[-1] for x in page.locator("#pilesBar button").all_inner_texts()], ["6 Karten", "5 Karten"])

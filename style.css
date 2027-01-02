@@ -80,9 +80,10 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 }
 :is([data-theme="dark"][data-black], [data-theme="dark"][data-black] *)[data-bg][data-bg] { background: #000; }
 /* Auf heller Matte und weißem Marmor dunkle Schrift und dunkle Plätze */
-:root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-grid :is(h3, .viewer-label) { color: #2c2018; text-shadow: none; }
+:is(:root:not([data-theme="dark"])[data-bg="tatami-beige"] .viewer:not(.as-piles), :root:not([data-theme="dark"])[data-bg="marmor-weiss"] .viewer) .viewer-grid :is(h3, .viewer-label) { color: #2c2018; text-shadow: none; } /* bei den gewonnenen Karten stehen sie über der dunklen Borte der Tatami, dort bleiben sie hell */
+:root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .no-card { border-color: rgb(44 32 24 / .4); }
 @media not all and (hover: none) and (pointer: coarse) {
-  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) :is(.bar, .viewer-close, .viewer-back, .viewer-designs, .viewer-shuffle, .viewer-turn, .quiz-count, .viewer-modes .icon-btn) { color: #2c2018; }
+  :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) :is(.bar, .viewer-close, .viewer-back, .viewer-designs, .viewer-shuffle, .viewer-turn, .quiz-count, .piles-title, .viewer-modes .icon-btn) { color: #2c2018; }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .viewer-modes [aria-pressed="true"] { color: var(--red); }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status { text-shadow: none; }
   :root:not([data-theme="dark"]):is([data-bg="tatami-beige"], [data-bg="marmor-weiss"]) .status small { opacity: 1; }
@@ -1423,11 +1424,38 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 }
 @media (prefers-reduced-motion: reduce) { .deck-bar, .deck-bar.away { transition: none; } }
 @media (max-height: 500px) { .deck-bar { bottom: calc(var(--safe-b) + 8px); padding-block: 1px 2px; } .deck-now { min-height: 44px; } }
+/* Gewonnene Karten am Spieltisch: je Art ein Abschnitt, unten ein Schild, auf dem man den Spieler wählt, s. openPiles() in js/viewer.js.
+   --n: so viele Karten stehen in einer Reihe, für jeden Spieler gleich, damit beim Umschalten nichts die Größe wechselt */
+.piles-title, .piles-bar { display: none; position: absolute; z-index: 2; }
+.as-piles.as-grid :is(.piles-title, .piles-bar) { display: grid; }
+.piles-title { top: calc(var(--safe-t) + 6px); left: calc(var(--safe-l) + 18px); right: calc(var(--safe-r) + 64px); font: 600 1.15rem/48px var(--sans); white-space: nowrap; }
+.piles-bar { inset: auto 0 calc(var(--safe-b) + 14px); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; width: min(100% - 24px, 430px); margin: 0 auto; padding: 9px 12px 10px; color: var(--ink); filter: drop-shadow(0 5px 12px rgb(0 0 0 / .5)); }
+.piles-bar::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--plate); -webkit-mask: url("stamps/schild.svg") 0 0 / 100% 100%; mask: url("stamps/schild.svg") 0 0 / 100% 100%; }
+.piles-bar .segment { padding: 4px 8px; line-height: 1.2; }
+.piles-bar .segment > * { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.piles-bar small { font-size: .78rem; font-weight: 450; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.piles-bar [aria-pressed="true"] small { color: inherit; }
+@media (max-width: 430px) { .piles-bar:has(> :nth-child(3)) .segment { padding-inline: 3px; font-size: .84rem; letter-spacing: -.01em; } } /* zu dritt sollen die Namen ganz dastehen */
+.viewer.viewer.as-piles .viewer-grid { --n: 5; --wide: 1120px; --tail: calc(var(--safe-b) + 104px); grid-template-columns: minmax(0, 1fr); align-content: start; }
+.as-piles .viewer-grid h3 small { font-size: inherit; font-weight: 450; opacity: .8; font-variant-numeric: tabular-nums; }
+.as-piles .viewer-row { --w: calc((100cqw - (var(--n) - 1) * 8px) / var(--n)); flex-wrap: wrap; }
+.no-card { width: var(--w); height: calc(var(--w) * 1.63867); border: 2px dashed rgb(255 246 230 / .35); border-radius: calc(var(--w) * .05); }
+@media (min-width: 560px) { .viewer.viewer.as-piles .viewer-grid { --n: 8; } }
+@media (min-width: 1000px), (max-height: 500px) and (min-width: 560px) { .viewer.viewer.as-piles .viewer-grid { --n: 6; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1500px) and (min-height: 850px) { .viewer.viewer.as-piles .viewer-grid { --wide: 1560px; } }
+/* In flachen Fenstern steht der Umschalter oben zwischen Überschrift und Kreuz, damit für die Karten Platz bleibt */
+@media (max-height: 500px) and (min-width: 560px) {
+  .viewer.viewer.as-piles .viewer-grid { --tail: calc(var(--safe-b) + 20px); }
+  .piles-title { right: auto; }
+  .piles-bar { inset: calc(var(--safe-t) + 2px) calc(var(--safe-r) + 64px) auto auto; width: min(100% - 290px, 400px); margin: 0; padding: 4px 10px 5px; }
+  .piles-bar .segment { min-height: 42px; padding: 2px 4px; font-size: .88rem; line-height: 1.1; }
+  .piles-bar small { font-size: .7rem; }
+}
 /* Ein Motiv in allen Designs: der Knopf dazu oben rechts im Cover-Flow, zurück geht es oben links */
 .viewer-back, .viewer-designs { display: none; position: absolute; z-index: 2; top: calc(var(--safe-t) + 6px); }
 .viewer-back { left: calc(var(--safe-l) + 8px); }
 .viewer-designs { right: calc(var(--safe-r) + 58px); }
-.as-designs .viewer-back, .gallery:not(.as-grid, .as-designs) .viewer-designs { display: grid; }
+:is(.as-designs, .as-piles:not(.as-grid)) .viewer-back, .gallery:not(.as-grid, .as-designs) .viewer-designs { display: grid; }
 .viewer-designs-all { grid-column: 1 / -1; }
 .viewer-designs-all h3 { margin-bottom: 12px; }
 .viewer-designs-all .viewer-row { --n: 3; --gap: 14px; --w: calc((100cqw - (var(--n) - 1) * var(--gap)) / var(--n)); display: grid; grid-template-columns: repeat(var(--n), var(--w)); gap: 16px var(--gap); }
@@ -1596,7 +1624,7 @@ kbd { min-width: 1.9em; padding: .22em .45em; border: 1px solid var(--line); bor
 
 /* Am Handy: Knöpfe in der roten Leiste, an derselben Stelle wie im Spiel */
 @media (hover: none) and (pointer: coarse) {
-  .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .viewer-turn, .quiz-count) { top: calc(var(--safe-t) + 4px); }
+  .viewer :is(.viewer-close, .viewer-modes, .viewer-back, .viewer-designs, .viewer-shuffle, .viewer-turn, .quiz-count, .piles-title) { top: calc(var(--safe-t) + 4px); }
   /* Das Raster beginnt genau unter der Leiste und blendet dort nicht aus: Die Karten verschwinden hinter ihrer ausgefransten Kante. isolate hält
      alles darin unter ihr */
   .viewer-grid { --head: calc(var(--safe-t) + 70px); top: var(--bar-h); padding-top: 28px; scroll-padding-top: 28px; isolation: isolate; -webkit-mask-image: none; mask-image: none; }

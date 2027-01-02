@@ -29,7 +29,7 @@ import { ownPortrait, portrait } from "./portrait.js";
 import { decideBy, nextLog, note, startLog } from "./record.js";
 import { play as sound } from "./sound.js";
 import { CardSprite, Table } from "./table.js";
-import { openViewer } from "./viewer.js";
+import { openPiles, openViewer, refreshPiles } from "./viewer.js";
 import { Zones, hasZones } from "./zones.js";
 import * as store from "./store.js";
 
@@ -193,12 +193,14 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
         return select(null);
       }
       if (!byKeyboard && performance.now() - acted < AGAIN) return; // doppelt getippt: Der erste hat die Karte eben gespielt
-      const pile = shown.taken.find((cards) => cards.includes(c));
-      if (pile) {
-        if (!seen && !byKeyboard) return tapPile(key); // mit dem Finger zeigt erst der zweite Tap die Karten groß; unter der Maus steht das Schild schon
-        const cards = groups(pile).flat();
-        store.reach("nah");
-        openViewer(cards.map((x) => DECK[x]), { index: cards.indexOf(c) });
+      const who = shown.taken.findIndex((cards) => cards.includes(c));
+      if (who >= 0) {
+        if (!seen && !byKeyboard) return tapPile(key); // mit dem Finger öffnet erst der zweite Tap die Übersicht; unter der Maus steht das Schild schon
+        openPiles({
+          who, card: DECK[c],
+          owners: () => everyone.map((p) => ({ name: game.name(p, s), cards: shown.taken[p].map((x) => DECK[x]) })),
+          place: (card) => sprites[DECK.indexOf(card)].el,
+        });
       } else if (faceUp(c)) enlarge(sp);
     },
     onAway(node) { if (node !== slot) select(null); },
@@ -360,6 +362,7 @@ export function startTable(root, game, { onStatus, onCard, onEnd, onRoom, onRoun
     });
 
     showSigns();
+    refreshPiles();
     slot.hidden = spot === null;
     if (spot !== null) {
       const { x, y } = L.cell(spot, crowded());

@@ -4,6 +4,7 @@
 // (js/playground.js), greift und wirft man die Karten. Vom Cover-Flow aus lässt sich ein Motiv in allen Designs vergleichen,
 // s. compare(): wieder ein Raster und ein Cover-Flow, nur mit derselben Karte in jedem Design statt mit dem Deck.
 // Genauso sucht man die Karten für ein eigenes Deck aus, s. build: Dort ist das Raster das Deck mit seinen Lücken.
+// Am Spieltisch liegen im Raster die gewonnenen Karten eines Spielers, nach Arten geordnet, s. openPiles().
 // Statt die Seite abzudunkeln, liegt der App-Hintergrund deckend dahinter (s. .sheet in style.css).
 import { left, opened, register } from "./back.js";
 import { MONTHS, cardById, cardLabel, kindLabel, monthName, plantName, shuffled, storyId, storyOf } from "./cards.js";
@@ -41,7 +42,7 @@ const low = matchMedia("(max-height: 500px)"); // flaches Fenster, etwa quer am 
 // shown: Karte in der Mitte des Streifens, seen: dieselbe oder die zuletzt gezeigte, im ganzen Deck gezählt
 // turned: Im Raster sieht man die Rückseiten, sent: wann die letzte Welle losging, s. turnGrid() · story: Im Cover-Flow ist die Geschichte zur Karte offen, s. toggleStory()
 // glide: Feder, mit der der Streifen gerade zur Karte goal gleitet, s. scrollToCard() · runs: Animationen des Schließens
-let view = null; // { deck, places, cards, slides, mode, sprites, from, loose, alone, covering, flips, shown, seen, goal, glide, stepped, press, closing, runs, arrival, toggling, toggled, stop, grid, turned, sent, story, outer, build, onClose }
+let view = null; // { deck, places, cards, slides, mode, sprites, from, loose, alone, covering, flips, shown, seen, goal, glide, stepped, press, closing, runs, arrival, toggling, toggled, stop, grid, turned, sent, story, outer, build, piles, onClose }
 let frame = 0, last = 0;
 let rolled = -Infinity; // wann der Streifen zuletzt gescrollt hat
 let showDecks = () => {}; // Leiste zum Wechseln des Decks, s. setupDeckBar()
@@ -52,23 +53,24 @@ let unsway = null; // hört auf, der Neigung des Geräts zu folgen
 // from: je Karte der CardSprite auf dem Tisch. Die gezeigte kommt von dort, und die, bei der man aufhört, kehrt dorthin zurück
 // browse: im Raster öffnen und den Wechsel zum Cover-Flow anbieten
 // story: gleich mit offener Geschichte · instant: ohne Bewegung und Klang, s. leftViewer()
+// piles: gewonnene Karten, s. openPiles()
 // build: ein eigenes Deck, wie es gespeichert wird, zum Zusammenstellen · onClose: danach, etwa um die Auswahl neu zu zeichnen
-export function openViewer(cards, { index = 0, from = null, browse = false, story = false, instant = false, build = null, onClose = null } = {}) {
+export function openViewer(cards, { index = 0, from = null, browse = false, story = false, instant = false, build = null, piles = null, onClose = null } = {}) {
   const viewer = $("viewer");
   if (viewer.open || view) return; // view: gerade geschlossen, das Ereignis „close“ kommt erst noch
-  const gallery = cards.length > 1;
   if (!instant) play("auf");
   if (build) cards = cards.map((c) => ({ ...c, design: openDesigns().find((d) => d.id === build.cards[c.id]) || null }));
   again = browse ? () => openViewer(cards, { browse, index: 0 }) : null;
   const places = cards.map(place);
-  view = { deck: cards, places, cards, slides: places, mode: "flow", sprites: from, from: from?.[index], loose: null, alone: !!from && !instant, flips: new Map(), corners: new Set(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build, turned: false, sent: -Infinity, story, outer: null, build: build && { deck: build, last: null }, onClose };
+  view = { deck: cards, places, cards, slides: places, mode: "flow", sprites: from, from: from?.[index], loose: null, alone: !!from && !instant, flips: new Map(), corners: new Set(), shown: -1, seen: index, goal: index, glide: null, stepped: 0, press: null, closing: false, stop: null, grid: browse || !!build || !!piles, turned: false, sent: -Infinity, story, outer: null, build: build && { deck: build, last: null }, piles, onClose };
   tiltX.jump(0);
   tiltY.jump(0);
   if (store.get("sway") && canSway()) unsway = followSway(sway, () => store.set("sway", false));
   $("viewerBg").dataset.bg = currentBackground().id;
   $("viewerDesigns").hidden = openDesigns().length < 2;
-  $("viewerTurn").hidden = false;
-  $("viewerPrev").hidden = $("viewerNext").hidden = $("viewerCount").hidden = !gallery;
+  $("viewerTurn").hidden = !!piles;
+  showArrows();
+  if (piles) showOwners();
   viewer.showModal();
   unzoom();
   setMode(view.grid && !instant ? "grid" : "flow", index);
@@ -80,7 +82,7 @@ export function openViewer(cards, { index = 0, from = null, browse = false, stor
   const ms = calm.matches ? 0 : 380;
   const fade = { duration: ms * .6, easing: "ease-out" };
   $("viewerBg").animate({ opacity: [0, 1] }, fade);
-  for (const e of [$("viewerInfo"), $("deckBar"), $("viewerModes"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose")]) e.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
+  for (const e of [$("viewerInfo"), $("deckBar"), $("pilesBar"), $("pilesTitle"), $("viewerModes"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose")]) e.animate({ opacity: [0, 1] }, { duration: ms, easing: "ease-in" });
   $("viewerBar").animate({ transform: [barLift(), "none"] }, { duration: ms * .7, easing: "ease-out" });
   if (from) {
     comeFrom(from[index]);
@@ -88,9 +90,112 @@ export function openViewer(cards, { index = 0, from = null, browse = false, stor
     view.from.el.style.opacity = 0;
   } else if (build) {
     $("viewerGrid").animate({ opacity: [0, 1] }, fade);
+  } else if (piles) {
+    carry(true);
   } else {
     showMode();
   }
+}
+
+// Mit einer einzelnen Karte gibt es nichts zu blättern
+function showArrows() {
+  $("viewerPrev").hidden = $("viewerNext").hidden = $("viewerCount").hidden = view.deck.length < 2;
+}
+
+// ---------- Gewonnene Karten ----------
+// Öffnet die gewonnenen Karten eines Spielers als Raster: je Art ein Abschnitt, darin nach Monaten. Unten wechselt man zu denen der anderen.
+// who: wessen · card: nach ihr wurde getippt, sie soll zu sehen sein · owners(): je Spieler { name, cards } in diesem Moment, denn am Tisch geht
+// es inzwischen weiter, s. refreshPiles() · place(karte): ihr Element am Tisch
+const TYPES = ["hikari", "tane", "tanzaku", "kasu"];
+const sorted = (cards) => TYPES.flatMap((type) => cards.filter((c) => c.type === type).sort((a, b) => a.id.localeCompare(b.id)));
+export function openPiles({ who, card, owners, place }) {
+  const cards = sorted(owners()[who].cards);
+  openViewer(cards, { index: Math.max(0, cards.indexOf(card)), piles: { who, owners, place } });
+}
+
+function pileSections() {
+  return TYPES.map((type) => {
+    const cards = view.deck.filter((c) => c.type === type);
+    const group = document.createElement("section"), title = document.createElement("h3"), count = document.createElement("small"), row = document.createElement("div");
+    count.textContent = cards.length;
+    title.append(t(`pile.${type}`, cards.length), count);
+    row.className = "viewer-row";
+    if (cards.length) row.append(...cards.map((card) => tile(card, cardLabel(card))));
+    else row.append(Object.assign(document.createElement("span"), { className: "no-card" })); // so bleibt der Abschnitt beim Umschalten, wo er ist
+    group.append(title, row);
+    return group;
+  });
+}
+
+// Der Umschalter: je Spieler sein Name und wie viele Karten er hat
+function showOwners() {
+  const bar = $("pilesBar"), owners = view.piles.owners();
+  if (bar.children.length !== owners.length) {
+    bar.replaceChildren(...owners.map((_, who) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "segment";
+      b.append(document.createElement("span"), document.createElement("small"));
+      b.addEventListener("click", () => showPiles(who));
+      return b;
+    }));
+  }
+  owners.forEach(({ name, cards }, who) => {
+    const b = bar.children[who];
+    b.firstChild.textContent = name;
+    b.lastChild.textContent = t("cardCount", cards.length);
+    b.setAttribute("aria-pressed", String(who === view.piles.who));
+  });
+}
+
+// Legt diese Karten ins Raster; focus: auf dieser soll der Fokus bleiben
+function layPiles(cards, focus = null) {
+  const grid = $("viewerGrid"), top = grid.scrollTop;
+  land();
+  Object.assign(view, { deck: cards, places: cards.map(place), shown: -1, seen: 0 });
+  view.flips.clear();
+  grid.replaceChildren();
+  setMode("grid", 0);
+  grid.scrollTop = top;
+  showArrows();
+  showOwners();
+  if (focus) grid.querySelectorAll(".mini")[cards.indexOf(focus)]?.focus({ preventScroll: true });
+}
+
+function showPiles(who) {
+  if (!isGrid() || view.closing || who === view.piles.who) return;
+  const dir = Math.sign(who - view.piles.who), grid = $("viewerGrid");
+  view.piles.who = who;
+  layPiles(sorted(view.piles.owners()[who].cards));
+  grid.scrollTop = 0;
+  play("wahl");
+  if (!calm.matches) for (const row of grid.querySelectorAll(".viewer-row")) row.animate({ opacity: [0, 1], transform: [`translateX(${dir * 36}px)`, "none"] }, { duration: 240, easing: "cubic-bezier(.2, .9, .3, 1)" });
+}
+
+// Am Tisch hat inzwischen jemand Karten gewonnen, oder eine neue Runde hat begonnen: Sie kommen dazu, sobald das Raster zu sehen ist
+export function refreshPiles() {
+  if (!view?.piles || view.closing || view.outer || !isGrid() || view.fly) return;
+  showOwners();
+  const before = view.deck, now = sorted(view.piles.owners()[view.piles.who].cards);
+  if (now.length === before.length && now.every((c, i) => c === before[i])) return;
+  const focused = [...$("viewerGrid").querySelectorAll(".mini")].indexOf(document.activeElement);
+  layPiles(now, before[focused]);
+  if (calm.matches) return;
+  $("viewerGrid").querySelectorAll(".mini").forEach((mini, i) => {
+    if (!before.includes(now[i])) mini.animate({ opacity: [0, 1], transform: ["scale(1.25)", "none"] }, { duration: 320, easing: "cubic-bezier(.2, .9, .3, 1)" });
+  });
+}
+
+// Die Karten kommen von ihren Stößen am Tisch ins Raster (out) oder kehren dorthin zurück. Liefert die Animationen
+function carry(out) {
+  if (calm.matches) return [];
+  const minis = [...$("viewerGrid").querySelectorAll(".mini")];
+  const ways = minis.map((mini, i) => { // erst alle messen, dann bewegen
+    const at = mini.getBoundingClientRect(), home = view.piles.place(view.deck[i]).getBoundingClientRect();
+    return `translate(${home.left + home.width / 2 - at.left - at.width / 2}px, ${home.top + home.height / 2 - at.top - at.height / 2}px) scale(${home.width / at.width})`;
+  });
+  const how = out ? { duration: 380, easing: "cubic-bezier(.2, 1, .35, 1)", fill: "backwards" } : { duration: BACK, easing: "ease-in-out", fill: "forwards" };
+  return minis.map((mini, i) => mini.animate({ transform: out ? [ways[i], "none"] : ["none", ways[i]] }, how));
 }
 
 // Hier lässt sich nichts mit zwei Fingern vergrößern, also auch nicht wieder verkleinern. Ist die Seite trotzdem vergrößert, etwa nach einem
@@ -117,7 +222,7 @@ const LEFT_FOR = 60 * 60 * 1000; // Millisekunden: Danach will wohl niemand mehr
 function remember() {
   if (!view || view.closing || view.build) return;
   const { deck, seen, grid } = view.outer || view;
-  const left = { at: Date.now(), hash: location.hash, ids: deck.map((c) => c.id), index: seen, browse: grid, story: view.story, hand: !!view.from };
+  const left = { at: Date.now(), hash: location.hash, ids: deck.map((c) => c.id), index: seen, browse: grid && !view.piles, story: view.story, hand: !!view.from };
   try { localStorage.setItem(LEFT, JSON.stringify(left)); } catch { /* dann eben zur Startseite */ }
 }
 
@@ -335,8 +440,9 @@ function setMode(mode, index) {
   // Zeile für die Veredelung: für alle Karten, sobald es bei einer etwas zu wählen gibt, sonst sprängen beim Blättern die Größen
   $("viewer").classList.toggle("as-designs", !!view.outer);
   $("viewer").classList.toggle("as-build", !!view.build);
+  $("viewer").classList.toggle("as-piles", !!view.piles && !view.outer);
   $("viewerTurn").setAttribute("aria-pressed", String(view.turned));
-  $("viewerModes").hidden = !view.grid || !!view.outer || !!view.build;
+  $("viewerModes").hidden = !view.grid || !!view.outer || !!view.build || !!view.piles;
   const choice = mode === "flow" && view.deck.length > 1 && view.deck.some((c) => finishesOf(c).length);
   const use = mode === "flow" && !!view.outer; // beim Vergleichen steht in derselben Zeile, ob man mit diesem Deck spielt
   $("viewer").classList.toggle("with-finish", choice || use);
@@ -351,12 +457,13 @@ function setMode(mode, index) {
   for (const b of $("viewerModes").children) b.setAttribute("aria-pressed", String(b.dataset.mode === mode));
   const grid = $("viewerGrid"), fresh = isGrid() && !grid.firstChild;
   if (isGrid()) {
-    if (fresh) grid.append(...(view.outer ? [variants()] : [...(view.build ? [workbench()] : []), ...months()]));
+    if (fresh) grid.append(...(view.outer ? [variants()] : view.piles ? pileSections() : [...(view.build ? [workbench()] : []), ...months()]));
     if (view.build && !view.outer) showProgress();
     if (!fresh || index || low.matches) { // neu steht es schon richtig, nur in flachen Fenstern nicht; nachzumessen hieße, alle 48 Karten einmal umsonst anzuordnen
       grid.scrollTop = 0; // da steht die erste Überschrift oder das Schild mit dem Namen
-      const mini = grid.querySelectorAll(".mini")[index], at = mini.getBoundingClientRect();
-      if ((index || !view.build) && at.bottom - at.height / 3 > grid.getBoundingClientRect().bottom) mini.scrollIntoView({ block: "center" });
+      const mini = grid.querySelectorAll(".mini")[index], at = mini?.getBoundingClientRect(); // wer noch nichts gewonnen hat, hat auch keine Karten
+      const covered = view.piles && !view.outer ? parseFloat(getComputedStyle(grid).paddingBottom) : 0; // unten steht der Umschalter
+      if (at && (index || !view.build) && at.bottom - at.height / 3 > grid.getBoundingClientRect().bottom - covered) mini.scrollIntoView({ block: "center" });
     }
   } else if (isQuiz()) {
     view.stop = startQuiz({ box: $("viewerQuiz"), count: $("quizCount"), cards: view.deck, show: ask, idle: () => !view.press?.tilting && !view.flips.get(0)?.to });
@@ -371,7 +478,7 @@ function setMode(mode, index) {
     park(index);
     paint();
   }
-  showDecks(isGrid() && view.grid && !view.outer && !view.build, fresh ? 0 : null);
+  showDecks(isGrid() && view.grid && !view.outer && !view.build && !view.piles, fresh ? 0 : null);
   tellLevels();
   note("Großansicht:", mode, view.deck[index]?.id, view.outer ? "in allen Designs" : "", load());
 }
@@ -815,12 +922,13 @@ function gather() {
 // Vom Raster in den Cover-Flow: Die Karte zeigt dieselbe Seite wie dort
 function enlarge(mini, index) {
   if (view.closing) return;
+  if (view.piles) store.reach("nah");
   view.alone = true;
   setMode("flow", index);
   if (facedown()) { view.flips.set(index, new Spring(180, 120, 17)); paint(); }
   comeFrom(mini);
   $("viewerInfo").animate({ opacity: [0, 1] }, { duration: calm.matches ? 0 : 340, easing: "ease-in" });
-  (view.outer ? $("viewerBack") : $("viewerModes").querySelector('[data-mode="grid"]')).focus(); // führt zurück ins Raster
+  (view.outer || view.piles ? $("viewerBack") : $("viewerModes").querySelector('[data-mode="grid"]')).focus(); // führt zurück ins Raster
 }
 
 // Vom Cover-Flow oder Quiz zurück ins Raster: Die große Karte fliegt auf ihren Platz und federt dort ein, das Raster liegt schon
@@ -863,7 +971,7 @@ function flyInto(index, how) {
   leaf.style.opacity = 0;
   const side = !facedown() ? 0 : how.flip < 0 ? -180 : 180; // wie die anderen im Raster, auf dem kürzeren Weg
   const fly = view.fly = { el, leaf };
-  flyHome(el, mini, { ...how, side }).landed.then(() => { if (view?.fly === fly) land(); });
+  flyHome(el, mini, { ...how, side }).landed.then(() => { if (view?.fly === fly) { land(); refreshPiles(); } });
 }
 
 // Die fliegende Karte ist angekommen, oder es geht vorher schon weiter: die im Raster zeigen
@@ -1027,10 +1135,11 @@ async function close(vy = 0, dir = 0) {
   tiltX.to = tiltY.to = 0;
   wake();
   const opt = { duration: calm.matches ? 0 : BACK, easing: "ease-out", fill: "forwards" };
-  const runs = [$("viewerBg"), $("deckBar"), $("viewerModes"), $("viewerBack"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose"), $("viewerGrid"), $("viewerQuiz"), $("quizCount"), $("viewerTable"), $("viewerShuffle")].map((e) => e.animate({ opacity: 0 }, opt));
+  const runs = [$("viewerBg"), $("deckBar"), $("pilesBar"), $("pilesTitle"), $("viewerModes"), $("viewerBack"), $("viewerDesigns"), $("viewerTurn"), $("viewerClose"), $("viewerGrid"), $("viewerQuiz"), $("quizCount"), $("viewerTable"), $("viewerShuffle")].map((e) => e.animate({ opacity: 0 }, opt));
   runs.push($("viewerInfo").animate({ opacity: [$("viewerInfo").style.opacity || 1, 0] }, opt)); // beim Wischen schon blasser
   $("viewerInfo").style.opacity = "";
   runs.push($("viewerBar").animate({ transform: barLift() }, opt));
+  if (view.piles && !view.outer && isGrid()) runs.push(...carry(false));
   if (view.from) runs.push(cover().animate({ opacity: [0, 1] }, opt), ...others(view.shown).map((s) => s.animate({ opacity: 0 }, { ...opt, duration: opt.duration * .6 })));
   if (view.from) { // erst wenn sie ruht, wird getauscht: Übernähme der Tisch sie in voller Fahrt, stünde sie kurz still, bis die Ansicht geschlossen ist
     view.landing = flyHome(slide, view.from, { ...held, vy });
@@ -1413,7 +1522,7 @@ export function setupViewer(onLook) {
     fasten();
     $("viewerInfo").style.opacity = "";
     $("viewerTrack").replaceChildren();
-    for (const id of ["viewerGrid", "viewerQuiz", "quizCount", "viewerTable"]) $(id).replaceChildren();
+    for (const id of ["viewerGrid", "viewerQuiz", "quizCount", "viewerTable", "pilesBar"]) $(id).replaceChildren();
     const then = view.onClose;
     view = null;
     changed();

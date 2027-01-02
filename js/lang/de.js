@@ -717,6 +717,7 @@ export default {
   "pile.tane": () => "Tane",
   "pile.tanzaku": (n) => (n === 1 ? "Schleife" : "Schleifen"),
   "pile.kasu": () => "Kasu",
+  cardCount: (n) => (n === 1 ? "1 Karte" : `${n} Karten`),
   logPlaces: (who, card) => `${who}: ${card}, bleibt liegen`,
   koi: "Koi-Koi",
   youCall: "Du spielst weiter",

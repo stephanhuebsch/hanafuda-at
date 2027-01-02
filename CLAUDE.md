@@ -102,6 +102,9 @@ Nur für den Server: der SSH-Schlüssel und der Eintrag `hanafuda` in `~/.ssh/co
   `shades()` lässt sie ineinander übergehen, sonst spränge der Schatten beim Landen. Ebenso das Bild: Groß ist es viel feiner, und am iPhone zeigt es verkleinert Streifen und gleißende
   Ränder; `likeness()` legt darum noch im Flug eine Kopie der kleinen Karte darüber. Was am Flug zu ändern ist, dort ändern, nie an einer der drei Stellen allein. In `js/viewer.js` steht nur, was drumherum geschieht: zurück in die Hand
   liegen Kopien der Nachbarkarten darüber (`cover()`), im Raster fliegt eine Kopie, weil es den Streifen da schon nicht mehr gibt (`flyInto()`)
+- **Gewonnene Karten ansehen** (`openPiles()` in `js/viewer.js`): Am Spieltisch zeigt die Maus oder der erste Tipp auf einen Stoß gewonnener Karten das Schild mit ihrer Zahl, ein Klick oder der zweite Tipp öffnet das Raster der
+  Großansicht mit allen gewonnenen Karten dieses Spielers, je Art ein Abschnitt. Unten (in flachen Fenstern oben) wechselt man zu den anderen Spielern, ein Tipp auf eine Karte führt in den Cover-Flow. Das Spiel geht dahinter weiter: `layout()` am Tisch ruft
+  `refreshPiles()` auf, und was inzwischen dazukam, erscheint im Raster. Für jedes Spiel gleich, ein neues braucht dafür nichts
 - **Deck wechseln in der Sammlung** (`js/deck-bar.js`): Leiste unten im Raster mit Pfeilen und einer Auswahl aller Decks, die man hat, nur beim Öffnen von der Startseite
   und nur mit mindestens zwei. Es ist dieselbe Einstellung `design` wie unter Design, gilt also auch am Tisch.
   Gewartet wird nur auf die kleinen Bilder, die großen lädt `loadDesign()` danach im Hintergrund; die beiden Decks daneben holt `prepare()` schon vorher. Die Karten im Raster dreht `redeck()` in `js/viewer.js` als

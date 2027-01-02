@@ -24,6 +24,7 @@ später fortsetzen.
 
 - **Zwei Klassiker:** Koi-Koi zu zweit und Hachi-Hachi zu dritt, mit einstellbaren Regeln
 - **Elf Gegner mit eigenem Charakter:** von leicht bis stark, dazu Figuren von den Karten wie Kranich, Dichter und Phönix, jede mit ihrer eigenen Spielweise
+- **Gewonnene Karten im Blick:** Ein Klick auf einen Stoß zeigt alle gewonnenen Karten, geordnet nach Lichtern, Tane, Schleifen und Kasu, deine eigenen und die der Gegner
 - **Gegen Menschen:** Ein Klick, und die App sucht jemanden, der ungefähr gleich stark ist. Wer kurz weg ist, wird von einem Bot vertreten
 - **Mit Freunden:** Verschick einen Link und spielt nach euren eigenen Hausregeln. Wer ihn öffnet, braucht kein Konto, nur einen Namen für den Tisch
 - **Revanche:** Nach einer Partie gegen Menschen fragst du mit einem Tipp dieselbe Person noch einmal

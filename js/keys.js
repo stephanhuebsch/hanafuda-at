@@ -46,7 +46,7 @@ export function setupKeys({ table, help, settings, music }) {
     if (dialog.id !== "viewer") return false;
     const n = digit(e);
     if (n) return press($("viewerModes").querySelectorAll("button")[n - 1]);
-    return roam(e, [...$("viewerGrid").querySelectorAll("button"), ...$("viewerQuiz").querySelectorAll("button")]);
+    return roam(e, [...$("viewerGrid").querySelectorAll("button"), ...$("pilesBar").children, ...$("viewerQuiz").querySelectorAll("button")]);
   }
 
   addEventListener("keydown", (e) => {

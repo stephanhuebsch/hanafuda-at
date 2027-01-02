@@ -24,6 +24,7 @@ pick it up again later.
 
 - **Two classics:** Koi-Koi for two players and Hachi-Hachi for three, with adjustable rules
 - **Eleven opponents with a character of their own:** from easy to hard, plus figures from the cards such as the Crane, the Poet and the Phoenix, each with its own way of playing
+- **Captured cards at a glance:** Click any pile of captured cards and you see all of them, sorted into Brights, Tane, Ribbons and Kasu, both yours and your opponents’
 - **Against people:** One click, and the app looks for someone of about your strength. If you step away for a moment, a bot plays for you
 - **With friends:** Send a link and play by your own house rules. Your friend needs no account and picks a name at the table
 - **Rematch:** After a match against people, one tap asks the same opponent for another
