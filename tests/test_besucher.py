@@ -50,8 +50,8 @@ class Besucher(Browser):
         # Ein anderer Zeitraum: heute nach Stunden
         page.locator("#visitorRanges button").first.click()
         until(page, "() => document.querySelectorAll('#visitors .chart .bar').length === 24 && !document.querySelector('#visitors.waits')")
-        page.locator("#visitors .as-table summary").first.click()
-        self.assertEqual(page.locator("#visitors .as-table").first.locator("tbody tr").count(), 24)
+        page.locator("#visitors .visit-table summary").first.click()
+        self.assertEqual(page.locator("#visitors .visit-table").first.locator("tbody tr").count(), 24)
         # Zurück zur Übersicht; abgemeldet ist der Eintrag weg
         page.click("#settingsDialog [data-back]")
         self.assertTrue(page.locator(ENTRY).is_visible())

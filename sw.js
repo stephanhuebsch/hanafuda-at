@@ -11,7 +11,7 @@
 // Was sich geändert hat, sagen die Prüfsummen in sw-pictures.js, nur das lädt sie neu: bei Bildern jedes für sich, bei Kartendesigns das ganze Design.
 // Eine Seite, die beim Update offen ist, behält bis zum nächsten Start auch ihre alten Bilder, s. takeOver().
 importScripts("sw-pictures.js"); // PICTURES: Datei → Prüfsumme, CHANGED: dasselbe für das, was sich in vendor/ geändert hat, seit es den Speicher gibt, s. partOf()
-const VERSION = 418;
+const VERSION = 419;
 const VENDOR = 32; // bleibt: Zählte man weiter, lüden alle alles neu
 const APP_CACHE = `hanafuda-app-v${VERSION}`;
 const VENDOR_CACHE = `hanafuda-vendor-v${VENDOR}`; // Geändertes unter „Datei?h=Prüfsumme“, alles andere nur unter seinem Namen

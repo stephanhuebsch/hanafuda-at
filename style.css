@@ -842,13 +842,13 @@ button { font: inherit; color: inherit; touch-action: manipulation; }
 .bars small { color: var(--ink-soft); font-size: .85rem; text-align: right; }
 .bars i { grid-column: 1 / -1; min-width: 2px; height: 6px; border-radius: 0 3px 3px 0; background: var(--data); }
 .bars-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 4px 28px; align-items: start; }
-.as-table { margin-top: 8px; }
-.as-table summary { width: fit-content; padding: 8px 4px 8px 0; color: var(--ink-soft); font-size: .9rem; cursor: pointer; }
-.as-table > div { overflow: auto; max-height: 320px; overscroll-behavior: contain; }
-.as-table table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
-.as-table :is(th, td) { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-.as-table :is(th, td):first-child { padding-left: 0; text-align: left; font-weight: 400; }
-.as-table thead th { position: sticky; top: 0; background: var(--paper); color: var(--ink-soft); font-weight: 400; }
+.visit-table { margin-top: 8px; }
+.visit-table summary { width: fit-content; padding: 8px 4px 8px 0; color: var(--ink-soft); font-size: .9rem; cursor: pointer; }
+.visit-table > div { overflow: auto; max-height: 320px; overscroll-behavior: contain; }
+.visit-table table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.visit-table :is(th, td) { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.visit-table :is(th, td):first-child { padding-left: 0; text-align: left; font-weight: 400; }
+.visit-table thead th { position: sticky; top: 0; background: var(--paper); color: var(--ink-soft); font-weight: 400; }
 .favorites { --w: 62px; display: flex; gap: 12px; }
 .favorites > div { display: grid; justify-items: center; gap: 4px; font-size: .92rem; font-variant-numeric: tabular-nums; }
 

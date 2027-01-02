@@ -706,6 +706,22 @@ class Start(Browser):
           return middle(small.getBoundingClientRect()) - high(small) / 2 - middle(range.getBoundingClientRect()) - high(button) / 2;
         }"""), 1)
 
+    def test_ansichten_fuellen_den_bildschirm(self):
+        """Hintergrund und Spielwiese reichen in jeder Ansicht der Sammlung bis an alle Ränder, und der Stapel liegt in der Mitte der Höhe. Bis Version 418 hieß eine Tabelle der Besucherstatistik wie die Spielwiese, und die endete nach 320 Punkten"""
+        for size in (PHONE, WIDE_PHONE, DESKTOP):
+            page = self.world.device(**size)
+            full = [0, 0, size["viewport"]["width"], size["viewport"]["height"]]
+            box = "(q) => { const b = document.querySelector(q).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }"
+            page.click("#collectionBtn")
+            page.wait_for_selector("#viewer[open].as-grid .mini")
+            for mode in ("flow", "quiz", "table", "grid"):
+                page.evaluate("(mode) => document.querySelector(`#viewerModes [data-mode=${mode}]`).click()", mode)
+                self.assertEqual(page.evaluate(box, "#viewerBg"), full, mode)
+                if mode != "table": continue
+                self.assertEqual(page.evaluate(box, "#viewerTable"), full)
+                until(page, "() => { const b = [...document.querySelectorAll('#viewerTable .card')].at(-1).getBoundingClientRect(); return b.left > 0 && Math.abs((b.top + b.bottom) / 2 - innerHeight / 2) < 50; }")
+                shot(page, f"spielwiese-{full[2]}")
+
     def test_pfeiltasten_im_quiz(self):
         """Das Raster liegt in den anderen Ansichten unsichtbar darunter. Die Pfeiltasten gehen trotzdem nur zu dem, was man sieht"""
         page = self.world.device()

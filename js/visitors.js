@@ -30,7 +30,7 @@ const facts = (rows, className = "facts") => element("dl", { className }, ...row
 // Jedes Diagramm auch als Tabelle
 function table(head, rows) {
   const line = (tag, cells) => element("tr", {}, ...cells.map((text, i) => element(i ? tag : "th", i && tag === "td" ? {} : { scope: tag === "th" ? "col" : "row" }, String(text))));
-  return element("details", { className: "as-table" }, element("summary", {}, t("visitors.table")),
+  return element("details", { className: "visit-table" }, element("summary", {}, t("visitors.table")),
     element("div", {}, element("table", {}, element("thead", {}, line("th", head)), element("tbody", {}, ...rows.map((cells) => line("td", cells))))));
 }
 
